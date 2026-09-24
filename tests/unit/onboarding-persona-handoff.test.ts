@@ -103,7 +103,11 @@ describe("outreach persona (UNIT_CONFIRMED)", () => {
     expect(paths({ ...complete, headline: "" })).toContain("headline");
     expect(paths({ ...complete, school: "" })).toContain("school");
     expect(paths({ ...complete, majors: "" })).toContain("majors");
-    expect(paths({ ...complete, projects: [] })).toContain("headline");
+    // "no projects" lands on the first project's NAME, which is the field
+    // the user has to type in. It used to be reported under `headline`,
+    // where it read as a complaint about the headline (fixed 2026-09-18).
+    expect(paths({ ...complete, projects: [] })).toContain("projects.0.name");
+    expect(paths({ ...complete, projects: [] })).not.toContain("headline");
     expect(paths({ ...complete, projects: [{ ...EMPTY_PROJECT, summary: "built a thing" }] })).toContain("projects.0.name");
     expect(paths({ ...complete, projects: [{ ...EMPTY_PROJECT, name: "Dispatch" }] })).toContain("projects.0.summary");
     // An entirely blank project row is dropped, not an error.

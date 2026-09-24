@@ -381,7 +381,7 @@ export function AboutStep(props: StepProps): JSX.Element {
         min={ABOUT_MIN}
         max={ABOUT_MAX}
         rows={12}
-        hint="The import on the first step can draft this from your resume for you to edit."
+        hint="Fill from resume, on the Experience step, can draft this from your resume for you to edit."
       />
     </ProfileStepForm>
   );

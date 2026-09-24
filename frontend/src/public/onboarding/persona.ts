@@ -73,7 +73,12 @@ export const personaStrict = personaLenient.superRefine((v, ctx) => {
   if (!v.school.trim()) issue(["school"], "the school a draft may mention");
   if (splitList(v.majors).length === 0) issue(["majors"], "at least one major");
   const projects = v.projects.filter((p) => !projectIsBlank(p));
-  if (projects.length === 0) issue(["headline"], "at least one project — a draft has nothing to claim without one");
+  // On the FIRST project's name, not on the headline: the message names
+  // what to type, so it has to appear where the typing goes. Pointed at
+  // ["headline"] it read as "your headline needs a project".
+  if (projects.length === 0) {
+    issue(["projects", 0, "name"], "at least one project — a draft has nothing to claim without one");
+  }
   v.projects.forEach((p, i) => {
     if (projectIsBlank(p)) return;
     if (!p.name.trim()) issue(["projects", i, "name"], "name the project");

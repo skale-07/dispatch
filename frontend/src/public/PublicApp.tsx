@@ -52,7 +52,14 @@ function PublicChrome(): JSX.Element {
         Skip to content
       </a>
       <header className="public-topbar">
-        <Link to="/" className="brand public-brand" aria-label="Dispatch home">
+        {/* min-h-11 on every bar control: measured 22px (brand), 34px (nav,
+            theme) on a 390px viewport — all under the 44px touch minimum
+            (browser pass 2026-09-18). */}
+        <Link
+          to="/"
+          className="brand public-brand inline-flex min-h-11 items-center"
+          aria-label="Dispatch home"
+        >
           <span className="brand-mark">
             <DispatchMark size={18} />
           </span>
@@ -67,25 +74,37 @@ function PublicChrome(): JSX.Element {
             <>
               <NavLink
                 to="/dashboard"
-                className={({ isActive }) => (isActive ? "active" : "")}
+                className={({ isActive }) =>
+                  `inline-flex min-h-11 items-center ${isActive ? "active" : ""}`
+                }
               >
                 Dashboard
               </NavLink>
               <NavLink
                 to="/onboarding"
-                className={({ isActive }) => (isActive ? "active" : "")}
+                className={({ isActive }) =>
+                  `inline-flex min-h-11 items-center ${isActive ? "active" : ""}`
+                }
               >
                 Profile
               </NavLink>
             </>
           ) : (
             <>
-              <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>
+              <NavLink
+                to="/"
+                end
+                className={({ isActive }) =>
+                  `inline-flex min-h-11 items-center ${isActive ? "active" : ""}`
+                }
+              >
                 How it works
               </NavLink>
               <NavLink
                 to="/signup"
-                className={({ isActive }) => (isActive ? "active" : "")}
+                className={({ isActive }) =>
+                  `inline-flex min-h-11 items-center ${isActive ? "active" : ""}`
+                }
               >
                 Sign in
               </NavLink>
@@ -151,7 +170,7 @@ function PublicChrome(): JSX.Element {
           send mail in your name.
         </span>
         <button
-          className="ghost public-theme"
+          className="ghost public-theme inline-flex min-h-11 items-center"
           onClick={cycle}
           aria-label={`Theme: ${theme}. Click to change.`}
         >

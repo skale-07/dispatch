@@ -662,6 +662,32 @@ Review the Drafts folder yourself.
 
 The three buttons on an application's Outreach card remain for retries.
 
+### Rewriting drafts in place — `outreach:rewrite` (prompt v4, 2026-09-18)
+
+The outreach template moved to `prompts/outreach-email.v4.md` after an
+OpenGov PM called the v3 bullets "technical buzzword soup". v4 bullets say
+who had the problem and what changed, name at most one tool, and are
+enforced by `readabilityViolations` (word, sentence and tool-density caps;
+the hard word ceiling sits ABOVE the prompt's target on purpose — see the
+comment on `BULLET_MAX_WORDS`). New drafts use it automatically. Existing
+unsent v3 drafts can be rewritten in place — body text only; recipient,
+subject and the attached resume are untouched, nothing is sent, nothing is
+deleted:
+
+```powershell
+npm run outreach:rewrite -- --since 2026-09-16              # dry run: lists drafts + whether v4 text exists
+npm run outreach:rewrite -- --since 2026-09-16 --email a@b.com --apply   # one draft, for proof
+npm run outreach:rewrite -- --since 2026-09-16 --company Acme --apply    # then batch
+```
+
+`--apply` generates a v4 body where none is VALIDATED yet, then drives the
+open draft in the Gmail debug Chrome (`resolveGmailCdpUrl()`; stop
+`outreach:worker` first — two writers on one Gmail lose drafts). Status:
+the dry run and generation are proven; opening an existing draft
+programmatically is still being worked (state and next steps in
+`docs/roadmap/outreach-v4-rewrite-2026-09-18.md`). Treat `--apply` as
+UNVERIFIED until that doc says otherwise.
+
 ## 11. Outlook drafts
 
 Nothing in this repo can dispatch mail — banned identifiers are enforced by
@@ -1572,6 +1598,18 @@ Code defaults stay fail-closed — a fresh clone without this file can
 mutate nothing. Delete or rename the file any time you want a machine
 that is read-only again.
 
+**Preferring one ATS — `ATS_FOCUS`** (a setting, not a capability flag).
+`ATS_FOCUS=workday` makes the picker hand out rows of that ATS first,
+ACROSS the state groups (`READY_TO_SUBMIT`, `QUEUED`, then anything
+advanceable) — not just inside them, which was the 2026-09-16 mistake where
+a fresh Ashby row still outranked twelve requeued Workday forms. The ATS of
+a row is read from `source_ats`, then the newest `fill_runs.ats`, then the
+employer URL host, so JobRight rows with no stored ATS still qualify once
+they have been filled once. A miss falls through to the normal order, so
+the loop never idles on an empty focus. Eligibility, the 24h policy and
+the review gates are untouched. Leave it empty (`ATS_FOCUS=`) to apply to
+anything.
+
 ### Debug Chrome starts itself
 
 With `CDP_AUTOLAUNCH_ENABLED=true`, the cycle launches the debug Chrome
@@ -1706,6 +1744,26 @@ Disarm button.
 `Ctrl+C` during `npm run auto:cycle` pushes the artifacts collected so far
 before exiting (needs `ARTIFACT_AUTOPUSH_ENABLED=true`); press it a second
 time to skip the push and exit immediately.
+
+### Gating while the loop is paused (the heavy window)
+
+The heavy vitest project must run SOLO — beside a live headed run it fakes
+8–13 timeouts and its CDP probes touch the loop's Chrome (memory
+"This box cannot run two suites"). The day32 loop script honours a pause
+file, so a gate window is:
+
+1. `touch artifacts/console/day32.pause` — the loop finishes the in-flight
+   cycle and then waits between cycles (the outreach worker keeps running).
+2. Wait for the `cycle N rc=` line in `artifacts/console/day32-loop-stdout.log`
+   with no `== cycle N+1` after it.
+3. Stop the outreach worker (`artifacts/console/day32-outreach.pid`, or the
+   node processes whose command line contains `outreach:worker`) and the
+   two debug Chromes (only the `chrome.exe` processes whose command line
+   contains `browser-profiles`) — the watchdog relaunches both on resume.
+4. Run the gate(s) and commit(s). Several prepared commits fit one window.
+5. `rm artifacts/console/day32.pause` — the loop resumes on its next check.
+
+Never commit `day32.pause`, `day32-outreach.pid` or `day32-status.jsonl`.
 
 ### Schedule it
 

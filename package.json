@@ -95,7 +95,8 @@
     "verify:phase2b": "npm run typecheck && npm run test && npm run migrate && npm run check:forbidden && npm run check:secrets && npm run cli -- --help",
     "verify:phase3": "npm run typecheck && npm run test && npm run migrate && npm run check:forbidden && npm run discover -- --fixture --max-jobs 5",
     "verify:phase4": "npm run typecheck && npm run test && npm run migrate && npm run check:forbidden && npm run ats:inspect -- --all-fixtures",
-    "verify:phase5": "tsx scripts/verify-phase5.ts"
+    "verify:phase5": "tsx scripts/verify-phase5.ts",
+    "outreach:rewrite": "tsx src/outreach/rewriteDraftsCli.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.116.0",

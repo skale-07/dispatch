@@ -71,9 +71,10 @@ function validOutput(): GeneratedEmail {
       "",
       "Hope you're doing well. My name is Shubham Kale, and I'm a sophomore at Johns Hopkins studying Applied Math & Statistics and Economics. I recently applied to Acme Robotics's SWE Intern role and saw that you're a Software Engineer at Acme Robotics. I'd really appreciate 15 minutes sometime in the next week to hear about your experience at Acme Robotics and how you think someone with my background should approach the process.",
       "",
-      "A few quick points on my background:",
-      "- I own Deterministic Application Pipeline, including TypeScript, SQLite, and Playwright.",
-      "- I also built Volatility Forecasting Model, focused on statistical evaluation.",
+      "Three things I've built:",
+      // v4 shape (2026-09-18): the old bullet named three tools, which readabilityViolations now rejects.
+      "- Deterministic Application Pipeline files applications for me end to end, so a real person only reviews what needs a decision.",
+      "- Volatility Forecasting Model tells me which of several forecasts to trust on equity indices, instead of guessing.",
       "",
       "If my background seems relevant, I'd also be very grateful for a referral for the SWE Intern role.",
       "",

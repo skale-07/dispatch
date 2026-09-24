@@ -101,9 +101,14 @@ function validOutput(sourceCategory: string): GeneratedEmail {
       "",
       `Hope you're doing well. My name is Shubham Kale, and I'm a sophomore at Johns Hopkins studying Applied Math & Statistics and Economics. ${why}`,
       "",
-      "A few quick points on my background:",
-      "- I own Deterministic Application Pipeline, including TypeScript, SQLite, and Playwright.",
-      "- I also built Volatility Forecasting Model, focused on statistical evaluation.",
+      "Three things I've built:",
+      // v4 shape (2026-09-18): who it was for, what changed for them, at
+      // most one tool named. The old fixture read "I own Deterministic
+      // Application Pipeline, including TypeScript, SQLite, and
+      // Playwright" — three tools and no reader, which is exactly the
+      // soup readabilityViolations now rejects.
+      "- Deterministic Application Pipeline files applications for me end to end, so a real person only reviews what needs a decision.",
+      "- Volatility Forecasting Model tells me which of several forecasts to trust on equity indices, instead of guessing.",
       "",
       "If my background seems relevant, I'd also be very grateful for a referral for the SWE Intern role.",
       "",
@@ -381,8 +386,8 @@ describe("deterministic email validation (UNIT_CONFIRMED)", () => {
       "Summer Atlantic Capital / SAC Nexus Anomaly Detection System",
     ];
     output.body_text = output.body_text.replace(
-      "A few quick points on my background:",
-      "A few quick points on my background:\n- For the SAC Nexus Anomaly Detection System, I built the ML core with Python and FastAPI.",
+      "Three things I've built:",
+      "Three things I've built:\n- For the SAC Nexus Anomaly Detection System, I built the ML core with Python and FastAPI.",
     );
     const r = validateGeneratedEmail({ output, context });
     expect(r.violations).toEqual([]);

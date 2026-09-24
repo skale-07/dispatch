@@ -284,6 +284,14 @@ const envSchema = z.object({
    * SUPABASE_SYNC_USER_ID is not needed — tenants carry their own ids.
    */
   TENANT_ENGINE_ENABLED: boolFromEnv.default(false),
+  /**
+   * Pick applications on this ATS before every other tier (operator
+   * directive 2026-09-16 "focus on workday jobs for now"). A PREFERENCE,
+   * not a filter: nothing is excluded, so the loop still works the
+   * ordinary #228 order when the focused ATS has nothing pickable.
+   * Empty (default) = the standard ordering.
+   */
+  ATS_FOCUS: z.string().default(""),
   /** Where tenant workspaces live (private/tenants/<uuid>/). Plain path. */
   TENANTS_ROOT: z.string().default("private/tenants"),
   /** Bound on concurrent tenant child processes; this box carries one. */
@@ -389,6 +397,8 @@ export type AppConfig = {
   /** Enqueue from the ATSes' own public board APIs (D-rev). Fail closed. */
   atsDiscoveryEnabled: boolean;
   automationEnabled: boolean;
+  /** Pick this ATS first (preference, never a filter). Empty = standard order. */
+  atsFocus: string | undefined;
   agentCdpUrl: string;
   /** #233: CDP endpoint for the Gmail tail; empty ⇒ same browser as agentCdpUrl. */
   outreachCdpUrl: string;
@@ -580,6 +590,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     navSupervisorTimeoutMs: parsed.NAV_SUPERVISOR_TIMEOUT_MS,
     atsDiscoveryEnabled: parsed.ATS_DISCOVERY_ENABLED,
     automationEnabled: parsed.AUTOMATION_ENABLED,
+    atsFocus: parsed.ATS_FOCUS.trim().toLowerCase() || undefined,
     agentCdpUrl: parsed.AGENT_CDP_URL,
     outreachCdpUrl: parsed.OUTREACH_CDP_URL.trim(),
     agentEngine: parsed.AGENT_ENGINE,

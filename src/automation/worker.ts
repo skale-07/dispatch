@@ -283,6 +283,58 @@ export function applicationAtsTier(row: {
 }
 
 /**
+ * ATS_FOCUS (operator directive 2026-09-16: "focus on workday jobs for
+ * now"): the named ATS is picked BEFORE every other tier for as long as
+ * the setting is there. Preference only — nothing is excluded, so when
+ * the focused ATS has no pickable row the loop carries on down the
+ * ordinary #228 tiers instead of idling, and nothing about eligibility,
+ * the 24h policy or the review gates changes. Unset (the default) is
+ * today's ordering byte for byte.
+ */
+export function focusedAtsTier(
+  row: { source_ats?: string | null; versions_json?: string | null; last_fill_ats?: string | null },
+  focus: string | undefined,
+): number {
+  const tier = applicationAtsTier(row);
+  const want = focus?.trim().toLowerCase();
+  if (!want) return tier;
+  return atsOf(row) === want ? -0.5 : tier;
+}
+
+/**
+ * The ATS name this row resolves to — the tier's own rules, plus the ATS
+ * of the last fill this application actually ran. That last signal is the
+ * only one a JobRight row carries before navigation resolves an employer
+ * URL: live 2026-09-16, twelve requeued Workday forms had source_ats NULL
+ * and no stored employer URL, so a workday focus matched none of them and
+ * the first "focused" cycles picked Ashby.
+ */
+function atsOf(row: {
+  source_ats?: string | null;
+  versions_json?: string | null;
+  last_fill_ats?: string | null;
+}): string {
+  const named = (row.source_ats ?? "").trim().toLowerCase();
+  if (named && named !== "unknown") return named;
+  const filled = (row.last_fill_ats ?? "").trim().toLowerCase();
+  if (filled && filled !== "unknown" && filled !== "generic") return filled;
+  try {
+    const v = JSON.parse(row.versions_json ?? "{}") as { employer_application_url?: unknown };
+    const url = typeof v.employer_application_url === "string" ? v.employer_application_url : "";
+    if (!url) return "";
+    const host = new URL(url).hostname.toLowerCase();
+    if (/(^|\.)myworkdayjobs\.com$|(^|\.)myworkdaysite\.com$|(^|\.)workday\.com$/.test(host)) return "workday";
+    if (/(^|\.)ashbyhq\.com$/.test(host)) return "ashby";
+    if (/(^|\.)lever\.co$/.test(host)) return "lever";
+    if (/(^|\.)greenhouse\.io$/.test(host)) return "greenhouse";
+    if (/(^|\.)workable\.com$/.test(host)) return "workable";
+    return (detectAtsFromUrl(url).ats ?? "").toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+/**
  * Next QUEUED (else any advanceable) app with no open review, not excluded,
  * and not already processed this session. The seen-set matters because a
  * single runPipeline call takes an app as far as it can go; if it stops at
@@ -321,6 +373,8 @@ function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): st
     description_text: string | null;
     raw_json: string | null;
     source_ats: string | null;
+    /** ATS of the newest fill this app ran — the only ATS signal an unresolved JobRight row has. */
+    last_fill_ats: string | null;
   };
   // Board-discovered rows carry the ATS's own timestamp in raw_json
   // (posted_at); JobRight rows carry only the relative text.
@@ -360,7 +414,10 @@ function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): st
         // apps (5-day-old Rivian) while fresh enqueues waited.
         `SELECT a.id, a.versions_json, a.state, a.created_at AS app_created_at,
                 j.created_at AS job_created_at, j.description_text, j.raw_json,
-                j.source_ats
+                j.source_ats,
+                (SELECT f.ats FROM fill_runs f
+                  WHERE f.application_id = a.id AND f.ats IS NOT NULL
+                  ORDER BY f.created_at DESC LIMIT 1) AS last_fill_ats
          FROM applications a LEFT JOIN jobs j ON j.id = a.job_id
          WHERE a.state IN (${states})
          ORDER BY a.created_at DESC`,
@@ -376,12 +433,13 @@ function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): st
    * cycle 100 — both filled and verified, both stopped at the boundary).
    * Finishing one costs seconds; re-filling it later costs minutes.
    */
+  const atsFocus = getConfig().atsFocus;
   const byAtsThenRecency = (rows: PickRow[]): PickRow[] =>
     rows
       .map((row, index) => ({
         row,
         index,
-        tier: row.state === "READY_TO_SUBMIT" ? -1 : applicationAtsTier(row),
+        tier: row.state === "READY_TO_SUBMIT" ? -1 : focusedAtsTier(row, atsFocus),
       }))
       .sort((a, b) => a.tier - b.tier || a.index - b.index)
       .map((r) => r.row);
@@ -468,6 +526,37 @@ function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): st
     return id;
   };
 
+  const ADVANCEABLE =
+    `'MATERIALS_GENERATING','RESUME_DOWNLOADED','APPLICATION_OPENING',` +
+    `'ATS_DETECTION','APPLICATION_INSPECTION','NATIVE_AUTOFILL_RUNNING',` +
+    // X2: an app crashed mid-extension-first-fill resumes safely — the
+    // VERIFICATION handler treats a missing in-memory outcome as
+    // "run the full native fill".
+    `'JOBRIGHT_AUTOFILL_RUNNING','JOBRIGHT_AUTOFILL_VERIFICATION','FORM_RESETTING',` +
+    `'FIELD_VERIFICATION','READY_TO_SUBMIT'`;
+
+  /**
+   * ATS_FOCUS, when set, wins ACROSS the state groups, not just inside
+   * them (live 2026-09-16: with the focus sorting only within a group, a
+   * freshly QUEUED Ashby row still outranked twelve requeued Workday
+   * forms, and the first focused cycle picked Ashby). Still a preference:
+   * only rows of that ATS are considered here, and a miss falls through to
+   * the ordinary order below, so the loop never idles on an empty focus.
+   * Eligibility, the 24h policy and the review gates are untouched — this
+   * only decides which eligible row is handed out first.
+   */
+  const focused = (): string | null => {
+    if (!atsFocus) return null;
+    for (const states of ["'READY_TO_SUBMIT'", "'QUEUED'", ADVANCEABLE]) {
+      const rows = query(states).filter((row) => focusedAtsTier(row, atsFocus) < 0);
+      const hit = firstEligible(byAtsThenRecency(rows));
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const focusedHit = focused();
+  if (focusedHit) return stampPick(focusedHit);
+
   // READY_TO_SUBMIT before everything (live rb.wd5 2026-09-14, app
   // 43e39cc0: filled and verified through the whole wizard, cut at the
   // per-app deadline one click from submit — then every QUEUED row in the
@@ -479,17 +568,7 @@ function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): st
   // each set ordered easy-ATS-first (#228), recency deciding within a tier.
   const queued = firstEligible(byAtsThenRecency(query("'QUEUED'")));
   if (queued) return stampPick(queued);
-  return stampPick(firstEligible(
-    byAtsThenRecency(query(
-      `'MATERIALS_GENERATING','RESUME_DOWNLOADED','APPLICATION_OPENING',` +
-        `'ATS_DETECTION','APPLICATION_INSPECTION','NATIVE_AUTOFILL_RUNNING',` +
-        // X2: an app crashed mid-extension-first-fill resumes safely — the
-        // VERIFICATION handler treats a missing in-memory outcome as
-        // "run the full native fill".
-        `'JOBRIGHT_AUTOFILL_RUNNING','JOBRIGHT_AUTOFILL_VERIFICATION','FORM_RESETTING',` +
-        `'FIELD_VERIFICATION','READY_TO_SUBMIT'`,
-    )),
-  ));
+  return stampPick(firstEligible(byAtsThenRecency(query(ADVANCEABLE))));
 }
 
 

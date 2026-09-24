@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm, type Resolver } from "react-hook-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -39,7 +39,12 @@ import { StepActions, type StepProps } from "./StepChrome";
  * when Premium AND Gmail are both connected.
  */
 
-type Status = { kind: "idle" } | { kind: "saving" } | { kind: "error"; message: string };
+type Status =
+  | { kind: "idle" }
+  | { kind: "saving" }
+  /** Shape-invalid: shown, and the navigation away is refused. */
+  | { kind: "invalid" }
+  | { kind: "error"; message: string };
 
 export function PersonaStep(props: StepProps): JSX.Element {
   const [initial, setInitial] = useState<PersonaForm | null>(null);
@@ -83,6 +88,7 @@ export function PersonaStep(props: StepProps): JSX.Element {
       onPremium={setPremium}
       goBack={props.goBack}
       goNext={props.goNext}
+      setLeaveGuard={props.setLeaveGuard}
     />
   );
 }
@@ -97,6 +103,7 @@ function PersonaForm({
   onPremium,
   goBack,
   goNext,
+  setLeaveGuard,
 }: {
   initial: PersonaForm;
   hadRow: boolean;
@@ -107,6 +114,7 @@ function PersonaForm({
   onPremium: (p: boolean | null) => void;
   goBack: (() => void) | null;
   goNext: () => Promise<void>;
+  setLeaveGuard: StepProps["setLeaveGuard"];
 }): JSX.Element {
   const form = useForm<PersonaForm>({
     resolver: zodResolver(personaStrict) as unknown as Resolver<PersonaForm>,
@@ -117,18 +125,54 @@ function PersonaForm({
   const [premiumBusy, setPremiumBusy] = useState(false);
   const [premiumError, setPremiumError] = useState<string | null>(null);
 
-  const submit = form.handleSubmit(async (values) => {
-    setStatus({ kind: "saving" });
-    try {
-      const row = personaRowFrom(values);
-      if (row) await saveMyPersona(row);
-      else if (hadRow) await deleteMyPersona();
-      setStatus({ kind: "idle" });
-      await goNext();
-    } catch (err) {
-      setStatus({ kind: "error", message: err instanceof Error ? err.message : String(err) });
+  // Refs so `persist` keeps one identity: the shell's leave guard is
+  // registered in an effect, and a guard that changed on every render
+  // would re-register on every keystroke.
+  const setStatusRef = useRef(setStatus);
+  setStatusRef.current = setStatus;
+  const hadRowRef = useRef(hadRow);
+  hadRowRef.current = hadRow;
+
+  /**
+   * Write what is on the form, or remove the row when it is blank.
+   * Returns false when nothing could be written, so the caller can stay
+   * put instead of navigating away from unsaved input.
+   */
+  const persist = useCallback(async (): Promise<boolean> => {
+    if (!(await form.trigger())) {
+      setStatusRef.current({ kind: "invalid" });
+      return false;
     }
-  });
+    setStatusRef.current({ kind: "saving" });
+    try {
+      const row = personaRowFrom(form.getValues());
+      if (row) await saveMyPersona(row);
+      else if (hadRowRef.current) await deleteMyPersona();
+      setStatusRef.current({ kind: "idle" });
+      return true;
+    } catch (err) {
+      setStatusRef.current({
+        kind: "error",
+        message: err instanceof Error ? err.message : String(err),
+      });
+      return false;
+    }
+  }, [form]);
+
+  /**
+   * This step saves on Next only (the row's CHECKs need a full persona),
+   * so without a leave guard everything typed here was silently dropped
+   * the moment the user clicked another step in the rail — the wizard's
+   * worst data loss, because this is the longest free-text step.
+   */
+  useEffect(() => {
+    setLeaveGuard(persist);
+    return () => setLeaveGuard(null);
+  }, [setLeaveGuard, persist]);
+
+  const submit = async (): Promise<void> => {
+    if (await persist()) await goNext();
+  };
 
   const togglePremium = async (next: boolean): Promise<void> => {
     setPremiumBusy(true);
@@ -257,11 +301,16 @@ function PersonaForm({
             <p
               role="status"
               aria-live="polite"
-              className={cn("m-0 font-mono text-xs", status.kind === "error" ? "text-danger" : "text-text-dim")}
+              className={cn(
+                "m-0 font-mono text-xs",
+                status.kind === "error" ? "text-danger" : status.kind === "invalid" ? "text-warn" : "text-text-dim",
+              )}
             >
               {status.kind === "saving"
                 ? "saving…"
-                : status.kind === "error"
+                : status.kind === "invalid"
+                  ? "not saved yet — fix the highlighted field"
+                  : status.kind === "error"
                   ? `not saved: ${status.message}`
                   : blank
                     ? hadRow

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -70,25 +70,65 @@ export function SelfIdStep(props: StepProps): JSX.Element {
   const setField = (key: SensitiveFieldSpec["key"], entry: SensitiveDraft["fields"][typeof key]): void =>
     setDraft((d) => ({ ...d, fields: { ...d.fields, [key]: entry } }));
 
-  const next = async (): Promise<void> => {
-    setStatus({ kind: "saving" });
+  // Refs so `persist` keeps one identity across keystrokes: the shell's
+  // leave guard is registered in an effect keyed on it.
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const hadConsentRef = useRef(hadConsent);
+  hadConsentRef.current = hadConsent;
+  const setStatusRef = useRef(setStatus);
+  setStatusRef.current = setStatus;
+  const setHadConsentRef = useRef(setHadConsent);
+  setHadConsentRef.current = setHadConsent;
+
+  /**
+   * Save the opt-in (or withdraw it). Returns false when the RPC refused,
+   * so a caller can stay on the step instead of walking away from answers
+   * that were never written.
+   */
+  const persist = useCallback(async (): Promise<boolean> => {
+    const { consent } = draftRef.current;
+    // Consent off and never given: there is nothing to write and nothing
+    // to remove, so don't spend an RPC on every navigation away.
+    if (!consent && !hadConsentRef.current) {
+      setStatusRef.current({ kind: "idle" });
+      return true;
+    }
+    setStatusRef.current({ kind: "saving" });
     try {
-      if (draft.consent) {
-        const { answeredKeys } = await saveMySelfId(draft);
-        setStatus({ kind: "saved", answered: answeredKeys.length });
-        setHadConsent(true);
-      } else if (hadConsent) {
+      if (consent) {
+        const { answeredKeys } = await saveMySelfId(draftRef.current);
+        setStatusRef.current({ kind: "saved", answered: answeredKeys.length });
+        setHadConsentRef.current(true);
+      } else {
         // Consent withdrawn: the encrypted row goes, nothing is kept.
         await clearMySelfId();
-        setHadConsent(false);
-        setStatus({ kind: "idle" });
-      } else {
-        setStatus({ kind: "idle" });
+        setHadConsentRef.current(false);
+        setStatusRef.current({ kind: "idle" });
       }
-      await props.goNext();
+      return true;
     } catch (err) {
-      setStatus({ kind: "error", message: err instanceof Error ? err.message : String(err) });
+      setStatusRef.current({
+        kind: "error",
+        message: err instanceof Error ? err.message : String(err),
+      });
+      return false;
     }
+  }, []);
+
+  /**
+   * Without a leave guard, opting in and choosing answers here and then
+   * clicking another step in the rail wrote NOTHING and said nothing —
+   * the user's most sensitive input was the easiest to lose.
+   */
+  const { setLeaveGuard } = props;
+  useEffect(() => {
+    setLeaveGuard(persist);
+    return () => setLeaveGuard(null);
+  }, [setLeaveGuard, persist]);
+
+  const next = async (): Promise<void> => {
+    if (await persist()) await props.goNext();
   };
 
   const statusText =

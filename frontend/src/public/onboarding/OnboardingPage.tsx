@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
 import { Reveal, RevealItem } from "../../components/Animated";
 import { Icon } from "../../components/Icon";
 import { Display } from "../../components/public/Display";
@@ -12,6 +10,7 @@ import { EMPTY_PROFILE, REDEEM_ERRORS, type ProfileDraft } from "../contract";
 import {
   getMyProfile,
   getMyScreenerAnswers,
+  listMyDocuments,
   redeemPendingInvite,
   saveOnboardingProgress,
   type InviteRedemption,
@@ -32,6 +31,8 @@ import {
   IdentityStep,
   PreferencesStep,
 } from "./ProfileSteps";
+import { PhaseRail, ReadinessBar, StepNeeds } from "./ProgressRail";
+import { isSkippable, nextTodoStep, phaseOf, readiness, requirementsOn } from "./readiness";
 import { ReviewStep } from "./ReviewStep";
 import type { StepProps } from "./StepChrome";
 import {
@@ -87,6 +88,11 @@ export function OnboardingPage(): JSX.Element {
   const [draft, setDraft] = useState<ProfileDraft>(EMPTY_PROFILE);
   const [screeners, setScreeners] = useState<Record<string, string>>({});
   const [progress, setProgress] = useState<{ step: string } | null>(null);
+  // How many resumes are on file — one of the eleven required answers, and
+  // the only one that does not live on the profile draft. null = not known
+  // yet (or the documents read failed), which readiness() treats as "none",
+  // the honest default for a new account.
+  const [resumeCount, setResumeCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [invite, setInvite] = useState<InviteRedemption>({ outcome: "none" });
@@ -122,14 +128,25 @@ export function OnboardingPage(): JSX.Element {
     const timeout = new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error("profile service did not answer within 6s")), 6000),
     );
-    void Promise.race([Promise.all([getMyProfile(), getMyScreenerAnswers()]), timeout])
-      .then(([row, answers]) => {
+    void Promise.race([
+      Promise.all([
+        getMyProfile(),
+        getMyScreenerAnswers(),
+        // Its own catch: a documents read that fails must not cost the
+        // user their profile. The rail then reads "no resume yet", which
+        // the documents step itself corrects.
+        listMyDocuments().catch(() => null),
+      ]),
+      timeout,
+    ])
+      .then(([row, answers, docs]) => {
         if (!alive) return;
         if (row) {
           setDraft(rowToDraft(row));
           setProgress(row.onboarding_progress);
         }
         setScreeners(Object.fromEntries(answers.map((a) => [a.key, a.answer])));
+        setResumeCount(docs === null ? null : docs.filter((d) => d.kind === "resume").length);
       })
       .catch((err: unknown) => {
         if (alive) setLoadError(err instanceof Error ? err.message : String(err));
@@ -153,6 +170,25 @@ export function OnboardingPage(): JSX.Element {
     });
   }, [slug, loading]);
 
+  // Re-read the document count on every step change: the documents step
+  // uploads without going through the draft, so this is what keeps the
+  // rail from claiming a resume is still missing after one was added.
+  // Best-effort — a failure leaves the previous count in place.
+  useEffect(() => {
+    if (!slug || loading) return;
+    let alive = true;
+    listMyDocuments()
+      .then((docs) => {
+        if (alive) setResumeCount(docs.filter((d) => d.kind === "resume").length);
+      })
+      .catch(() => {
+        /* the count already on screen is the best we have */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [slug, loading]);
+
   if (loading) {
     return <PanelState kind="loading" />;
   }
@@ -162,6 +198,14 @@ export function OnboardingPage(): JSX.Element {
 
   const n = stepNumber(step.slug);
   const { prev, next } = neighbours(step.slug);
+  // The readiness view of the draft: what is still needed, where it lives,
+  // and which step to jump to if the user wants only the essentials. All
+  // advisory — complete_my_onboarding() is still the authority (ReviewStep).
+  const ready = readiness(draft, resumeCount);
+  const phase = phaseOf(step.slug);
+  const needs = requirementsOn(step.slug);
+  const needsMet = needs.filter((r) => !ready.unmet.includes(r));
+  const skipTo = nextTodoStep(step.slug, draft, resumeCount);
   const stepProps: StepProps = {
     step,
     draft,
@@ -224,72 +268,32 @@ export function OnboardingPage(): JSX.Element {
       ) : null}
 
       <nav aria-label="Onboarding steps" className="flex flex-col gap-3">
-        <ol className="m-0 flex max-w-full list-none gap-1 overflow-x-auto p-0 pb-1">
-          {ONBOARDING_STEPS.map((s, i) => (
-            <li key={s.slug} className="shrink-0">
-              <StepLink slug={s.slug} title={s.title} index={i + 1} current={s.slug === step.slug} done={i + 1 < n} onGo={goTo} />
-            </li>
-          ))}
-        </ol>
-        <Progress value={((n - 1) / (TOTAL - 1)) * 100} aria-label={`step ${n} of ${TOTAL}`} />
+        <PhaseRail current={step.slug} draft={draft} resumeCount={resumeCount} onGo={goTo} />
+        <ReadinessBar ready={ready} />
       </nav>
 
       <Reveal key={`${step.slug}-${importVersion}`} className="flex flex-col gap-6">
         <RevealItem className="flex flex-col gap-2">
           <Eyebrow>
             step {n} of {TOTAL}
+            {phase ? ` · ${phase.phase.title}` : ""}
           </Eyebrow>
           <Display as="h1" size="section">
             {step.title}
           </Display>
+          <StepNeeds
+            needs={needs}
+            met={needsMet}
+            optional={isSkippable(step.slug)}
+            skipTo={skipTo}
+            onGo={goTo}
+          />
         </RevealItem>
         <RevealItem>
           <StepBody {...stepProps} />
         </RevealItem>
       </Reveal>
     </div>
-  );
-}
-
-function StepLink({
-  slug,
-  title,
-  index,
-  current,
-  done,
-  onGo,
-}: {
-  slug: StepSlug;
-  title: string;
-  index: number;
-  current: boolean;
-  done: boolean;
-  onGo: (slug: StepSlug) => Promise<void>;
-}): JSX.Element {
-  return (
-    <Link
-      to={`/onboarding/${slug}`}
-      onClick={(e) => {
-        // A real href for AT and middle-click; a plain click runs the
-        // leave guard first.
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-        e.preventDefault();
-        void onGo(slug);
-      }}
-      aria-current={current ? "step" : undefined}
-      aria-label={`Step ${index} of ${TOTAL}: ${title}`}
-      className={cn(
-        "flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md px-3 font-mono text-xs no-underline",
-        current ? "bg-bg-inset font-heavy text-text" : "text-text-dim",
-      )}
-    >
-      {done ? <Icon name="check" size={12} /> : <span aria-hidden>{index}</span>}
-      {/* On a phone only the current title shows; the aria-label above
-          carries every step's name. (Not sr-only: an absolutely positioned
-          span keeps its static position inside the scrolling list and
-          widened the document past the viewport — QA 2026-09-12 M9.) */}
-      <span className={cn(!current && "hidden sm:inline")}>{title}</span>
-    </Link>
   );
 }
 

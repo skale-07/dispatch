@@ -12,8 +12,18 @@ import { loadPersona, type Persona } from "../candidate/personas.js";
 import { getContact, type ContactRow } from "./repository.js";
 import { hasLlmKey, LLM_KEY_HINT, type EmailLlmClient } from "./emailLlm.js";
 
-export const OUTREACH_PROMPT_VERSION = "outreach-email.v3";
+export const OUTREACH_PROMPT_VERSION = "outreach-email.v4";
 /**
+ * v4 (2026-09-18): same subject, same closer, same signature — the
+ * BULLETS changed. A product manager at OpenGov answered a v3 email with
+ * "it seemed like technical buzzword soup … demonstrating that you
+ * understand people, their problems, and how to solve them … is going to
+ * stand out more than a list of the technologies you've used", and v3 had
+ * asked for exactly that list ("short technical bullets — the persona's
+ * own systems, tools, layers"). v4 asks each bullet for who had the
+ * problem and what changed for them, caps it at one technology, and
+ * `readabilityViolations` enforces the mechanical half.
+ *
  * v3 (operator template 2026-08-25): ONE subject form for every contact —
  * "Hopkins sophomore interested in [Company] [short role]". The two
  * prefix exports remain because callers branch on source_category for
@@ -56,7 +66,7 @@ export function assertEmailGenerationAllowed(): void {
 }
 
 export function loadOutreachTemplate(
-  templatePath = path.join(process.cwd(), "prompts", "outreach-email.v3.md"),
+  templatePath = path.join(process.cwd(), "prompts", `${OUTREACH_PROMPT_VERSION}.md`),
 ): string {
   if (!fs.existsSync(templatePath)) {
     throw new TemplateNotConfiguredError(templatePath);
@@ -286,8 +296,144 @@ export function validateGeneratedEmail(input: {
   ) {
     violations.push("unfilled placeholder token left in the email");
   }
+  violations.push(...readabilityViolations(output.body_text, context.persona));
 
   return { valid: violations.length === 0, violations };
+}
+
+/**
+ * A bullet longer than this stopped being skimmable. Counted on the
+ * writer's own words: the persona project name the validator requires
+ * verbatim is excluded (see writerWordCount).
+ *
+ * This is the HARD ceiling, deliberately looser than the prompt's target.
+ * The prompt asks for "under 30 words" and shows examples at 22-27; when
+ * this ceiling was also 30, the two coincided and any imprecision cost the
+ * whole email. Live 2026-09-23: 10 of 15 generations were rejected and
+ * every single violation was a bullet at 31 or 32 words, so two thirds of
+ * the night's referral emails were discarded for being one word over the
+ * prompt's own target. 35 keeps the pressure (v3's bullets — the ones the
+ * OpenGov PM called buzzword soup — ran 36-41 words, still refused) while
+ * letting a 31-word bullet through.
+ */
+export const BULLET_MAX_WORDS = 35;
+/** More than this many sentences in one bullet is a paragraph wearing a dash. */
+export const BULLET_MAX_SENTENCES = 2;
+/** Naming more of the persona's own tools than this in one bullet is the soup. */
+export const BULLET_MAX_TOOLS = 2;
+
+/** The bullet lines of a generated body, without their leading marker. */
+export function bulletsOf(bodyText: string): string[] {
+  return bodyText
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => /^[-•*]\s+/.test(line))
+    .map((line) => line.replace(/^[-•*]\s+/, "").trim())
+    .filter((line) => line.length > 0);
+}
+
+function wordCount(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+/**
+ * Words the WRITER chose — the mandatory persona project name does not
+ * count against the budget. Live 2026-09-18: the first v4 generation was
+ * rejected at 36 and 38 words for bullets that were perfectly tight
+ * prose, because "Summer Atlantic Capital / SAC Nexus Anomaly Detection
+ * System" is eight words the validator separately REQUIRES verbatim.
+ * Charging the writer for it would push the model toward dropping the
+ * name, which is a worse email and a different violation.
+ */
+function writerWordCount(text: string, persona: Persona): number {
+  let remaining = text;
+  for (const project of persona.projects) {
+    if (remaining.includes(project.name)) {
+      remaining = remaining.replace(project.name, " ");
+    }
+  }
+  return wordCount(remaining);
+}
+
+/** Sentence count that does not trip on "Inc.", "e.g." or a decimal. */
+function sentenceCount(text: string): number {
+  const stops = text.match(/[.!?](?=\s+[A-Z(]|$)/g) ?? [];
+  return Math.max(1, stops.length);
+}
+
+/**
+ * How many of the persona's OWN tool names this bullet mentions. The
+ * persona's `tools` arrays are where the soup came from, so they are the
+ * honest word list to count — no guessing at what sounds technical, and
+ * it grows with the persona instead of rotting in a constant.
+ */
+export function toolsNamedIn(text: string, persona: Persona): string[] {
+  const haystack = text.toLowerCase();
+  const named = new Set<string>();
+  for (const project of persona.projects) {
+    for (const tool of project.tools ?? []) {
+      const needle = tool.trim().toLowerCase();
+      // Word-boundary match so "CI" does not fire inside "efficient" and
+      // "RAG" not inside "storage"; "/" and "." are literal in tool names.
+      if (
+        needle.length >= 2 &&
+        new RegExp(`(^|[^a-z0-9])${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`, "i").test(
+          haystack,
+        )
+      ) {
+        named.add(tool.trim());
+      }
+    }
+  }
+  return [...named];
+}
+
+/**
+ * The readability rules v4 added, enforced rather than hoped for
+ * (house rule: every rule the prompt states is re-verified here).
+ *
+ * A product manager at OpenGov read a v3 email and called it "technical
+ * buzzword soup", contrasting it with the resume, which "does a good job
+ * of highlighting outcomes" — the live bullet he was reacting to named
+ * seven tools in 42 words and never said who the work was for. These
+ * checks catch the mechanical half of that: length, sentence count, and
+ * tool density per bullet. Whether a bullet actually leads with a person
+ * and ends on an outcome is judgment the prompt carries and a human
+ * reads; a regex claiming to measure it would only be theatre.
+ */
+export function readabilityViolations(
+  bodyText: string,
+  persona: Persona,
+): string[] {
+  const violations: string[] = [];
+  const bullets = bulletsOf(bodyText);
+  if (bullets.length === 0) {
+    violations.push("body has no bullets — the template's three bullets are missing");
+    return violations;
+  }
+  if (bullets.length > 3) {
+    violations.push(`body has ${bullets.length} bullets — the template allows at most 3`);
+  }
+  bullets.forEach((bullet, i) => {
+    const n = i + 1;
+    const words = writerWordCount(bullet, persona);
+    if (words > BULLET_MAX_WORDS) {
+      violations.push(
+        `bullet ${n} is ${words} words of prose (the project name is not counted) — keep it under ${BULLET_MAX_WORDS}`,
+      );
+    }
+    const sentences = sentenceCount(bullet);
+    if (sentences > BULLET_MAX_SENTENCES) {
+      violations.push(`bullet ${n} is ${sentences} sentences — at most ${BULLET_MAX_SENTENCES}`);
+    }
+    const tools = toolsNamedIn(bullet, persona);
+    if (tools.length > BULLET_MAX_TOOLS) {
+      violations.push(
+        `bullet ${n} names ${tools.length} technologies (${tools.join(", ")}) — at most ${BULLET_MAX_TOOLS}, and only when the choice is the point`,
+      );
+    }
+  });
+  return violations;
 }
 
 export type EmailGenerationResult = {

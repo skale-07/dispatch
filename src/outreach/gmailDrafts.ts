@@ -61,6 +61,13 @@ export const gmailDraftSelectorsV1 = {
   /** Drafts search that verification reads back. */
   draftsSearchUrl: (to: string): string =>
     `https://mail.google.com/mail/u/0/#search/${encodeURIComponent(`in:draft to:${to}`)}`,
+  /**
+   * A row in the Drafts list. Matched by ROLE plus a text filter passed as
+   * data, never interpolated into a selector string — a subject carries
+   * the company and role verbatim and would otherwise break the selector
+   * on the first apostrophe or bracket.
+   */
+  draftRowRole: "row" as const,
 } as const;
 
 export type GmailDraftFields = {
@@ -344,6 +351,104 @@ export async function draftEmailOnGmailPage(
   await page.locator(s.saveAndClose).first().click({ timeout: 5_000 });
   notes.push("draft composed and closed (Gmail autosaves on close)");
   return { composed: true, attachment, notes };
+}
+
+export type RewriteOutcome =
+  | "rewritten"
+  | "draft_not_found"
+  | "ambiguous"
+  | "wrong_draft_open"
+  | "body_not_found";
+
+/**
+ * Replace the BODY of a draft that already exists, leaving its recipient,
+ * subject and attachment untouched (operator 2026-09-18: "just replace the
+ * text only in each of them" — 69 drafts were written under the v3 prompt
+ * that a product manager called "technical buzzword soup").
+ *
+ * Why this is separate from draftEmailOnGmailPage: that one opens a fresh
+ * Compose and owns every field. Here the draft is the operator's, already
+ * in their mailbox with the submitted resume attached, so the only thing
+ * that may change is the body. Deleting and recreating would lose the
+ * attachment and put a delete in the path; opening the real draft does not.
+ *
+ * Identity is checked before a single character is typed: the open
+ * compose's own subject must match what we came to rewrite, and more than
+ * one matching row is refused rather than guessed. The click discipline is
+ * the module's: the drafts row, the body, and Save & close. Never Send.
+ */
+export async function rewriteDraftBodyOnGmailPage(
+  page: Page,
+  fields: { to: string; subject: string; body: string; openWaitMs?: number },
+): Promise<{ outcome: RewriteOutcome; notes: string[] }> {
+  const notes: string[] = [];
+  const s = gmailDraftSelectorsV1;
+  const waitMs = fields.openWaitMs ?? 20_000;
+
+  await page
+    .goto(s.draftsSearchUrl(fields.to), { waitUntil: "domcontentloaded", timeout: 30_000 })
+    .catch(() => undefined);
+
+  // Live 2026-09-18: Gmail's search results render ~4s after
+  // domcontentloaded (measured: 0 rows at 2s, 2 rows at 4s). A fixed short
+  // sleep read an empty list and called a draft that was plainly there
+  // "not found" — wait for the row itself, bounded.
+  const rows = page.getByRole(s.draftRowRole).filter({ hasText: fields.subject });
+  const appeared = await rows
+    .first()
+    .waitFor({ state: "visible", timeout: waitMs })
+    .then(() => true)
+    .catch(() => false);
+  const count = appeared ? await rows.count().catch(() => 0) : 0;
+  if (count === 0) {
+    notes.push(
+      `no draft row matching that subject for ${fields.to} (waited ${Math.round(waitMs / 1000)}s)`,
+    );
+    return { outcome: "draft_not_found", notes };
+  }
+  if (count > 1) {
+    // Two drafts to the same person with the same subject: rewriting "the
+    // first" would silently leave a stale twin behind.
+    notes.push(`${count} draft rows match that subject — refusing to guess which is the one to rewrite`);
+    return { outcome: "ambiguous", notes };
+  }
+
+  // Click the SUBJECT inside the row, not the row itself: live 2026-09-18
+  // a bare row click hit the resume's attachment chip and opened Gmail's
+  // PDF preview (url gained ?projector=1, zero editable elements on the
+  // page) instead of the draft. The subject cell always opens the draft.
+  const row = rows.first();
+  const subjectCell = row.getByText(fields.subject, { exact: false }).first();
+  const target = (await subjectCell.count().catch(() => 0)) > 0 ? subjectCell : row;
+  await target.click({ timeout: 10_000 });
+  const body = page.locator(s.body).first();
+  const bodyVisible = await body
+    .waitFor({ state: "visible", timeout: waitMs })
+    .then(() => true)
+    .catch(() => false);
+  if (!bodyVisible) {
+    notes.push(`the draft did not open into an editable body within ${Math.round(waitMs / 1000)}s`);
+    return { outcome: "body_not_found", notes };
+  }
+
+  // Identity gate: never type into a compose we have not confirmed.
+  const openSubject = await page
+    .locator(s.subject)
+    .first()
+    .inputValue()
+    .catch(() => "");
+  if (openSubject.trim() !== fields.subject.trim()) {
+    notes.push(
+      `the open compose reads "${openSubject.slice(0, 60)}" but we came to rewrite "${fields.subject.slice(0, 60)}" — nothing typed`,
+    );
+    return { outcome: "wrong_draft_open", notes };
+  }
+
+  await body.click({ timeout: 5_000 });
+  await body.evaluate(fillComposeBody, outreachBodyToComposeParts(fields.body));
+  await page.locator(s.saveAndClose).first().click({ timeout: 5_000 });
+  notes.push("body replaced; recipient, subject and attachment untouched (Gmail autosaves on close)");
+  return { outcome: "rewritten", notes };
 }
 
 /** Read-back: the draft exists iff Drafts search shows the subject. */

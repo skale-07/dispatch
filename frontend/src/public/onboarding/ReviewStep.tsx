@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Icon } from "../../components/Icon";
 import { WORK_AUTH_OPTIONS, type DocumentRow } from "../contract";
 import { completeMyOnboarding, listMyDocuments } from "../data";
+import { readiness, requirementForServerKey } from "./readiness";
 import { ONBOARDING_STEPS, type StepSlug } from "./steps";
 import { StepActions, type StepProps } from "./StepChrome";
 
@@ -58,6 +59,10 @@ export function ReviewStep({ draft, screeners, goBack }: StepProps): JSX.Element
   const perApplication = ONBOARDING_STEPS.flatMap((s) => s.screeners).filter(
     (k) => !(screeners[k] ?? "").trim(),
   ).length;
+  // Advisory preflight (readiness.ts mirrors complete_my_onboarding). It
+  // exists so pressing Finish is never the moment a user first learns
+  // something is missing; the SERVER's answer below still overrides it.
+  const preflight = readiness(draft, docs === null ? null : resumeCount);
 
   const lines: Array<{ label: string; value: string; step: StepSlug }> = [
     {
@@ -132,9 +137,11 @@ export function ReviewStep({ draft, screeners, goBack }: StepProps): JSX.Element
                   {line.label}
                 </dt>
                 <dd className="m-0 flex-1 text-sm text-text">{line.value || "—"}</dd>
+                {/* min-h-11: nine of these stack in a list, and on a phone
+                    a bare text link is well under the 44px touch target. */}
                 <Link
                   to={`/onboarding/${line.step}`}
-                  className="text-sm text-accent-brand"
+                  className="inline-flex min-h-11 items-center text-sm text-accent-brand"
                   aria-label={`edit ${line.label}`}
                 >
                   edit
@@ -149,19 +156,34 @@ export function ReviewStep({ draft, screeners, goBack }: StepProps): JSX.Element
             those to-dos.
           </p>
 
+          {/* Said BEFORE the button, when we can already tell. */}
+          {finish.kind === "idle" && !preflight.ready && docs !== null ? (
+            <Alert role="status">
+              <Icon name="alert" size={14} />
+              <AlertTitle className="font-heavy">
+                {preflight.unmet.length} {preflight.unmet.length === 1 ? "answer" : "answers"} to
+                go
+              </AlertTitle>
+              <AlertDescription>
+                <p className="m-0">
+                  Finishing will ask the server to check, and it will name these. You can fix
+                  them now:
+                </p>
+                <MissingList items={preflight.unmet.map((r) => r.key)} />
+              </AlertDescription>
+            </Alert>
+          ) : null}
           {finish.kind === "missing" ? (
             <Alert role="alert">
               <Icon name="alert" size={14} />
               <AlertTitle className="font-heavy">Not complete yet</AlertTitle>
               <AlertDescription>
-                <p className="m-0">The server says these are still missing:</p>
-                <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
-                  {finish.missing.map((m) => (
-                    <li key={m} className="font-mono text-xs">
-                      {m}
-                    </li>
-                  ))}
-                </ul>
+                <p className="m-0">
+                  The server checked and{" "}
+                  {finish.missing.length === 1 ? "one answer is" : `${finish.missing.length} answers are`}{" "}
+                  still needed:
+                </p>
+                <MissingList items={finish.missing} />
               </AlertDescription>
             </Alert>
           ) : null}
@@ -187,5 +209,44 @@ export function ReviewStep({ draft, screeners, goBack }: StepProps): JSX.Element
         }
       />
     </div>
+  );
+}
+
+/**
+ * The server's missing[] entries, rendered as what they ARE with a link to
+ * the step that asks. Before this the list was the raw column names in
+ * monospace ("job_preferences.titles") with nowhere to go from — the last
+ * screen of onboarding was a dead end. An entry we cannot name is still
+ * shown verbatim rather than hidden: the server is the authority, and a
+ * key this build does not know about is information, not noise.
+ */
+function MissingList({ items }: { items: readonly string[] }): JSX.Element {
+  return (
+    <ul className="m-0 flex list-none flex-col gap-1 p-0">
+      {items.map((key) => {
+        const req = requirementForServerKey(key);
+        return (
+          <li key={key} className="flex flex-wrap items-baseline gap-x-2 text-sm">
+            <Icon name="arrow-right" size={12} />
+            {req ? (
+              <>
+                <span className="text-text">{req.label}</span>
+                <span className="text-text-dim">— {req.why}</span>
+                <Link
+                  to={`/onboarding/${req.step}`}
+                  className="inline-flex min-h-11 items-center text-accent-brand"
+                  aria-label={`go to the step that asks for ${req.label}`}
+                >
+                  fix it
+                </Link>
+              </>
+            ) : (
+              // An unrecognised key: say exactly what the server said.
+              <span className="font-mono text-xs text-text">{key}</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
