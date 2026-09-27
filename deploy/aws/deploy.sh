@@ -1,134 +1,365 @@
 #!/usr/bin/env bash
-# Dispatch hosted engine on AWS — the whole lifecycle in one script.
-# Runs from Git Bash on Windows or any POSIX shell; needs aws-cli v2,
-# docker, git. Every command is idempotent; nothing here reads or prints
-# a secret value (the env file is uploaded, never echoed).
+# Dispatch control plane on AWS - the whole lifecycle in one script.
+# Runs from Git Bash on Windows or any POSIX shell; needs aws-cli v2.
+# Every command prints what it is about to do, is safe to repeat, and
+# deletes nothing unless you pass its opt-in flag. Nothing here reads
+# back or prints a secret value (the env file is uploaded, never echoed).
 #
-#   deploy/aws/deploy.sh bootstrap   # ECR repo + the env secret (from deploy/aws/.env.engine)
-#   deploy/aws/deploy.sh push        # build deploy/engine.Dockerfile, tag = git sha, push to ECR
-#   deploy/aws/deploy.sh stack       # create/update the CloudFormation stack with that image
-#   deploy/aws/deploy.sh redeploy    # point the running box at the newest pushed image and restart
-#   deploy/aws/deploy.sh secret      # re-upload deploy/aws/.env.engine and restart (new flags/keys)
-#   deploy/aws/deploy.sh logs        # tail the engine container's log over SSM
-#   deploy/aws/deploy.sh status      # stack outputs + instance state
+#   deploy/aws/deploy.sh bootstrap [--update]      # the dispatch/llm-proxy-env secret, from deploy/aws/.env.proxy
+#   deploy/aws/deploy.sh foundation                # hosted zone + certificate + artifacts bucket
+#   deploy/aws/deploy.sh cert-status               # nameservers to set at the registrar + certificate validation state
+#   deploy/aws/deploy.sh site-stack                # bucket + CloudFront for app.<domain>
+#   deploy/aws/deploy.sh site-push <dist-dir> [--prune]          # sync the built SPA + CloudFront invalidation
+#   deploy/aws/deploy.sh updates-stack             # versioned bucket + CloudFront for updates.<domain>
+#   deploy/aws/deploy.sh updates-push <dir> <channel>            # installers first, manifests last
+#   deploy/aws/deploy.sh proxy-push <zip>          # upload the Lambda zip under a content-hash key; prints the key
+#   deploy/aws/deploy.sh proxy-stack [s3-key]      # Lambda + Function URL + CloudFront for api.<domain>
+#   deploy/aws/deploy.sh observability             # metric filters, alarms, alert topic, budget
+#   deploy/aws/deploy.sh status                    # every stack's status and outputs
+#   deploy/aws/deploy.sh logs                      # follow the proxy's log
 #
-# Order for a first deploy: bootstrap → push → stack (then `logs`).
-# Order for a code change:  push → redeploy.
+# Settings come from the environment (nothing is hardcoded):
+#   AWS_PROFILE                  the deployer profile (recommended: dispatch)
+#   DISPATCH_STAGE               dev | prod                      (default dev)
+#   DISPATCH_DOMAIN              the apex, e.g. example.com      (required by every stack)
+#   DISPATCH_HOSTED_ZONE_ID      reuse an existing Route 53 zone (default: the foundation stack's)
+#   DISPATCH_CREATE_CERT         true | false, foundation only   (default true)
+#   DISPATCH_ALARM_EMAIL         observability only
+#   DISPATCH_MONTHLY_BUDGET_USD  observability only              (default 50)
+#   DISPATCH_EXPECT_IDENTITY     refuse unless the caller ARN contains this text
+#
+# First deploy: bootstrap -> foundation -> cert-status -> site-stack ->
+# updates-stack -> proxy-push -> proxy-stack -> observability -> site-push.
+# The full runbook, including the one manual step, is deploy/aws/README.md.
 set -euo pipefail
 
 # A named profile beats stray AWS_ACCESS_KEY_ID/SECRET in the shell (the
 # operator box had stale ones shadowing a working ~/.aws/credentials on
-# 2026-09-14): `AWS_PROFILE=default deploy/aws/deploy.sh …`.
+# 2026-09-14): `AWS_PROFILE=dispatch deploy/aws/deploy.sh ...`.
 if [ -n "${AWS_PROFILE:-}" ]; then unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN; fi
 
-REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}"
-STACK="${DISPATCH_STACK:-dispatch-engine}"
-REPO="${DISPATCH_ECR_REPO:-dispatch-engine}"
-SECRET_NAME="${DISPATCH_ENV_SECRET:-dispatch/engine-env}"
+# A CloudFront certificate must live in us-east-1, so the whole plane does.
+REGION="us-east-1"
+export AWS_REGION="$REGION" AWS_DEFAULT_REGION="$REGION"
+
+STAGE="${DISPATCH_STAGE:-dev}"
+DOMAIN="${DISPATCH_DOMAIN:-}"
+SECRET_NAME="dispatch/llm-proxy-env"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ENV_FILE="$ROOT/deploy/aws/.env.engine"
-TEMPLATE="$ROOT/deploy/aws/engine-ec2.yaml"
+HERE="$ROOT/deploy/aws"
+ENV_FILE="$HERE/.env.proxy"
+
+STACK_FOUNDATION="dispatch-foundation-$STAGE"
+STACK_SITE="dispatch-site-$STAGE"
+STACK_UPDATES="dispatch-updates-$STAGE"
+STACK_PROXY="dispatch-proxy-$STAGE"
+STACK_OBSERVABILITY="dispatch-observability-$STAGE"
+PROXY_LOG_GROUP="/aws/lambda/dispatch-llm-proxy-$STAGE"
 
 say() { printf '%s\n' "$*" >&2; }
 die() { say "deploy.sh: $*"; exit 1; }
 
-account() { aws sts get-caller-identity --query Account --output text; }
-registry() { printf '%s.dkr.ecr.%s.amazonaws.com' "$(account)" "$REGION"; }
-git_sha() { git -C "$ROOT" rev-parse --short=12 HEAD; }
-image_uri() { printf '%s/%s:%s' "$(registry)" "$REPO" "$(git_sha)"; }
-secret_arn() { aws secretsmanager describe-secret --region "$REGION" --secret-id "$SECRET_NAME" --query ARN --output text; }
-instance_id() { aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='InstanceId'].OutputValue" --output text; }
+case "$STAGE" in dev|prod) ;; *) die "DISPATCH_STAGE must be dev or prod (got '$STAGE')" ;; esac
+
+# aws.exe on Windows wants C:/... in file:// arguments; Git Bash hands it /c/...
+native_path() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
+
+# Arguments that START with a slash but are not files (log group names,
+# invalidation paths) must not be rewritten by Git Bash.
+aws_raw() { MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' aws "$@"; }
+
+need_domain() { [ -n "$DOMAIN" ] || die "set DISPATCH_DOMAIN to the apex domain (e.g. DISPATCH_DOMAIN=example.com)"; }
+
+# Who am I? Printed before anything changes; a wrong identity stops here.
+require_identity() {
+  local arn
+  arn="$(aws sts get-caller-identity --query Arn --output text)" \
+    || die "no usable AWS identity - run 'aws configure --profile dispatch' and call this script with AWS_PROFILE=dispatch"
+  say "identity: $arn"
+  say "region:   $REGION   stage: $STAGE   domain: ${DOMAIN:-<unset>}"
+  if [ -n "${DISPATCH_EXPECT_IDENTITY:-}" ]; then
+    case "$arn" in
+      *"$DISPATCH_EXPECT_IDENTITY"*) ;;
+      *) die "caller is not '$DISPATCH_EXPECT_IDENTITY' - wrong profile?" ;;
+    esac
+  fi
+}
+
+stack_exists() { aws cloudformation describe-stacks --stack-name "$1" >/dev/null 2>&1; }
+
+stack_output() {
+  aws cloudformation describe-stacks --stack-name "$1" \
+    --query "Stacks[0].Outputs[?OutputKey=='$2'].OutputValue" --output text
+}
+
+required_output() {
+  local value
+  value="$(stack_output "$1" "$2" 2>/dev/null || true)"
+  [ -n "$value" ] && [ "$value" != "None" ] || die "stack $1 has no output $2 - run its stack command first"
+  printf '%s' "$value"
+}
+
+zone_id() {
+  if [ -n "${DISPATCH_HOSTED_ZONE_ID:-}" ]; then printf '%s' "$DISPATCH_HOSTED_ZONE_ID"; else required_output "$STACK_FOUNDATION" HostedZoneId; fi
+}
+
+# The value of one NAME= line of the env file. Used only to CHECK shapes
+# and to hand ORIGIN_VERIFY_SECRET to the stack; never printed.
+env_value() {
+  { grep -E "^$1=" "$ENV_FILE" || true; } | tail -n 1 | cut -d= -f2- | tr -d '\r'
+}
 
 check_env_file() {
-  [ -f "$ENV_FILE" ] || die "missing $ENV_FILE — copy .env.example, set the hosted values (deploy/aws/README.md); it is gitignored"
-  grep -q '^TENANT_MASTER_KEY=[0-9a-fA-F]\{64\}$' "$ENV_FILE" || die ".env.engine needs TENANT_MASTER_KEY=<64 hex> (openssl rand -hex 32)"
-  grep -q '^TENANT_ENGINE_ENABLED=true$' "$ENV_FILE" || die ".env.engine needs TENANT_ENGINE_ENABLED=true"
-  grep -q '^SUPABASE_URL=https://' "$ENV_FILE" || die ".env.engine needs SUPABASE_URL"
-  grep -q '^SUPABASE_SERVICE_ROLE_KEY=.' "$ENV_FILE" || die ".env.engine needs SUPABASE_SERVICE_ROLE_KEY"
-  if grep -q '^AGENT_CDP_URL=' "$ENV_FILE"; then die ".env.engine must not set AGENT_CDP_URL — tenant runs use the image's headless Chromium"; fi
+  [ -f "$ENV_FILE" ] || die "missing deploy/aws/.env.proxy - copy deploy/aws/proxy.env.example and fill it (it is gitignored)"
+  local upstream; upstream="$(env_value UPSTREAM)"
+  case "$upstream" in
+    anthropic) [ -n "$(env_value ANTHROPIC_API_KEY)" ] || die ".env.proxy needs ANTHROPIC_API_KEY when UPSTREAM=anthropic" ;;
+    bedrock) ;;
+    *) die ".env.proxy needs UPSTREAM=anthropic or UPSTREAM=bedrock" ;;
+  esac
+  case "$(env_value SUPABASE_URL)" in https://*) ;; *) die ".env.proxy needs SUPABASE_URL=https://..." ;; esac
+  [ -n "$(env_value SUPABASE_SERVICE_ROLE_KEY)" ] || die ".env.proxy needs SUPABASE_SERVICE_ROLE_KEY"
+  env_value ORIGIN_VERIFY_SECRET | grep -Eq '^[A-Za-z0-9_-]{32,}$' \
+    || die ".env.proxy needs ORIGIN_VERIFY_SECRET: 32+ characters of letters, digits, _ or - (openssl rand -hex 32)"
+}
+
+deploy_stack() {
+  # deploy_stack <stack> <template> [extra aws args...] ; parameters the
+  # caller does not name keep their previous value on an update.
+  local stack="$1" template="$2"; shift 2
+  say "deploying stack $stack from deploy/aws/$template (create or update; no resource is deleted unless the template dropped it)"
+  aws cloudformation deploy --stack-name "$stack" \
+    --template-file "$(native_path "$HERE/$template")" \
+    --no-fail-on-empty-changeset "$@"
 }
 
 cmd_bootstrap() {
+  local update="${1:-}"
   check_env_file
-  aws sts get-caller-identity --query Arn --output text >&2
-  if ! aws ecr describe-repositories --region "$REGION" --repository-names "$REPO" >/dev/null 2>&1; then
-    aws ecr create-repository --region "$REGION" --repository-name "$REPO" \
-      --image-scanning-configuration scanOnPush=true --encryption-configuration encryptionType=AES256 >/dev/null
-    say "created ECR repo $REPO"
-  fi
-  if aws secretsmanager describe-secret --region "$REGION" --secret-id "$SECRET_NAME" >/dev/null 2>&1; then
-    aws secretsmanager put-secret-value --region "$REGION" --secret-id "$SECRET_NAME" --secret-string "file://$ENV_FILE" >/dev/null
-    say "updated secret $SECRET_NAME"
+  require_identity
+  if aws secretsmanager describe-secret --secret-id "$SECRET_NAME" >/dev/null 2>&1; then
+    if [ "$update" != "--update" ]; then
+      say "secret $SECRET_NAME already exists - left untouched. To upload a new version from deploy/aws/.env.proxy: bootstrap --update"
+      return 0
+    fi
+    say "uploading deploy/aws/.env.proxy as a NEW VERSION of secret $SECRET_NAME (the previous version stays as AWSPREVIOUS)"
+    aws secretsmanager put-secret-value --secret-id "$SECRET_NAME" \
+      --secret-string "file://$(native_path "$ENV_FILE")" >/dev/null
+    say "updated secret $SECRET_NAME; the function reads it at its next cold start"
   else
-    aws secretsmanager create-secret --region "$REGION" --name "$SECRET_NAME" \
-      --description "Dispatch hosted engine .env (deploy/aws)" --secret-string "file://$ENV_FILE" >/dev/null
+    say "creating secret $SECRET_NAME from deploy/aws/.env.proxy"
+    aws secretsmanager create-secret --name "$SECRET_NAME" \
+      --description "Dispatch LLM proxy env file (deploy/aws)" \
+      --secret-string "file://$(native_path "$ENV_FILE")" >/dev/null
     say "created secret $SECRET_NAME"
   fi
-  say "secret arn: $(secret_arn)"
 }
 
-cmd_push() {
-  local uri; uri="$(image_uri)"
-  aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$(registry)" >/dev/null
-  docker build -f "$ROOT/deploy/engine.Dockerfile" --build-arg "CODE_VERSION=$(git_sha)" -t "$uri" "$ROOT"
-  docker push "$uri"
-  say "pushed $uri"
-  printf '%s\n' "$uri"
+cmd_foundation() {
+  need_domain
+  require_identity
+  local create_cert="${DISPATCH_CREATE_CERT:-true}"
+  case "$create_cert" in true|false) ;; *) die "DISPATCH_CREATE_CERT must be true or false" ;; esac
+  say "foundation: hosted zone (${DISPATCH_HOSTED_ZONE_ID:-created here}), certificate for app./api./updates.$DOMAIN (create: $create_cert), artifacts bucket"
+  if [ "$create_cert" = "true" ]; then
+    say "note: this waits until the certificate is ISSUED, which needs the registrar's nameservers to point at Route 53."
+    say "      From a second shell, 'cert-status' shows the nameservers and the validation state."
+  fi
+  deploy_stack "$STACK_FOUNDATION" foundation.yaml \
+    --parameter-overrides "Stage=$STAGE" "DomainName=$DOMAIN" \
+      "HostedZoneId=${DISPATCH_HOSTED_ZONE_ID:-}" "CreateCertificate=$create_cert"
+  cmd_cert_status
 }
 
-cmd_stack() {
-  local uri; uri="${1:-$(image_uri)}"
-  aws cloudformation deploy --region "$REGION" --stack-name "$STACK" \
-    --template-file "$TEMPLATE" --capabilities CAPABILITY_IAM \
-    --parameter-overrides "ImageUri=$uri" "EnvSecretArn=$(secret_arn)" \
-    --no-fail-on-empty-changeset
-  cmd_status
+cmd_cert_status() {
+  require_identity
+  say "reading the hosted zone and certificate of $STACK_FOUNDATION (read-only)"
+  local zone cert
+  zone="${DISPATCH_HOSTED_ZONE_ID:-}"
+  if [ -z "$zone" ]; then
+    zone="$(aws cloudformation describe-stack-resources --stack-name "$STACK_FOUNDATION" \
+      --logical-resource-id DispatchHostedZone --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)"
+  fi
+  if [ -n "$zone" ] && [ "$zone" != "None" ]; then
+    say "nameservers of zone $zone - set exactly these at the registrar:"
+    aws_raw route53 get-hosted-zone --id "$zone" --query 'DelegationSet.NameServers' --output table
+  else
+    say "no hosted zone yet - run 'foundation' first"
+  fi
+  cert="$(aws cloudformation describe-stack-resources --stack-name "$STACK_FOUNDATION" \
+    --logical-resource-id DispatchCertificate --query 'StackResources[0].PhysicalResourceId' --output text 2>/dev/null || true)"
+  case "$cert" in
+    arn:aws:acm:*)
+      aws acm describe-certificate --certificate-arn "$cert" \
+        --query 'Certificate.{Status: Status, Names: DomainValidationOptions[].{Name: DomainName, Validation: ValidationStatus}}' \
+        --output table
+      ;;
+    *) say "no certificate yet - run 'foundation' with DISPATCH_CREATE_CERT=true once the nameservers are set" ;;
+  esac
 }
 
-ssm_run() {
-  # Run a shell snippet on the box and wait for it; prints its stdout.
-  local id; id="$(instance_id)"
-  [ -n "$id" ] && [ "$id" != "None" ] || die "no instance — run 'stack' first"
-  local cmd_id
-  cmd_id="$(aws ssm send-command --region "$REGION" --instance-ids "$id" \
-    --document-name AWS-RunShellScript --parameters "commands=[\"$1\"]" \
-    --query Command.CommandId --output text)"
-  aws ssm wait command-executed --region "$REGION" --command-id "$cmd_id" --instance-id "$id" || true
-  aws ssm get-command-invocation --region "$REGION" --command-id "$cmd_id" --instance-id "$id" \
-    --query '[Status, StandardOutputContent, StandardErrorContent]' --output text
+cmd_site_stack() {
+  need_domain
+  require_identity
+  deploy_stack "$STACK_SITE" site.yaml \
+    --parameter-overrides "Stage=$STAGE" "DomainName=$DOMAIN" "HostedZoneId=$(zone_id)"
 }
 
-cmd_redeploy() {
-  local uri; uri="${1:-$(image_uri)}"
-  ssm_run "echo '$uri' > /etc/dispatch/image && systemctl restart dispatch-engine && sleep 5 && systemctl is-active dispatch-engine"
+cmd_site_push() {
+  local dir="${1:-}" prune="${2:-}"
+  [ -n "$dir" ] && [ -d "$dir" ] || die "usage: site-push <dist-dir> [--prune]"
+  [ -f "$dir/index.html" ] || die "$dir has no index.html - build the frontend first"
+  if find "$dir" -name '.env*' | grep -q .; then die "$dir contains an env file - refusing to publish it"; fi
+  require_identity
+  local bucket dist
+  bucket="$(required_output "$STACK_SITE" SiteBucketName)"
+  dist="$(required_output "$STACK_SITE" SiteDistributionId)"
+  local delete_flag="--no-progress"
+  if [ "$prune" = "--prune" ]; then
+    delete_flag="--delete"
+    say "site-push: --prune given, objects missing from $dir WILL be removed from the bucket"
+  else
+    say "site-push: nothing is removed from the bucket (pass --prune to drop files the build no longer has)"
+  fi
+  say "site-push: hashed assets -> s3://$bucket/assets (immutable)"
+  if [ -d "$dir/assets" ]; then
+    aws s3 sync "$dir/assets" "s3://$bucket/assets" "$delete_flag" \
+      --cache-control "public, max-age=31536000, immutable"
+  fi
+  say "site-push: everything else -> s3://$bucket (no-cache, so a new release is seen at once)"
+  aws s3 sync "$dir" "s3://$bucket" "$delete_flag" \
+    --exclude "assets/*" --exclude "staticwebapp.config.json" \
+    --cache-control "no-cache"
+  say "site-push: invalidating distribution $dist"
+  aws_raw cloudfront create-invalidation --distribution-id "$dist" --paths '/*' \
+    --query 'Invalidation.[Id, Status]' --output text
 }
 
-cmd_secret() {
-  check_env_file
-  aws secretsmanager put-secret-value --region "$REGION" --secret-id "$SECRET_NAME" --secret-string "file://$ENV_FILE" >/dev/null
-  say "updated secret $SECRET_NAME; restarting the engine so it re-reads it"
-  ssm_run "systemctl restart dispatch-engine && sleep 5 && systemctl is-active dispatch-engine"
+cmd_updates_stack() {
+  need_domain
+  require_identity
+  deploy_stack "$STACK_UPDATES" updates.yaml \
+    --parameter-overrides "Stage=$STAGE" "DomainName=$DOMAIN" "HostedZoneId=$(zone_id)"
 }
 
-cmd_logs() {
-  local id; id="$(instance_id)"
-  aws ssm start-session --region "$REGION" --target "$id" \
-    --document-name AWS-StartInteractiveCommand \
-    --parameters 'command=["docker logs -f --tail 200 dispatch-engine"]'
+cmd_updates_push() {
+  local dir="${1:-}" channel="${2:-}"
+  [ -n "$dir" ] && [ -d "$dir" ] && [ -n "$channel" ] || die "usage: updates-push <dir> <channel>"
+  printf '%s' "$channel" | grep -Eq '^[a-z][a-z0-9-]{0,31}$' || die "channel must be lowercase letters, digits or - (e.g. stable, beta)"
+  if ! find "$dir" -maxdepth 1 -name '*.yml' | grep -q .; then die "$dir has no update manifest (*.yml)"; fi
+  require_identity
+  local bucket dist
+  bucket="$(required_output "$STACK_UPDATES" UpdatesBucketName)"
+  dist="$(required_output "$STACK_UPDATES" UpdatesDistributionId)"
+  say "updates-push: installers and blockmaps -> s3://$bucket/$channel (immutable; nothing is removed; the bucket is versioned)"
+  aws s3 sync "$dir" "s3://$bucket/$channel" \
+    --exclude "*" --include "*.exe" --include "*.dmg" --include "*.zip" --include "*.blockmap" \
+    --cache-control "public, max-age=31536000, immutable"
+  say "updates-push: manifests last -> s3://$bucket/$channel (60 seconds), so a manifest never names a file that is not there yet"
+  aws s3 sync "$dir" "s3://$bucket/$channel" \
+    --exclude "*" --include "*.yml" \
+    --cache-control "public, max-age=60" --content-type "text/yaml"
+  say "updates-push: invalidating /$channel/* on distribution $dist"
+  aws_raw cloudfront create-invalidation --distribution-id "$dist" --paths "/$channel/*" \
+    --query 'Invalidation.[Id, Status]' --output text
+}
+
+content_hash() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
+  elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1
+  else die "need sha256sum or shasum to name the zip by its content"; fi
+}
+
+cmd_proxy_push() {
+  local zip="${1:-}"
+  [ -n "$zip" ] && [ -f "$zip" ] || die "usage: proxy-push <zip>"
+  require_identity
+  local bucket key
+  bucket="$(required_output "$STACK_FOUNDATION" ArtifactsBucketName)"
+  key="proxy/$STAGE/$(content_hash "$zip").zip"
+  if aws s3api head-object --bucket "$bucket" --key "$key" >/dev/null 2>&1; then
+    say "proxy-push: s3://$bucket/$key already holds these exact bytes - nothing to upload"
+  else
+    say "proxy-push: uploading $zip -> s3://$bucket/$key"
+    aws s3 cp "$zip" "s3://$bucket/$key" >&2
+  fi
+  say "next: deploy/aws/deploy.sh proxy-stack $key"
+  printf '%s\n' "$key"
+}
+
+cmd_proxy_stack() {
+  local key="${1:-}"
+  need_domain
+  require_identity
+  local params=("Stage=$STAGE" "DomainName=$DOMAIN" "HostedZoneId=$(zone_id)")
+  local secret_arn
+  secret_arn="$(aws secretsmanager describe-secret --secret-id "$SECRET_NAME" --query ARN --output text 2>/dev/null || true)"
+  case "$secret_arn" in arn:aws:secretsmanager:*) ;; *) die "secret $SECRET_NAME not found - run 'bootstrap' first" ;; esac
+  params+=("ProxySecretArn=$secret_arn")
+  if [ -n "$key" ]; then
+    params+=("CodeS3Key=$key")
+  elif stack_exists "$STACK_PROXY"; then
+    say "proxy-stack: no s3 key given - the function keeps the code it has"
+  else
+    die "usage: proxy-stack <s3-key> (the key 'proxy-push' printed) - required the first time"
+  fi
+  if [ -f "$ENV_FILE" ]; then
+    check_env_file
+    say "proxy-stack: x-origin-verify value taken from deploy/aws/.env.proxy (not shown)"
+    params+=("OriginVerifySecret=$(env_value ORIGIN_VERIFY_SECRET)")
+  elif stack_exists "$STACK_PROXY"; then
+    say "proxy-stack: no deploy/aws/.env.proxy here - the x-origin-verify value stays as deployed"
+  else
+    die "missing deploy/aws/.env.proxy - the first proxy-stack needs ORIGIN_VERIFY_SECRET from it"
+  fi
+  deploy_stack "$STACK_PROXY" proxy.yaml --capabilities CAPABILITY_NAMED_IAM \
+    --parameter-overrides "${params[@]}"
+}
+
+cmd_observability() {
+  require_identity
+  local params=("Stage=$STAGE" "MonthlyBudgetUsd=${DISPATCH_MONTHLY_BUDGET_USD:-50}")
+  if [ -n "${DISPATCH_ALARM_EMAIL:-}" ]; then
+    params+=("AlarmEmail=$DISPATCH_ALARM_EMAIL")
+  elif ! stack_exists "$STACK_OBSERVABILITY"; then
+    die "set DISPATCH_ALARM_EMAIL (the address that receives alarms) the first time"
+  fi
+  deploy_stack "$STACK_OBSERVABILITY" observability.yaml --parameter-overrides "${params[@]}"
+  say "observability: confirm the subscription mail once, or no alarm will reach you"
 }
 
 cmd_status() {
-  aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" \
-    --query 'Stacks[0].[StackStatus, Outputs]' --output table
+  require_identity
+  local stack
+  for stack in "$STACK_FOUNDATION" "$STACK_SITE" "$STACK_UPDATES" "$STACK_PROXY" "$STACK_OBSERVABILITY"; do
+    if stack_exists "$stack"; then
+      aws cloudformation describe-stacks --stack-name "$stack" \
+        --query 'Stacks[0].{Stack: StackName, Status: StackStatus, Outputs: Outputs[].{Key: OutputKey, Value: OutputValue}}' \
+        --output table
+    else
+      say "$stack: not deployed"
+    fi
+  done
+}
+
+cmd_logs() {
+  require_identity
+  say "following $PROXY_LOG_GROUP (Ctrl-C to stop; read-only)"
+  aws_raw logs tail "$PROXY_LOG_GROUP" --since 1h --follow
 }
 
 case "${1:-}" in
-  bootstrap) cmd_bootstrap ;;
-  push) cmd_push ;;
-  stack) cmd_stack "${2:-}" ;;
-  redeploy) cmd_redeploy "${2:-}" ;;
-  secret) cmd_secret ;;
-  logs) cmd_logs ;;
+  bootstrap) cmd_bootstrap "${2:-}" ;;
+  foundation) cmd_foundation ;;
+  cert-status) cmd_cert_status ;;
+  site-stack) cmd_site_stack ;;
+  site-push) cmd_site_push "${2:-}" "${3:-}" ;;
+  updates-stack) cmd_updates_stack ;;
+  updates-push) cmd_updates_push "${2:-}" "${3:-}" ;;
+  proxy-push) cmd_proxy_push "${2:-}" ;;
+  proxy-stack) cmd_proxy_stack "${2:-}" ;;
+  observability) cmd_observability ;;
   status) cmd_status ;;
-  *) sed -n '2,17p' "$0" >&2; exit 2 ;;
+  logs) cmd_logs ;;
+  *) sed -n '2,33p' "$0" >&2; exit 2 ;;
 esac

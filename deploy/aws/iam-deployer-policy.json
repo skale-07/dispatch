@@ -8,25 +8,72 @@
       "Resource": "*"
     },
     {
-      "Sid": "EngineImageRegistry",
+      "Sid": "DispatchStacks",
+      "Effect": "Allow",
+      "Action": ["cloudformation:*"],
+      "Resource": "arn:aws:cloudformation:*:*:stack/dispatch-*/*"
+    },
+    {
+      "Sid": "StackTooling",
       "Effect": "Allow",
       "Action": [
-        "ecr:GetAuthorizationToken",
-        "ecr:CreateRepository",
-        "ecr:DescribeRepositories",
-        "ecr:BatchCheckLayerAvailability",
-        "ecr:InitiateLayerUpload",
-        "ecr:UploadLayerPart",
-        "ecr:CompleteLayerUpload",
-        "ecr:PutImage",
-        "ecr:BatchGetImage",
-        "ecr:GetDownloadUrlForLayer",
-        "ecr:ListImages"
+        "cloudformation:ValidateTemplate",
+        "cloudformation:GetTemplateSummary",
+        "cloudformation:ListExports",
+        "cloudformation:ListStacks"
       ],
       "Resource": "*"
     },
     {
-      "Sid": "EngineEnvSecret",
+      "Sid": "DispatchBuckets",
+      "Effect": "Allow",
+      "Action": ["s3:*"],
+      "Resource": ["arn:aws:s3:::dispatch-*", "arn:aws:s3:::dispatch-*/*"]
+    },
+    {
+      "Sid": "DispatchFunctions",
+      "Effect": "Allow",
+      "Action": ["lambda:*"],
+      "Resource": "arn:aws:lambda:*:*:function:dispatch-*"
+    },
+    {
+      "Sid": "Cdn",
+      "Effect": "Allow",
+      "Action": ["cloudfront:*"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DnsZoneAndRecords",
+      "Effect": "Allow",
+      "Action": [
+        "route53:CreateHostedZone",
+        "route53:GetHostedZone",
+        "route53:ListHostedZones",
+        "route53:ListHostedZonesByName",
+        "route53:UpdateHostedZoneComment",
+        "route53:ChangeTagsForResource",
+        "route53:ListTagsForResource",
+        "route53:ChangeResourceRecordSets",
+        "route53:ListResourceRecordSets",
+        "route53:GetChange"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "Certificates",
+      "Effect": "Allow",
+      "Action": [
+        "acm:RequestCertificate",
+        "acm:DescribeCertificate",
+        "acm:ListCertificates",
+        "acm:DeleteCertificate",
+        "acm:AddTagsToCertificate",
+        "acm:ListTagsForCertificate"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DispatchSecretsWriteOnly",
       "Effect": "Allow",
       "Action": [
         "secretsmanager:CreateSecret",
@@ -37,79 +84,85 @@
       "Resource": "arn:aws:secretsmanager:*:*:secret:dispatch/*"
     },
     {
-      "Sid": "EngineStack",
-      "Effect": "Allow",
-      "Action": ["cloudformation:*"],
-      "Resource": "arn:aws:cloudformation:*:*:stack/dispatch-engine/*"
-    },
-    {
-      "Sid": "StackResources",
+      "Sid": "DispatchLogGroups",
       "Effect": "Allow",
       "Action": [
-        "ec2:*Vpc*",
-        "ec2:*Subnet*",
-        "ec2:*InternetGateway*",
-        "ec2:*RouteTable*",
-        "ec2:CreateRoute",
-        "ec2:DeleteRoute",
-        "ec2:*SecurityGroup*",
-        "ec2:RunInstances",
-        "ec2:TerminateInstances",
-        "ec2:StartInstances",
-        "ec2:StopInstances",
-        "ec2:DescribeInstances",
-        "ec2:DescribeInstanceStatus",
-        "ec2:DescribeImages",
-        "ec2:DescribeVolumes",
-        "ec2:ModifyInstanceAttribute",
-        "ec2:CreateTags",
-        "ec2:DescribeTags",
-        "ec2:DescribeAvailabilityZones",
-        "ec2:DescribeAccountAttributes",
-        "ec2:CreateSnapshot",
-        "ec2:DescribeSnapshots",
-        "ssm:GetParameter",
-        "ssm:GetParameters"
+        "logs:CreateLogGroup",
+        "logs:DeleteLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:DeleteRetentionPolicy",
+        "logs:TagResource",
+        "logs:UntagResource",
+        "logs:ListTagsForResource",
+        "logs:PutMetricFilter",
+        "logs:DeleteMetricFilter",
+        "logs:DescribeMetricFilters",
+        "logs:DescribeLogStreams",
+        "logs:FilterLogEvents",
+        "logs:GetLogEvents"
       ],
+      "Resource": [
+        "arn:aws:logs:*:*:log-group:/aws/lambda/dispatch-*",
+        "arn:aws:logs:*:*:log-group:/aws/lambda/dispatch-*:*"
+      ]
+    },
+    {
+      "Sid": "LogGroupLookup",
+      "Effect": "Allow",
+      "Action": ["logs:DescribeLogGroups"],
       "Resource": "*"
     },
     {
-      "Sid": "InstanceRole",
+      "Sid": "DispatchAlarms",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:TagResource",
+        "cloudwatch:UntagResource",
+        "cloudwatch:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:cloudwatch:*:*:alarm:dispatch-*"
+    },
+    {
+      "Sid": "DispatchTopics",
+      "Effect": "Allow",
+      "Action": ["sns:*"],
+      "Resource": "arn:aws:sns:*:*:dispatch-*"
+    },
+    {
+      "Sid": "DispatchBudgets",
+      "Effect": "Allow",
+      "Action": ["budgets:ViewBudget", "budgets:ModifyBudget"],
+      "Resource": "arn:aws:budgets::*:budget/dispatch-*"
+    },
+    {
+      "Sid": "DispatchRolesOnly",
       "Effect": "Allow",
       "Action": [
         "iam:CreateRole",
         "iam:DeleteRole",
         "iam:GetRole",
-        "iam:PassRole",
         "iam:TagRole",
-        "iam:AttachRolePolicy",
-        "iam:DetachRolePolicy",
+        "iam:UntagRole",
+        "iam:UpdateAssumeRolePolicy",
         "iam:PutRolePolicy",
         "iam:DeleteRolePolicy",
         "iam:GetRolePolicy",
-        "iam:CreateInstanceProfile",
-        "iam:DeleteInstanceProfile",
-        "iam:GetInstanceProfile",
-        "iam:AddRoleToInstanceProfile",
-        "iam:RemoveRoleFromInstanceProfile"
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies"
       ],
-      "Resource": [
-        "arn:aws:iam::*:role/dispatch-engine-*",
-        "arn:aws:iam::*:instance-profile/dispatch-engine-*"
-      ]
+      "Resource": "arn:aws:iam::*:role/dispatch-*"
     },
     {
-      "Sid": "OperateTheBox",
+      "Sid": "PassDispatchRolesToLambdaOnly",
       "Effect": "Allow",
-      "Action": [
-        "ssm:SendCommand",
-        "ssm:GetCommandInvocation",
-        "ssm:ListCommandInvocations",
-        "ssm:StartSession",
-        "ssm:TerminateSession",
-        "ssm:DescribeInstanceInformation"
-      ],
-      "Resource": "*"
+      "Action": ["iam:PassRole"],
+      "Resource": "arn:aws:iam::*:role/dispatch-*",
+      "Condition": {
+        "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" }
+      }
     }
   ]
 }

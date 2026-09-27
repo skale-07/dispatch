@@ -1,109 +1,177 @@
-# Hosted engine on AWS — v0 runbook (reference variant)
+# Dispatch control plane on AWS — runbook
 
-> 2026-09-16: the operator's credits are Azure, so the live path is
-> `deploy/azure/` (same shape: one VM, Key Vault secret, ACR image, no
-> inbound ports, plus Static Web Apps for the frontend). This AWS variant
-> was never deployed and stays as the reference and the drift-tested twin.
+> **The old engine host is gone.** Until 2026-09-23 this folder described
+> one Linux box running every tenant's engine. That design is superseded:
+> the engine now runs on the user's own machine inside the desktop app
+> (operator decision 2026-09-23; datacenter addresses get challenged, and
+> the user's sessions already live on their device). Nothing here starts
+> a virtual machine, opens an inbound port, or runs a browser.
+> `engine-ec2.yaml` is kept only until the cleanup milestone removes it —
+> do not deploy it.
 
-One Linux box (EC2, Amazon Linux 2023) running the tenant scheduler
-container from `deploy/engine.Dockerfile`, tenant workspaces on its own
-encrypted EBS volume, secrets in Secrets Manager, no inbound ports. This
-is today's architecture — every tenant on one engine host — moved off
-the operator's Windows machine and onto AWS credits. Per-user Fargate
-tasks are the later shape (`docs/roadmap/cloud-deploy.md`, Phase v1).
+What AWS does now: serve the web app, serve desktop updates, and proxy
+model calls so the provider key never ships to a user's machine.
 
-Browsers: a tenant apply run drives the image's own headless Chromium
-with the tenant's unsealed login state. Browserbase is used only for the
-login handoffs (the user signs into JobRight and Gmail in a live view).
-So the box needs Browserbase egress and keys, but no display and no
-Chrome install.
+| Host | What | Stack |
+| --- | --- | --- |
+| `app.<domain>` | the public web app (static files) | `dispatch-site-<stage>` |
+| `updates.<domain>` | desktop update feed (manifests + installers) | `dispatch-updates-<stage>` |
+| `api.<domain>` | the LLM proxy | `dispatch-proxy-<stage>` |
+
+Auth and the user database stay on Supabase. Everything is in
+`us-east-1` (a CloudFront certificate must live there); the script pins
+the region. `<stage>` is `dev` or `prod`.
+
+## What each stack creates
+
+- **`foundation.yaml`** — the Route 53 hosted zone for the domain
+  (created, or an existing one reused by id), one ACM certificate (DNS
+  validated) covering `app.`, `api.` and `updates.`, and the private
+  versioned artifacts bucket `dispatch-artifacts-<account>-<stage>` for
+  Lambda zips. Exports the zone id, certificate ARN and bucket name.
+- **`site.yaml`** — private bucket `dispatch-site-<account>-<stage>`,
+  a CloudFront distribution that is its only reader (Origin Access
+  Control), a CloudFront Function that rewrites extension-less paths to
+  `/index.html`, a response headers policy carrying the values in
+  `response-headers.json`, and the `app.` alias records.
+- **`updates.yaml`** — private **versioned** bucket
+  `dispatch-updates-<account>-<stage>`, a CloudFront distribution that
+  is its only reader, two cache policies (`*.yml` manifests 60 seconds;
+  everything else one year), and the `updates.` alias records. The
+  desktop updater's feed is `https://updates.<domain>/<channel>`.
+- **`proxy.yaml`** — one Lambda (Node 22, arm64, 512 MB, 70 s), its log
+  group (30 days), its role, a Function URL, a CloudFront distribution
+  (origin read timeout 60 s, caching off) and the `api.` alias records.
+  The role's only secret permission is reading the one secret
+  `dispatch/llm-proxy-env`. The function's environment holds the
+  secret's *name* and the stage — never a key.
+- **`observability.yaml`** — four metric filters on the proxy log
+  (`ProxyErrors`, `Upstream529`, `QuotaRefusals`, `EstimatedMicroUsd`), two
+  alarms (more than 5 errors in 5 minutes; more than 25 USD estimated
+  model spend in a day), an SNS topic with your email subscribed, and a
+  monthly AWS Budget counted before credits.
+
+`response-headers.json` is the single source of the site's security
+headers. `tests/unit/deploy-aws.test.ts` pins that `site.yaml` carries
+the same values, and the rest of the shape described above.
 
 ## What you need once
 
-- An IAM identity that may deploy. Found 2026-09-14: the operator box
-  had stale `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` in the shell
-  environment shadowing a working `~/.aws/credentials` profile, and that
-  profile's user (`SnapSortImageRec`, another project) has no ECR /
-  CloudFormation / EC2 / IAM rights. Fix in the AWS console: IAM → create
-  user `dispatch-deployer` (or attach to your admin user) → attach the
-  policy in `deploy/aws/iam-deployer-policy.json` (it names exactly what
-  `deploy.sh` and the stack need: ECR push, the `dispatch/*` secrets, the
-  `dispatch-engine` stack and its VPC/EC2/role resources, SSM for the
-  operator shell) → create an access key → `aws configure --profile
-  dispatch`. Then run every command below as
-  `AWS_PROFILE=dispatch deploy/aws/deploy.sh …` — the script drops stray
-  env keys when a profile is named. `aws sts get-caller-identity` must
-  show that user before anything else.
-- Docker and git on the machine you deploy from.
-- `deploy/aws/.env.engine` — the engine's env for the box. Gitignored
-  (`.env.*`). A first draft was generated on 2026-09-14 from the
-  operator `.env` with the operator-only keys removed and a fresh master
-  key appended; fill its `TODO(operator)` lines (Browserbase keys,
-  `CLOUD_BASE_URL`). The deploy script refuses to upload it unless it has:
-  - `TENANT_ENGINE_ENABLED=true`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
-  - `TENANT_MASTER_KEY=<openssl rand -hex 32>` — the tenant master key
-    (Windows DPAPI does not exist on Linux). Generate it once, keep it in
-    the secret only. Losing it makes every sealed tenant session
-    unreadable; users would reconnect.
-  - NO `AGENT_CDP_URL` — the operator's debug Chrome does not exist there.
-  - `REMOTE_BROWSER_ENABLED=true` + `BROWSERBASE_API_KEY` +
-    `BROWSERBASE_PROJECT_ID` for handoffs; `CLOUD_BASE_URL`; the LLM key
-    and the same fail-closed flags you run with locally. Flags absent ⇒
-    off, exactly as on the operator box.
+- **aws-cli v2** and a POSIX shell (Git Bash on Windows is fine).
+- **A deployer identity.** In the AWS console: IAM → create user
+  `dispatch-deployer` → attach `deploy/aws/iam-deployer-policy.json` →
+  create an access key → `aws configure --profile dispatch`. Run every
+  command as `AWS_PROFILE=dispatch deploy/aws/deploy.sh …`. When a
+  profile is named the script drops any access-key variables left in
+  the shell (stale ones shadowed a working profile on 2026-09-14), and
+  every command prints the caller identity before it changes anything.
+  Set `DISPATCH_EXPECT_IDENTITY=dispatch-deployer` to make a wrong
+  identity a hard stop. The policy covers `dispatch-*` stacks, buckets,
+  functions and roles, the `dispatch/*` secrets (write only — the
+  deployer cannot read a secret back), and DNS, certificates, CDN, logs,
+  alarms, topics and budgets. No virtual machines, no remote shell.
+- **`deploy/aws/.env.proxy`** — copy `proxy.env.example`, fill the
+  values. Gitignored. It becomes the proxy's secret; the script checks
+  its shape and never prints a value.
+- **Settings** in the environment: `DISPATCH_DOMAIN` (the apex, e.g.
+  `example.com`), `DISPATCH_STAGE` (`dev` default, or `prod`), and for
+  the observability stack `DISPATCH_ALARM_EMAIL`. To reuse a hosted zone
+  you already have, `DISPATCH_HOSTED_ZONE_ID`.
 
-## Commands
+## Order of commands — first deploy
 
 ```
-deploy/aws/deploy.sh bootstrap   # ECR repo + Secrets Manager secret from .env.engine
-deploy/aws/deploy.sh push        # build the image (tag = git sha) and push
-deploy/aws/deploy.sh stack       # create/update the CloudFormation stack
-deploy/aws/deploy.sh logs        # follow the container log (SSM session)
-deploy/aws/deploy.sh redeploy    # after a new `push`: switch the box to it
-deploy/aws/deploy.sh secret      # after editing .env.engine: re-upload + restart
-deploy/aws/deploy.sh status      # stack status + outputs
+export AWS_PROFILE=dispatch DISPATCH_STAGE=dev DISPATCH_DOMAIN=<your domain>
+
+deploy/aws/deploy.sh bootstrap                      # 1. the proxy secret, from .env.proxy
+DISPATCH_CREATE_CERT=false deploy/aws/deploy.sh foundation   # 2. zone + artifacts bucket, no certificate yet
+deploy/aws/deploy.sh cert-status                    # 3. prints the four nameservers
+#    ---- the one manual step (below) ----
+deploy/aws/deploy.sh foundation                     # 4. now with the certificate; waits until it is issued
+deploy/aws/deploy.sh site-stack                     # 5.
+deploy/aws/deploy.sh updates-stack                  # 6.
+deploy/aws/deploy.sh proxy-push <proxy.zip>         # 7. prints the s3 key
+deploy/aws/deploy.sh proxy-stack <that key>         # 8.
+DISPATCH_ALARM_EMAIL=<you> deploy/aws/deploy.sh observability   # 9. then confirm the subscription mail
+deploy/aws/deploy.sh site-push frontend/dist        # 10.
+deploy/aws/deploy.sh status
 ```
 
-First deploy: `bootstrap → push → stack`, then `logs` and expect the
-scheduler's first tick lines. A code change: `push → redeploy`. A flag
-or key change: edit `.env.engine`, `secret`.
+### The one manual step: nameservers
 
-Operator shell (no SSH): the stack's `Shell` output —
-`aws ssm start-session --target <instance>`. On the box: the env file is
-`/etc/dispatch/engine.env` (0600, rewritten from the secret at every
-service start), the image URI `/etc/dispatch/image`, data under
-`/data/dispatch` (mounted as `/data` in the container: `tenants/`,
-`private/`, `engine/app.sqlite`, `artifacts/`), service
-`dispatch-engine` (`systemctl status dispatch-engine`).
+The domain is registered outside AWS, so the registrar must be told
+that Route 53 now answers for it. After step 2, `cert-status` prints the
+hosted zone's four nameservers. In the registrar's DNS settings, replace
+the domain's nameservers with exactly those four. Propagation usually
+takes minutes, sometimes hours. Until it completes, the certificate
+cannot validate and step 4 waits; `cert-status` from a second shell
+shows each name moving from `PENDING_VALIDATION` to `SUCCESS`.
 
-## What the stack creates
+If the zone already exists and is already delegated, set
+`DISPATCH_HOSTED_ZONE_ID` and skip steps 2–3.
 
-VPC + one public subnet + internet gateway; an egress-only security
-group (no ingress rules at all); an instance role with SSM core, ECR
-read, and `GetSecretValue` on exactly the env secret; one `t3.large`
-with a 50 GiB encrypted gp3 root volume that outlives the instance
-(`DeleteOnTermination: false`). User data installs Docker, writes the
-refresh script (secret → env file, ECR login, pull) and a systemd unit
-that runs the container with `Restart=always`. The container runs one
-scheduler day (`--duration 1440`) and is restarted by systemd, which
-also re-reads the secret.
+Moving nameservers moves **all** DNS for the domain. Copy any records
+the registrar was serving (mail, verification records) into the Route 53
+zone before switching.
 
-Drift-tested by `tests/unit/deploy-engine-image.test.ts`: Playwright base
-image = installed playwright version; no `.env`/`private/` in the image;
-no inbound port; the env file is gitignored.
+## Everyday commands
 
-## Costs (us-east-1, list)
+| Change | Command |
+| --- | --- |
+| New web build | `site-push <dist-dir>` — syncs, then invalidates. Removes nothing unless `--prune`. |
+| New desktop release | `updates-push <dir> <channel>` — installers and blockmaps first, manifests last. |
+| New proxy code | `proxy-push <zip>` then `proxy-stack <key>` |
+| New key / kill-switch value | edit `.env.proxy`, `bootstrap --update`; takes effect at the function's next cold start (`proxy-stack` with a new zip forces one) |
+| New origin-verify value | edit `.env.proxy`, `bootstrap --update`, then `proxy-stack` (both sides must change together) |
+| Look | `status`, `logs`, `cert-status` |
 
-`t3.large` ≈ $60/month on demand, 50 GiB gp3 ≈ $4, Secrets Manager
-$0.40/secret, ECR pennies — well inside the $10k credit. Stop the
-instance when idle (`aws ec2 stop-instances`); the volume and data stay.
+`proxy-push` names the zip by the hash of its bytes, so the same build
+is never uploaded twice and a key always means the same code.
 
-## Known limits of v0
+## Expected monthly cost
 
-- One box, one scheduler: `TENANT_MAX_CONCURRENT` (≤ 8) bounds parallel
-  tenant runs; each run is a headless Chromium (~400 MB). Size the
-  instance to that, or move to Fargate per user (Phase v1).
-- SQLite lives on the box's volume — back it up with EBS snapshots
-  (`aws ec2 create-snapshot`); there is no RDS.
-- Gmail for tenants runs through the user's own sealed session (M25);
-  the Gmail flags in `.env.engine` are the ceiling, and a tenant without
-  a `gmail_connect` handoff keeps them forced off automatically.
+From the approved plan (us-east-1, list prices), AWS only:
+
+| Users | AWS per month |
+| --- | --- |
+| 10 | about $5 |
+| 100 | $12–15 |
+| 1000 | $50–70 |
+
+Plus Supabase Pro at $25. These are covered by the AWS credits.
+**Model spend is not**: it is billed by the model provider unless the
+proxy's upstream is Bedrock, and it is the first thing that can exhaust
+money. That is why the proxy has a per-user daily cap and a global daily
+ceiling (the single row of `public.llm_proxy_limits` in Supabase, seeded
+at 25 USD a day), and why the `EstimatedMicroUsd` alarm exists. The budget counts cost before credits, so it fires on real
+usage rather than staying silent until the credits run out.
+
+## Rollback, per stack
+
+- **site** — `site-push` the previous build's `dist`. The bucket is not
+  versioned; the build is the source of truth.
+- **updates** — the bucket is versioned. Restore the previous version of
+  the channel's manifest (`latest.yml`, `latest-mac.yml`) in the S3
+  console or re-run `updates-push` with the previous release's folder,
+  then the 60-second cache expires on its own. Installers already
+  downloaded by users are not recalled; ship a higher version to move
+  them forward.
+- **proxy** — `proxy-stack <previous key>`. Every zip ever pushed is
+  still in the artifacts bucket under its hash. A failed stack update
+  rolls itself back to the last good state.
+- **proxy secret** — Secrets Manager keeps the previous version; promote
+  it in the console, or fix `.env.proxy` and `bootstrap --update`.
+- **observability** — safe to delete and redeploy; it holds no data.
+- **foundation** — do not delete casually. The hosted zone and both
+  retained buckets survive a stack delete by design; removing the zone
+  takes the domain offline until the registrar is re-pointed.
+- **Emergency stop for model spend** — set
+  `public.llm_proxy_limits.global_daily_microusd` to `0` in Supabase
+  (service role). Every call is refused from the next request; no deploy,
+  no cold start. Set it back to a positive number to resume.
+
+## Validation level
+
+This folder is authored text. The templates and script are
+`UNVERIFIED` against a live account until the first dev-stage deploy;
+the drift test gives `UNIT_CONFIRMED` for the pinned shape only.

@@ -1,0 +1,220 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Dispatch control plane - the LLM proxy at api.<domain>. One Lambda
+  (Node 22, arm64) behind a Function URL, fronted by CloudFront. The
+  desktop app sends the model request with the user's session token; the
+  function verifies it, enforces quota, and calls the model provider with
+  a key that never leaves AWS. The key is NOT in this template and NOT in
+  the function's environment: the function reads the Secrets Manager
+  secret dispatch/llm-proxy-env at cold start, and its role may read that
+  one secret and nothing else. Needs the foundation stack (certificate
+  and artifacts bucket exports). No VPC, no inbound port.
+
+# Why a Function URL and not API Gateway: essay calls were observed at
+# 33 s and API Gateway cuts a request at 30 s. Why AuthType NONE with a
+# shared header instead of Origin Access Control: OAC requires a signed
+# body hash the client SDK does not send. CloudFront adds x-origin-verify
+# to every origin request; the function refuses a request without the
+# matching value, so the bare Function URL is useless to a caller.
+
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [dev, prod]
+    Description: Deployment stage; part of every resource name
+  DomainName:
+    Type: String
+    AllowedPattern: "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$"
+    Description: The apex, e.g. example.com; the proxy is served at api.<DomainName>
+  HostedZoneId:
+    Type: String
+    MinLength: 1
+    Description: Route 53 hosted zone the api. alias records are written into (foundation stack output)
+  CodeS3Key:
+    Type: String
+    MinLength: 1
+    Description: Key of the Lambda zip in the artifacts bucket, as printed by `deploy.sh proxy-push` (content-hash named)
+  Handler:
+    Type: String
+    Default: lambda.handler
+    Description: <file>.<export> of the Lambda adapter inside the zip
+  ProxySecretArn:
+    Type: String
+    AllowedPattern: "^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:dispatch/llm-proxy-env-[A-Za-z0-9]{6}$"
+    Description: Full ARN of the dispatch/llm-proxy-env secret (created by `deploy.sh bootstrap`); the only secret the function may read
+  OriginVerifySecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    AllowedPattern: "^[A-Za-z0-9_-]+$"
+    Description: Value CloudFront sends in x-origin-verify; must equal ORIGIN_VERIFY_SECRET inside the proxy secret. Never echoed.
+
+Resources:
+  DispatchProxyLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/dispatch-llm-proxy-${Stage}
+      RetentionInDays: 30
+
+  DispatchProxyRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub dispatch-llm-proxy-${Stage}
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: dispatch-llm-proxy-logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt DispatchProxyLogGroup.Arn
+        - PolicyName: dispatch-llm-proxy-secret
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref ProxySecretArn
+
+  DispatchProxyFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub dispatch-llm-proxy-${Stage}
+      Description: Dispatch LLM proxy (verifies the user, meters, forwards)
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: !Ref Handler
+      MemorySize: 512
+      Timeout: 70
+      Role: !GetAtt DispatchProxyRole.Arn
+      Code:
+        S3Bucket:
+          Fn::ImportValue: !Sub dispatch-${Stage}-artifacts-bucket
+        S3Key: !Ref CodeS3Key
+      LoggingConfig:
+        LogGroup: !Ref DispatchProxyLogGroup
+        LogFormat: Text
+      # Non-secret settings only. Keys live in the secret named below.
+      Environment:
+        Variables:
+          DISPATCH_STAGE: !Ref Stage
+          PROXY_SECRET_NAME: dispatch/llm-proxy-env
+
+  # Public endpoint by construction; the x-origin-verify check in the
+  # function is what closes it to anything but this stack's CloudFront.
+  DispatchProxyUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt DispatchProxyFunction.Arn
+      AuthType: NONE
+      InvokeMode: BUFFERED
+
+  DispatchProxyUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt DispatchProxyFunction.Arn
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  # Function URLs created since late 2025 need this second grant as well.
+  DispatchProxyUrlInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt DispatchProxyFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+  DispatchProxyDistribution:
+    Type: AWS::CloudFront::Distribution
+    DependsOn:
+      - DispatchProxyUrlPermission
+      - DispatchProxyUrlInvokePermission
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub dispatch-proxy-${Stage}
+        Aliases:
+          - !Sub api.${DomainName}
+        HttpVersion: http2
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: dispatch-proxy-function-url
+            # FunctionUrl is https://<id>.lambda-url.<region>.on.aws/ - the host is field 2.
+            DomainName: !Select [2, !Split ["/", !GetAtt DispatchProxyUrl.FunctionUrl]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 5
+            OriginCustomHeaders:
+              - HeaderName: x-origin-verify
+                HeaderValue: !Ref OriginVerifySecret
+        DefaultCacheBehavior:
+          TargetOriginId: dispatch-proxy-function-url
+          ViewerProtocolPolicy: https-only
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          CachedMethods: [GET, HEAD]
+          Compress: false
+          # AWS managed policy "CachingDisabled": nothing is ever cached.
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          # AWS managed policy "AllViewerExceptHostHeader": the Authorization
+          # and x-dispatch-* headers reach the function; Host is the origin's.
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+        ViewerCertificate:
+          AcmCertificateArn:
+            Fn::ImportValue: !Sub dispatch-${Stage}-certificate-arn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+
+  # Z2FDTNDATAQYW2 is CloudFront's own fixed hosted zone id for alias targets.
+  DispatchProxyAliasRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub api.${DomainName}
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt DispatchProxyDistribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+        EvaluateTargetHealth: false
+
+  DispatchProxyAliasRecordIpv6:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub api.${DomainName}
+      Type: AAAA
+      AliasTarget:
+        DNSName: !GetAtt DispatchProxyDistribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+        EvaluateTargetHealth: false
+
+Outputs:
+  ProxyFunctionName:
+    Value: !Ref DispatchProxyFunction
+    Export:
+      Name: !Sub dispatch-${Stage}-proxy-function-name
+  ProxyLogGroupName:
+    Description: The observability stack attaches its metric filters here
+    Value: !Ref DispatchProxyLogGroup
+    Export:
+      Name: !Sub dispatch-${Stage}-proxy-log-group
+  ProxyDistributionId:
+    Value: !Ref DispatchProxyDistribution
+  ProxyUrl:
+    Description: What the desktop app is configured with
+    Value: !Sub https://api.${DomainName}

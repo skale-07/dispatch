@@ -1,0 +1,149 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Dispatch control plane - foundation. The things every other stack
+  leans on: the Route 53 hosted zone for the domain (created here, or an
+  existing one reused by id), ONE ACM certificate (DNS validated) that
+  covers app.<domain>, api.<domain> and updates.<domain>, and the private
+  versioned bucket that holds the Lambda zips. Deploy in us-east-1: a
+  CloudFront certificate must live there. No compute, no inbound port.
+
+# Order matters the first time (deploy/aws/README.md):
+#   1. deploy with CreateCertificate=false  -> the zone exists, read its nameservers
+#   2. point the registrar's nameservers at Route 53 (the one manual step)
+#   3. deploy with CreateCertificate=true   -> DNS validation can now succeed
+# With a zone that is already delegated, step 3 alone is enough.
+
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [dev, prod]
+    Description: Deployment stage; part of every resource name and export name
+  DomainName:
+    Type: String
+    AllowedPattern: "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$"
+    Description: The apex the control plane lives under, e.g. example.com (app., api. and updates. are derived from it)
+  HostedZoneId:
+    Type: String
+    Default: ""
+    Description: Id of an EXISTING Route 53 hosted zone for DomainName. Empty = create the zone in this stack.
+  CreateCertificate:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: false on the very first deploy of a new zone, until the registrar's nameservers point at Route 53
+
+Conditions:
+  CreateZone: !Equals [!Ref HostedZoneId, ""]
+  WithCertificate: !Equals [!Ref CreateCertificate, "true"]
+
+Resources:
+  # Kept when the stack is deleted: deleting a delegated zone takes the
+  # whole domain offline until the registrar is re-pointed.
+  DispatchHostedZone:
+    Type: AWS::Route53::HostedZone
+    Condition: CreateZone
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: !Ref DomainName
+      HostedZoneConfig:
+        Comment: !Sub dispatch-${Stage} control plane zone
+      HostedZoneTags:
+        - { Key: Name, Value: !Sub "dispatch-zone-${Stage}" }
+
+  # One certificate, three names. CloudFormation writes the validation
+  # CNAMEs into the zone itself and waits for ACM to issue.
+  DispatchCertificate:
+    Type: AWS::CertificateManager::Certificate
+    Condition: WithCertificate
+    Properties:
+      DomainName: !Sub app.${DomainName}
+      SubjectAlternativeNames:
+        - !Sub api.${DomainName}
+        - !Sub updates.${DomainName}
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Sub app.${DomainName}
+          HostedZoneId: !If [CreateZone, !Ref DispatchHostedZone, !Ref HostedZoneId]
+        - DomainName: !Sub api.${DomainName}
+          HostedZoneId: !If [CreateZone, !Ref DispatchHostedZone, !Ref HostedZoneId]
+        - DomainName: !Sub updates.${DomainName}
+          HostedZoneId: !If [CreateZone, !Ref DispatchHostedZone, !Ref HostedZoneId]
+      Tags:
+        - { Key: Name, Value: !Sub "dispatch-certificate-${Stage}" }
+
+  # Lambda zips, stored under a content-hash key by `deploy.sh proxy-push`.
+  # Private, versioned, encrypted; kept when the stack goes.
+  DispatchArtifactsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub dispatch-artifacts-${AWS::AccountId}-${Stage}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: dispatch-expire-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 90
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+
+  DispatchArtifactsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DispatchArtifactsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt DispatchArtifactsBucket.Arn
+              - !Sub ${DispatchArtifactsBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+Outputs:
+  DomainName:
+    Description: The apex every other stack derives its host names from
+    Value: !Ref DomainName
+    Export:
+      Name: !Sub dispatch-${Stage}-domain-name
+  HostedZoneId:
+    Description: The zone the alias records go into
+    Value: !If [CreateZone, !Ref DispatchHostedZone, !Ref HostedZoneId]
+    Export:
+      Name: !Sub dispatch-${Stage}-hosted-zone-id
+  NameServers:
+    Condition: CreateZone
+    Description: Set these four at the registrar (the one manual step)
+    Value: !Join [", ", !GetAtt DispatchHostedZone.NameServers]
+  CertificateArn:
+    Condition: WithCertificate
+    Description: ACM certificate for app., api. and updates.
+    Value: !Ref DispatchCertificate
+    Export:
+      Name: !Sub dispatch-${Stage}-certificate-arn
+  ArtifactsBucketName:
+    Description: Where proxy-push uploads the Lambda zip
+    Value: !Ref DispatchArtifactsBucket
+    Export:
+      Name: !Sub dispatch-${Stage}-artifacts-bucket

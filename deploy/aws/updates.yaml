@@ -1,0 +1,210 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Dispatch control plane - the desktop app's update feed at
+  updates.<domain>. A private VERSIONED S3 bucket holds, per channel, the
+  update manifests (latest.yml, latest-mac.yml), the installers and their
+  blockmaps; CloudFront is the only reader (Origin Access Control).
+  Manifests are cached for 60 seconds so a release is seen quickly;
+  everything else is version-named and cached as immutable. Needs the
+  foundation stack (certificate export). No compute, no inbound port.
+
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [dev, prod]
+    Description: Deployment stage; part of every resource name
+  DomainName:
+    Type: String
+    AllowedPattern: "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$"
+    Description: The apex, e.g. example.com; the feed is served at updates.<DomainName>
+  HostedZoneId:
+    Type: String
+    MinLength: 1
+    Description: Route 53 hosted zone the updates. alias records are written into (foundation stack output)
+
+Resources:
+  # Versioned: a bad release is rolled back by restoring the previous
+  # version of the manifest, and an overwritten installer is recoverable.
+  DispatchUpdatesBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub dispatch-updates-${AWS::AccountId}-${Stage}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: dispatch-expire-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 180
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+
+  DispatchUpdatesOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub dispatch-updates-oac-${Stage}
+        Description: CloudFront signs every read of the updates bucket
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # *.yml - the manifests the updater polls. 60 seconds, never longer.
+  DispatchUpdatesManifestCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub dispatch-updates-manifest-${Stage}
+        Comment: Update manifests - TTL 60 seconds
+        MinTTL: 0
+        DefaultTTL: 60
+        MaxTTL: 60
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+
+  # Installers and blockmaps - the file name carries the version, so the
+  # bytes behind a name never change.
+  DispatchUpdatesImmutableCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub dispatch-updates-immutable-${Stage}
+        Comment: Installers and blockmaps - one year, immutable
+        MinTTL: 0
+        DefaultTTL: 31536000
+        MaxTTL: 31536000
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: false
+          EnableAcceptEncodingBrotli: false
+          CookiesConfig:
+            CookieBehavior: none
+          HeadersConfig:
+            HeaderBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+
+  DispatchUpdatesDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub dispatch-updates-${Stage}
+        Aliases:
+          - !Sub updates.${DomainName}
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: dispatch-updates-bucket
+            DomainName: !GetAtt DispatchUpdatesBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt DispatchUpdatesOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        CacheBehaviors:
+          - PathPattern: "*.yml"
+            TargetOriginId: dispatch-updates-bucket
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: !Ref DispatchUpdatesManifestCachePolicy
+        DefaultCacheBehavior:
+          TargetOriginId: dispatch-updates-bucket
+          ViewerProtocolPolicy: https-only
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: false
+          CachePolicyId: !Ref DispatchUpdatesImmutableCachePolicy
+        ViewerCertificate:
+          AcmCertificateArn:
+            Fn::ImportValue: !Sub dispatch-${Stage}-certificate-arn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+
+  # Only this distribution may read; nothing may write through the policy.
+  DispatchUpdatesBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DispatchUpdatesBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${DispatchUpdatesBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${DispatchUpdatesDistribution}
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt DispatchUpdatesBucket.Arn
+              - !Sub ${DispatchUpdatesBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  # Z2FDTNDATAQYW2 is CloudFront's own fixed hosted zone id for alias targets.
+  DispatchUpdatesAliasRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub updates.${DomainName}
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt DispatchUpdatesDistribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+        EvaluateTargetHealth: false
+
+  DispatchUpdatesAliasRecordIpv6:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub updates.${DomainName}
+      Type: AAAA
+      AliasTarget:
+        DNSName: !GetAtt DispatchUpdatesDistribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+        EvaluateTargetHealth: false
+
+Outputs:
+  UpdatesBucketName:
+    Description: updates-push uploads a channel's files here
+    Value: !Ref DispatchUpdatesBucket
+    Export:
+      Name: !Sub dispatch-${Stage}-updates-bucket
+  UpdatesDistributionId:
+    Description: updates-push invalidates the channel's manifests on this distribution
+    Value: !Ref DispatchUpdatesDistribution
+    Export:
+      Name: !Sub dispatch-${Stage}-updates-distribution-id
+  UpdatesUrl:
+    Description: The desktop updater's generic feed is <UpdatesUrl>/<channel>
+    Value: !Sub https://updates.${DomainName}

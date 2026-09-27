@@ -1,0 +1,203 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Dispatch control plane - observability for the LLM proxy. Metric
+  filters turn the proxy's structured log lines into four metrics, two
+  alarms watch them (server errors, and estimated model spend per day),
+  an SNS topic mails the operator, and an AWS Budget watches the monthly
+  bill. Needs the proxy stack (log group export). No compute.
+
+# Contract with the proxy function: it writes ONE JSON object per request
+# as a raw line on stdout (not through console.*, which would prefix the
+# line and stop it being JSON), with at least these fields:
+#   status           number  the HTTP status returned to the client
+#   upstream_status  number  the model provider's status, when it was called
+#   estimated_micro_usd    number  estimated cost of the call, when it was made
+# User ids are hashed and prompt bodies never logged (the function's job).
+
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [dev, prod]
+    Description: Deployment stage; part of every resource name
+  AlarmEmail:
+    Type: String
+    AllowedPattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+    Description: Address that receives alarms and budget notices (confirm the subscription mail once)
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 50
+    MinValue: 1
+    Description: Monthly AWS cost limit in USD, counted BEFORE credits are applied
+
+Resources:
+  DispatchAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub dispatch-alerts-${Stage}
+      DisplayName: !Sub Dispatch alerts (${Stage})
+
+  DispatchAlertsEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref DispatchAlertsTopic
+      Protocol: email
+      Endpoint: !Ref AlarmEmail
+
+  # An explicit topic policy replaces the default one, so both publishers
+  # are named: this account's dispatch- alarms and this account's budgets.
+  DispatchAlertsTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref DispatchAlertsTopic
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowDispatchAlarms
+            Effect: Allow
+            Principal:
+              Service: cloudwatch.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref DispatchAlertsTopic
+            Condition:
+              ArnLike:
+                aws:SourceArn: !Sub arn:aws:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:dispatch-*
+          - Sid: AllowBudgets
+            Effect: Allow
+            Principal:
+              Service: budgets.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref DispatchAlertsTopic
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+
+  DispatchProxyErrorsFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      FilterName: !Sub dispatch-proxy-errors-${Stage}
+      LogGroupName:
+        Fn::ImportValue: !Sub dispatch-${Stage}-proxy-log-group
+      FilterPattern: "{ $.status >= 500 }"
+      MetricTransformations:
+        - MetricNamespace: !Sub dispatch-${Stage}
+          MetricName: ProxyErrors
+          MetricValue: "1"
+          DefaultValue: 0
+
+  DispatchUpstream529Filter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      FilterName: !Sub dispatch-proxy-upstream-529-${Stage}
+      LogGroupName:
+        Fn::ImportValue: !Sub dispatch-${Stage}-proxy-log-group
+      FilterPattern: "{ $.upstream_status = 529 }"
+      MetricTransformations:
+        - MetricNamespace: !Sub dispatch-${Stage}
+          MetricName: Upstream529
+          MetricValue: "1"
+          DefaultValue: 0
+
+  DispatchQuotaRefusalsFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      FilterName: !Sub dispatch-proxy-quota-refusals-${Stage}
+      LogGroupName:
+        Fn::ImportValue: !Sub dispatch-${Stage}-proxy-log-group
+      FilterPattern: "{ $.status = 402 }"
+      MetricTransformations:
+        - MetricNamespace: !Sub dispatch-${Stage}
+          MetricName: QuotaRefusals
+          MetricValue: "1"
+          DefaultValue: 0
+
+  # The metric VALUE is read from the log line's JSON field.
+  DispatchEstimatedMicroUsdFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      FilterName: !Sub dispatch-proxy-estimated-usd-${Stage}
+      LogGroupName:
+        Fn::ImportValue: !Sub dispatch-${Stage}-proxy-log-group
+      FilterPattern: "{ $.estimated_micro_usd >= 0 }"
+      MetricTransformations:
+        - MetricNamespace: !Sub dispatch-${Stage}
+          MetricName: EstimatedMicroUsd
+          MetricValue: $.estimated_micro_usd
+          DefaultValue: 0
+
+  # More than 5 server errors inside 5 minutes.
+  DispatchProxyErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub dispatch-proxy-errors-${Stage}
+      AlarmDescription: The LLM proxy returned more than 5 server errors in 5 minutes
+      Namespace: !Sub dispatch-${Stage}
+      MetricName: ProxyErrors
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref DispatchAlertsTopic
+
+  # More than 25 USD of estimated model spend inside one day.
+  DispatchEstimatedMicroUsdAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub dispatch-proxy-estimated-usd-${Stage}
+      AlarmDescription: Estimated model spend through the proxy passed 25 USD in a day
+      Namespace: !Sub dispatch-${Stage}
+      MetricName: EstimatedMicroUsd
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      # micro-USD: 25 000 000 = 25 USD
+      Threshold: 25000000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref DispatchAlertsTopic
+
+  # Credits hide real usage from a default budget (net cost stays 0 until
+  # they run out), so credits and refunds are excluded from the count.
+  DispatchMonthlyBudget:
+    Type: AWS::Budgets::Budget
+    DependsOn: DispatchAlertsTopicPolicy
+    Properties:
+      Budget:
+        BudgetName: !Sub dispatch-monthly-${Stage}
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetUsd
+          Unit: USD
+        CostTypes:
+          IncludeCredit: false
+          IncludeRefund: false
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: SNS
+              Address: !Ref DispatchAlertsTopic
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: SNS
+              Address: !Ref DispatchAlertsTopic
+
+Outputs:
+  AlertsTopicArn:
+    Value: !Ref DispatchAlertsTopic
+    Export:
+      Name: !Sub dispatch-${Stage}-alerts-topic-arn
+  MetricNamespace:
+    Value: !Sub dispatch-${Stage}

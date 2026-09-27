@@ -1,0 +1,10 @@
+{
+  "_comment": "Single source of the security headers the public site is served with. deploy/aws/site.yaml carries the same values in its ResponseHeadersPolicy (tests/unit/deploy-aws.test.ts pins the equality). {{DOMAIN}} is the DomainName stack parameter. The engine runs on the user's own machine, so nothing is ever framed: frame-src is 'none'.",
+  "headers": {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://api.{{DOMAIN}}; frame-src 'none'; form-action 'self' https://accounts.google.com; base-uri 'self'; object-src 'none'"
+  }
+}

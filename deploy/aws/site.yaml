@@ -1,0 +1,201 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Dispatch control plane - the public web app at app.<domain>. A private
+  S3 bucket holds the built SPA; CloudFront is the only reader (Origin
+  Access Control), rewrites extension-less paths to /index.html so deep
+  links load the app, and attaches the security headers from
+  deploy/aws/response-headers.json. Needs the foundation stack
+  (certificate export). No compute, no inbound port.
+
+Parameters:
+  Stage:
+    Type: String
+    AllowedValues: [dev, prod]
+    Description: Deployment stage; part of every resource name
+  DomainName:
+    Type: String
+    AllowedPattern: "^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$"
+    Description: The apex, e.g. example.com; the site is served at app.<DomainName>
+  HostedZoneId:
+    Type: String
+    MinLength: 1
+    Description: Route 53 hosted zone the app. alias records are written into (foundation stack output)
+
+Resources:
+  DispatchSiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub dispatch-site-${AWS::AccountId}-${Stage}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  DispatchSiteOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub dispatch-site-oac-${Stage}
+        Description: CloudFront signs every read of the site bucket
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # SPA fallback. A path whose last segment has no dot is an app route,
+  # not a file: serve the shell. Runs before the cache lookup, so every
+  # route shares the one cached /index.html.
+  DispatchSiteRewriteFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub dispatch-site-rewrite-${Stage}
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Rewrite extension-less URIs to /index.html
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var uri = request.uri;
+          var lastSegment = uri.substring(uri.lastIndexOf('/') + 1);
+          if (lastSegment.indexOf('.') === -1) {
+            request.uri = '/index.html';
+          }
+          return request;
+        }
+
+  # Values mirror deploy/aws/response-headers.json ({{DOMAIN}} = DomainName).
+  DispatchSiteResponseHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub dispatch-site-headers-${Stage}
+        Comment: Security headers for the Dispatch web app
+        SecurityHeadersConfig:
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: !Sub "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://api.${DomainName}; frame-src 'none'; form-action 'self' https://accounts.google.com; base-uri 'self'; object-src 'none'"
+            Override: true
+        CustomHeadersConfig:
+          Items:
+            - Header: Permissions-Policy
+              Value: "camera=(), microphone=(), geolocation=()"
+              Override: true
+
+  DispatchSiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Sub dispatch-site-${Stage}
+        Aliases:
+          - !Sub app.${DomainName}
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: dispatch-site-bucket
+            DomainName: !GetAtt DispatchSiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt DispatchSiteOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: dispatch-site-bucket
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          # AWS managed policy "CachingOptimized": honours the Cache-Control
+          # that site-push writes (hashed assets immutable, the shell no-cache).
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: !Ref DispatchSiteResponseHeadersPolicy
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt DispatchSiteRewriteFunction.FunctionARN
+        ViewerCertificate:
+          AcmCertificateArn:
+            Fn::ImportValue: !Sub dispatch-${Stage}-certificate-arn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+
+  # Only this distribution may read; nothing may write through the policy.
+  DispatchSiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DispatchSiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${DispatchSiteBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${DispatchSiteDistribution}
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt DispatchSiteBucket.Arn
+              - !Sub ${DispatchSiteBucket.Arn}/*
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  # Z2FDTNDATAQYW2 is CloudFront's own fixed hosted zone id for alias targets.
+  DispatchSiteAliasRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub app.${DomainName}
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt DispatchSiteDistribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+        EvaluateTargetHealth: false
+
+  DispatchSiteAliasRecordIpv6:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Sub app.${DomainName}
+      Type: AAAA
+      AliasTarget:
+        DNSName: !GetAtt DispatchSiteDistribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+        EvaluateTargetHealth: false
+
+Outputs:
+  SiteBucketName:
+    Description: site-push syncs the built SPA here
+    Value: !Ref DispatchSiteBucket
+    Export:
+      Name: !Sub dispatch-${Stage}-site-bucket
+  SiteDistributionId:
+    Description: site-push invalidates this distribution
+    Value: !Ref DispatchSiteDistribution
+    Export:
+      Name: !Sub dispatch-${Stage}-site-distribution-id
+  SiteUrl:
+    Value: !Sub https://app.${DomainName}
