@@ -27,6 +27,17 @@ one app, the **automation** worker loops many under an armed budget; the
 **console** and **CLI** are the operator surfaces. Every mutation sits
 behind a fail-closed flag in **config**.
 
+## Runtime modes
+
+The same engine runs in two modes. **Checkout mode**: the operator runs
+it from the repo with npm scripts, paths resolve against the checkout,
+and settings come from the local env file. **Desktop mode**: the same
+engine packaged inside the desktop shell, one user per install, with its
+data (database, private files, artifacts, browser profiles) under the
+user's application-data folder and its settings supplied by the shell
+instead of an env file. The flags stay fail-closed in both, and the
+console stays loopback-only in both.
+
 ## Subsystem map
 
 ```mermaid

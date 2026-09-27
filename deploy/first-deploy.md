@@ -3,15 +3,28 @@
 Companion to `docs/roadmap/cloud-deploy.md`. Three parts, in the order
 you will actually do them:
 
-- **Part A — v0 cloud plane** (Supabase + Vercel + domain): the
+- **Part A — v0 cloud plane** (Supabase + static hosting + domain): the
   marketing/waitlist/invite site. Needs the operator inputs from the
   roadmap checklist. ~1 hour.
 - **Part B — engine-side wiring** (this machine): invites + status sync.
-- **Part C — console Docker image**: build/run validation today, Fly.io
-  deploy later (blocked on the hosted-auth flag by design).
+- **Part C — console Docker image**: superseded, kept as history.
 
-Nothing in any part weakens the engine plane: `private/`, `.env`,
-resumes, and ATS credentials never leave this machine.
+> **SUPERSEDED 2026-09-23, in part (operator decision).** The engine is
+> no longer hosted anywhere: it ships inside a desktop app and runs on
+> each user's own machine, driving that user's own Chrome. AWS hosts
+> only a control plane (the LLM proxy, the static web dashboard on S3 +
+> CloudFront, the update bucket). Supabase stays. The parts of this
+> runbook that host an engine, a remote browser, or a public copy of
+> the console carry their own SUPERSEDED banner below. Current order of
+> work: `docs/roadmap/launch-checklist-2026-09-14.md`.
+
+The product guarantee, for every user's own device: `private/`, the env
+file, resumes, and ATS credentials never leave the machine the engine
+runs on. That holds for the operator's checkout and for every desktop
+install. What a user typed into onboarding (profile, answers, the resume
+they uploaded) lives in their own rows in the cloud and is pulled down
+to their device; nothing on the device is pushed up except application
+statuses, receipts and the list of drafts.
 
 ---
 
@@ -60,11 +73,15 @@ resumes, and ATS credentials never leave this machine.
 
 ### A2. Domain + hosting (~20 min)
 
-> Superseded 2026-09-16: the frontend deploys to Azure Static Web Apps
-> (`deploy/azure/deploy.sh site-create → site-push → site-domain`,
-> runbook `deploy/azure/README.md`); Vercel is not used. The env-var
-> names below are unchanged and now live in `frontend/.env.production`.
-> The Vercel steps stay for reference only.
+> **SUPERSEDED 2026-09-23.** The web dashboard is static hosting on AWS:
+> a private S3 bucket behind CloudFront (runbook `deploy/aws/README.md`,
+> checklist step 2). This replaced the 2026-09-16 note that sent the
+> frontend to Azure Static Web Apps, which had replaced Vercel. The
+> `VITE_SUPABASE_*` names below are unchanged and live in
+> `frontend/.env.production`; `VITE_LIVE_VIEW_ORIGIN` is no longer used
+> (nothing is embedded) and `VITE_GMAIL_OAUTH_CLIENT_ID` only matters
+> for the optional OAuth fallback. The Vercel steps stay for reference
+> only.
 
 1. Buy the domain (any registrar, ~$10/yr — the only v0 cash).
 2. Create a free Vercel account (Hobby) → New Project → import the
@@ -108,6 +125,15 @@ resumes, and ATS credentials never leave this machine.
 
 ### A4. Google Cloud (Gmail drafts) + Browserbase (~20 min)
 
+> **SUPERSEDED 2026-09-23.** Steps 3 and 4 (a remote browser account,
+> `REMOTE_BROWSER_ENABLED`, `TENANT_ENGINE_ENABLED`, the tenant-zero
+> soak) are history: there is no remote browser and no shared engine.
+> The user signs into JobRight and Gmail in their own local Chrome,
+> opened by the desktop app. Steps 1 and 2 (the Google OAuth client)
+> describe the optional Gmail fallback only; the client secret stays
+> with the operator and never ships in the desktop app. Kept for
+> reference.
+
 1. Google Cloud console → the project for Dispatch → APIs & Services →
    enable the **Gmail API**. OAuth consent screen: External, app name
    "Dispatch", add your own account under **Test users** while the app is
@@ -133,6 +159,10 @@ resumes, and ATS credentials never leave this machine.
    docs/roadmap/tenant-zero-soak-2026-09-14.md — you are the first tenant.
 
 ## Part B — engine-side wiring (this machine)
+
+> Still current for the OPERATOR'S checkout only. A desktop install
+> never holds the service-role key: it writes its own rows with the
+> user's session under RLS.
 
 1. In the repo-root `.env` (never committed):
 
@@ -164,6 +194,14 @@ resumes, and ATS credentials never leave this machine.
    bounded pass; nothing polls.
 
 ## Part C — console Docker image
+
+> **SUPERSEDED 2026-09-23.** Nothing in this part is a current step.
+> The console is loopback-only everywhere: in the operator's checkout
+> and inside the desktop app, where the app window is its only client.
+> No image of the engine or the console is hosted, and the console is
+> never exposed publicly. C1 is kept as the record of how the
+> loopback model was validated; C2 (hosted mode on a public hostname)
+> is retired along with `CONSOLE_HOSTED_MODE_ENABLED`.
 
 ### C1. Local build + validation (works today)
 
@@ -218,6 +256,8 @@ stripped before matching, so `console.example.com`, not
 `console.example.com:8899`.
 
 ### C2. Fly.io deploy (hosted mode — optional, NOT needed for v0)
+
+> **SUPERSEDED 2026-09-23.** Do not deploy this. Kept as history.
 
 The hosted-auth flag exists now (`CONSOLE_HOSTED_MODE_ENABLED`,
 operator-guide §16 "Hosted mode"): with it the image binds `0.0.0.0`,

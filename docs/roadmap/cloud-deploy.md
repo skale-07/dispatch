@@ -4,6 +4,15 @@ Status: PLANNED (v0 targets the September recruiting rush).
 Owner: operator. Engine plane invariants in this document defer to
 `CLAUDE.md` house rules — nothing here weakens a fail-closed flag.
 
+> **SUPERSEDED 2026-09-23, in part.** The engine now ships inside a
+> desktop app and runs on each user's own machine; AWS hosts only a
+> control plane. The AWS row of the cost table and "Phase v1" below are
+> rewritten to say so. Elsewhere in this document, read "Vercel" as the
+> static hosting on AWS, "per-user AWS container (v1)" in the diagram as
+> the user's own device, and the hosted-console and tenant milestones
+> (8, 25-34) as history: they were built for the hosted design and are
+> being retired. The Supabase contract and the data-flow rule stand.
+
 ## The one architectural decision (approved)
 
 **Split-plane.** The engine plane (this repo as it runs today —
@@ -61,7 +70,7 @@ rides free tiers plus the operator's YC Startup School credits:
 | Credit | Amount | Use |
 | --- | --- | --- |
 | Supabase | $300 / 12 mo | v0 entirely — auth, tables, storage buckets (free tier likely suffices; credits are headroom) |
-| AWS | $10,000 | **RESERVED for v1** per-user containerized engines. Do not spend on v0. |
+| AWS | $10,000 | The credits fund the control plane: the LLM proxy (metering + quota), static hosting for the web dashboard (S3 + CloudFront), and update hosting for the desktop app. Not per-user engines — there are none. (SUPERSEDED 2026-09-23: this row was "RESERVED for v1 per-user containerized engines".) |
 | Anthropic | $500 | Pipeline LLM calls (screeners, essays, nav sidecar) — not infra |
 | OpenAI | $1,000 | Same — fallback provider spend |
 | Langfuse (optional) | $100/mo × 6 | Optional LLM observability once multiple users generate LLM traffic |
@@ -407,40 +416,67 @@ RLS; nothing localhost-shaped reaches them.
   verified against the live JWKS; wrong user ⇒ 403, service key or
   tampered signature ⇒ 401; user deleted afterwards).
 
-## Phase v1 — per-user containerized engines (the $10k AWS credits)
+## Phase v1 — the engine on the user's device, a control plane on AWS
 
-Goal: each redeemed user gets their own engine container so test users
-stop riding operator capacity.
+> **SUPERSEDED 2026-09-23 (operator decision).** This section replaced
+> "Phase v1 — per-user containerized engines": one ECS Fargate container
+> per active user with bundled Chromium, a per-user encrypted volume, a
+> noVNC/CDP tunnel for login walls, and the candidate-data key moved
+> from DPAPI to AWS KMS + Secrets Manager. Why it was dropped: cloud
+> address ranges get challenged (captchas, Google sign-in refusals), the
+> user's sessions already exist on their own machine, and a hosted
+> engine costs a browser-hour per application. The approved plan is
+> `valiant-orbiting-torvalds.md`.
 
-- **Shape:** one container per active user session — this repo's
-  engine + bundled Chromium (base: `mcr.microsoft.com/playwright` or
-  `node:22-slim` + `npx playwright install --with-deps chromium`),
-  per-user encrypted volume for `data/` + `private/`. Headless first;
-  interactive login walls handled via a short-lived noVNC/CDP tunnel to
-  the user's browser (design TBD).
-- **Platform:** AWS ECS on Fargate (credits): no hosts to manage,
-  per-second billing, one task definition. EC2 falls back if Fargate's
-  lack of `--shm-size`/GPU quirks bite Chromium (mitigate with
-  `/dev/shm` env flags Playwright already sets).
-- **Secrets:** DPAPI (Windows-only) is replaced per-user by AWS KMS +
-  Secrets Manager for the candidate-data key; the same fail-closed env
-  flags ship as task-definition env. Per-user LLM spend is metered
-  (Langfuse optional here).
-- **Cost model per active user** (Fargate us-east-1, 1 vCPU + 2 GB ≈
-  $0.049/hr):
-  - Engine runs only during sessions: ~1–2 h/day ⇒ **$1.5–3/user/mo** compute.
-  - Storage: 1–2 GB EBS/EFS per user ⇒ <$0.25/user/mo.
-  - LLM: ~$0.05–0.15 per application (screener match/predict + essays,
-    Haiku/mini-class models) ⇒ a 10-application quota ≈ **$1–1.50/user**
-    against the Anthropic/OpenAI credits, not AWS.
-  - ⇒ roughly **$3–5/user/month all-in**; $10k of AWS credits funds a
-    ~100-user cohort for well over a year. Always-on engines instead
-    (24/7) would be ~$36/user/mo — the session-scoped design is the
-    cost model.
-- Quota enforcement becomes automatic: the engine refuses to start a
-  fill for a user at `max_completed_applications` (the quota already
-  rides down with the v0 profiles pull; v1 makes the refusal
-  programmatic at session start instead of operational).
+Goal: users stop riding operator capacity because each one runs the
+engine themselves.
+
+- **Shape:** no per-user containers. The engine ships inside a desktop
+  app (Windows first, then macOS) and runs on the user's machine,
+  driving the user's own Chrome. One install serves one user. The
+  operator's checkout keeps running the same engine from the repo.
+- **What AWS hosts (the control plane):**
+  - the LLM proxy at `api.<domain>` — holds the operator's model key
+    server-side, verifies the user's Supabase session, meters every
+    call, enforces the quota;
+  - the web dashboard at `app.<domain>` — static files, S3 +
+    CloudFront;
+  - the update bucket at `updates.<domain>` — installers and update
+    manifests for the desktop app.
+  Supabase stays for auth and the user database. Azure and remote
+  browsers are dropped.
+- **Secrets: the device holds the key.** The candidate-data key never
+  leaves the user's machine and nothing in the cloud can decrypt the
+  self-ID file. On Windows the key is wrapped by DPAPI, as it is on the
+  operator's machine now. Later, on both platforms, the desktop shell
+  keeps it in the OS keychain and hands it to the engine at start. The
+  Supabase service-role key and the model key never ship in the app;
+  the app writes to the cloud with the user's own session under RLS.
+- **Quota enforcement is at the proxy.** Every application needs model
+  calls, so the proxy is the one place a user cannot route around: it
+  admits a call only while `user_quota_status.remaining > 0` and refuses
+  with "quota exhausted" otherwise. The client is never trusted to
+  count.
+- **Cost model.** Monthly AWS infrastructure, estimated:
+
+  | Users | AWS per month |
+  | --- | --- |
+  | 10 | about $5 |
+  | 100 | $12-15 |
+  | 1000 | $50-70 |
+
+  Add the database tier on top: Supabase Pro, $25 per month, once the
+  free tier is outgrown. At these rates the $10k of credits covers the
+  infrastructure for years.
+
+  Model spend, not infrastructure, is what can exhaust money. A form
+  costs about $0.17 in model calls today and about $0.10 after the
+  planned caching and routing changes; a free user costs roughly
+  $0.80-1.40 over their 5 applications, a heavy user $150-260 per
+  month. The AWS credits do not pay for that unless the proxy's
+  upstream is switched to Bedrock, which is a spike, not a decision.
+  Hence the per-user daily cap and the global daily kill switch on the
+  proxy.
 
 ## The `.env` override fix (PaaS-breaking behavior, fixed additively)
 
@@ -478,7 +514,10 @@ parentheses.
    the base URL (`invites:mint --base-url`). (~$10/yr, the only v0
    cash) (v0)
 4. **Create a free Vercel account** (Hobby) and connect the domain. (v0)
-5. AWS account with the credits applied — v1 only, no earlier spend. (v1)
+5. AWS account with the credits applied — for the control plane (LLM
+   proxy, static dashboard, update bucket). (v1; SUPERSEDED 2026-09-23:
+   this item was "v1 only, no earlier spend", written for per-user
+   engines.)
 
 ## Milestone sequence in this repo
 
