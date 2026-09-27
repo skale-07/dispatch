@@ -485,7 +485,7 @@ export async function predictAnswersForQuestions(
   const profileFacts = tryLoadProfileFacts();
   if (!about && !bank && !profileFacts) return out;
   try {
-    const llm = client ?? makeLlmClient("applier");
+    const llm = client ?? makeLlmClient("applier", "screener_predict");
     const request = predictionRequest({
       about,
       bank,
@@ -717,7 +717,7 @@ export async function generateScreenerPredictions(input: {
   const now = new Date().toISOString();
   for (const r of askable) bump.run(now, r.id);
 
-  const client = input.client ?? makeLlmClient("applier");
+  const client = input.client ?? makeLlmClient("applier", "screener_predict");
   let parsed: { predictions?: Array<Record<string, unknown>> };
   try {
     const { text } = await client.generateJson(

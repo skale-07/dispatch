@@ -12,12 +12,19 @@
       ],
       "key_files": {
         "src/config/env.ts": "zod-style env schema; loads repo `.env` as source of truth (override leftover shell vars); flag defaults (all false)",
-        "src/config/index.ts": "getConfig() cache + resetConfigCache()"
+        "src/config/index.ts": "getConfig() cache + resetConfigCache()",
+        "src/config/paths.ts": "two-root paths seam: checkout (working directory, repo .env) vs packaged (resource root + data root); the only place a runtime mode becomes a path"
       },
       "key_exports": {
         "src/config/index.ts": [
           "getConfig",
           "resetConfigCache"
+        ],
+        "src/config/paths.ts": [
+          "installMode",
+          "enginePaths",
+          "dataRootEnv",
+          "resolveDataPath"
         ]
       }
     },
@@ -636,7 +643,10 @@
         "src/contacts/insiderTriage.ts": "Insider Connection email lookup (LINKEDIN_ENRICHMENT_ENABLED; never clicks Start Email)",
         "src/outreach/outreachTail.ts": "post-submit contacts -> email -> Outlook draft",
         "src/outreach/outreachPipeline.ts": "apply-yourself: enqueue -> enrich -> insider -> generate -> Gmail draft",
-        "src/outreach/gmailDrafts.ts": "Gmail compose + Save & close; Send is a forbidden selector"
+        "src/outreach/gmailDrafts.ts": "Gmail compose + Save & close; Send is a forbidden selector",
+        "src/contacts/anthropicRequest.ts": "the one Anthropic Messages request both clients send: cache breakpoints, TTL, effort, response reading",
+        "src/contacts/proxyLlmClient.ts": "the model through the metering proxy: session token, surface + application headers, bounded retries, two named refusal errors",
+        "src/contacts/llmCallContext.ts": "which application a model call belongs to (AsyncLocalStorage), set once by the pipeline"
       },
       "key_exports": {
         "src/outreach/outreachTail.ts": [
@@ -644,6 +654,21 @@
         ],
         "src/outreach/outreachPipeline.ts": [
           "runOutreachPipeline"
+        ],
+        "src/contacts/anthropicRequest.ts": [
+          "buildAnthropicRequest",
+          "buildCachedSystemBlocks",
+          "readAnthropicResponse"
+        ],
+        "src/contacts/proxyLlmClient.ts": [
+          "ProxyLlmClient",
+          "LlmQuotaExhaustedError",
+          "LlmProxyUnavailableError",
+          "isLlmProxyRefusal"
+        ],
+        "src/contacts/llmCallContext.ts": [
+          "withLlmContext",
+          "currentLlmContext"
         ]
       },
       "gates": [
@@ -726,7 +751,8 @@
         "src/console/flagCeiling.ts": "GATED_FLAG_KEYS + composeChildEnv (ceiling law)",
         "src/console/runManager.ts": "single-active-run child process manager",
         "src/console/runner.ts": "child entry: kind -> domain function (pipeline, nav, submit, discover, automation, contacts, email, gmail_draft, outreach)",
-        "src/console/runTimeline.ts": "self-contained HTML run timeline artifact"
+        "src/console/runTimeline.ts": "self-contained HTML run timeline artifact",
+        "src/console/desktopEnv.ts": "the desktop shell's environment: user settings become the same flag ceiling an operator .env provides; forced-off flags, never-present keys, two-root relocation"
       },
       "key_exports": {
         "src/console/flagCeiling.ts": [
@@ -743,6 +769,13 @@
           "verifyJwt",
           "JwksCache",
           "checkAllowedHost"
+        ],
+        "src/console/desktopEnv.ts": [
+          "composeDesktopEnv",
+          "parseDesktopSettings",
+          "desktopFlagReport",
+          "DESKTOP_USER_FLAGS",
+          "DESKTOP_FORCED_OFF"
         ]
       },
       "gates": [
@@ -761,9 +794,14 @@
       ],
       "key_files": {
         "src/cli/index.ts": "command dispatch",
-        "src/cli/processGuards.ts": "#205 installProcessGuards — unhandledRejection logged and survived at the CLI boundary only (never in library code or tests)"
+        "src/cli/processGuards.ts": "#205 installProcessGuards — unhandledRejection logged and survived at the CLI boundary only (never in library code or tests)",
+        "src/util/engineEntry.ts": "how another engine process is started: tsx + src in a checkout, the compiled dist entry otherwise, the shell's entry directory when packaged"
       },
-      "key_exports": {}
+      "key_exports": {
+        "src/util/engineEntry.ts": [
+          "engineEntryInvocation"
+        ]
+      }
     },
     {
       "id": "observability",
@@ -881,7 +919,13 @@
         "src/cloud/engineQueue.ts": "engine work queue client + pure mappers (20260911000800): leaseEngineJobs (FOR UPDATE SKIP LOCKED), completeEngineJob (backoff, dead at max_attempts), reapEngineJobLeases; toEngineJobResult/toHandoffTaskRow/toFeedSampleRow/toOutreachDraftRow/toUserIntegrationsRow are the engine->cloud boundary (feed samples are title/company/location only; outreach drafts record that a draft exists, never a body; handoff context is whitelisted to host/application/ats)",
         "src/cloud/fieldSignalKeys.ts": "field-surfacing vocabulary (20260911000900), mirrored from SQL and drift-tested: CANONICAL_FIELD_KEYS (profile-backed canonicals MINUS every demographic canonical), FIELD_EVENT_KINDS, SUGGESTION_STORES, SIGNAL_KEY_RE (canonical:|screener:|label:<12-hex>); the signals push filters against it BEFORE the database whitelist refuses",
         "src/cloud/fieldSignals.ts": "the engine push (plan M21): selectTenantFieldSignals (fill_field_outcomes ⋈ fill_runs + screener_predictions → one row per (signal_key, ats): forms seen / unanswered / required / first+last seen), selectUserFieldEvents (one per (field, application, kind)), usableSignalLabel (demographic / sensitive / widget / unusable / < 8 chars ⇒ never a signal), FIELD_SIGNAL_COLUMNS + FIELD_EVENT_COLUMNS exact whitelists (no expected_*/observed_*/value_fingerprint/selected_option/options_sample_json/prediction_json), runFieldSignalsPush (engine_upsert_field_signals/events, batches of 200) — runs in cloud:sync (--no-signals) and after every tenant run",
-        "src/cloud/fieldPinsCli.ts": "npm run cloud:field-pins -- list|add|disable (admin_field_pins; service role behind SUPABASE_SYNC_ENABLED; keys/stores validated against the vocabulary; a pin never carries an answer)"
+        "src/cloud/fieldPinsCli.ts": "npm run cloud:field-pins -- list|add|disable (admin_field_pins; service role behind SUPABASE_SYNC_ENABLED; keys/stores validated against the vocabulary; a pin never carries an answer)",
+        "src/cloud/supabaseJwt.ts": "pure Supabase Auth JWT primitives (ES256/RS256 JWS verification over node:crypto, JwksCache with bounded refresh, issuer helper) extracted from console/hostedAuth.ts, which re-exports them; shared with the LLM proxy",
+        "src/cloud/llmProxyPolicy.ts": "LLM proxy policy, pure (no I/O): PROXY_SURFACES, model routing (pick-from-list surfaces -> claude-sonnet-5), admitted request shape (one user turn, <=1 base64 image, no tools/stream/thinking/betas), upstream body that passes system/messages through by reference, price table + estimateMicroUsd, admitDecision (quota and caps in plan order), Anthropic error envelope",
+        "src/cloud/llmProxy/handler.ts": "createProxyHandler(deps): (ProxyRequest) => Promise<ProxyResponse>; origin-verify -> bearer -> shape -> surface -> client version -> admit -> upstream (55 s) -> verbatim response + x-dispatch-model/x-dispatch-remaining -> recordUsage; one structured log entry per call (hashed user id, never prompt or response text)",
+        "src/cloud/llmProxy/lambdaAdapter.ts": "AWS Lambda Function URL (payload 2.0) adapter; lazy cold start reads the PROXY_SECRET_NAME env-file secret via the runtime-provided AWS SDK v3; real deps: JWKS verification, proxy_admit / proxy_record_usage RPCs (service role), api.anthropic.com upstream with no client-supplied beta header",
+        "src/cloud/llmProxy/localServer.ts": "node:http adapter on 127.0.0.1 only for local testing; config from process env, same handler",
+        "src/cloud/session.ts": "the signed-in user's session for the engine: the desktop shell's (single refresher) or a session file in a checkout"
       },
       "key_exports": {
         "src/cloud/invites.ts": [
@@ -915,6 +959,45 @@
           "loadInvitesToSupabase",
           "runInviteRoundTrip",
           "assertCloudWriteConfigured"
+        ],
+        "src/cloud/supabaseJwt.ts": [
+          "verifyJwt",
+          "decodeJwtUnverified",
+          "JwksCache",
+          "fetchSupabaseJwks",
+          "supabaseIssuer"
+        ],
+        "src/cloud/llmProxyPolicy.ts": [
+          "PROXY_SURFACES",
+          "resolveModel",
+          "validateRequestShape",
+          "prepareUpstreamBody",
+          "estimateMicroUsd",
+          "admitDecision",
+          "errorEnvelope"
+        ],
+        "src/cloud/llmProxy/handler.ts": [
+          "createProxyHandler",
+          "ProxyRequest",
+          "ProxyResponse",
+          "ProxyDeps",
+          "AdmitResult",
+          "UsageRow"
+        ],
+        "src/cloud/llmProxy/lambdaAdapter.ts": [
+          "handler",
+          "buildProxyDeps",
+          "loadProxyConfig",
+          "parseEnvFile"
+        ],
+        "src/cloud/llmProxy/localServer.ts": [
+          "startLocalProxy"
+        ],
+        "src/cloud/session.ts": [
+          "resolveSessionProvider",
+          "consoleSessionProvider",
+          "fileSessionProvider",
+          "SessionUnavailableError"
         ]
       },
       "gates": [

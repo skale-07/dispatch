@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import path from "node:path";
+import { agentDir } from "../config/paths.js";
 
 /**
  * The one way Node talks to the Python sidecar: spawn, one JSON task on
@@ -37,7 +37,7 @@ export async function runSidecarTask(input: {
 
   return new Promise<string>((resolve, reject) => {
     const child = spawn(command, args, {
-      cwd: path.join(process.cwd(), "agent"),
+      cwd: agentDir(),
       stdio: ["pipe", "pipe", "pipe"],
       timeout: input.timeoutMs + input.graceMs,
       // The task JSON is UTF-8; without this Python decodes stdin as

@@ -136,7 +136,7 @@ export async function mapScreenerLabels(input: {
       return results; // flag on but no key: cache-only mode
     }
 
-    const client = input.client ?? makeLlmClient("applier");
+    const client = input.client ?? makeLlmClient("applier", "screener_llm_map");
     const validKeys = new Set(SCREENER_REGISTRY.map((d) => d.key));
     try {
       // The registry is a versioned constant — byte-identical on every

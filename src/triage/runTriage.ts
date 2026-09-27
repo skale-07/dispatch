@@ -133,7 +133,7 @@ export async function runTriageForApplication(
   if (!cfg.triageLlmEnabled) {
     return { ...base, note: "TRIAGE_LLM_ENABLED is off" };
   }
-  const client = options.client ?? (hasLlmKey(cfg) ? makeLlmClient("applier") : null);
+  const client = options.client ?? (hasLlmKey(cfg) ? makeLlmClient("applier", "triage") : null);
   if (!client) {
     return { ...base, note: "no LLM key configured" };
   }

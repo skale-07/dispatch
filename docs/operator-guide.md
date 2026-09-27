@@ -2584,3 +2584,84 @@ npm run cloud:field-pins -- disable --key screener:security_clearance
 
 Pins are a cloud write (behind `SUPABASE_SYNC_ENABLED`); a pin says "surface
 this question, the answer lives in <store>" and never carries an answer.
+
+## 29. Desktop mode and the model proxy (2026-09-27)
+
+Everything above describes a **repo checkout**: you run the engine with
+`npm run ...`, configuration comes from the repo's `.env`, and state lives
+under the working directory. That mode is unchanged and remains how the
+operator runs their own applications.
+
+The product ships differently: the same engine packaged inside a desktop
+app that runs on the user's own machine and drives their own Chrome. The
+reasons are in `docs/roadmap/launch-checklist-2026-09-14.md` — residential
+IP, sessions that already exist, and no metered browser-hours. AWS hosts
+only a control plane.
+
+### What decides where files live — `src/config/paths.ts`
+
+| Variable | Meaning | Unset (checkout) |
+| --- | --- | --- |
+| `DISPATCH_INSTALL_MODE` | `packaged` under the desktop shell | `checkout` |
+| `DISPATCH_DATA_ROOT` | what the user owns: `data/`, `private/`, `artifacts/`, settings | the working directory |
+| `DISPATCH_RESOURCE_ROOT` | code-side assets: `prompts/`, `frontend/dist`, `agent/` | the working directory |
+| `DISPATCH_RUNNER_ENTRY_DIR` | directory holding `console/runner.js` and `cli/index.js` | `tsx` + `src/` |
+| `DOTENV_PATH` | an explicit env file | the repo's `.env` |
+
+**Leave all five unset in a checkout.** With none set, every path is
+exactly what it was before the module existed; `tests/unit/config-paths.test.ts`
+pins that, and also freezes how many places in `src/` read the working
+directory, so a new one fails the gate.
+
+To see the relocation without the desktop app:
+
+```powershell
+$env:DISPATCH_DATA_ROOT = "$env:TEMP\dispatch-try"; npm run console
+# data\app.sqlite is created under that folder; the repo's .env is NOT
+# loaded, so every flag is off (fail-closed) and the console is read-only
+```
+
+### What the desktop app may turn on — `src/console/desktopEnv.ts`
+
+The desktop app has no env file. The user's settings are turned into the
+same flag ceiling an operator's `.env` provides, and used the same way:
+the console can only narrow it. Flags the desktop build cannot support are
+forced off with a stated reason (`ARTIFACT_AUTOPUSH_ENABLED`, the two
+`AGENT_*` flags, `JOBRIGHT_AUTOFILL_ENABLED`, the two `OUTLOOK_*` flags,
+`TRIAGE_ACT_ENABLED`, `ATS_DISCOVERY_ENABLED`), and server-side keys are
+removed from the environment even when the user's own shell exports them.
+There is no new capability flag: the shell is a runtime mode.
+
+### The model proxy
+
+The desktop app holds no provider key. It sends the same request a
+checkout sends to the provider, but to a proxy, identified by the
+signed-in user's own session. The proxy meters the call, enforces the free
+quota and the spending ceilings, may route a pick-from-a-list surface to a
+cheaper model, and passes the provider's answer back untouched.
+
+| Setting | Meaning |
+| --- | --- |
+| `LLM_PROVIDER=proxy` | use the proxy; never chosen by key presence |
+| `LLM_PROXY_URL` | the proxy's https base URL (http only for 127.0.0.1 / localhost) |
+| `SUPABASE_ANON_KEY` | the publishable key, used only to renew the user's own session |
+| `LLM_CACHE_TTL_APPLIER` | `1h` keeps the applier's about-me and answer-bank blocks cached across forms; unset = 5 minutes |
+
+A refused call is one of two named errors, and every model surface parks
+its work on either — a form is never crashed by the proxy:
+
+- **quota exhausted** — the free applications or a ceiling are used up.
+  Retrying cannot help, so nothing retries.
+- **proxy unavailable** — the proxy or the provider is down, or the
+  session could not be renewed. Three bounded attempts happened first.
+
+`LLM_CACHE_TTL_APPLIER` works in a checkout too and needs no proxy.
+
+The ledger (`artifacts/llm/calls-YYYY-MM-DD.jsonl`) gains two optional
+fields: `proxy_surface`, the name the call is metered under, and
+`application_id`, the application the pipeline was working.
+
+**Emergency stop for model spend:** set
+`public.llm_proxy_limits.global_daily_microusd` to `0` in Supabase. Every
+call is refused from the next request. The infrastructure runbook is
+`deploy/aws/README.md`.

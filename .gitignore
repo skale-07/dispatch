@@ -55,3 +55,6 @@ desktop/release/
 *.blockmap
 latest*.yml
 *.safestorage
+
+# LLM proxy bundle (deploy/aws/proxy/build.mjs)
+dist-proxy/

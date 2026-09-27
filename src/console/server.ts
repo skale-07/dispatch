@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { URL } from "node:url";
 import { getConfig } from "../config/index.js";
+import { frontendDistDir } from "../config/paths.js";
 import { logger } from "../logging/logger.js";
 import type { Db } from "../storage/db/client.js";
 import {
@@ -329,6 +330,13 @@ function serveArtifact(res: ServerResponse, artifactsDir: string, rel: string): 
 export function startConsole(input: {
   db: Db;
   distDir?: string;
+  /**
+   * The desktop shell builds its own RunManager (compiled runner entry,
+   * its own child environment) and adds its routes; both default to what
+   * `npm run console` has always used.
+   */
+  runManager?: RunManager;
+  extraRoutes?: Route[];
 }): Promise<{ server: Server; url: string; token: string; hosted: boolean }> {
   const cfg = getConfig();
   const token = generateBootToken();
@@ -344,11 +352,12 @@ export function startConsole(input: {
         allowedHosts: cfg.consoleHostedAllowedHosts,
       }
     : undefined;
-  const distDir =
-    input.distDir ?? path.resolve(process.cwd(), "frontend", "dist");
-  const runManager = new RunManager({
-    runsDir: path.join(cfg.artifactsDir, "console", "runs"),
-  });
+  const distDir = input.distDir ?? frontendDistDir();
+  const runManager =
+    input.runManager ??
+    new RunManager({
+      runsDir: path.join(cfg.artifactsDir, "console", "runs"),
+    });
   // Restart = disarmed: any l3_session left RUNNING by a prior process is
   // swept before the server accepts requests.
   const swept = sweepStaleArmSessions(input.db);
@@ -373,6 +382,7 @@ export function startConsole(input: {
     artifactsDir: cfg.artifactsDir,
     runManager,
     gmailBroker: new GmailAuthBroker(),
+    ...(input.extraRoutes ? { extraRoutes: input.extraRoutes } : {}),
     ...(hosted ? { hosted } : {}),
   });
   const server = http.createServer(handler);

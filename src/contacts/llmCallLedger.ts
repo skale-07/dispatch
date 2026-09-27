@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getConfig } from "../config/index.js";
 import type { EmailLlmClient, LlmUsage } from "./emailLlm.js";
+import { currentLlmContext } from "./llmCallContext.js";
 
 /**
  * #154 LLM call ledger — where the minutes go. Live plan phases run 5-16
@@ -18,6 +19,10 @@ export type LlmCallRecord = {
   provider: string;
   model: string;
   surface: string;
+  /** The name the metering proxy counts this call under (when the call site named one). */
+  proxy_surface?: string;
+  /** The application the pipeline was working when the call was made. */
+  application_id?: string;
   input_chars: number;
   output_chars: number;
   duration_ms: number;
@@ -66,12 +71,16 @@ export function withLlmCallLedger(
   client: EmailLlmClient,
   provider: string,
   fallbackModel: string,
+  proxySurface?: string,
 ): EmailLlmClient {
   const generateJson: EmailLlmClient["generateJson"] = async (input) => {
     const startedAt = Date.now();
+    const applicationId = currentLlmContext()?.applicationId;
     const base = {
       ts: new Date(startedAt).toISOString(),
       provider,
+      ...(proxySurface ? { proxy_surface: proxySurface } : {}),
+      ...(applicationId ? { application_id: applicationId } : {}),
       surface: input.system.replace(/\s+/g, " ").trim().slice(0, SURFACE_CHARS),
       input_chars:
         input.system.length +

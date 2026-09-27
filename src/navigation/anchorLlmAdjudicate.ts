@@ -51,7 +51,7 @@ export async function adjudicateAnchorCandidates(input: {
   if (candidates.length === 0) {
     return { choice: null, rationale: "", note: "no candidates to adjudicate" };
   }
-  const client = input.client ?? (hasLlmKey(cfg) ? makeLlmClient("applier") : null);
+  const client = input.client ?? (hasLlmKey(cfg) ? makeLlmClient("applier", "anchor_adjudicate") : null);
   if (!client) {
     return { choice: null, rationale: "", note: "no LLM key configured" };
   }

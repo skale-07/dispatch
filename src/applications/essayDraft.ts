@@ -196,7 +196,7 @@ export async function generateEssayDrafts(input: {
     | { company: string; role: string; raw_json: string }
     | undefined;
 
-  const client = input.client ?? makeLlmClient("applier");
+  const client = input.client ?? makeLlmClient("applier", "essay");
   const dirs = ensureApplicationArtifactDirs(applicationId);
   const essayDir = path.join(dirs.root, "essays");
   fs.mkdirSync(essayDir, { recursive: true });

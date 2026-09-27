@@ -10,6 +10,7 @@ import { discoverFieldsFromHtml } from "../applications/fieldDiscovery.js";
 import { authenticateAtsPortal } from "../verification/portalAuth.js";
 import { dismissPageObstructions } from "../browser/obstructions.js";
 import { makeLlmClient, hasLlmKey, type EmailLlmClient } from "../contacts/emailLlm.js";
+import { isLlmProxyRefusal, type LlmGenerateOutput } from "../contacts/emailLlm.js";
 import { redactObject } from "../logging/redaction.js";
 import { supervisorSelectorsV1 as selectors } from "./supervisorSelectors.js";
 import type { SupervisorJobContext } from "./supervisorContext.js";
@@ -202,7 +203,12 @@ export async function superviseApplicationNavigation(input: {
           client ??= makeLlmClient("navigation");
           const screenshot = await page.screenshot({ type: "png", mask: page.frames().map(f => f.locator(selectors.privateValues)), timeout: 5000 }).catch(() => null);
           modelCalls++;
-          const decision = await client.generateJson({
+          // Through the metering proxy a call can be REFUSED (quota used up,
+          // proxy or provider down). That stops this navigation with its reason;
+          // it must never take the run down. Every other error propagates as before.
+          let decision: LlmGenerateOutput;
+          try {
+          decision = await client.generateJson({
             system: SYSTEM,
             // Identical on every step of a run — the cacheable prefix.
             context: [JSON.stringify({ job: input.job })],
@@ -213,6 +219,12 @@ export async function superviseApplicationNavigation(input: {
             signal: controller.signal,
             ...(screenshot ? { image: { base64: screenshot.toString("base64"), mediaType: "image/png" as const } } : {}),
           });
+          } catch (err) {
+            if (!isLlmProxyRefusal(err)) throw err;
+            report.outcome = "stopped";
+            report.notes.push(`navigation model unavailable: ${err.message}`);
+            break;
+          }
           model = decision.model;
           // A malformed / off-schema response costs ONE step (the cap still
           // bounds the run), never the whole navigation (#189).

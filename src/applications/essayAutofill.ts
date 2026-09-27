@@ -217,7 +217,7 @@ export async function generateEssayAnswers(input: {
     return { answers: [], notes };
   }
 
-  const client = input.client ?? makeLlmClient("applier");
+  const client = input.client ?? makeLlmClient("applier", "essay");
   const answers: EssayAutofillResult[] = [];
   // #222 (operator directive 2026-09-09: "send the questions in batches …
   // so you're not sending a bunch of prompts and only sending one"): ONE

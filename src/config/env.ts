@@ -1,7 +1,6 @@
 import { z } from "zod";
 import dotenv from "dotenv";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { dotenvPath, resolveDataPath } from "./paths.js";
 import {
   parseBrowserChannel,
   type BrowserChannel,
@@ -19,12 +18,7 @@ import {
  * `DOTENV_OVERRIDE=false` there and already-set process env always wins;
  * unset (local default) keeps today's behavior exactly.
  */
-export const DOTENV_PATH = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "..",
-  ".env",
-);
+export const DOTENV_PATH = dotenvPath();
 
 const dotenvOverride =
   (process.env["DOTENV_OVERRIDE"] ?? "").trim().toLowerCase() !== "false";
@@ -121,7 +115,27 @@ const envSchema = z.object({
    * openai → kimi). Set ⇒ exactly that provider; a missing key for it is a
    * loud refusal, never a silent fallback to another provider.
    */
-  LLM_PROVIDER: z.enum(["anthropic", "openai", "kimi"]).optional(),
+  LLM_PROVIDER: z.enum(["anthropic", "openai", "kimi", "proxy"]).optional(),
+  /**
+   * The metering proxy's base URL (plan B2). Required by LLM_PROVIDER=proxy,
+   * which is how the desktop app reaches a model: it holds no provider key
+   * and identifies itself with the signed-in user's session. https only;
+   * http is accepted for 127.0.0.1 / localhost so the proxy can be run
+   * locally. Plain setting, not a capability flag.
+   */
+  LLM_PROXY_URL: z.string().optional(),
+  /**
+   * Cache lifetime for the APPLIER's stable blocks (about-me, answer bank).
+   * Unset = the provider default (5 minutes). "1h" costs 2x to write and
+   * pays back when forms are more than five minutes apart — ledger
+   * 2026-09-16: 306K cache-write tokens in a day against 632K reads.
+   */
+  LLM_CACHE_TTL_APPLIER: z.enum(["5m", "1h"]).optional(),
+  /**
+   * The project's PUBLISHABLE key. Used only to renew a signed-in user's
+   * own session (src/cloud/session.ts); it grants nothing by itself.
+   */
+  SUPABASE_ANON_KEY: z.string().optional(),
   /**
    * Chrome Web Store id of the JobRight extension (optional). When set,
    * the extension preflight matches CDP targets by exact id instead of a
@@ -375,7 +389,11 @@ export type AppConfig = {
   /** Present only when the operator configured it; consumers must not log it. */
   moonshotApiKey: string | undefined;
   kimiLlmModel: string;
-  llmProvider: "anthropic" | "openai" | "kimi" | undefined;
+  llmProvider: "anthropic" | "openai" | "kimi" | "proxy" | undefined;
+  llmProxyUrl: string | undefined;
+  llmCacheTtlApplier: "5m" | "1h" | undefined;
+  /** Publishable; safe to ship, grants nothing without a user session. */
+  supabaseAnonKey: string | undefined;
   jobrightExtensionId: string | undefined;
   agentAuthoringEnabled: boolean;
   screenerLlmMatchEnabled: boolean;
@@ -472,6 +490,23 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       `DASHBOARD_HOST must be 127.0.0.1 or localhost (got ${parsed.DASHBOARD_HOST})`,
     );
   }
+  const llmProxyUrl = parsed.LLM_PROXY_URL?.trim() || undefined;
+  if (parsed.LLM_PROVIDER === "proxy" && !llmProxyUrl) {
+    throw new Error("LLM_PROVIDER=proxy requires LLM_PROXY_URL (the model proxy's https base URL)");
+  }
+  if (llmProxyUrl) {
+    let url: URL | null = null;
+    try {
+      url = new URL(llmProxyUrl);
+    } catch {
+      url = null;
+    }
+    const loopback =
+      url !== null && url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "localhost");
+    if (url === null || (url.protocol !== "https:" && !loopback)) {
+      throw new Error("LLM_PROXY_URL must be an https URL (http is accepted only for 127.0.0.1 or localhost)");
+    }
+  }
   const hostedAllowedHosts = splitList(parsed.CONSOLE_HOSTED_ALLOWED_HOSTS);
   const hostedAllowedUserIds = splitList(parsed.CONSOLE_HOSTED_ALLOWED_USER_IDS);
   if (!parsed.CONSOLE_HOSTED_MODE_ENABLED) {
@@ -547,7 +582,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   return {
     nodeEnv: parsed.NODE_ENV,
-    databasePath: path.resolve(parsed.DATABASE_PATH),
+    databasePath: resolveDataPath(parsed.DATABASE_PATH),
     logLevel: parsed.LOG_LEVEL,
     dryRun: parsed.DRY_RUN,
     formFillEnabled: parsed.FORM_FILL_ENABLED,
@@ -574,6 +609,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     moonshotApiKey: parsed.MOONSHOT_API_KEY,
     kimiLlmModel: parsed.KIMI_LLM_MODEL,
     llmProvider: parsed.LLM_PROVIDER,
+    llmProxyUrl,
+    llmCacheTtlApplier: parsed.LLM_CACHE_TTL_APPLIER,
+    supabaseAnonKey: parsed.SUPABASE_ANON_KEY?.trim() || undefined,
     jobrightExtensionId: parsed.JOBRIGHT_EXTENSION_ID,
     agentAuthoringEnabled: parsed.AGENT_AUTHORING_ENABLED,
     screenerLlmMatchEnabled: parsed.SCREENER_LLM_MATCH_ENABLED,
@@ -606,10 +644,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     consoleHostedAllowedHosts: hostedAllowedHosts,
     consoleHostedAllowedUserIds: hostedAllowedUserIds,
     candidateDataKeyName: parsed.CANDIDATE_DATA_KEY_NAME,
-    artifactsDir: path.resolve(parsed.ARTIFACTS_DIR),
-    privateDir: path.resolve(parsed.PRIVATE_DIR),
-    defaultResumePath: path.resolve(parsed.DEFAULT_RESUME_PATH),
-    jsonlEventsPath: path.resolve(parsed.JSONL_EVENTS_PATH),
+    artifactsDir: resolveDataPath(parsed.ARTIFACTS_DIR),
+    privateDir: resolveDataPath(parsed.PRIVATE_DIR),
+    defaultResumePath: resolveDataPath(parsed.DEFAULT_RESUME_PATH),
+    jsonlEventsPath: resolveDataPath(parsed.JSONL_EVENTS_PATH),
     browserChannel: parseBrowserChannel(parsed.BROWSER_CHANNEL),
     supabaseSyncEnabled: parsed.SUPABASE_SYNC_ENABLED,
     supabaseUrl: parsed.SUPABASE_URL,
@@ -617,7 +655,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     supabaseSyncUserId: parsed.SUPABASE_SYNC_USER_ID,
     supabaseAccessToken: parsed.SUPABASE_ACCESS_TOKEN,
     tenantEngineEnabled: parsed.TENANT_ENGINE_ENABLED,
-    tenantsRoot: path.resolve(parsed.TENANTS_ROOT),
+    tenantsRoot: resolveDataPath(parsed.TENANTS_ROOT),
     tenantMaxConcurrent: parsed.TENANT_MAX_CONCURRENT,
     remoteBrowserEnabled: parsed.REMOTE_BROWSER_ENABLED,
     browserbaseApiKey: parsed.BROWSERBASE_API_KEY,

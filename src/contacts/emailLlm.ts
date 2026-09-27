@@ -1,7 +1,32 @@
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
 import { getConfig, type AppConfig } from "../config/index.js";
+import type { ProxySurface } from "../cloud/llmProxyPolicy.js";
+import {
+  buildAnthropicRequest,
+  JSON_ONLY,
+  readAnthropicResponse,
+  stripJsonFences,
+  type CacheTtl,
+} from "./anthropicRequest.js";
 import { withLlmCallLedger } from "./llmCallLedger.js";
+import { ProxyLlmClient } from "./proxyLlmClient.js";
+
+// The request builders moved to ./anthropicRequest.ts (one request, two
+// clients). Re-exported so every existing import of this module still works.
+export {
+  anthropicModelSupportsEffort,
+  buildAnthropicRequest,
+  buildCachedSystemBlocks,
+  MAX_CACHE_BREAKPOINTS,
+  type CacheTtl,
+} from "./anthropicRequest.js";
+export {
+  isLlmProxyRefusal,
+  LlmProxyUnavailableError,
+  LlmQuotaExhaustedError,
+  ProxyLlmClient,
+} from "./proxyLlmClient.js";
 
 /**
  * One of the sanctioned LLM boundaries in this codebase — all of which
@@ -18,6 +43,11 @@ import { withLlmCallLedger } from "./llmCallLedger.js";
  * missing key for it is a loud refusal — never a silent fallback. Every
  * production call site goes through makeLlmClient()/hasLlmKey() so the
  * preference can never drift per-surface.
+ *
+ * A fourth, `proxy` (plan B2), is never chosen by key presence: it is the
+ * desktop app's only route to a model, selected explicitly with
+ * LLM_PROVIDER=proxy + LLM_PROXY_URL, and identified by the signed-in
+ * user's session instead of a key (./proxyLlmClient.ts).
  */
 export type LlmEffort = "low" | "medium" | "high";
 
@@ -75,8 +105,6 @@ export interface EmailLlmClient {
  */
 export type LlmPipeline = "outreach" | "applier" | "navigation";
 
-const JSON_ONLY = "Respond with ONLY the JSON object — no prose, no code fences.";
-
 /** Providers without prefix caching get the context inline, same order. */
 function foldContext(system: string, context: string[] | undefined): string {
   if (!context || context.length === 0) return system;
@@ -131,77 +159,12 @@ export class OpenAiEmailClient implements EmailLlmClient {
   }
 }
 
-/** Anthropic allows at most 4 cache breakpoints per request; a 5th is a 400. */
-export const MAX_CACHE_BREAKPOINTS = 4;
-
-/**
- * The system array for one call, with the cache breakpoints placed.
- *
- * Caching is a PREFIX match rendered tools → system → messages, so
- * everything stable belongs here and the per-call payload stays in the
- * user turn where it cannot invalidate anything.
- *
- * Operator directive 2026-09-17 ("start using prompt caching to save api
- * costs"): the surface's own system prompt now carries a breakpoint too.
- * It is fixed text reused by every call of that kind and is rendered
- * first, so it hits even when a later context block changes — and for the
- * surfaces that pass NO context (failure triage, answer mapping, the link
- * chooser: 162k uncached input tokens over 2026-09-16..18 with zero cache
- * reads) it is the only thing that can be cached at all.
- *
- * The cap is the reason this is a function: one breakpoint per context
- * block plus the system prompt would have been 4 today and a 400 the day
- * a caller passed a 4th context entry. Breakpoints go to the system
- * prompt and then to the LAST context blocks, because a prefix hit is
- * decided by the last breakpoint at or before the change — the unmarked
- * early blocks are still inside the cached prefix.
- *
- * Reads bill ~0.1x and a write ~1.25x, so the first call of a kind costs
- * slightly more and every repeat inside the 5-minute TTL is far cheaper.
- * A prefix under the model's minimum (512–4096 tokens, model-dependent)
- * silently does not cache, which is harmless. The read-back is
- * `usage.cache_read_input_tokens`, recorded per call in the LLM ledger.
- */
-export function buildCachedSystemBlocks(
-  systemPrompt: string,
-  context: readonly string[] | undefined,
-): Anthropic.TextBlockParam[] {
-  const blocks = context ?? [];
-  // Keep the last (MAX - 1) context blocks marked; the system prompt takes one.
-  const firstMarked = Math.max(0, blocks.length - (MAX_CACHE_BREAKPOINTS - 1));
-  return [
-    // Every consumer's system prompt already demands a JSON object and
-    // deterministically re-validates the output; the reinforcement here
-    // covers models that would otherwise preface JSON with prose.
-    {
-      type: "text",
-      text: `${systemPrompt}\n\n${JSON_ONLY}`,
-      cache_control: { type: "ephemeral" },
-    },
-    ...blocks.map((text, i): Anthropic.TextBlockParam => ({
-      type: "text",
-      text,
-      ...(i >= firstMarked ? { cache_control: { type: "ephemeral" as const } } : {}),
-    })),
-  ];
-}
-
-/**
- * `output_config.effort` is accepted on the 4.6+ generation and rejected
- * (400) by older ids and Haiku 4.5. Match the ids we would ever configure
- * rather than hoping; an unmatched model just gets the provider default.
- */
-export function anthropicModelSupportsEffort(model: string): boolean {
-  return /^claude-(fable-5|mythos-5|opus-5|opus-4-[678]|sonnet-5|sonnet-4-6)\b/.test(
-    model,
-  );
-}
-
 export class AnthropicLlmClient implements EmailLlmClient {
   private readonly client: Anthropic;
   private readonly model: string;
+  private readonly cacheTtl: CacheTtl | undefined;
 
-  constructor(model?: string) {
+  constructor(model?: string, cacheTtl?: CacheTtl) {
     const cfg = getConfig();
     if (!cfg.anthropicApiKey) {
       throw new Error(
@@ -210,50 +173,15 @@ export class AnthropicLlmClient implements EmailLlmClient {
     }
     this.client = new Anthropic({ apiKey: cfg.anthropicApiKey });
     this.model = model ?? cfg.anthropicLlmModel;
+    this.cacheTtl = cacheTtl;
   }
 
   async generateJson(input: LlmGenerateInput): Promise<LlmGenerateOutput> {
-    // Prefix order is system → messages, so the stable blocks go into the
-    // system array behind the surface prompt, each with its own breakpoint:
-    // when a later block changes (the bank learned an answer) the earlier
-    // ones still hit. The per-call JSON stays in the user turn, after the
-    // last breakpoint, where it cannot invalidate anything.
-    const system = buildCachedSystemBlocks(input.system, input.context);
-    const response = await this.client.messages.create({
-      model: this.model,
-      max_tokens: 4096,
-      system,
-      messages: [{ role: "user", content: input.image ? [
-        { type: "text", text: input.user },
-        { type: "image", source: { type: "base64", media_type: input.image.mediaType, data: input.image.base64 } },
-      ] : input.user }],
-      ...(input.effort && anthropicModelSupportsEffort(this.model)
-        ? { output_config: { effort: input.effort } }
-        : {}),
-    }, { signal: input.signal });
-    const text = response.content
-      .filter(
-        (block): block is Extract<typeof block, { type: "text" }> =>
-          block.type === "text",
-      )
-      .map((block) => block.text)
-      .join("");
-    const u = response.usage;
-    const usage: LlmUsage = {
-      input_tokens: u.input_tokens,
-      output_tokens: u.output_tokens,
-    };
-    if (u.cache_read_input_tokens != null)
-      usage.cache_read_input_tokens = u.cache_read_input_tokens;
-    if (u.cache_creation_input_tokens != null)
-      usage.cache_creation_input_tokens = u.cache_creation_input_tokens;
-    if (u.output_tokens_details?.thinking_tokens != null)
-      usage.thinking_tokens = u.output_tokens_details.thinking_tokens;
-    return {
-      text: stripJsonFences(text),
-      model: response.model ?? this.model,
-      usage,
-    };
+    const response = await this.client.messages.create(
+      buildAnthropicRequest(input, this.model, this.cacheTtl),
+      { signal: input.signal },
+    );
+    return readAnthropicResponse(response, this.model);
   }
 }
 
@@ -318,27 +246,32 @@ export class KimiLlmClient implements EmailLlmClient {
   }
 }
 
-/** Models sometimes fence JSON despite instructions; unwrap deterministically. */
-function stripJsonFences(text: string): string {
-  const trimmed = text.trim();
-  const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/.exec(trimmed);
-  return fenced?.[1] ?? trimmed;
-}
-
 /**
- * True when ANY provider key is configured — the shared precondition every
- * flag-gated LLM surface checks before constructing a client.
+ * True when a model is REACHABLE — a provider key, or the proxy — the
+ * shared precondition every flag-gated LLM surface checks before
+ * constructing a client. With the proxy this says "configured", not
+ * "signed in": a missing session surfaces as a parked surface with its
+ * real reason, which is more useful than "no key".
  */
 export function hasLlmKey(
-  cfg?: Pick<AppConfig, "anthropicApiKey" | "openaiApiKey" | "moonshotApiKey">,
+  cfg?: Pick<AppConfig, "anthropicApiKey" | "openaiApiKey" | "moonshotApiKey"> &
+    Partial<Pick<AppConfig, "llmProvider" | "llmProxyUrl">>,
 ): boolean {
   const c = cfg ?? getConfig();
+  if (c.llmProvider === "proxy") return Boolean(c.llmProxyUrl);
   return Boolean(c.anthropicApiKey ?? c.openaiApiKey ?? c.moonshotApiKey);
 }
 
 /** Human-readable name of what hasLlmKey() looks for, for skip notes. */
 export const LLM_KEY_HINT =
-  "ANTHROPIC_API_KEY, OPENAI_API_KEY, or MOONSHOT_API_KEY";
+  "ANTHROPIC_API_KEY, OPENAI_API_KEY, or MOONSHOT_API_KEY (or LLM_PROVIDER=proxy with LLM_PROXY_URL)";
+
+/** What the proxy meters a call as when the call site did not say. Never a routed-down surface. */
+function defaultSurface(pipeline: LlmPipeline): ProxySurface {
+  if (pipeline === "navigation") return "navigation";
+  if (pipeline === "applier") return "screener_predict";
+  return "outreach";
+}
 
 /**
  * The one production client factory. LLM_PROVIDER, when set, wins and its
@@ -351,23 +284,48 @@ export const LLM_KEY_HINT =
  * surfaces) runs ANTHROPIC_APPLIER_MODEL, "outreach" (the default, so an
  * unqualified call keeps today's behavior) runs ANTHROPIC_LLM_MODEL. The
  * OpenAI and Kimi providers have one model each.
+ *
+ * `surface` names the call for the metering proxy and the ledger. It
+ * changes nothing for the direct providers. Through the proxy it is what
+ * lets the server route the four pick-from-a-list surfaces to a cheaper
+ * model; an unnamed call falls back to a surface that is never routed
+ * down, so forgetting it costs money, not quality.
  */
-export function makeLlmClient(pipeline: LlmPipeline = "outreach"): EmailLlmClient {
+export function makeLlmClient(pipeline: LlmPipeline = "outreach", surface?: ProxySurface): EmailLlmClient {
   const cfg = getConfig();
   const anthropicModel =
     pipeline === "navigation" ? cfg.navAgentModel ?? cfg.anthropicLlmModel : pipeline === "applier" ? cfg.anthropicApplierModel : cfg.anthropicLlmModel;
   const openaiModel = pipeline === "navigation" ? cfg.navAgentModel ?? cfg.emailLlmModel : cfg.emailLlmModel;
   const kimiModel = pipeline === "navigation" ? cfg.navAgentModel ?? cfg.kimiLlmModel : cfg.kimiLlmModel;
+  const named = surface ?? defaultSurface(pipeline);
+  // The applier resends the same about-me and answer bank form after form.
+  const cacheTtl = pipeline === "applier" ? cfg.llmCacheTtlApplier : undefined;
   const ledger = (client: EmailLlmClient, provider: string, model: string) =>
-    withLlmCallLedger(client, provider, model);
+    withLlmCallLedger(client, provider, model, named);
+  if (cfg.llmProvider === "proxy") {
+    if (!cfg.llmProxyUrl) {
+      throw new Error("LLM_PROVIDER=proxy requires LLM_PROXY_URL");
+    }
+    return ledger(
+      new ProxyLlmClient({
+        baseUrl: cfg.llmProxyUrl,
+        model: anthropicModel,
+        surface: named,
+        ...(cacheTtl ? { cacheTtl } : {}),
+        ...(process.env["CODE_VERSION"] ? { clientVersion: process.env["CODE_VERSION"] } : {}),
+      }),
+      "proxy",
+      anthropicModel,
+    );
+  }
   if (cfg.llmProvider === "anthropic")
-    return ledger(new AnthropicLlmClient(anthropicModel), "anthropic", anthropicModel);
+    return ledger(new AnthropicLlmClient(anthropicModel, cacheTtl), "anthropic", anthropicModel);
   if (cfg.llmProvider === "openai")
     return ledger(new OpenAiEmailClient(openaiModel), "openai", openaiModel);
   if (cfg.llmProvider === "kimi")
     return ledger(new KimiLlmClient(kimiModel), "kimi", kimiModel);
   if (cfg.anthropicApiKey)
-    return ledger(new AnthropicLlmClient(anthropicModel), "anthropic", anthropicModel);
+    return ledger(new AnthropicLlmClient(anthropicModel, cacheTtl), "anthropic", anthropicModel);
   if (cfg.openaiApiKey)
     return ledger(new OpenAiEmailClient(openaiModel), "openai", openaiModel);
   if (cfg.moonshotApiKey)

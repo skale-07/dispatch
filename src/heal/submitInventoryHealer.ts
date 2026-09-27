@@ -175,7 +175,7 @@ export async function proposeSubmitSelectorPatches(input: {
       "AGENT_AUTHORING_ENABLED=false — refusing healer proposal generation",
     );
   }
-  const client = input.client ?? makeLlmClient();
+  const client = input.client ?? makeLlmClient("outreach", "healer");
   const { db } = input;
 
   const report: HealProposalsReport = {

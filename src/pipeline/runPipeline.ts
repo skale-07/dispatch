@@ -60,6 +60,7 @@ import {
 } from "../browser/fixtureSession.js";
 import { resolveBrowserChannel } from "../browser/launchOptions.js";
 import { hasLlmKey } from "../contacts/emailLlm.js";
+import { withLlmContext } from "../contacts/llmCallContext.js";
 import { describeSessionReadiness } from "../auth/serviceSession.js";
 import { runContactsExtraction } from "../contacts/extractContacts.js";
 import {
@@ -534,7 +535,11 @@ export async function runPipeline(
   try {
     for (const applicationId of candidates) {
       report.applications.push(
-        await runOneApplication({ db, applicationId, runId, options, automationRunId: runId }),
+        // Every model call made while this application is worked carries its id,
+        // so the metering proxy can count per application (src/contacts/llmCallContext.ts).
+        await withLlmContext({ applicationId }, () =>
+          runOneApplication({ db, applicationId, runId, options, automationRunId: runId }),
+        ),
       );
     }
   } finally {

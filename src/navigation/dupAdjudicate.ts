@@ -44,7 +44,7 @@ export async function adjudicateDuplicate(input: {
   if (!cfg.navLlmAssistEnabled) {
     return { adjudication: null, note: "NAV_LLM_ASSIST_ENABLED off" };
   }
-  const client = input.client ?? (hasLlmKey(cfg) ? makeLlmClient("applier") : null);
+  const client = input.client ?? (hasLlmKey(cfg) ? makeLlmClient("applier", "dup_adjudicate") : null);
   if (!client) {
     return { adjudication: null, note: "no LLM key configured" };
   }

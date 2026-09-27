@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getConfig } from "../config/index.js";
 import { DOTENV_PATH } from "../config/env.js";
+import { dataRoot } from "../config/paths.js";
 import { probeCdpTargetsForExtension } from "../automation/extensionPreflight.js";
 import { getServiceAuthConfig } from "../auth/serviceRegistry.js";
 import { describeSessionReadiness } from "../auth/serviceSession.js";
@@ -124,7 +125,9 @@ export async function collectOnboardingChecks(
       id: "env_file",
       step: "prerequisites",
       label: "Operator .env exists",
-      required: true,
+      // Under the desktop shell settings come from the shell, not an env
+      // file, so its absence is normal there — never a permanent "todo".
+      required: dataRoot() === null,
       fix: "copy .env.example .env  (every flag stays fail-closed until you flip it there)",
       run: () =>
         fs.existsSync(envPath)

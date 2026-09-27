@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { createRequire } from "node:module";
 import { spawn as nodeSpawn, type ChildProcess } from "node:child_process";
 import { logger } from "../logging/logger.js";
 import { redactObject } from "../logging/redaction.js";
+import { engineEntryInvocation } from "../util/engineEntry.js";
 import type { SubmitConfirmationSummary } from "../applications/submitConfirmation.js";
 import { parseFrame, serializeFrame } from "./frames.js";
 import {
@@ -25,24 +25,9 @@ export function defaultConsoleRunnerInvocation(): {
   command: string;
   args: string[];
 } {
-  const require = createRequire(import.meta.url);
-  let tsxCli: string;
-  try {
-    tsxCli = require.resolve("tsx/cli");
-  } catch {
-    // Fallback when package exports are unusual — still portable.
-    tsxCli = path.join(
-      process.cwd(),
-      "node_modules",
-      "tsx",
-      "dist",
-      "cli.mjs",
-    );
-  }
-  return {
-    command: process.execPath,
-    args: [tsxCli, path.join("src", "console", "runner.ts")],
-  };
+  // Checkout: tsx + src/console/runner.ts, exactly as before. From a dist/
+  // tree or under the desktop shell: the compiled runner (src/util/engineEntry.ts).
+  return engineEntryInvocation("console/runner");
 }
 /**
  * One child run at a time: spawn a runner process with a
@@ -164,6 +149,8 @@ export class RunManager {
   private readonly confirmationTimeoutMs: number;
   private readonly runTimeoutMs: number;
   private readonly commandOverride: { command: string; args: string[] } | null;
+  private readonly childEnv: NodeJS.ProcessEnv | null;
+  private readonly cwd: string | null;
   private active: ActiveRun | null = null;
 
   constructor(deps: {
@@ -173,12 +160,22 @@ export class RunManager {
     runTimeoutMs?: number;
     /** Test seam: replaces the tsx-runner command entirely. */
     commandOverride?: { command: string; args: string[] };
+    /**
+     * The environment the flag ceiling is read from and composed over.
+     * Default: this process's. The desktop shell passes its own (settings
+     * already narrowed, plus what a child needs to run as plain Node).
+     */
+    childEnv?: NodeJS.ProcessEnv;
+    /** Working directory for the child. Default: this process's. */
+    cwd?: string;
   }) {
     this.spawnImpl = deps.spawnImpl ?? (nodeSpawn as unknown as SpawnLike);
     this.runsDir = deps.runsDir;
     this.confirmationTimeoutMs = deps.confirmationTimeoutMs ?? 5 * 60 * 1000;
     this.runTimeoutMs = deps.runTimeoutMs ?? 30 * 60 * 1000;
     this.commandOverride = deps.commandOverride ?? null;
+    this.childEnv = deps.childEnv ?? null;
+    this.cwd = deps.cwd ?? null;
   }
 
   get activeRun(): RunRecord | null {
@@ -226,7 +223,7 @@ export class RunManager {
       JSON.stringify({ ...input.params, report_path: reportPath }, null, 2),
     );
 
-    const env = composeChildEnv(process.env, ceiling, input.optIns, input.context ?? {});
+    const env = composeChildEnv(this.childEnv ?? process.env, ceiling, input.optIns, input.context ?? {});
     const { command, args } =
       this.commandOverride ?? defaultConsoleRunnerInvocation();
 
@@ -235,7 +232,7 @@ export class RunManager {
       child = this.spawnImpl(
         command,
         [...args, input.kind, "--args", argsPath],
-        { cwd: process.cwd(), env, stdio: ["pipe", "pipe", "pipe"] },
+        { cwd: this.cwd ?? process.cwd(), env, stdio: ["pipe", "pipe", "pipe"] },
       );
     } catch (err) {
       record.status = "failed";

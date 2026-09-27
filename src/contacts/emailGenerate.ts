@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Db } from "../storage/db/client.js";
 import { getConfig, resetConfigCache } from "../config/index.js";
+import { promptsDir } from "../config/paths.js";
 import { logger } from "../logging/logger.js";
 import { getApplication, transitionApplication } from "../queue/stateMachine.js";
 import { upsertOpenReviewItem } from "../queue/reviewItems.js";
@@ -66,7 +67,7 @@ export function assertEmailGenerationAllowed(): void {
 }
 
 export function loadOutreachTemplate(
-  templatePath = path.join(process.cwd(), "prompts", `${OUTREACH_PROMPT_VERSION}.md`),
+  templatePath = path.join(promptsDir(), `${OUTREACH_PROMPT_VERSION}.md`),
 ): string {
   if (!fs.existsSync(templatePath)) {
     throw new TemplateNotConfiguredError(templatePath);

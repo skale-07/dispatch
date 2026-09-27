@@ -91,7 +91,7 @@ export async function selectScreenerOptions(input: {
   if (!hasLlmKey(cfg) && !input.client) return [];
 
   try {
-    const client = input.client ?? makeLlmClient("applier");
+    const client = input.client ?? makeLlmClient("applier", "screener_option_select");
     const userPayload = {
       items: items.map((i) => ({
         key: i.key,
