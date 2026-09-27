@@ -10,6 +10,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SKIP_DIRS = new Set([
   "node_modules",
   "dist",
+  "dist-electron",
+  "release",
   ".git",
   "data",
   "artifacts",

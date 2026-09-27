@@ -42,3 +42,16 @@ __pycache__/
 agent/.venv/
 *.pyc
 client_secret_432924749100-5q0ndvg2c7v9jbtm5qmts0tr1lnfe5ut.apps.googleusercontent.com.json
+
+# Electron desktop packaging output (plan valiant-orbiting-torvalds, 2026-09-23).
+# electron-builder writes installers here; check:secrets scans every tracked
+# and untracked non-ignored file, so this must stay ignored.
+release/
+dist-electron/
+desktop/dist/
+desktop/release/
+*.exe
+*.dmg
+*.blockmap
+latest*.yml
+*.safestorage

@@ -21,7 +21,12 @@ export const FORBIDDEN_ARTIFACT_NAME_PATTERNS: RegExp[] = [
   /sensitive-profile\.json$/i,
   /sensitive-profile\.draft\.json$/i,
   /sensitive-profile\.enc$/i,
-  /master\.key\.dpapi$/i,
+  /master\.key\.(dpapi|safestorage)$/i,
+  // Desktop shell (2026-09-23): the safeStorage-sealed cloud session and any
+  // LLM-proxy token file are secrets even though they are not .enc.
+  /(^|\/)cloud-session\.safestorage$/i,
+  /(^|\/)proxy-token[^/]*\.json$/i,
+  /(^|\/)session\.token[^/]*$/i,
   /cookies\.json$/i,
   /resume\.pdf$/i,
   /cover-letter\.pdf$/i,
@@ -40,6 +45,9 @@ export const REQUIRED_GITIGNORE_ENTRIES = [
   "artifacts/",
   "*.storage.json",
   "*.enc",
+  // electron-builder output: installers and blockmaps must never reach the
+  // scanner or the index (check:secrets lists tracked + untracked, non-ignored).
+  "release/",
 ] as const;
 
 export type ArtifactScanHit = {

@@ -26,6 +26,12 @@ describe("leak-774cc9b regression patterns", () => {
     "somewhere/public-profile.json",
     "answer-aliases.json",
     "Shubham_Kale_Citadel_NeurIPS_Resume.pdf",
+    // desktop shell secrets (2026-09-23)
+    "private/candidate/master.key.safestorage",
+    "private/auth/cloud-session.safestorage",
+    "proxy-token.json",
+    "somewhere/proxy-token.prod.json",
+    "private/auth/session.token",
   ];
   for (const file of rejected) {
     it(`rejects ${file}`, () => {
@@ -39,6 +45,7 @@ describe("leak-774cc9b regression patterns", () => {
     "private/candidate/answer-aliases.example.json",
     "src/config/env.ts",
     "docs/operator-guide.md",
+    "desktop/settings.example.json",
   ];
   for (const file of allowed) {
     it(`allows ${file}`, () => {

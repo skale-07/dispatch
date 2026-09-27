@@ -97,6 +97,10 @@ export const HEAVY_SAFE_PREFIXES: readonly string[] = [
   ".cursor/",
   ".github/",
   "src/cloud/",
+  // The Electron shell (plan valiant-orbiting-torvalds, 2026-09-23): pure
+  // main-process code and its fast tests. Anything that reaches the engine
+  // from there does so through src/ paths, which stay heavy.
+  "desktop/",
 ];
 
 /** Config and shared code whose change must re-run everything. */

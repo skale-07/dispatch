@@ -63,6 +63,9 @@ describe("test split (UNIT_CONFIRMED)", () => {
     no(["supabase/migrations/20260912000100_realtime_publication.sql", "src/cloud/schema.ts"]);
     no(["tests/unit/onboarding-steps.test.ts"]);
     no([]);
+    no(["desktop/main/index.ts", "desktop/electron-builder.yml"]);
+    // the engine seam the shell will call lives under src/ and stays heavy
+    yes(["src/config/paths.ts"]);
     yes(["src/applications/fieldNormalization.ts"]);
     yes(["src/ats/greenhouse/fill.ts", "frontend/src/main.tsx"]);
     yes(["tests/unit/portal-auth.test.ts"]);
