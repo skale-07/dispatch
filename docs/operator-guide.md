@@ -1620,6 +1620,12 @@ relaunch. You only ever intervene if a session actually expires (the nav
 reports will say so). The cycle report's `preflight.agent_leg` line tells
 you the agent phase's exact status every run.
 
+Autolaunch starts Chrome on the port in `AGENT_CDP_URL` — the same URL it
+probes — and refuses a URL that is not loopback. `CDP_URL` only steers the
+`chrome:debug:*` scripts; when it is set to something different, the cycle
+notes say so. (Until 2026-09-27 autolaunch spawned on `CDP_URL`'s port and
+polled `AGENT_CDP_URL`'s, so a mismatch burned the whole readiness budget.)
+
 ### Employer-portal logins — one email + password, set once
 
 Employers (ByteDance careers, Workday tenants, …) gate applications behind

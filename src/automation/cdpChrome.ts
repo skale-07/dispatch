@@ -4,10 +4,10 @@ import { getConfig } from "../config/index.js";
 import {
   cdpUserDataDir,
   chromeCdpLaunchArgs,
-  defaultCdpUrl,
   findChromeExecutable,
 } from "../auth/loginFlow.js";
 import { probeCdpEndpoint } from "../navigation/runNavigation.js";
+import { isLoopbackCdpUrl } from "../auth/cdpPolicy.js";
 
 /**
  * Ensure the operator's debug Chrome (the CDP endpoint the nav agent
@@ -71,7 +71,20 @@ export async function ensureCdpChrome(
   }
   const userDataDir = cdpUserDataDir("jobright");
   assertDebugProfileDir(userDataDir);
-  const port = new URL(defaultCdpUrl()).port || "9222";
+  // Spawn on the port we PROBE. Live 2026-09-23: this line read CDP_URL
+  // while both probes in this function read AGENT_CDP_URL, so a differing
+  // CDP_URL launched Chrome on one port and polled another until the poll
+  // budget ran out. The debug Chrome is loopback by construction.
+  if (!isLoopbackCdpUrl(cfg.agentCdpUrl)) {
+    report.notes.push(`CDP autolaunch refused: AGENT_CDP_URL is not loopback (${cfg.agentCdpUrl})`);
+    return report;
+  }
+  const port = new URL(cfg.agentCdpUrl).port || "9222";
+  // Only an EXPLICITLY set CDP_URL is worth a note; its unset default is not something the operator chose.
+  const legacyUrl = process.env.CDP_URL?.trim();
+  if (legacyUrl && legacyUrl !== cfg.agentCdpUrl) {
+    report.notes.push(`CDP autolaunch: CDP_URL (${legacyUrl}) differs from AGENT_CDP_URL (${cfg.agentCdpUrl}) — autolaunch obeys AGENT_CDP_URL`);
+  }
   const args = chromeCdpLaunchArgs({ port, userDataDir, startUrl: "about:blank" });
   try {
     fs.mkdirSync(userDataDir, { recursive: true });
