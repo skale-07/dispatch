@@ -1,8 +1,8 @@
 # Cold READY_TO_SUBMIT livelock — found live 2026-09-23
 
 Found while restarting the apply loop. Mitigated live by skipping the
-affected app; the code fix is unstarted because it needs a solo heavy
-gate (no live browser).
+affected app; the picker-side fix landed the same evening (see "Landed"
+below) and awaits its live read-back.
 
 ## What happens
 
@@ -106,9 +106,41 @@ fill it cannot finish. That fixes the wasted work as well as the
 livelock, and it is a single guard in the pipeline rather than a change
 to the picker's contract.
 
+## Landed (M2, 2026-09-23 evening)
+
+The picker-side fix, plus a skip on the second miss:
+
+- `src/queue/rePickCooldown.ts`: `inRePickCooldown(state, lastPickedAt, now,
+  noProgressLastPick = false)` — READY_TO_SUBMIT keeps its exemption
+  ONLY while the flag is false. New `versions_json` key
+  `ready_to_submit_no_progress_at` with `readyNoProgressAtOf`,
+  `readyNoProgressStamp`, `stampReadyNoProgress`, `clearReadyNoProgress`;
+  `clearPickStamp` (operator requeue) clears it too.
+- `src/automation/worker.ts`: the picker passes
+  `readyNoProgressAtOf(row.versions_json) !== null`; at the per-app
+  boundary a round that started AND ended in READY_TO_SUBMIT without a
+  submit stamps the row (first time) or `requestSkip`s it (second
+  consecutive time — cooperative, review-visible, `unskip` reverses);
+  progress clears the stamp.
+
+Levels: predicate + helpers UNIT_CONFIRMED (`tests/unit/re-pick-cooldown.test.ts`,
+7 tests, fast; `day32-walls` pin at :108 unchanged). The worker wiring is
+UNVERIFIED until the live read-back below — `pickNextApplication` is
+module-private, so there is no picker-level unit test.
+
+**Live read-back to claim LIVE_MUTATION_CONFIRMED:** after the next loop
+night, no application id appears in consecutive
+`artifacts/console/auto-cycle/cycle-*.json` with
+`end_state: READY_TO_SUBMIT, submitted: false`; a stamped row waits the
+45-min window; a second miss shows `livelock guard … skipped` in the
+cycle notes and `automation_excluded` on the row.
+
 ## Not done
 
-- Neither fix is written. The picker and pipeline are engine paths, so
-  the gate needs the heavy project, which must run solo.
+- The cheaper pipeline-side guard (refuse a #62 re-fill the remaining
+  budget cannot cover) is not written; the picker-side fix above makes it
+  optional rather than necessary.
+- The live read-back has not happened yet: the worker wiring stays
+  UNVERIFIED until a loop night shows no repeated READY_TO_SUBMIT rounds.
 - The app stays skipped until someone `unskip`s it. Given the posting is
   now five days old, letting it lapse is the reasonable outcome.

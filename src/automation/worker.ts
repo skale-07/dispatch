@@ -10,7 +10,15 @@ import { runJobRightDiscovery } from "../jobright/discoveryRun.js";
 import { runPostSubmitGmail, type OutreachPipelineJobResult } from "../outreach/outreachPipeline.js";
 import { recordGmailTailOutcome } from "../outreach/outreachWorker.js";
 import { getApplication, transitionApplication } from "../queue/stateMachine.js";
-import { inRePickCooldown, LAST_PICKED_KEY, lastPickedAtOf } from "../queue/rePickCooldown.js";
+import {
+  clearReadyNoProgress,
+  inRePickCooldown,
+  LAST_PICKED_KEY,
+  lastPickedAtOf,
+  readyNoProgressAtOf,
+  readyNoProgressStamp,
+  stampReadyNoProgress,
+} from "../queue/rePickCooldown.js";
 import { judgePostingAge } from "../jobs/postingAge.js";
 import {
   isAdvisoryReviewItem,
@@ -27,7 +35,7 @@ import {
   requeueNavStarvedApplications,
   reviveUnsupportedAtsApplications,
 } from "./navRequeue.js";
-import { clearSkipRequest, isSkipRequested } from "./skipRequests.js";
+import { clearSkipRequest, isSkipRequested, requestSkip } from "./skipRequests.js";
 import { probeCdpAttach, restartCdpChrome } from "./cdpChrome.js";
 import { detectAtsFromUrl } from "../ats/shared/urlValidationDispatch.js";
 import {
@@ -450,7 +458,9 @@ function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): st
       if (seen.has(row.id)) continue;
       if (blockedByReview.has(row.id)) continue;
       // #279: a row this picker handed out recently waits its turn.
-      if (inRePickCooldown(row.state, lastPickedAtOf(row.versions_json), now)) continue;
+      // A READY_TO_SUBMIT row that already spent one round going nowhere
+      // loses its exemption and waits like everything else (livelock guard).
+      if (inRePickCooldown(row.state, lastPickedAtOf(row.versions_json), now, readyNoProgressAtOf(row.versions_json) !== null)) continue;
       let excluded = false;
       try {
         const v = JSON.parse(row.versions_json) as { automation_excluded?: unknown };
@@ -1032,6 +1042,9 @@ export async function runAutomationSession(
       if (appReport) {
         const appResult = toAppResult(db, appReport);
         report.per_app.push(appResult);
+        if (appReport.start_state === "READY_TO_SUBMIT" && (appResult.submitted || appReport.end_state !== "READY_TO_SUBMIT")) {
+          clearReadyNoProgress(db, appId);
+        }
         logger.info("automation app pipeline result", {
           service: "automation",
           action: "app_end",
@@ -1054,6 +1067,20 @@ export async function runAutomationSession(
           report.notes.push(
             `deadline ${appId}: ${Math.round((Date.now() - appStartedAt) / 1000)}s > ${Math.round((deadlineMs ?? 0) / 1000)}s budget — stopped in ${appReport.end_state} (diagnose, do not grind)`,
           );
+          // Cold READY_TO_SUBMIT livelock guard (docs/roadmap/ready-to-submit-livelock-2026-09-23.md):
+          // a round that started AND ended in READY_TO_SUBMIT without a submit made
+          // no progress. First time: stamp it, so it loses the cooldown exemption.
+          // Second consecutive time: ask the worker to skip it - cooperative,
+          // review-visible, reversible with unskip - instead of taking every cycle.
+          if (appReport.start_state === "READY_TO_SUBMIT" && appReport.end_state === "READY_TO_SUBMIT" && !appResult.submitted) {
+            if (readyNoProgressStamp(db, appId) !== null) {
+              requestSkip(db, appId, "cold READY_TO_SUBMIT re-fill exceeded the app budget twice (#62) - livelock guard; unskip to retry with a larger deadline");
+              report.notes.push(`livelock guard ${appId}: second READY_TO_SUBMIT round with no progress - skipped (reversible)`);
+            } else {
+              stampReadyNoProgress(db, appId);
+              report.notes.push(`livelock guard ${appId}: READY_TO_SUBMIT round with no progress - exemption withdrawn, next pick waits the cooldown`);
+            }
+          }
         } else if (appReport.stopped === "skipped") {
           // Acted on — clear the pending marker so it does not re-fire, but
           // KEEP the exclusion: the operator said not this one, and only
