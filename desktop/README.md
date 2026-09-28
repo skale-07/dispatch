@@ -112,5 +112,30 @@ is untouched. It runs plain Node, so it proves nothing about Electron.
 ## Validation level
 
 `UNIT_CONFIRMED` for the modules under `desktop/main` that have no Electron
-import, and for the pinned shape of the rest. `UNVERIFIED` until a packaged
-run is recorded in `docs/operator-guide.md`.
+import, and for the pinned shape of the rest.
+
+**Packaged run, 2026-09-28, Windows 11, commit 730babee1 —
+`LIVE_READ_ONLY_CONFIRMED`.** `npm run desktop:pack` produced
+`release/win-unpacked` (351 MB); `Dispatch.exe` was started with a
+throwaway data folder and driven over its debug port. Observed:
+
+| Observed | Result |
+| --- | --- |
+| Boot to "console listening" | under one second, on a port the OS assigned |
+| Capability flags | 26 in the ceiling, none on; `DRY_RUN` on |
+| The page | no `require`, no `process`; the bridge frozen, six keys; developer mode off |
+| Errors in the page | none (the font refusal from the first run is gone) |
+| Session route without the bearer | 401 |
+| A foreign `Host` header | 403 |
+| One `pipeline` run, every flag off | child started from inside the bundle, exit 0, empty report |
+| Where state landed | `data/`, `artifacts/`, `logs/` under the data folder |
+| The live checkout's SQLite | still loads under Node |
+
+`npm run desktop:dist` then produced `Dispatch-Setup-0.1.0.exe` (96 MB),
+its blockmap and `latest.yml`. The ES-modules-as-a-child question is
+answered for an unarchived bundle; with an archive it is still open.
+
+Still `UNVERIFIED`: running the installer, sign-in (this build had no
+identity service configured), opening either browser window from the app,
+`login_verify` against a real session, any model call, any form fill, and
+everything on macOS.
