@@ -224,7 +224,22 @@ describe("external DNS mode (UNIT_CONFIRMED)", () => {
     const url = pathToFileURL(path.join(ROOT, "deploy/aws/dns-godaddy.mjs")).href;
     const mod = (await import(/* @vite-ignore */ url)) as { isManagedName: (n: string) => boolean };
     for (const ok of ["app", "api", "updates", "_0123456789abcdef0123456789abcdef.api"]) expect(mod.isManagedName(ok), ok).toBe(true);
-    for (const no of ["@", "www", "mail", "autodiscover", "_dmarc", "selector1._domainkey", "_x.app", "app.evil"]) {
+    // the transactional mail provider's signing keys are its own; the mailbox provider's are not
+    expect(mod.isManagedName("23rx2rvzbpusn65ewupjobmdtlbbpu7e._domainkey")).toBe(true);
+    for (const no of [
+      "@",
+      "www",
+      "mail",
+      "autodiscover",
+      "_dmarc",
+      "selector1._domainkey",
+      "selector2._domainkey",
+      "_domainkey",
+      "short._domainkey",
+      "23rx2rvzbpusn65ewupjobmdtlbbpu7e._domainkey.evil",
+      "_x.app",
+      "app.evil",
+    ]) {
       expect(mod.isManagedName(no), no).toBe(false);
     }
   });

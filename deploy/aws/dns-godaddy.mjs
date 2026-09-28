@@ -44,8 +44,17 @@ export const VALIDATION_NAME = /^_[0-9a-f]{20,}\.(app|api|updates)$/;
 /** A scratch name for proving write access, removed right after. */
 export const PROBE_NAME = "_dispatch-write-probe";
 
+/**
+ * Amazon SES signing keys: `<32 lower-case letters and digits>._domainkey`.
+ * The mail provider's own selectors (`selector1._domainkey`,
+ * `selector2._domainkey`) do not have that shape and stay unmanaged.
+ */
+export const SES_DKIM_NAME = /^[a-z0-9]{32}\._domainkey$/;
+
 export function isManagedName(name) {
-  return MANAGED_NAMES.includes(name) || VALIDATION_NAME.test(name) || name === PROBE_NAME;
+  return (
+    MANAGED_NAMES.includes(name) || VALIDATION_NAME.test(name) || SES_DKIM_NAME.test(name) || name === PROBE_NAME
+  );
 }
 
 function readDeployEnv() {
