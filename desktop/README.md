@@ -98,16 +98,25 @@ Everything the user owns is under Electron's `userData` folder
   details, resume, about-me, answers and the outreach profile. The
   self-identification answers stay in the cloud until the device key
   provider exists on every platform; on forms those fields are skipped.
-- **The profile pull has met the live service only in part**
-  (`LIVE_READ_ONLY_CONFIRMED`, 2026-09-28, a disposable test user that was
-  removed afterwards): all six reads answered with the user's own token; a
-  user with no profile and a user with an unfinished one were each told so
-  and nothing was written; the user could see exactly one profile, their
-  own. A pull that WRITES files has not run live: the test user could not
-  finish onboarding, because `complete_my_onboarding()` fails whenever
-  something is missing — see
-  `supabase/proposals/20260928000300_complete_my_onboarding_missing_list.sql`.
+- **The profile pull is `LIVE_MUTATION_CONFIRMED` for one path**
+  (2026-09-28, a disposable test user, removed afterwards with its
+  uploaded file). The user signed up the way the web app does, with its
+  own token only: profile, resume upload, document row, one screener
+  answer, `complete_my_onboarding()`. Then the pull, into a temp folder:
 
+  | Observed | Result |
+  | --- | --- |
+  | finishing without a resume | 200, `missing: ["resume"]` |
+  | finishing with one | 200, `complete: true` |
+  | uploading into another user's folder | refused (400) |
+  | the pull | ready in 0.8 s; wrote the profile, the answer bank, about-me and both resume files |
+  | the engine's own loaders | accepted the profile and the bank; the resume on disk equals the upload, byte for byte |
+  | files written outside the candidate folder | none |
+  | a second pull | downloaded nothing; kept the answer bank on the device |
+
+  Not yet run live: a pull from inside the running app (the route and the
+  shell's wiring are tested with seams), a transcript, a second resume
+  variant, an outreach profile, and a replaced document.
 ## Release gate
 
 `tests/unit/desktop-packaged-runner.test.ts` compiles the engine the way
