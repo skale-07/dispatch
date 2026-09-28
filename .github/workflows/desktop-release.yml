@@ -1,4 +1,5 @@
-# Builds the Windows installer on a clean machine. A clean machine is the
+# Builds the Windows installer and the macOS disk image, each on a clean
+# machine. A clean machine is the
 # point: packaging rebuilds better-sqlite3 for Electron, which must never
 # happen in a checkout someone runs the engine from (desktop/README.md).
 #
@@ -98,3 +99,81 @@ jobs:
             release/*.exe
             release/*.exe.blockmap
             release/latest.yml
+
+  # UNVERIFIED until its first run: no macOS build has been made or opened.
+  # Unsigned and not notarized, so macOS will refuse to open it without the
+  # user overriding Gatekeeper; signing needs an Apple Developer identity.
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          npm --prefix frontend ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: |
+          npm run typecheck
+          npm run desktop:typecheck
+          npm run frontend:typecheck
+
+      # Before the native rebuild. On this platform these are also the first
+      # evidence that the browser locator and the device key work here.
+      - name: Release gate (compiled runner, packaged mode)
+        run: npx vitest run tests/unit/desktop-packaged-runner.test.ts tests/unit/desktop-shell.test.ts tests/unit/desktop-cloud-session.test.ts tests/unit/desktop-routes.test.ts tests/unit/candidate-master-key.test.ts tests/unit/desktop-update-policy.test.ts tests/unit/chrome-locator.test.ts tests/unit/debug-chrome-manager.test.ts
+
+      - name: Write the app config
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ vars.DESKTOP_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.DESKTOP_SUPABASE_ANON_KEY }}
+          LLM_PROXY_URL: ${{ vars.DESKTOP_LLM_PROXY_URL }}
+          UPDATES_URL: ${{ vars.DESKTOP_UPDATES_URL }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const config = {
+              supabaseUrl: process.env.SUPABASE_URL || "",
+              supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
+              llmProxyUrl: process.env.LLM_PROXY_URL || "",
+              updatesUrl: process.env.UPDATES_URL || "",
+            };
+            const missing = Object.entries(config).filter(([, v]) => v === "").map(([k]) => k);
+            if (missing.length) { console.error("missing repository variables for: " + missing.join(", ")); process.exit(1); }
+            fs.writeFileSync("desktop/app-config.json", JSON.stringify(config, null, 2) + "\n");
+            console.log("wrote desktop/app-config.json (" + Object.keys(config).length + " public values)");
+          '
+
+      - name: Build
+        run: |
+          npm run frontend:build:desktop
+          npm run desktop:build
+
+      - name: Package
+        run: npm run desktop:dist
+
+      - name: Keep the disk image
+        uses: actions/upload-artifact@v4
+        with:
+          name: dispatch-macos-${{ github.ref_name }}
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.blockmap
+            release/latest-mac.yml

@@ -77,16 +77,30 @@ export function loadOrCreateCandidateKey(deps: {
 
   const hex = deps.random(32).toString("hex");
   if (!KEY_HEX.test(hex)) return { kind: "unavailable", problem: "a key could not be made" };
+  // Written whole under another name, then given its name by a link, which
+  // refuses to replace: a crash leaves no half-written key, and a key that
+  // appeared in the meantime is never written over.
+  const tmp = `${files.sealed}.${process.pid}.tmp`;
   try {
     fs.mkdirSync(path.dirname(files.sealed), { recursive: true });
-    // wx: never over a file that appeared in the meantime.
-    fs.writeFileSync(files.sealed, deps.sealer.seal(hex), { flag: "wx", mode: 0o600 });
-  } catch {
+    fs.writeFileSync(tmp, deps.sealer.seal(hex), { mode: 0o600 });
+    fs.linkSync(tmp, files.sealed);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") {
+      const theirs = open(files.sealed, deps.sealer);
+      return theirs === null
+        ? { kind: "unavailable", problem: "the key on this device cannot be opened — it was left as it is" }
+        : { kind: "sealed", hex: theirs, created: false };
+    }
     return { kind: "unavailable", problem: "the key could not be saved on this device" };
+  } finally {
+    fs.rmSync(tmp, { force: true });
   }
   // Used only if what is on disk opens to the same key: a key that cannot
   // be read back tomorrow must not seal anything today.
   if (open(files.sealed, deps.sealer) !== hex) {
+    // Made a moment ago and nothing is sealed under it: leaving it would lock every later launch out.
+    fs.rmSync(files.sealed, { force: true });
     return { kind: "unavailable", problem: "the key was saved but could not be read back" };
   }
   return { kind: "sealed", hex, created: true };

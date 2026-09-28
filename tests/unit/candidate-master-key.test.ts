@@ -186,6 +186,43 @@ describe("the key file on the device (UNIT_CONFIRMED)", () => {
     let opens = 0;
     const forgetful = { ...base, open: (b: Buffer) => (opens++ === 0 ? "e".repeat(64) : base.open(b)) };
     expect(load({ sealer: forgetful })).toEqual({ kind: "unavailable", problem: "the key was saved but could not be read back" });
+    // nothing was sealed under it, so it is not left to lock every later launch out
+    expect(fs.existsSync(candidateKeyFiles(privateDir).sealed)).toBe(false);
+    expect(load()).toEqual({ kind: "sealed", hex: HEX, created: true });
+  });
+
+  it("no half-written key and no leftover: the file appears whole or not at all", () => {
+    load();
+    const dir = path.dirname(candidateKeyFiles(privateDir).sealed);
+    expect(fs.readdirSync(dir)).toEqual(["master.key.safestorage"]);
+    // a store that fails while sealing leaves nothing behind
+    fs.rmSync(candidateKeyFiles(privateDir).sealed);
+    const failing = {
+      ...fakeSealer(),
+      seal: () => {
+        throw new Error("the store refused");
+      },
+    };
+    expect(load({ sealer: failing }).kind).toBe("unavailable");
+    expect(fs.readdirSync(dir)).toEqual([]);
+  });
+
+  it("a key that appears while this one is being made wins, and is not written over", () => {
+    const file = candidateKeyFiles(privateDir).sealed;
+    const theirs = "ab".repeat(32);
+    const base = fakeSealer();
+    // the other key lands between the check and the write
+    const racing = {
+      ...base,
+      seal: (plain: string) => {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, base.seal(theirs));
+        return base.seal(plain);
+      },
+    };
+    expect(load({ sealer: racing })).toEqual({ kind: "sealed", hex: theirs, created: false });
+    expect(base.open(fs.readFileSync(file))).toBe(theirs);
+    expect(fs.readdirSync(path.dirname(file))).toEqual(["master.key.safestorage"]);
   });
 
   it("Windows with the older key already in use keeps it, and makes no second key", () => {
@@ -224,7 +261,28 @@ describe("the shell, as written", () => {
     expect(index).toContain('...(candidateKey.kind === "unavailable" ? { candidateKeyUnavailable: true } : {}),');
   });
 
+  it("hands the pull whatever key this device uses, and clears sealed answers when the person changes", () => {
+    expect(index).toContain("sensitiveKey: () => resolveCandidateDataKey(),");
+    const handler = (name: string): string => {
+      const at = index.indexOf(`ipcMain.handle("${name}"`);
+      expect(at, name).toBeGreaterThan(-1);
+      const next = index.indexOf("ipcMain.handle(", at + 1);
+      return index.slice(at, next === -1 ? undefined : next);
+    };
+    const signIn = handler("dispatch:cloud:set-session");
+    expect(signIn).toContain("profilePull.removePulledSelfIdentification(candidateDir, { exceptUser: status.user_id })");
+    expect(signIn.indexOf("await cloud.set(session)")).toBeLessThan(signIn.indexOf("removePulledSelfIdentification"));
+    const signOut = handler("dispatch:cloud:sign-out");
+    expect(signOut).toContain("profilePull.removePulledSelfIdentification(candidateDir)");
+    // whether someone has answers on file is not written to the log either
+    expect(index).not.toMatch(/self_id=|sensitive_profile\}/);
+  });
+
   it("never writes the key to the log", () => {
+    // no log line anywhere carries the key, whatever else the line is about
+    for (const line of index.split("\n").filter((l) => l.includes("log.write("))) {
+      expect(line).not.toMatch(/\.hex|candidateKeyHex|DISPATCH_CANDIDATE_KEY|resolveCandidateDataKey/);
+    }
     const logged = index.split("\n").filter((line) => line.includes("log.write(") && line.includes("candidate"));
     expect(logged.length).toBeGreaterThan(0);
     for (const line of logged) expect(line).not.toMatch(/\.hex|candidateKeyHex/);

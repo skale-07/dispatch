@@ -67,7 +67,10 @@ async function boot(): Promise<void> {
   for (const problem of settings.read().problems) log.write(`settings: ${problem}`);
 
   const sealer = {
-    available: () => safeStorage.isEncryptionAvailable(),
+    // On Linux the store can fall back to one that protects nothing; that is not a store.
+    available: () =>
+      safeStorage.isEncryptionAvailable() &&
+      (process.platform !== "linux" || safeStorage.getSelectedStorageBackend() !== "basic_text"),
     seal: (plain: string) => safeStorage.encryptString(plain),
     open: (sealed: Buffer) => safeStorage.decryptString(sealed),
   };
@@ -134,6 +137,7 @@ async function boot(): Promise<void> {
       import("../../src/console/desktopRoutes.js"),
       import("../../src/cloud/materializeLocal.js"),
     ]);
+  const { resolveCandidateDataKey } = await import("../../src/candidate/sensitiveCrypto.js");
   const { EngineSupervisor } = await import("../../src/console/supervisor.js");
   const { buildSupervisorRoutes } = await import("../../src/console/supervisorRoutes.js");
   resetConfig = resetConfigCache;
@@ -205,6 +209,8 @@ async function boot(): Promise<void> {
               candidateDir,
               answerAliasesSource: path.join(appRoot, "private", "candidate", "answer-aliases.example.json"),
               force: options.force,
+              // Whatever key this device uses. It throws when there is none, and then nothing is asked for.
+              sensitiveKey: () => resolveCandidateDataKey(),
             });
             log.write(
               `profile pull: ready=${report.ready} written=${report.written.length} downloaded=${report.downloaded.length} kept=${report.kept.length}`,
@@ -274,6 +280,10 @@ async function boot(): Promise<void> {
     try {
       const status = await cloud.set(session);
       log.write("cloud session: signed in");
+      // The device key opens for whoever is signed in: answers pulled for someone else go now.
+      if (profilePull.removePulledSelfIdentification(candidateDir, { exceptUser: status.user_id }) === "removed") {
+        log.write("cloud session: a different account signed in — the previous account's sealed answers were removed");
+      }
       return { ok: true, status };
     } catch (err) {
       const message = err instanceof CloudSessionError ? err.message : "sign-in could not be completed";
@@ -285,6 +295,9 @@ async function boot(): Promise<void> {
     if (!fromConsole(event)) return refuse();
     cloud.clear();
     log.write("cloud session: signed out");
+    if (profilePull.removePulledSelfIdentification(candidateDir) === "removed") {
+      log.write("cloud session: the sealed answers pulled for that account were removed");
+    }
     return cloud.status();
   });
 

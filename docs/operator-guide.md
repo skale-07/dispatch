@@ -2703,11 +2703,26 @@ session and nothing else — there is no service-role key on a user's
 machine. It reads six relations a user may read, each filtered to their
 own id, and stops before writing anything if a row comes back that is not
 theirs. Files land in `private/candidate/`, where the engine already
-reads. Three things it deliberately does not do: it does not pull
-self-identification (those fields stay blank and are skipped on forms); it
-does not overwrite a `screeners.json` that is already on the device,
-because the engine adds learned answers to that file; and it does not
-fetch a document that is outside the user's own folder or is not a PDF.
+reads. Two things it deliberately does not do: it does not overwrite a
+`screeners.json` that is already on the device, because the engine adds
+learned answers to that file; and it does not fetch a document that is
+outside the user's own folder or is not a PDF.
+
+**Self-identification** comes with the pull when the device has a key
+(`UNIT_CONFIRMED`; not yet pulled from the live service). It is read
+through `get_my_sensitive_profile()`, which answers for its caller only,
+and written only as `private/candidate/sensitive-profile.enc`, sealed
+under the device key. The report says `sealed`, `none`, `kept` or
+`not_pulled` and never a value. No key ⇒ not asked for. Nothing on file ⇒
+no file, and those fields are skipped on forms. Consent withdrawn ⇒ the
+next pull removes the copy.
+
+The device key is the device's, not a person's, so a copy pulled for one
+account is removed when that account signs out, when another signs in,
+and when another pulls. Only a copy a pull wrote is ever removed or
+replaced: `sensitive-profile.state.json` holds the account and the hash
+of the sealed bytes, and a file that does not match it is left exactly
+as it is (`kept`).
 
 `login_verify` is a run kind like the others (`POST /api/runs` with
 `params.service` = `jobright` or `gmail`). It attaches to the window,

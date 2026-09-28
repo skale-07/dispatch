@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -9,7 +10,8 @@ import {
   type CloudScreenerAnswerRow,
   type OnboardedUser,
 } from "./syncMapping.js";
-import { materializeTenant } from "./tenantMaterializer.js";
+import { encryptJson } from "../candidate/sensitiveCrypto.js";
+import { materializeTenant, toSensitiveProfile, type SensitivePlain } from "./tenantMaterializer.js";
 
 /**
  * The signed-in user's own profile, from the cloud onto their own device
@@ -24,10 +26,20 @@ import { materializeTenant } from "./tenantMaterializer.js";
  *     ever too wide would still return one user's rows.
  *   - One user, one device: files go straight under `<private>/candidate/`,
  *     the directory the engine already reads.
- *   - Self-identification is NOT pulled. Sealing it needs the device key
- *     provider, which this build does not have on every platform. Those
- *     fields stay blank, which the engine treats as "skip" — nothing is
- *     inferred or defaulted.
+ *   - Self-identification comes only when the caller hands over this
+ *     device's key, and only through get_my_sensitive_profile(), which
+ *     answers for the caller and nobody else. The answers exist in memory
+ *     for the length of one call and land ONLY as sensitive-profile.enc,
+ *     sealed. They are never logged and never in the report. No key, or
+ *     no consent on file ⇒ those fields stay blank, which the engine
+ *     treats as "skip" — nothing is inferred or defaulted.
+ *   - The device key belongs to the device, not to a person, so a sealed
+ *     copy would open for whoever signs in next. A copy pulled for one
+ *     account is therefore removed as soon as another account pulls,
+ *     signs in, or the first signs out (removePulledSelfIdentification).
+ *     A sealed file this module did not write is never removed and never
+ *     overwritten: the marker beside a pulled copy carries that copy's
+ *     hash, so "ours" means these exact bytes.
  *   - A screener bank that already exists on the device is KEPT. The engine
  *     adds answers to it as it learns; the cloud copy is what the user typed
  *     at sign-up. Overwriting would discard what was learned here.
@@ -41,6 +53,13 @@ const DOCUMENT_TIMEOUT_MS = 60_000;
 /** A resume or a transcript. Anything larger is not one. */
 const MAX_DOCUMENT_BYTES = 15 * 1024 * 1024;
 const DOCUMENT_STATE = "documents.state.json";
+const SENSITIVE_FILE = "sensitive-profile.enc";
+/** The only functions a pull may call. Each answers for its caller alone. */
+const OWN_FUNCTIONS: ReadonlySet<string> = new Set(["get_my_sensitive_profile"]);
+/** A person's nine answers. Anything larger is not that. */
+const MAX_OWN_ANSWER_BYTES = 64 * 1024;
+/** Where a pull records that the sealed file is one IT wrote (and so may remove). */
+const SENSITIVE_STATE = "sensitive-profile.state.json";
 
 export class ProfilePullError extends Error {
   constructor(message: string) {
@@ -54,6 +73,8 @@ export type OwnRowsClient = {
   select: (relation: string, query: Record<string, string>) => Promise<Array<Record<string, unknown>>>;
   /** The bytes of one object from the user's own folder of a bucket. */
   download: (bucket: string, objectPath: string) => Promise<Buffer>;
+  /** A function that answers for the caller alone. Takes no arguments: there is no one else to name. */
+  callOwn?: (fn: string) => Promise<unknown>;
 };
 
 export type Identity = { userId: string; email: string };
@@ -87,7 +108,13 @@ export function ownRowsClient(options: {
       for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
       const res = await fetchImpl(url, { headers: await headers(), signal: AbortSignal.timeout(HTTP_TIMEOUT_MS) });
       if (!res.ok) throw new ProfilePullError(`${relation}: the service answered ${res.status}`);
-      const body = (await res.json()) as unknown;
+      let body: unknown;
+      try {
+        body = (await res.json()) as unknown;
+      } catch {
+        // A parser's message quotes what it choked on. It is not repeated.
+        throw new ProfilePullError(`${relation}: the answer could not be read`);
+      }
       if (!Array.isArray(body)) throw new ProfilePullError(`${relation}: the answer was not a list`);
       return body.filter((r): r is Record<string, unknown> => typeof r === "object" && r !== null);
     },
@@ -104,6 +131,25 @@ export function ownRowsClient(options: {
       if (bytes.length > MAX_DOCUMENT_BYTES) throw new ProfilePullError("document is larger than 15 MB");
       if (bytes.length === 0) throw new ProfilePullError("document is empty");
       return bytes;
+    },
+    async callOwn(fn) {
+      if (!OWN_FUNCTIONS.has(fn)) throw new ProfilePullError("not a function a pull may call");
+      const res = await fetchImpl(`${base}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        headers: { ...(await headers()), "content-type": "application/json" },
+        body: "{}",
+        signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+      });
+      // The body of a failure is not read: it could repeat what was asked for.
+      if (!res.ok) throw new ProfilePullError(`${fn}: the service answered ${res.status}`);
+      const text = await res.text();
+      if (text.length > MAX_OWN_ANSWER_BYTES) throw new ProfilePullError(`${fn}: the answer was larger than expected`);
+      try {
+        return JSON.parse(text) as unknown;
+      } catch {
+        // A parser's message quotes what it choked on. It is not repeated.
+        throw new ProfilePullError(`${fn}: the answer could not be read`);
+      }
     },
   };
 }
@@ -177,7 +223,14 @@ export type ProfilePullReport = {
   about_me: "present" | "absent";
   resumes: string[];
   default_resume: boolean;
-  sensitive_profile: "not_pulled";
+  /**
+   * sealed      answers are on file and now on this device, sealed
+   * none        nothing is on file (never given, or consent withdrawn)
+   * kept        answers are on file, but this device holds a sealed file
+   *             a pull did not write; it was left exactly as it is
+   * not_pulled  not asked for: this device has no usable key
+   */
+  sensitive_profile: "sealed" | "none" | "kept" | "not_pulled";
   answer_aliases: "kept" | "copied" | "missing";
   notes: string[];
 };
@@ -201,6 +254,59 @@ function inside(candidateDir: string, relative: string): string {
   return target;
 }
 
+/** Remove one file. Never throws: what cannot be removed is reported by what is still there. */
+function drop(file: string): void {
+  try {
+    fs.rmSync(file, { force: true });
+  } catch {
+    // a directory, or locked: left in place
+  }
+}
+
+const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
+
+export type SealedCopy = { state: "absent" } | { state: "foreign" } | { state: "pulled"; userId: string };
+
+/**
+ * What the sealed file on this device is. "pulled" only when the marker
+ * beside it names a pull AND carries the hash of the bytes that are
+ * there now; a file that was replaced since is foreign.
+ */
+export function sealedCopyOnDevice(candidateDir: string): SealedCopy {
+  const file = inside(candidateDir, SENSITIVE_FILE);
+  if (!fs.existsSync(file)) return { state: "absent" };
+  try {
+    const marker = JSON.parse(fs.readFileSync(inside(candidateDir, SENSITIVE_STATE), "utf8")) as Record<string, unknown>;
+    const userId = marker["user_id"];
+    if (marker["source"] === "pull" && typeof userId === "string" && UUID_RE.test(userId) && marker["sha256"] === sha256(fs.readFileSync(file))) {
+      return { state: "pulled", userId };
+    }
+  } catch {
+    // no marker, or not one: not ours
+  }
+  return { state: "foreign" };
+}
+
+/**
+ * Remove the sealed copy a pull made — and only that. Called when the
+ * person it was pulled for is no longer the one signed in. `exceptUser`
+ * keeps a copy that is that user's own.
+ */
+export function removePulledSelfIdentification(candidateDir: string, options: { exceptUser?: string | null } = {}): "removed" | "kept" | "absent" {
+  const copy = sealedCopyOnDevice(candidateDir);
+  const marker = inside(candidateDir, SENSITIVE_STATE);
+  if (copy.state === "absent") {
+    // A marker with nothing beside it would vouch for whatever file came next.
+    drop(marker);
+    return "absent";
+  }
+  if (copy.state === "foreign") return "kept";
+  if (options.exceptUser && copy.userId === options.exceptUser.trim().toLowerCase()) return "kept";
+  drop(inside(candidateDir, SENSITIVE_FILE));
+  drop(marker);
+  return fs.existsSync(inside(candidateDir, SENSITIVE_FILE)) ? "kept" : "removed";
+}
+
 export async function pullOwnProfile(options: {
   client: OwnRowsClient;
   identity: Identity;
@@ -211,6 +317,11 @@ export async function pullOwnProfile(options: {
   now?: Date;
   /** Re-download every document regardless of its upload stamp. */
   force?: boolean;
+  /**
+   * This device's key. Absent, or throwing ⇒ self-identification is not
+   * asked for at all: what cannot be sealed is not fetched.
+   */
+  sensitiveKey?: () => Buffer;
 }): Promise<ProfilePullReport> {
   const candidateDir = path.resolve(options.candidateDir);
   const report: ProfilePullReport = {
@@ -234,6 +345,13 @@ export async function pullOwnProfile(options: {
   };
 
   const own = await loadOwnUser(options.client, options.identity);
+  // Whatever else this pull does: answers pulled for another account do not
+  // stay on a device this account is now using.
+  const ownId = options.identity.userId.trim().toLowerCase();
+  if (removePulledSelfIdentification(candidateDir, { exceptUser: ownId }) === "removed") {
+    report.removed.push(SENSITIVE_FILE);
+    report.notes.push("self-identification pulled for another account was on this device and was removed");
+  }
   if (!own.user) {
     report.reason = own.reason;
     return report;
@@ -279,6 +397,31 @@ export async function pullOwnProfile(options: {
     }
     fetched.push({ relative: doc.relativeTarget, bytes, isDefaultResume });
     report.downloaded.push(doc.relativeTarget);
+  }
+
+  // Self-identification, still before any write: a refusal here leaves the device as it was.
+  let sensitive: { key: Buffer; profile: ReturnType<typeof toSensitiveProfile> } | null = null;
+  if (options.sensitiveKey && options.client.callOwn) {
+    let key: Buffer | null = null;
+    try {
+      key = options.sensitiveKey();
+    } catch {
+      key = null;
+    }
+    if (key && key.length === 32) {
+      const plain = await options.client.callOwn("get_my_sensitive_profile");
+      if (plain !== null && (typeof plain !== "object" || Array.isArray(plain))) {
+        throw new ProfilePullError("self-identification came back in a shape that is not understood — nothing was written");
+      }
+      let profile: ReturnType<typeof toSensitiveProfile>;
+      try {
+        profile = toSensitiveProfile(plain as SensitivePlain | null);
+      } catch {
+        // The validator's message can quote a value. It is not repeated.
+        throw new ProfilePullError("self-identification on your profile is not valid — nothing was written");
+      }
+      sensitive = { key, profile };
+    }
   }
 
   // From here on, bytes are written.
@@ -348,7 +491,42 @@ export async function pullOwnProfile(options: {
     report.answer_aliases = "copied";
   }
 
-  report.notes.push("self-identification was not pulled: those fields stay blank and are skipped on forms");
+  const sealedFile = inside(candidateDir, SENSITIVE_FILE);
+  const sealedState = inside(candidateDir, SENSITIVE_STATE);
+  // After the removal above, a pulled copy here can only be this account's own.
+  const copy = sealedCopyOnDevice(candidateDir);
+  if (sensitive === null) {
+    report.notes.push("self-identification was not pulled: this device has no usable key, so those fields stay blank and are skipped on forms");
+  } else if (copy.state === "foreign") {
+    // Not written by a pull, or changed since one: not this module's to replace or remove.
+    report.kept.push(SENSITIVE_FILE);
+    report.sensitive_profile = sensitive.profile ? "kept" : "none";
+    report.notes.push("a self-identification file on this device was not made by a pull; it was left exactly as it is");
+  } else if (sensitive.profile) {
+    const blob = Buffer.from(asJson(encryptJson(sensitive.profile, sensitive.key)), "utf8");
+    try {
+      writeAtomic(sealedFile, blob);
+      writeAtomic(sealedState, asJson({ source: "pull", user_id: ownId, sha256: sha256(blob) }));
+    } catch {
+      // Half of the pair is worse than neither: a sealed file with no marker
+      // could never be removed when consent is withdrawn.
+      drop(sealedFile);
+      drop(sealedState);
+      throw new ProfilePullError("self-identification could not be saved on this device — no copy of it was left behind");
+    }
+    report.written.push(rel(sealedFile), rel(sealedState));
+    report.sensitive_profile = "sealed";
+  } else {
+    report.sensitive_profile = "none";
+    if (copy.state === "pulled") {
+      // Consent withdrawn ⇒ the copy here goes too.
+      remove(SENSITIVE_FILE);
+      remove(SENSITIVE_STATE);
+      report.notes.push("self-identification is no longer on your profile, so the copy on this device was removed");
+    } else {
+      report.notes.push("no self-identification is on your profile: those fields stay blank and are skipped on forms");
+    }
+  }
   if (report.resumes.length === 0) report.notes.push("no resume is on your profile — add one on the web app, then pull again");
   report.ready = true;
   return report;

@@ -87,9 +87,12 @@ Everything the user owns is under Electron's `userData` folder
   as plain Node on ES modules; that inside an archive is unproven. Turn the
   archive on, with `onlyLoadAppFromAsar`, only after a packaged run proves it.
 - **Unsigned.** Windows will warn on install until the build is signed.
-  `.github/workflows/desktop-release.yml` builds the installer on a clean
-  machine (tag `desktop-v<version>`) and keeps it as a workflow artifact;
-  it does not publish to the update feed.
+  `.github/workflows/desktop-release.yml` builds the Windows installer
+  and the macOS disk image, each on a clean machine (tag
+  `desktop-v<version>`), and keeps them as workflow artifacts; it does not
+  publish to the update feed. The macOS job is `UNVERIFIED`: it has never
+  run, and no macOS build has been opened. Unsigned and not notarized,
+  macOS refuses to open it unless the user overrides Gatekeeper.
 - **Auto-update is wired, not yet proven** (`UNIT_CONFIRMED`; no real
   build has downloaded or installed an update, and nothing has been
   published to the feed). The check itself is `LIVE_READ_ONLY_CONFIRMED`:
@@ -125,10 +128,30 @@ Everything the user owns is under Electron's `userData` folder
     read or written, and `logs/main.log` says why.
   - Deleting the key file strands everything it sealed. There is no
     recovery; the data has to be entered again.
-- **Self-identification is not pulled.** "Bring your profile" copies
-  details, resume, about-me, answers and the outreach profile. The
-  self-identification answers stay in the cloud until the device key
-  provider exists on every platform; on forms those fields are skipped.
+- **Self-identification comes with the profile, sealed**
+  (`UNIT_CONFIRMED`; not yet pulled from the live service). "Bring your
+  profile" asks `get_my_sensitive_profile()` with the user's own token —
+  a function that answers for its caller and takes no user to name — and
+  writes the answers only as `sensitive-profile.enc`, under this device's
+  key. They are never logged and never in the pull's report.
+  - No usable key on the device ⇒ it is not asked for at all.
+  - Nothing on file, or consent not given ⇒ no file; on forms those
+    fields are skipped. Nothing is inferred or defaulted.
+  - Consent withdrawn on the web app ⇒ the next pull removes the copy
+    here, if a pull made it.
+  - **One person's answers never stay for the next.** The device key
+    belongs to the device, so a sealed copy would open for whoever signs
+    in. A copy pulled for one account is removed when that account signs
+    out, when a different account signs in, and when a different account
+    pulls. (Found by the independent review, 2026-09-28, before release.)
+  - A sealed file a pull did not write is never removed and never
+    overwritten. "Written by a pull" means the marker beside it
+    (`sensitive-profile.state.json`) carries the hash of the bytes that
+    are there now.
+  - **Still open:** the rest of the profile (`public-profile.json`,
+    resume, `screeners.json`) stays on the device when a different account
+    signs in, until that account pulls. One device is assumed to be one
+    person's; changing accounts on a device is not a supported flow yet.
 - **The profile pull is `LIVE_MUTATION_CONFIRMED` for one path**
   (2026-09-28, a disposable test user, removed afterwards with its
   uploaded file). The user signed up the way the web app does, with its

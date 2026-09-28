@@ -260,7 +260,7 @@ describe("pulling your own profile", () => {
     expect(files()).not.toContain("personas/default.json");
   });
 
-  it("self-identification is never asked for, and the report says so", async () => {
+  it("without this device's key, self-identification is never asked for, and the report says so", async () => {
     const { client, selects } = fake(tables());
     const report = await pullOwnProfile({ client, identity: IDENTITY, candidateDir });
     expect(selects.some((s) => /sensitive/.test(s.relation))).toBe(false);

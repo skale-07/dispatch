@@ -368,9 +368,19 @@ describe("packaging, as written", () => {
     // the gate runs before packaging rewrites the native module
     expect(workflow.indexOf("desktop-packaged-runner.test.ts")).toBeGreaterThan(-1);
     expect(workflow.indexOf("desktop-packaged-runner.test.ts")).toBeLessThan(workflow.indexOf("npm run desktop:dist"));
+    // and the same on every platform it builds for
+    const jobs = workflow.slice(workflow.indexOf("\njobs:\n")).split(/\n {2}(?=[a-z]+:\n {4}runs-on: )/).slice(1);
+    expect(jobs.map((j) => j.slice(0, j.indexOf(":")))).toEqual(["windows", "macos"]);
+    for (const job of jobs) {
+      expect(job.indexOf("desktop-packaged-runner.test.ts")).toBeGreaterThan(-1);
+      expect(job.indexOf("desktop-packaged-runner.test.ts")).toBeLessThan(job.indexOf("npm run desktop:dist"));
+      expect(job).toContain('CSC_IDENTITY_AUTO_DISCOVERY: "false"');
+      expect(job).toContain('PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"');
+      expect(job).toContain("actions/upload-artifact@v4");
+    }
     // configuration comes from variables; no secret is read, no cloud credential is used
     expect(workflow).not.toMatch(/\$\{\{\s*secrets\./);
-    expect([...workflow.matchAll(/\$\{\{\s*vars\.([A-Z_]+)/g)].map((m) => m[1]).sort()).toEqual([
+    expect([...new Set([...workflow.matchAll(/\$\{\{\s*vars\.([A-Z_]+)/g)].map((m) => m[1]))].sort()).toEqual([
       "DESKTOP_LLM_PROXY_URL",
       "DESKTOP_SUPABASE_ANON_KEY",
       "DESKTOP_SUPABASE_URL",
