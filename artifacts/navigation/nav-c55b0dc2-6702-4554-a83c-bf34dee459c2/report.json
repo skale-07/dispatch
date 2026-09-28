@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-c55b0dc2-6702-4554-a83c-bf34dee459c2",
+  "application_id": "15704f7d-7afb-4697-b230-142dd26d1283",
+  "jobright_job_id": "6ab1cd86d2a93d5a97ebcdf0",
+  "method": "anchor_href",
+  "resolved_url": "https://internal-careers-rivian.icims.com/jobs/33793/mba-intern---product-management-product-development-%28spring-2027-co-op%29/job?in_iframe=1",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (10 candidates, employer match)",
+      "evidence": "internal-careers-rivian.icims.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "rivian",
+    "detail": "token \"rivian\" ~ slug \"rivian\" (from URL tenant)",
+    "expected_company": "Rivian",
+    "url": "https://internal-careers-rivian.icims.com/jobs/33793/mba-intern---product-management-product-development-%28spring-2027-co-op%29/job?in_iframe=1&jr_id=6ab1cd86d2a93d5a97ebcdf0"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T11:29:06.233Z"
+}

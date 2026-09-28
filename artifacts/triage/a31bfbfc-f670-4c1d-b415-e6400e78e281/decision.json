@@ -1,0 +1,119 @@
+{
+  "decision_id": "a31bfbfc-f670-4c1d-b415-e6400e78e281",
+  "application_id": "15704f7d-7afb-4697-b230-142dd26d1283",
+  "signature": "NATIVE_AUTOFILL_RUNNING|-|unknown|internal-careers-rivian.icims.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "15704f7d-7afb-4697-b230-142dd26d1283",
+    "company": "Rivian",
+    "role": "MBA Intern - Product Management Product Development (Spring 2027 Co-Op)",
+    "state": "NATIVE_AUTOFILL_RUNNING",
+    "attempt": 1,
+    "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|unknown|internal-careers-rivian.icims.com",
+    "end_host": "internal-careers-rivian.icims.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-28T11:29:07.153Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T11:29:06.283Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T11:29:06.275Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T11:29:04.946Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-28T11:29:04.939Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T11:29:04.912Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T10:36:55.402Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T10:36:55.380Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T10:36:55.379Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T10:36:55.378Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "rivian",
+        "detail": "token \"rivian\" ~ slug \"rivian\" (from URL tenant)",
+        "expected_company": "Rivian",
+        "url": "https://internal-careers-rivian.icims.com/jobs/33793/mba-intern---product-management-product-development-%28spring-2027-co-op%29/job?in_iframe=1&jr_id=6ab1cd86d2a93d5a97ebcdf0"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (10 candidates, employer match)",
+          "evidence": "internal-careers-rivian.icims.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"requeue_same\", \"rationale\": \"First attempt stalled mid-run in NATIVE_AUTOFILL_RUNNING with no wall, no duplicate, no fill-gate failure; navigation resolved cleanly with employer congruence match and fresh verified resume. No forbidden actions and no prior decisions, so a plain rerun is the cheapest step that could complete the stalled autofill.\", \"confidence\": \"medium\"}",
+  "parsed_action": "requeue_same",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "requeued at attempt 2",
+  "rationale_unverified": "First attempt stalled mid-run in NATIVE_AUTOFILL_RUNNING with no wall, no duplicate, no fill-gate failure; navigation resolved cleanly with employer congruence match and fresh verified resume. No forbidden actions and no prior decisions, so a plain rerun is the cheapest step that could complete the stalled autofill."
+}
