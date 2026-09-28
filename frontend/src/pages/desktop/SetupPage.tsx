@@ -190,7 +190,7 @@ function SignInStep(props: { status: CloudStatus | null; onStatus: (s: CloudStat
         <CardDescription>
           {status?.signed_in
             ? `Signed in as ${status.email ?? "you"}.`
-            : "We email you a six-digit code. There is no password to remember."}
+            : "We email you a short code. There is no password to remember."}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
