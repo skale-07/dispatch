@@ -1,0 +1,20 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "form_ready",
+  "steps": [
+    {
+      "observation": "aa9b5e9b522f0ce1",
+      "action": "authenticate",
+      "reason": "Apply CTA missing and a session-expiry modal is active; re-establish portal auth so the Apply control renders.",
+      "result": "portal auth: not_an_auth_wall",
+      "model": "claude-opus-5"
+    }
+  ],
+  "notes": [
+    "model calls: 1 of 1 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a5011cc0-4e2b-4733-8586-50fdef1cf9e1\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a5011cc0-4e2b-4733-8586-50fdef1cf9e1\\page.png"
+  ]
+}

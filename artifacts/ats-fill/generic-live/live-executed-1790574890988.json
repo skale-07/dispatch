@@ -1,0 +1,220 @@
+{
+  "ats": "generic",
+  "url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334333",
+  "requested_url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334333",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334333/apply/email",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 3,
+    "skipped_count": 1,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "oda-work-summary-text-area|input",
+      "label": "Work Summary",
+      "type": "textarea",
+      "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "primary-email-1",
+      "label": "Email Address",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "legal-disclaimer-checkbox",
+      "label": "I agree with the terms and conditions",
+      "type": "checkbox",
+      "canonical_field": "application_consent:legal-disclaimer-checkbox",
+      "action": "FILL",
+      "reason": "Application terms/confirmation checkbox"
+    },
+    {
+      "field_id": "oda-chat-user-text-input",
+      "label": "Type a message",
+      "type": "textarea",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "Essay generation produced no answer"
+    },
+    {
+      "field_id": "oda-work-summary-text-area|input",
+      "label": "Work Summary",
+      "type": "textarea",
+      "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "oda-chat-user-text-input",
+      "label": "Type a message",
+      "type": "textarea",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "Essay generation produced no answer"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\generic-live\\form-snapshot-1790574890978.html",
+  "fill": {
+    "filled": [
+      "email",
+      "application_consent:legal-disclaimer-checkbox"
+    ],
+    "skipped": [
+      "oda-work-summary-text-area|input — control is not visible (collapsed section or unopened editor)",
+      "oda-work-summary-text-area|input — control is not visible (collapsed section or unopened editor)"
+    ],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "oda-work-summary-text-area|input",
+        "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+        "control_kind": "text",
+        "notes": [
+          "hidden control — skipped fast, not filled",
+          "resolved by id=oda-work-summary-text-area|input (planned textarea), 1 match(es): <textarea type=textarea> display=block visibility=hidden"
+        ]
+      },
+      {
+        "field_id": "primary-email-1",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "legal-disclaimer-checkbox",
+        "canonical_field": "application_consent:legal-disclaimer-checkbox",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "oda-work-summary-text-area|input",
+        "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+        "control_kind": "text",
+        "notes": [
+          "hidden control — skipped fast, not filled",
+          "resolved by id=oda-work-summary-text-area|input (planned textarea), 1 match(es): <textarea type=textarea> display=block visibility=hidden"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": false,
+    "fields": [
+      {
+        "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+        "expected": "I'm an undergraduate at Johns Hopkins studying Applied Mathematics & Statistics and Economics, class of 2029, and most of my work sits between software engineering and applied machine learning. Right now I build the machine-learning core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, where I own the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, a learning-to-rank layer for alerts, and a retrieval-augmented explanation layer so analysts can act on what the model flags. Before that I worked with Intelehealth on AI and data systems for rural telemedicine, including a resource-availability scoring pipeline across 32 villages and an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard. I also co-founded Open Health Intelligence and built ClarityAtlas, an iOS health app in Swift, SwiftUI, and Supabase with passive sleep estimation from HealthKit and Core Motion signals, which we shipped into a live Hopkins pilot with 30+ users. Earlier, I served as lead model developer on a Gates Foundation-funded health equity project, training XGBoost models on roughly 10 million survey records and designing G-formula causal simulations.",
+        "observed": "",
+        "match": false
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": false,
+      "evidence": "input files: []; stillAttached=true; chip=false"
+    }
+  ],
+  "validation_level": "UNVERIFIED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: posting (Apply CTA present and none of the 2 field(s) ask who you are — page furniture, not an application)",
+    "posting page (Apply CTA present and none of the 2 field(s) ask who you are — page furniture, not an application) but no Apply control found — not filling the posting; no visible apply-ish controls",
+    "navigation supervisor after Apply miss: form_ready (1 steps)",
+    "timing: base page (4 planned) — plan 10s, fill 2s, verify 0s",
+    "page error scan: no visible validation errors on the page",
+    "verify-failed snapshot: verify-failed-snapshot-1790574878090.html",
+    "page-complete waiver (#240): the page requires nothing further and shows no error; 1 planned value(s) left empty — essay:generated:oda-work-summary-text-area|input (left empty)",
+    "timing: revealed page (2 planned) — plan 10s, fill 2s, verify 0s",
+    "resolved advance: \"Next\"",
+    "form-advance: verify failed on page 2 — not advancing further",
+    "form-advance: filled 1 additional page(s) — form:0/1",
+    "submit not attempted — live fill never submits"
+  ],
+  "navigation_supervisor": {
+    "run_id": "supervisor-a5011cc0-4e2b-4733-8586-50fdef1cf9e1",
+    "outcome": "form_ready",
+    "steps": [
+      {
+        "observation": "aa9b5e9b522f0ce1",
+        "action": "authenticate",
+        "reason": "Apply CTA missing and a session-expiry modal is active; re-establish portal auth so the Apply control renders.",
+        "result": "portal auth: not_an_auth_wall",
+        "model": "claude-opus-5"
+      }
+    ],
+    "notes": [
+      "model calls: 1 of 1 steps"
+    ],
+    "evidence": [
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a5011cc0-4e2b-4733-8586-50fdef1cf9e1\\observation.json",
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a5011cc0-4e2b-4733-8586-50fdef1cf9e1\\page.png"
+    ]
+  },
+  "harvested_options": [],
+  "wizard_pages": [
+    {
+      "page": 2,
+      "url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334333/apply/email",
+      "kind": "form",
+      "fillable": 1,
+      "filled": 0,
+      "verify_passed": false
+    }
+  ],
+  "operator_brief": {
+    "title": "Live fill — generic https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334333/apply/email",
+    "summary": "2 item(s) need attention (verify failed — submit click blocked)",
+    "items": [
+      {
+        "id": "verify:essay:generated:oda-work-summary-text-area|input",
+        "question": "Work Summary",
+        "field_id": "oda-work-summary-text-area|input",
+        "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+        "kind": "verify_mismatch",
+        "problem": "Expected \"I'm an undergraduate at Johns Hopkins studying Applied Mathematics & Statistics and Economics, class of 2029, and most of my work sits between software engineering and applied machine learning. Right now I build the machine-learning core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, where I own the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, a learning-to-rank layer for alerts, and a retrieval-augmented explanation layer so analysts can act on what the model flags. Before that I worked with Intelehealth on AI and data systems for rural telemedicine, including a resource-availability scoring pipeline across 32 villages and an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard. I also co-founded Open Health Intelligence and built ClarityAtlas, an iOS health app in Swift, SwiftUI, and Supabase with passive sleep estimation from HealthKit and Core Motion signals, which we shipped into a live Hopkins pilot with 30+ users. Earlier, I served as lead model developer on a Gates Foundation-funded health equity project, training XGBoost models on roughly 10 million survey records and designing G-formula causal simulations.\"; page shows \"(empty)\"",
+        "expected": "I'm an undergraduate at Johns Hopkins studying Applied Mathematics & Statistics and Economics, class of 2029, and most of my work sits between software engineering and applied machine learning. Right now I build the machine-learning core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, where I own the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, a learning-to-rank layer for alerts, and a retrieval-augmented explanation layer so analysts can act on what the model flags. Before that I worked with Intelehealth on AI and data systems for rural telemedicine, including a resource-availability scoring pipeline across 32 villages and an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard. I also co-founded Open Health Intelligence and built ClarityAtlas, an iOS health app in Swift, SwiftUI, and Supabase with passive sleep estimation from HealthKit and Core Motion signals, which we shipped into a live Hopkins pilot with 30+ users. Earlier, I served as lead model developer on a Gates Foundation-funded health equity project, training XGBoost models on roughly 10 million survey records and designing G-formula causal simulations.",
+        "observed": "",
+        "how_to_answer": [
+          "System expected \"I'm an undergraduate at Johns Hopkins studying Applied Mathematics & Statistics and Economics, class of 2029, and most of my work sits between software engineering and applied machine learning. Right now I build the machine-learning core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, where I own the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, a learning-to-rank layer for alerts, and a retrieval-augmented explanation layer so analysts can act on what the model flags. Before that I worked with Intelehealth on AI and data systems for rural telemedicine, including a resource-availability scoring pipeline across 32 villages and an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard. I also co-founded Open Health Intelligence and built ClarityAtlas, an iOS health app in Swift, SwiftUI, and Supabase with passive sleep estimation from HealthKit and Core Motion signals, which we shipped into a live Hopkins pilot with 30+ users. Earlier, I served as lead model developer on a Gates Foundation-funded health equity project, training XGBoost models on roughly 10 million survey records and designing G-formula causal simulations.\" but the page is empty after fill. Fix fill path, control type, or map; or enter the value manually and re-verify.",
+          "Profile source: private/candidate/public-profile.json (key: essay:generated:oda-work-summary-text-area|input)",
+          "Alias check: private/candidate/answer-aliases.json phrases for \"essay:generated:oda-work-summary-text-area|input\" should match the on-form question text."
+        ]
+      },
+      {
+        "id": "upload:resume",
+        "question": "Upload: resume",
+        "field_id": null,
+        "canonical_field": null,
+        "kind": "upload_failed",
+        "problem": "input files: []; stillAttached=true; chip=false",
+        "expected": "resume-71415792.pdf",
+        "observed": null,
+        "how_to_answer": [
+          "Resume is system-owned: materials:register + adapter.uploadResume on submit/fill — not a free-text profile field.",
+          "If this is ats:fill without --resume, pass --resume <pdf> or use application submit (uses registered material).",
+          "Evidence: input files: []; stillAttached=true; chip=false"
+        ]
+      }
+    ],
+    "ok_count": 0,
+    "fail_count": 2
+  },
+  "written_at": "2026-09-28T05:54:51.001Z"
+}
