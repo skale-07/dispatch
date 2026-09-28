@@ -94,8 +94,19 @@ Everything the user owns is under Electron's `userData` folder
   wired.
 - **Candidate profile key** uses Windows DPAPI. macOS needs the safeStorage
   key provider first.
-- **Pull your profile** from the web app is not wired; materials are added
-  in the app.
+- **Self-identification is not pulled.** "Bring your profile" copies
+  details, resume, about-me, answers and the outreach profile. The
+  self-identification answers stay in the cloud until the device key
+  provider exists on every platform; on forms those fields are skipped.
+- **The profile pull has met the live service only in part**
+  (`LIVE_READ_ONLY_CONFIRMED`, 2026-09-28, a disposable test user that was
+  removed afterwards): all six reads answered with the user's own token; a
+  user with no profile and a user with an unfinished one were each told so
+  and nothing was written; the user could see exactly one profile, their
+  own. A pull that WRITES files has not run live: the test user could not
+  finish onboarding, because `complete_my_onboarding()` fails whenever
+  something is missing — see
+  `supabase/proposals/20260928000300_complete_my_onboarding_missing_list.sql`.
 
 ## Release gate
 
