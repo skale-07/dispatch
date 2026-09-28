@@ -77,10 +77,10 @@
         "field_id": "c0ffee00-1111-2222-3333-444455556666",
         "label": "Are you legally authorized to work in the United States?",
         "type": "radio",
-        "canonical_field": "screener:work_authorization",
+        "canonical_field": "screener:custom:opt_are_you_currently_eligible_to_work_in_ireland",
         "action": "review_required",
         "value": null,
-        "reason": "work_authorization matched but has no answer in screeners.json — add one"
+        "reason": "custom:opt_are_you_currently_eligible_to_work_in_ireland: promoted answer \"Yes, I am currently eligible to work in the country where this role is based.\" matches none of the 2 page options — review"
       },
       {
         "field_id": "eeee5555-6666-7777-8888-99990000aaaa",
@@ -172,11 +172,11 @@
         "field_id": "c0ffee00-1111-2222-3333-444455556666",
         "label": "Are you legally authorized to work in the United States?",
         "type": "radio",
-        "canonical_field": "screener:work_authorization",
+        "canonical_field": "screener:custom:opt_are_you_currently_eligible_to_work_in_ireland",
         "action": "REVIEW_REQUIRED",
         "approved": false,
         "value": null,
-        "reason": "work_authorization matched but has no answer in screeners.json — add one"
+        "reason": "custom:opt_are_you_currently_eligible_to_work_in_ireland: promoted answer \"Yes, I am currently eligible to work in the country where this role is based.\" matches none of the 2 page options — review"
       },
       {
         "field_id": "eeee5555-6666-7777-8888-99990000aaaa",
@@ -203,5 +203,5 @@
   "notes": [
     "plan_only — set --execute with FORM_FILL_ENABLED=true and DRY_RUN=false to mutate"
   ],
-  "written_at": "2026-09-16T04:35:59.419Z"
+  "written_at": "2026-09-28T03:58:16.914Z"
 }

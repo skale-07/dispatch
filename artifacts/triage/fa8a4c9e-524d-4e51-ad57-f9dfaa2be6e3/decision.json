@@ -1,0 +1,122 @@
+{
+  "decision_id": "fa8a4c9e-524d-4e51-ad57-f9dfaa2be6e3",
+  "application_id": "c7924cf1-8e24-4441-8c9f-0d835f5bbdf3",
+  "signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|ibmglobal.avature.net",
+  "forbidden_actions": [
+    "requeue_same",
+    "engage_agent_leg"
+  ],
+  "bundle": {
+    "application_id": "c7924cf1-8e24-4441-8c9f-0d835f5bbdf3",
+    "company": "IBM",
+    "role": "Intern Developer – Adobe 2027",
+    "state": "NATIVE_AUTOFILL_RUNNING",
+    "attempt": 1,
+    "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|ibmglobal.avature.net",
+    "end_host": "ibmglobal.avature.net",
+    "recent_events": [
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: inspection route ready_for_fill_later (NATIVE_ONLY: JOBRIGHT_AUTOFILL_ENABLED is off — native fill)",
+        "at": "2026-09-28T04:15:44.417Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T04:15:41.880Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T04:15:41.868Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T04:15:39.463Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-28T04:15:39.443Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T04:15:39.317Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T04:15:31.187Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T04:15:31.166Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T04:15:31.165Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T04:15:31.162Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "ibmglobal",
+        "detail": "token \"ibm\" ~ slug \"ibmglobal\" (from URL host)",
+        "expected_company": "IBM",
+        "url": "https://ibmglobal.avature.net/en_US/careers/JobDetail?jobId=128716&src=jobright&jr_id=6ab926c939fd8792cb7405cc"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (9 candidates, employer match)",
+          "evidence": "ibmglobal.avature.net"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"park_for_operator\", \"rationale\": \"First attempt hit a login wall at ibmglobal.avature.net during native autofill; navigation was correct (employer-matched URL) and materials verified, so requeue_materials or reopen_navigation would not change anything. No prior host failures, so a permanent-wall abandon is unjustified. Retry paths are forbidden, so a human should decide on credentialed access.\", \"confidence\": \"medium\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: 574e48d9-a090-4f46-8b87-b234d10d648f",
+  "rationale_unverified": "First attempt hit a login wall at ibmglobal.avature.net during native autofill; navigation was correct (employer-matched URL) and materials verified, so requeue_materials or reopen_navigation would not change anything. No prior host failures, so a permanent-wall abandon is unjustified. Retry paths are forbidden, so a human should decide on credentialed access."
+}

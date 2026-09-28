@@ -1,0 +1,35 @@
+{
+  "ats": "generic",
+  "url": "https://careers.twosigma.com/careers/JobDetail/New-York-New-York-United-States-Quantitative-Researcher-Intern-2027-Summer/13945",
+  "requested_url": "https://careers.twosigma.com/careers/JobDetail/New-York-New-York-United-States-Quantitative-Researcher-Intern-2027-Summer/13945",
+  "mode": "refused",
+  "gate": {
+    "ok": false,
+    "failure_code": "AUTH_REQUIRED",
+    "reason": "portal auth did not clear the wall (wall_remains)",
+    "final_url": "https://careers.twosigma.com/careers/Login?jobId=13945",
+    "page_class": "auth"
+  },
+  "plan_summary": null,
+  "plan_fields": null,
+  "form_snapshot_path": null,
+  "fill": null,
+  "verify": null,
+  "uploads": null,
+  "validation_level": "UNVERIFIED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: posting (Apply CTA present and none of the 1 field(s) ask who you are — page furniture, not an application)",
+    "landed on a posting (Apply CTA present and none of the 1 field(s) ask who you are — page furniture, not an application); clicking Apply via role=link accessible name is Apply",
+    "Apply landed on: auth (login wall: final_url_auth_path,password_input_visible_in_dom,email_and_password_inputs)",
+    "login wall on careers.twosigma.com: sign_in_form; fields[email=true password=true confirm=false]; submit=[Log in]",
+    "standing portal login used for careers.twosigma.com",
+    "portal auth sign_in: credentials_rejected — \"The username or password may be incorrect, or access might be restricted.\"",
+    "portal auth: sign-in rejected and no create-account route is offered on this page",
+    "portal auth: wall remains (credentials_rejected)",
+    "portal auth: attempt recorded against the host's budget (3 failures in 6h ⇒ cool-down)",
+    "parked: account wall not cleared"
+  ],
+  "written_at": "2026-09-28T04:21:53.840Z"
+}

@@ -1,0 +1,150 @@
+{
+  "decision_id": "0f60850f-f205-40b1-86e6-3eb5686f589d",
+  "application_id": "316bb6fa-28f8-4357-82e3-9e20964a6aec",
+  "signature": "AMBIGUOUS_FIELD|-|verify_mismatch|eeho.fa.us2.oraclecloud.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "316bb6fa-28f8-4357-82e3-9e20964a6aec",
+    "company": "Oracle",
+    "role": "SCA Project Manager Intern - OVIP",
+    "state": "AMBIGUOUS_FIELD",
+    "attempt": 1,
+    "failure_signature": "AMBIGUOUS_FIELD|-|verify_mismatch|eeho.fa.us2.oraclecloud.com",
+    "end_host": "eeho.fa.us2.oraclecloud.com",
+    "recent_events": [
+      {
+        "from": "FIELD_VERIFICATION",
+        "to": "AMBIGUOUS_FIELD",
+        "reason": "pipeline: read-back verification failed",
+        "at": "2026-09-28T04:18:47.795Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "FIELD_VERIFICATION",
+        "reason": "pipeline: fill executed (generic live fill: 2 filled (held for submit))",
+        "at": "2026-09-28T04:18:47.794Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: inspection route ready_for_fill_later (NATIVE_ONLY: JOBRIGHT_AUTOFILL_ENABLED is off — native fill)",
+        "at": "2026-09-28T04:18:14.030Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T04:18:12.970Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T04:18:12.943Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T04:18:07.381Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-28T04:18:07.369Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T04:18:07.328Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T04:15:31.121Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T04:15:31.106Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T04:15:31.104Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T04:15:31.103Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "apply_click_popup",
+      "notes": [
+        "phase A: 9 external host(s) seen: eeho.fa.us2.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.oracle.com, www.businessinsider.es, www.investing.com, www.fiercehealthcare.com",
+        "Apply control: autofill CTA (tier 0)",
+        "popup captured on attempt 1",
+        "employer congruence unverifiable (URL carries no employer name specific enough to verify against \"Oracle\") — recorded"
+      ],
+      "congruence": {
+        "verdict": "unknown",
+        "slug": "eeho",
+        "detail": "URL carries no employer name specific enough to verify against \"Oracle\"",
+        "expected_company": "Oracle",
+        "url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334344?jr_id=6a0e58f0c152ac7824486149"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "no congruent apply href (11 external links)",
+          "evidence": "eeho.fa.us2.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.oracle.com"
+        },
+        {
+          "phase": "B_apply_click",
+          "outcome": "resolved via popup",
+          "evidence": "eeho.fa.us2.oraclecloud.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": {
+      "failure_code": null,
+      "page_class": "form",
+      "verify_passed": false
+    },
+    "open_review_items": [
+      {
+        "kind": "AMBIGUOUS_FIELD",
+        "title": "Fill verification failed"
+      }
+    ],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"Read-back verification failed on an Oracle Cloud form after fill; no wall, materials verified, navigation resolved correctly. A plain rerun would repeat the same mismatch, and a review item is already open. Human should inspect the ambiguous field mapping.\",\"confidence\":\"medium\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: 47dfb52c-9ba4-49f5-a57c-1ae6e80d5cae",
+  "rationale_unverified": "Read-back verification failed on an Oracle Cloud form after fill; no wall, materials verified, navigation resolved correctly. A plain rerun would repeat the same mismatch, and a review item is already open. Human should inspect the ambiguous field mapping."
+}

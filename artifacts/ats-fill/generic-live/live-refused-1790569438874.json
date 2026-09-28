@@ -1,0 +1,93 @@
+{
+  "ats": "generic",
+  "url": "https://internal-careers-rivian.icims.com/jobs/33803/software-engineering-intern---enterprise-applications-%28spring-2027-co-op/job?in_iframe=1",
+  "requested_url": "https://internal-careers-rivian.icims.com/jobs/33803/software-engineering-intern---enterprise-applications-%28spring-2027-co-op/job?in_iframe=1",
+  "mode": "refused",
+  "gate": {
+    "ok": false,
+    "failure_code": "POSTING_MISMATCH",
+    "reason": "final path /u/login/password is not the validated posting /jobs/33803/software-engineering-intern---enterprise-applications-%28spring-2027-co-op/job — redirected posting is never filled",
+    "final_url": "https://login.icims.com/u/login/password?state=hqFo2SBvS0sxMWJXN2tDNC1hUUpJeTBfQml1eFhaMzd5Qkl3Y6Fur3VuaXZlcnNhbC1sb2dpbqN0aWTZIGVFU3J0SnQybFB6R3o1RmFrMHJjWVJkUDh3Y0haY1pOo2NpZNkgS0pBOTVEeEhPUE5PNTZVYU5SZFJZNTdwem42Q01IY22lb3JnaWS0b3JnX2RxWW84NEN3YlZna09pVmqnb3JnbmFtZalyaXZpYW4tMTg",
+    "page_class": "auth"
+  },
+  "plan_summary": null,
+  "plan_fields": null,
+  "form_snapshot_path": null,
+  "fill": null,
+  "verify": null,
+  "uploads": null,
+  "validation_level": "UNVERIFIED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "navigation supervisor: stopped (7 steps)",
+    "navigation supervisor stopped on an auth wall (https://login.icims.com/u/login/password?state=hqFo2SBvS0sxMWJXN2tDNC1hUUpJeTBfQml1eFhaMzd5Qkl3Y6Fur) — handing to portal auth (#219)",
+    "page class at gate: auth (login wall: final_url_auth_path,auth_provider_marker,password_input_visible_in_dom,email_and_password_inputs)",
+    "refused before any mutation — page gate failed"
+  ],
+  "navigation_supervisor": {
+    "run_id": "supervisor-62e8ab13-367f-49d3-b9c0-9eeeffaa13ff",
+    "outcome": "stopped",
+    "steps": [
+      {
+        "observation": "551d25ca3841ff3b",
+        "action": "click",
+        "reason": "one unambiguous Apply control",
+        "result": "clicked observed control; next observation checks progress",
+        "target": "control-34"
+      },
+      {
+        "observation": "d4cddf9aacf57642",
+        "action": "authenticate",
+        "reason": "iCIMS login wall: profile/sign-in required before application form; use portal-auth service.",
+        "result": "portal auth: not_an_auth_wall",
+        "model": "claude-opus-5"
+      },
+      {
+        "observation": "d4cddf9aacf57642",
+        "action": "click",
+        "reason": "Authenticate service reported no auth wall here; click 'Log back in!' to reach the actual sign-in/profile form for this job.",
+        "result": "clicked observed control; next observation checks progress",
+        "model": "claude-opus-5",
+        "target": "control-36"
+      },
+      {
+        "observation": "75986ca4cc1bb8e9",
+        "action": "authenticate",
+        "reason": "Now clearly on the iCIMS/Rivian login identifier page; delegate sign-in to the portal-auth service.",
+        "result": "portal auth: not_an_auth_wall",
+        "model": "claude-opus-5"
+      },
+      {
+        "observation": "d3e2ec5ba74e9408",
+        "action": "click",
+        "reason": "Password appears filled; submit login to proceed past the auth wall.",
+        "result": "clicked observed control; next observation checks progress",
+        "model": "claude-opus-5",
+        "target": "control-0"
+      },
+      {
+        "observation": "fb091ecb8c694930",
+        "action": "authenticate",
+        "reason": "Password field empty ('Password is required'); delegate credential entry to the portal-auth service on this clear iCIMS password wall.",
+        "result": "portal auth: not_an_auth_wall",
+        "model": "claude-opus-5"
+      },
+      {
+        "observation": "fb091ecb8c694930",
+        "action": "stop",
+        "reason": "Blocked at iCIMS password wall: portal-auth repeatedly returns not_an_auth_wall and password cannot be supplied, so login cannot proceed.",
+        "result": "model stopped",
+        "model": "claude-opus-5"
+      }
+    ],
+    "notes": [
+      "model calls: 6 of 7 steps"
+    ],
+    "evidence": [
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-62e8ab13-367f-49d3-b9c0-9eeeffaa13ff\\observation.json",
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-62e8ab13-367f-49d3-b9c0-9eeeffaa13ff\\page.png"
+    ]
+  },
+  "written_at": "2026-09-28T04:23:58.874Z"
+}

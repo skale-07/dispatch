@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-1188ad89-d2ed-450a-8ff7-1e13ed637966",
+  "application_id": "90c68441-f19d-4cb8-8d04-b94d69d36aa1",
+  "jobright_job_id": "6ab1cd84d43eb922ca0c11d2",
+  "method": "anchor_href",
+  "resolved_url": "https://internal-careers-rivian.icims.com/jobs/33803/software-engineering-intern---enterprise-applications-%28spring-2027-co-op/job?in_iframe=1",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (10 candidates, employer match)",
+      "evidence": "internal-careers-rivian.icims.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "rivian",
+    "detail": "token \"rivian\" ~ slug \"rivian\" (from URL tenant)",
+    "expected_company": "Rivian",
+    "url": "https://internal-careers-rivian.icims.com/jobs/33803/software-engineering-intern---enterprise-applications-%28spring-2027-co-op/job?in_iframe=1&jr_id=6ab1cd84d43eb922ca0c11d2"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T04:22:26.386Z"
+}

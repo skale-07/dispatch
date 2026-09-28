@@ -97,10 +97,10 @@
         "field_id": "card-workauth",
         "label": "Are you legally authorized to work in the United States?",
         "type": "select",
-        "canonical_field": "screener:work_authorization",
+        "canonical_field": "screener:custom:opt_are_you_currently_eligible_to_work_in_ireland",
         "action": "review_required",
         "value": null,
-        "reason": "work_authorization matched but has no answer in screeners.json — add one"
+        "reason": "custom:opt_are_you_currently_eligible_to_work_in_ireland: promoted answer \"Yes, I am currently eligible to work in the country where this role is based.\" matches none of the 3 page options — review"
       },
       {
         "field_id": "comments",
@@ -239,11 +239,11 @@
         "field_id": "card-workauth",
         "label": "Are you legally authorized to work in the United States?",
         "type": "select",
-        "canonical_field": "screener:work_authorization",
+        "canonical_field": "screener:custom:opt_are_you_currently_eligible_to_work_in_ireland",
         "action": "REVIEW_REQUIRED",
         "approved": false,
         "value": null,
-        "reason": "work_authorization matched but has no answer in screeners.json — add one"
+        "reason": "custom:opt_are_you_currently_eligible_to_work_in_ireland: promoted answer \"Yes, I am currently eligible to work in the country where this role is based.\" matches none of the 3 page options — review"
       },
       {
         "field_id": "comments",
@@ -404,5 +404,5 @@
   "notes": [
     "submit not called — Phase 5 forbids submission"
   ],
-  "written_at": "2026-09-16T04:36:07.852Z"
+  "written_at": "2026-09-28T03:58:21.236Z"
 }

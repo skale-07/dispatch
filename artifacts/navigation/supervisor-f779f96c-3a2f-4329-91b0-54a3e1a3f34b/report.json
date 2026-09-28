@@ -1,0 +1,20 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "form_ready",
+  "steps": [
+    {
+      "observation": "17c3a3744b230525",
+      "action": "click",
+      "reason": "one unambiguous Apply control",
+      "result": "clicked observed control; next observation checks progress",
+      "target": "control-0"
+    }
+  ],
+  "notes": [
+    "model calls: 0 of 1 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-f779f96c-3a2f-4329-91b0-54a3e1a3f34b\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-f779f96c-3a2f-4329-91b0-54a3e1a3f34b\\page.png"
+  ]
+}

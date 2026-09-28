@@ -1,0 +1,119 @@
+{
+  "decision_id": "30fc020f-c60c-4618-93aa-a2cc493e3477",
+  "application_id": "90c68441-f19d-4cb8-8d04-b94d69d36aa1",
+  "signature": "NATIVE_AUTOFILL_RUNNING|-|unknown|internal-careers-rivian.icims.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "90c68441-f19d-4cb8-8d04-b94d69d36aa1",
+    "company": "Rivian",
+    "role": "Software Engineering Intern - Enterprise Applications (Spring 2027 Co-Op",
+    "state": "NATIVE_AUTOFILL_RUNNING",
+    "attempt": 1,
+    "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|unknown|internal-careers-rivian.icims.com",
+    "end_host": "internal-careers-rivian.icims.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-28T04:22:28.048Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T04:22:26.432Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T04:22:26.423Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T04:22:24.101Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-28T04:22:24.089Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T04:22:24.068Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T04:15:30.972Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T04:15:30.957Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T04:15:30.956Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T04:15:30.954Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "rivian",
+        "detail": "token \"rivian\" ~ slug \"rivian\" (from URL tenant)",
+        "expected_company": "Rivian",
+        "url": "https://internal-careers-rivian.icims.com/jobs/33803/software-engineering-intern---enterprise-applications-%28spring-2027-co-op/job?in_iframe=1&jr_id=6ab1cd84d43eb922ca0c11d2"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (10 candidates, employer match)",
+          "evidence": "internal-careers-rivian.icims.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"requeue_same\",\"rationale\":\"Run stalled mid-stage in NATIVE_AUTOFILL_RUNNING on attempt 1 with no wall, no fill gate, valid navigation (congruence match) and fresh resume. No prior decisions or failed host attempts — a plain rerun is the cheapest plausible fix for a transient hang.\",\"confidence\":\"medium\"}",
+  "parsed_action": "requeue_same",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "requeued at attempt 2",
+  "rationale_unverified": "Run stalled mid-stage in NATIVE_AUTOFILL_RUNNING on attempt 1 with no wall, no fill gate, valid navigation (congruence match) and fresh resume. No prior decisions or failed host attempts — a plain rerun is the cheapest plausible fix for a transient hang."
+}

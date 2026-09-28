@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-bc683c09-7a01-4cff-afd1-654063055e25",
+  "application_id": "ce5a4371-64c1-4431-86a6-6e21d2f301b0",
+  "jobright_job_id": "6a622a8007e15f1ab0e44a0c",
+  "method": "anchor_href",
+  "resolved_url": "https://careers.twosigma.com/careers/JobDetail/New-York-New-York-United-States-Quantitative-Researcher-Intern-2027-Summer/13945",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (10 candidates, employer match)",
+      "evidence": "careers.twosigma.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "twosigma",
+    "detail": "token \"two\" ~ slug \"twosigma\" (from URL host)",
+    "expected_company": "Two Sigma",
+    "url": "https://careers.twosigma.com/careers/JobDetail/New-York-New-York-United-States-Quantitative-Researcher-Intern-2027-Summer/13945?source=jobright&jr_id=6a622a8007e15f1ab0e44a0c"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T04:21:31.568Z"
+}

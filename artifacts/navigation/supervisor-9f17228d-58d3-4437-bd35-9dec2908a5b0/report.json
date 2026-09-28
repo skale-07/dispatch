@@ -1,0 +1,28 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "form_ready",
+  "steps": [
+    {
+      "observation": "74af31d7f9894ae2",
+      "action": "click",
+      "reason": "No explicit Apply link listed; this unlabeled button is the likely Apply/continue-session CTA on the posting page — clicking it to progress toward the application.",
+      "result": "action failed: elementHandle.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retryi",
+      "model": "claude-opus-5",
+      "target": "control-24"
+    },
+    {
+      "observation": "b44b1bc81a34c9b9",
+      "action": "click",
+      "reason": "one unambiguous Apply control",
+      "result": "clicked observed control; next observation checks progress",
+      "target": "control-0"
+    }
+  ],
+  "notes": [
+    "model calls: 1 of 2 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-9f17228d-58d3-4437-bd35-9dec2908a5b0\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-9f17228d-58d3-4437-bd35-9dec2908a5b0\\page.png"
+  ]
+}

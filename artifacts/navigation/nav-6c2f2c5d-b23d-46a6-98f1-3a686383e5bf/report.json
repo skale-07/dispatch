@@ -1,0 +1,45 @@
+{
+  "run_id": "nav-6c2f2c5d-b23d-46a6-98f1-3a686383e5bf",
+  "application_id": "316bb6fa-28f8-4357-82e3-9e20964a6aec",
+  "jobright_job_id": "6a0e58f0c152ac7824486149",
+  "method": "apply_click_popup",
+  "resolved_url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334344",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "no congruent apply href (11 external links)",
+      "evidence": "eeho.fa.us2.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.oracle.com"
+    },
+    {
+      "phase": "B_apply_click",
+      "outcome": "resolved via popup",
+      "evidence": "eeho.fa.us2.oraclecloud.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [
+    "phase A: 9 external host(s) seen: eeho.fa.us2.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.oracle.com, www.businessinsider.es, www.investing.com, www.fiercehealthcare.com",
+    "Apply control: autofill CTA (tier 0)",
+    "popup captured on attempt 1",
+    "employer congruence unverifiable (URL carries no employer name specific enough to verify against \"Oracle\") — recorded"
+  ],
+  "congruence": {
+    "verdict": "unknown",
+    "slug": "eeho",
+    "detail": "URL carries no employer name specific enough to verify against \"Oracle\"",
+    "expected_company": "Oracle",
+    "url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334344?jr_id=6a0e58f0c152ac7824486149"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T04:18:12.578Z"
+}

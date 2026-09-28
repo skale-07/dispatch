@@ -1,0 +1,119 @@
+{
+  "decision_id": "1f1fc4f7-7f4a-4740-b9bc-a9611e1b85c2",
+  "application_id": "ce5a4371-64c1-4431-86a6-6e21d2f301b0",
+  "signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|careers.twosigma.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "ce5a4371-64c1-4431-86a6-6e21d2f301b0",
+    "company": "Two Sigma",
+    "role": "Quantitative Researcher - Intern [2027 Summer]",
+    "state": "NATIVE_AUTOFILL_RUNNING",
+    "attempt": 1,
+    "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|careers.twosigma.com",
+    "end_host": "careers.twosigma.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-28T04:21:33.636Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T04:21:31.619Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T04:21:31.610Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T04:21:29.781Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-28T04:21:29.771Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T04:21:29.741Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T04:15:31.023Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T04:15:31.008Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T04:15:31.007Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T04:15:31.005Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "twosigma",
+        "detail": "token \"two\" ~ slug \"twosigma\" (from URL host)",
+        "expected_company": "Two Sigma",
+        "url": "https://careers.twosigma.com/careers/JobDetail/New-York-New-York-United-States-Quantitative-Researcher-Intern-2027-Summer/13945?source=jobright&jr_id=6a622a8007e15f1ab0e44a0c"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (10 candidates, employer match)",
+          "evidence": "careers.twosigma.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"First attempt hit a portal sign-in wall at careers.twosigma.com; navigation resolved correctly and materials are fresh, so a requeue wouldn't change the outcome. Only one occurrence, so not a permanent wall. A human should supply/confirm portal credentials.\",\"confidence\":\"medium\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: db85095d-cda0-488e-b391-24f07b787a63",
+  "rationale_unverified": "First attempt hit a portal sign-in wall at careers.twosigma.com; navigation resolved correctly and materials are fresh, so a requeue wouldn't change the outcome. Only one occurrence, so not a permanent wall. A human should supply/confirm portal credentials."
+}

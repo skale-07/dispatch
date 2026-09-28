@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-5ae39415-a5e1-4e53-bad2-3ca39831c858",
+  "application_id": "c7924cf1-8e24-4441-8c9f-0d835f5bbdf3",
+  "jobright_job_id": "6ab926c939fd8792cb7405cc",
+  "method": "anchor_href",
+  "resolved_url": "https://ibmglobal.avature.net/en_US/careers/JobDetail?jobId=128716",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (9 candidates, employer match)",
+      "evidence": "ibmglobal.avature.net"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "ibmglobal",
+    "detail": "token \"ibm\" ~ slug \"ibmglobal\" (from URL host)",
+    "expected_company": "IBM",
+    "url": "https://ibmglobal.avature.net/en_US/careers/JobDetail?jobId=128716&src=jobright&jr_id=6ab926c939fd8792cb7405cc"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T04:15:41.836Z"
+}

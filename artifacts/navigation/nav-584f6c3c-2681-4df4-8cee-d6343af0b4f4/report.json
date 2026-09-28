@@ -1,0 +1,34 @@
+{
+  "run_id": "nav-584f6c3c-2681-4df4-8cee-d6343af0b4f4",
+  "application_id": "de771211-b263-4af8-9623-20f2542a5069",
+  "jobright_job_id": "6a52940501c98c4c24bff0cb",
+  "method": null,
+  "resolved_url": null,
+  "resolved_ats": null,
+  "wall": "closed",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "open",
+      "outcome": "posting is CLOSED on JobRight — navigation abandoned"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "ephemeral",
+  "notes": [
+    "jobright banner says this job has closed; no Apply path exists"
+  ],
+  "congruence": null,
+  "duplicates": null,
+  "login_wall": null,
+  "evidence": [
+    "navigation\\nav-584f6c3c-2681-4df4-8cee-d6343af0b4f4\\giveup-closed.html",
+    "navigation\\nav-584f6c3c-2681-4df4-8cee-d6343af0b4f4\\giveup-closed.png"
+  ],
+  "written_at": "2026-09-24T01:18:55.888Z"
+}
