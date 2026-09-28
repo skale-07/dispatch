@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-2e3276b0-a9bd-4f12-ad9c-7faacd5abb93",
+  "application_id": "80b7b0f7-518a-448e-9f07-669f4bfed92c",
+  "jobright_job_id": "6ab1bda632552369083e418f",
+  "method": "anchor_href",
+  "resolved_url": "https://careers.rivian.com/jobs/33745",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (10 candidates, employer match)",
+      "evidence": "careers.rivian.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "rivian",
+    "detail": "token \"rivian\" ~ slug \"rivian\" (from URL host)",
+    "expected_company": "Rivian",
+    "url": "https://careers.rivian.com/jobs/33745?jr_id=6ab1bda632552369083e418f"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T09:16:00.604Z"
+}
