@@ -74,7 +74,11 @@ export function describeUpdateError(err: unknown): string {
   const text = err instanceof Error ? err.message : String(err);
   if (/ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|net::ERR_/i.test(text)) return "the update feed could not be reached";
   if (/\b404\b/.test(text)) return "the update feed has no release yet";
-  if (/\b(401|403)\b/.test(text)) return "the update feed refused the request";
+  // A feed kept in a private bucket answers 403 for a file that is not
+  // there, so an empty feed and a refusal look the same from here
+  // (seen 2026-09-28 against the live, empty feed).
+  if (/\b403\b/.test(text)) return "the update feed has no release yet, or refused the request";
+  if (/\b401\b/.test(text)) return "the update feed refused the request";
   if (/sha512|checksum|signature/i.test(text)) return "the download did not match what the feed published — it was discarded";
   return "the update could not be checked";
 }

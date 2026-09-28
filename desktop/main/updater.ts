@@ -85,6 +85,9 @@ export function startUpdater(options: {
     options.log(`updates: ${state.message}`);
   });
 
+  /** Read through a call: the event handlers change `state` behind the compiler's back. */
+  const phase = (): UpdateState["phase"] => state.phase;
+
   const check = async (): Promise<UpdateState> => {
     if (checking || state.phase === "downloading" || state.phase === "ready") return state;
     checking = true;
@@ -93,8 +96,12 @@ export function startUpdater(options: {
       await autoUpdater.checkForUpdates();
       if (state.phase === "checking") state = { phase: "idle", checked_at: new Date().toISOString() };
     } catch (err) {
-      state = { phase: "failed", message: describeUpdateError(err), checked_at: new Date().toISOString() };
-      options.log(`updates: ${state.message}`);
+      // The library reports a failure twice: as an event, then by rejecting.
+      // The event has already recorded and logged it.
+      if (phase() !== "failed") {
+        state = { phase: "failed", message: describeUpdateError(err), checked_at: new Date().toISOString() };
+        options.log(`updates: ${state.message}`);
+      }
     } finally {
       checking = false;
     }

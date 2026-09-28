@@ -89,7 +89,8 @@ describe("what the feed says is checked before it is shown", () => {
       [new Error("getaddrinfo ENOTFOUND updates.example.test"), "the update feed could not be reached"],
       [new Error("net::ERR_INTERNET_DISCONNECTED"), "the update feed could not be reached"],
       [new Error('Cannot find latest.yml: HttpError: 404 "Not Found"'), "the update feed has no release yet"],
-      [new Error("HttpError: 403 Forbidden"), "the update feed refused the request"],
+      [new Error("HttpError: 403 Forbidden"), "the update feed has no release yet, or refused the request"],
+      [new Error("HttpError: 401 Unauthorized"), "the update feed refused the request"],
       [new Error("sha512 checksum mismatch, expected abc got def"), "the download did not match what the feed published — it was discarded"],
       [new Error("EPERM: operation not permitted, open 'C:\\Users\\someone\\AppData\\Local\\dispatch-updater\\pending'"), "the update could not be checked"],
       ["boom", "the update could not be checked"],
@@ -129,6 +130,13 @@ describe("the updater, as written", () => {
     // no event handler restarts: a finished download only records that it is ready
     const downloaded = updater.slice(updater.indexOf('autoUpdater.on("update-downloaded"'), updater.indexOf('autoUpdater.on("error"'));
     expect(downloaded).not.toContain("quitAndInstall");
+  });
+
+  it("a failed check is recorded and logged once, though the library reports it twice", () => {
+    const check = updater.slice(updater.indexOf("const check = async"), updater.indexOf("timers.push("));
+    const caught = check.slice(check.indexOf("} catch (err) {"), check.indexOf("} finally {"));
+    expect(caught).toContain('if (phase() !== "failed") {');
+    expect(caught.indexOf('if (phase() !== "failed") {')).toBeLessThan(caught.indexOf("options.log("));
   });
 
   it("does nothing at all when there is no feed", () => {

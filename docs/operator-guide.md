@@ -2798,7 +2798,9 @@ desktop app. A checkout is unchanged (`dpapi`, or `env` in tests).
   protected data. That is what a device with no secure storage, or with a
   key file it cannot open, gets.
 - A Windows device that already has `master.key.dpapi` stays on `dpapi`.
-- `UNIT_CONFIRMED`; not yet run against a real operating-system store.
+- `UNIT_CONFIRMED` for the rules; making and reopening the key is
+  `LIVE_MUTATION_CONFIRMED` on Windows (2026-09-28, packaged build, scratch
+  data folder). macOS is `UNVERIFIED`.
 
 ### Updates — `desktop/main/updater.ts`
 

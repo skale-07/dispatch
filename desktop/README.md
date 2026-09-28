@@ -92,7 +92,11 @@ Everything the user owns is under Electron's `userData` folder
   it does not publish to the update feed.
 - **Auto-update is wired, not yet proven** (`UNIT_CONFIRMED`; no real
   build has downloaded or installed an update, and nothing has been
-  published to the feed). `main/updatePolicy.ts` decides, `main/updater.ts`
+  published to the feed). The check itself is `LIVE_READ_ONLY_CONFIRMED`:
+  a packaged build asked the live feed 30 seconds after start
+  (2026-09-28) and recorded the answer. The feed is empty, and an empty
+  feed in a private bucket answers 403, so Settings says "no release
+  yet, or refused the request" until the first release is published. `main/updatePolicy.ts` decides, `main/updater.ts`
   connects it to `electron-updater`:
   - packaged builds only, from `updatesUrl`, which must be a plain https
     path; anything else turns updates off and says why in Settings;
@@ -104,8 +108,12 @@ Everything the user owns is under Electron's `userData` folder
   - never a downgrade, never a pre-release.
   An unsigned build can update itself, but Windows warns on every new
   installer until the build is signed — sign before publishing to testers.
-- **The device key** (`main/candidateKey.ts`, `UNIT_CONFIRMED` — the real
-  operating-system store has not been exercised by a test). 32 random
+- **The device key** (`main/candidateKey.ts`). `UNIT_CONFIRMED` for the
+  rules; `LIVE_MUTATION_CONFIRMED` on Windows for making and reopening it
+  (2026-09-28, packaged build 868c936d, a scratch data folder: first
+  launch logged "made and sealed" and left a 95-byte sealed file, second
+  launch logged "opened" and the file was byte-identical). macOS and
+  sealing real data with it are `UNVERIFIED`. 32 random
   bytes, made on first launch, sealed by the operating system
   (`private/candidate/master.key.safestorage`), opened only by the main
   process and handed to the engine as `DISPATCH_CANDIDATE_KEY` with
