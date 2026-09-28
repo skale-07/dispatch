@@ -58,3 +58,8 @@ latest*.yml
 
 # LLM proxy bundle (deploy/aws/proxy/build.mjs)
 dist-proxy/
+
+# Desktop build inputs/outputs: the app config is written at build time
+# (public values, but per-environment), the renderer build is output.
+desktop/app-config.json
+frontend/dist-desktop/

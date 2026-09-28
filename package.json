@@ -96,7 +96,13 @@
     "verify:phase3": "npm run typecheck && npm run test && npm run migrate && npm run check:forbidden && npm run discover -- --fixture --max-jobs 5",
     "verify:phase4": "npm run typecheck && npm run test && npm run migrate && npm run check:forbidden && npm run ats:inspect -- --all-fixtures",
     "verify:phase5": "tsx scripts/verify-phase5.ts",
-    "outreach:rewrite": "tsx src/outreach/rewriteDraftsCli.ts"
+    "outreach:rewrite": "tsx src/outreach/rewriteDraftsCli.ts",
+    "desktop:typecheck": "tsc -p desktop/tsconfig.json --noEmit",
+    "desktop:build": "tsc -p desktop/tsconfig.json && node desktop/scripts/copy-assets.mjs",
+    "frontend:build:desktop": "npm --prefix frontend run build:desktop",
+    "desktop:dev": "electron .",
+    "desktop:pack": "electron-builder --config desktop/electron-builder.yml --dir",
+    "desktop:dist": "electron-builder --config desktop/electron-builder.yml"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.116.0",
@@ -111,8 +117,11 @@
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.15.32",
+    "electron": "36.9.5",
+    "electron-builder": "26.15.3",
     "tsx": "^4.20.3",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"
-  }
+  },
+  "main": "desktop/dist/desktop/main/index.js"
 }

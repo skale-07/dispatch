@@ -15,6 +15,14 @@
 export const CONSOLE_ENABLED =
   import.meta.env.VITE_CONSOLE_ENABLED === "true";
 
+/**
+ * DESKTOP (VITE_DESKTOP="true", always together with the console flag):
+ * the console as it appears inside the desktop app — a shorter menu, a
+ * Setup page, settings instead of an env file. Same pages, same API.
+ */
+export const DESKTOP =
+  CONSOLE_ENABLED && import.meta.env.VITE_DESKTOP === "true";
+
 export const SUPABASE_URL: string | undefined = import.meta.env
   .VITE_SUPABASE_URL as string | undefined;
 

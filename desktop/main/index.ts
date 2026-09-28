@@ -1,0 +1,248 @@
+import { randomBytes } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } from "electron";
+import { readAppConfig } from "./appConfig.js";
+import { CloudSession, CloudSessionError } from "./cloudSession.js";
+import { findFreeLoopbackPort } from "./freePort.js";
+import { createMainLog } from "./mainLog.js";
+import { createSettingsStore } from "./settingsStore.js";
+import { isExternalLinkAllowed, sameOrigin } from "./policy.js";
+import { createMainWindow } from "./window.js";
+
+/**
+ * The desktop shell (plan valiant-orbiting-torvalds, M9).
+ *
+ * It is a host, not a second implementation: the engine, its console
+ * server and its console UI are the ones a repo checkout runs. The shell
+ * decides where files live, turns the user's settings into the same flag
+ * ceiling an operator's env file provides, serves the console on loopback,
+ * and shows it in one window.
+ *
+ * ORDER MATTERS. The engine reads its environment when its modules load
+ * (src/config/env.ts resolves the env file at import). So every engine
+ * module is imported dynamically, and only after the environment is
+ * composed. Nothing above `boot()` may import from ../../src.
+ *
+ * The shell never launches a browser itself. The user's Chrome is started
+ * by the engine's debug Chrome manager as an ordinary OS process.
+ */
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+/** Compiled layout: desktop/dist/desktop/main/index.js beside desktop/dist/src/**. */
+const ENGINE_DIR = path.resolve(HERE, "..", "..", "src");
+const DEV_MODE = !app.isPackaged;
+
+let mainWindow: BrowserWindow | null = null;
+let shutdown: (() => void) | null = null;
+
+async function boot(): Promise<void> {
+  const appRoot = app.getAppPath();
+  const dataRoot = app.getPath("userData");
+  const log = createMainLog(path.join(dataRoot, "logs"));
+  log.write(`boot: version ${app.getVersion()} packaged=${app.isPackaged} platform=${process.platform}`);
+
+  fs.mkdirSync(dataRoot, { recursive: true });
+  const bootEnv: NodeJS.ProcessEnv = { ...process.env };
+
+  // The minimum the engine's modules need to see at import time.
+  process.env["DISPATCH_INSTALL_MODE"] = "packaged";
+  process.env["DISPATCH_DATA_ROOT"] = dataRoot;
+  process.env["DISPATCH_RESOURCE_ROOT"] = appRoot;
+  process.env["DOTENV_PATH"] = path.join(dataRoot, ".env");
+  process.env["DOTENV_OVERRIDE"] = "false";
+
+  const appConfig = readAppConfig(path.join(appRoot, "desktop", "app-config.json"), bootEnv, DEV_MODE);
+  for (const problem of appConfig.problems) log.write(`app config: ${problem}`);
+
+  const desktopEnv = await import("../../src/console/desktopEnv.js");
+  const settings = createSettingsStore({
+    file: path.join(dataRoot, "settings.json"),
+    parse: desktopEnv.parseDesktopSettings,
+    onChange: () => applyEnvironment(),
+  });
+  for (const problem of settings.read().problems) log.write(`settings: ${problem}`);
+
+  const consolePort = await findFreeLoopbackPort();
+  const consoleToken = randomBytes(32).toString("hex");
+  const consoleUrl = `http://127.0.0.1:${consolePort}/`;
+
+  /** What every engine child is started with. Mutated in place when settings change. */
+  const childEnv: NodeJS.ProcessEnv = {};
+  let resetConfig: (() => void) | null = null;
+
+  function applyEnvironment(): void {
+    const composed = desktopEnv.composeDesktopEnv(
+      bootEnv,
+      settings.read().settings,
+      appConfig.config.llmProxyUrl ? { llmProxyUrl: appConfig.config.llmProxyUrl } : {},
+      {
+        dataRoot,
+        resourceRoot: appRoot,
+        runnerEntryDir: ENGINE_DIR,
+        codeVersion: app.getVersion(),
+        consolePort,
+      },
+    );
+    // This process: exactly the composed environment, nothing inherited on top.
+    for (const key of Object.keys(process.env)) if (!(key in composed)) delete process.env[key];
+    for (const [key, value] of Object.entries(composed)) if (value !== undefined) process.env[key] = value;
+    // Children: the same, as plain Node, plus where to ask for the user's session.
+    for (const key of Object.keys(childEnv)) delete childEnv[key];
+    Object.assign(childEnv, desktopEnv.desktopChildBaseEnv(composed), {
+      DISPATCH_CONSOLE_URL: consoleUrl,
+      DISPATCH_CONSOLE_TOKEN: consoleToken,
+    });
+    resetConfig?.();
+  }
+  applyEnvironment();
+  process.chdir(dataRoot);
+
+  // From here on the engine may load.
+  const [{ resetConfigCache, getConfig }, { openDatabase, migrate }, { RunManager }, { startConsole }, { buildDesktopRoutes }] =
+    await Promise.all([
+      import("../../src/config/index.js"),
+      import("../../src/storage/db/client.js"),
+      import("../../src/console/runManager.js"),
+      import("../../src/console/server.js"),
+      import("../../src/console/desktopRoutes.js"),
+    ]);
+  resetConfig = resetConfigCache;
+  resetConfigCache();
+  const cfg = getConfig();
+
+  const cloud = new CloudSession({
+    file: path.join(cfg.privateDir, "auth", "cloud-session.safestorage"),
+    sealer: {
+      available: () => safeStorage.isEncryptionAvailable(),
+      seal: (plain) => safeStorage.encryptString(plain),
+      open: (sealed) => safeStorage.decryptString(sealed),
+    },
+    supabaseUrl: appConfig.config.supabaseUrl,
+    anonKey: appConfig.config.supabaseAnonKey,
+    log: (line) => log.write(line),
+  });
+  cloud.load();
+
+  const db = openDatabase();
+  migrate(db);
+  const runManager = new RunManager({
+    runsDir: path.join(cfg.artifactsDir, "console", "runs"),
+    childEnv,
+    cwd: dataRoot,
+  });
+
+  const desktopDist = path.join(appRoot, "frontend", "dist-desktop");
+  const started = await startConsole({
+    db,
+    distDir: fs.existsSync(desktopDist) ? desktopDist : path.join(appRoot, "frontend", "dist"),
+    runManager,
+    token: consoleToken,
+    extraRoutes: buildDesktopRoutes({
+      token: consoleToken,
+      runManager,
+      settings,
+      session: { current: () => cloud.current(), refresh: () => cloud.refresh() },
+    }),
+  });
+  log.write(`console: listening on loopback port ${consolePort}`);
+
+  // The page may only talk to the shell from the console's own origin.
+  const fromConsole = (event: Electron.IpcMainInvokeEvent): boolean =>
+    event.senderFrame !== null && sameOrigin(event.senderFrame.url, consoleUrl);
+  const refuse = (): never => {
+    throw new Error("not allowed from this page");
+  };
+
+  ipcMain.handle("dispatch:open-external", (event, url: unknown) => {
+    if (!fromConsole(event)) return refuse();
+    if (typeof url !== "string" || !isExternalLinkAllowed(url)) return false;
+    void shell.openExternal(url);
+    return true;
+  });
+  ipcMain.handle("dispatch:cloud:config", (event) => {
+    if (!fromConsole(event)) return refuse();
+    return { supabase_url: appConfig.config.supabaseUrl, supabase_anon_key: appConfig.config.supabaseAnonKey };
+  });
+  ipcMain.handle("dispatch:cloud:status", (event) => (fromConsole(event) ? cloud.status() : refuse()));
+  ipcMain.handle("dispatch:cloud:set-session", async (event, session: unknown) => {
+    if (!fromConsole(event)) return refuse();
+    try {
+      const status = await cloud.set(session);
+      log.write("cloud session: signed in");
+      return { ok: true, status };
+    } catch (err) {
+      const message = err instanceof CloudSessionError ? err.message : "sign-in could not be completed";
+      log.write(`cloud session: sign-in refused — ${message}`);
+      return { ok: false, error: message, status: cloud.status() };
+    }
+  });
+  ipcMain.handle("dispatch:cloud:sign-out", (event) => {
+    if (!fromConsole(event)) return refuse();
+    cloud.clear();
+    log.write("cloud session: signed out");
+    return cloud.status();
+  });
+
+  const connectOrigins = [appConfig.config.supabaseUrl, appConfig.config.llmProxyUrl]
+    .filter((u) => u !== "")
+    .map((u) => new URL(u).origin);
+
+  const open = (): void => {
+    mainWindow = createMainWindow({
+      consoleUrl: `${consoleUrl}#token=${consoleToken}`,
+      consoleToken,
+      preloadPath: path.join(HERE, "preload.cjs"),
+      version: app.getVersion(),
+      devMode: DEV_MODE || settings.read().settings.developer_mode,
+      connectOrigins,
+    });
+    mainWindow.on("closed", () => {
+      mainWindow = null;
+    });
+  };
+  open();
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) open();
+  });
+
+  shutdown = () => {
+    log.write("shutdown");
+    runManager.shutdown();
+    started.server.close();
+    try {
+      db.close();
+    } catch {
+      // already closed
+    }
+  };
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  });
+  app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") app.quit();
+  });
+  app.on("before-quit", () => {
+    shutdown?.();
+    shutdown = null;
+  });
+  // No page may create another web contents, and none may load a remote page.
+  app.on("web-contents-created", (_event, contents) => {
+    contents.on("will-attach-webview", (event) => event.preventDefault());
+  });
+  void app.whenReady().then(() =>
+    boot().catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : String(err);
+      dialog.showErrorBox("Dispatch could not start", message);
+      app.exit(1);
+    }),
+  );
+}

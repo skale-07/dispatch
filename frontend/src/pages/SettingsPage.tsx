@@ -5,6 +5,8 @@ import { usePoll } from "../hooks/usePoll";
 import { JsonView } from "../components/JsonView";
 import { Skeleton } from "../components/Skeleton";
 import { Icon } from "../components/Icon";
+import { DesktopFlagsCard } from "../components/desktop/DesktopFlagsCard";
+import { DESKTOP } from "../lib/appConfig";
 
 type ExtensionStatus = {
   verdict: "present" | "unknown";
@@ -36,14 +38,18 @@ export function SettingsPage(): JSX.Element {
     <>
       <div className="page-head">
         <h1>Settings</h1>
-        <div className="sub">token, capabilities, mailbox, materials</div>
+        <div className="sub">
+          {DESKTOP ? "what Dispatch may do, and your materials" : "token, capabilities, mailbox, materials"}
+        </div>
       </div>
 
-      <TokenCard />
+      {/* The desktop app has no token to paste, drafts through the open
+          Gmail window rather than OAuth, and does not drive the extension. */}
+      {DESKTOP ? <DesktopFlagsCard /> : <TokenCard />}
       <CapabilitiesCard flags={flags.data} summary={summary.data} />
-      <GmailCard status={gmail.data} onChanged={gmail.refresh} />
+      {DESKTOP ? null : <GmailCard status={gmail.data} onChanged={gmail.refresh} />}
       <DefaultResumeCard />
-      <ExtensionCard />
+      {DESKTOP ? null : <ExtensionCard />}
       <MaterialsCard />
     </>
   );

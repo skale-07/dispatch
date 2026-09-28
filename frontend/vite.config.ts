@@ -23,16 +23,25 @@ function publicUrlFallback(): Plugin {
 
 // Dev mode proxies /api to the console server (npm run console, port 8899).
 // Production is served BY the console server from dist/.
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // `vite build --mode desktop` is the renderer the desktop app ships:
+  // the console surface in desktop mode, written beside the web build.
+  define:
+    mode === "desktop"
+      ? {
+          "import.meta.env.VITE_CONSOLE_ENABLED": JSON.stringify("true"),
+          "import.meta.env.VITE_DESKTOP": JSON.stringify("true"),
+        }
+      : {},
   plugins: [react(), tailwindcss(), publicUrlFallback()],
   resolve: {
     // The shadcn component convention (U2) — registry components import
     // from "@/components/ui" and "@/lib/utils".
     alias: { "@": path.resolve(__dirname, "src") },
   },
-  build: { outDir: "dist", sourcemap: false },
+  build: { outDir: mode === "desktop" ? "dist-desktop" : "dist", sourcemap: false },
   server: {
     port: 5173,
     proxy: { "/api": "http://127.0.0.1:8899" },
   },
-});
+}));

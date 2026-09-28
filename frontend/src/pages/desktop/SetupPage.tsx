@@ -1,0 +1,371 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Reveal, RevealItem } from "../../components/Animated";
+import { ApiError, apiGet, apiPost } from "../../api/client";
+import { usePoll } from "../../hooks/usePoll";
+import { useRunEvents } from "../../hooks/useRunEvents";
+import { desktopBridge, type CloudStatus } from "../../lib/desktop";
+import { createTransientClient } from "../../lib/supabaseClient";
+
+/**
+ * First run inside the desktop app: sign in, connect the two browser
+ * windows, done. Every step says what it found rather than what it hopes —
+ * a window that is not open is "not open", a sign-in that was not checked
+ * is "not checked".
+ *
+ * The page never keeps the session. After the code is accepted it is
+ * handed to the shell once and dropped.
+ */
+
+type WindowKind = "jobright" | "gmail";
+
+type WindowStatus = {
+  kind: WindowKind;
+  cdp_url: string;
+  reachable: boolean;
+  browser: { channel: string; path: string } | null;
+  profile_exists: boolean;
+  problem?: string;
+};
+
+const message = (err: unknown): string =>
+  err instanceof ApiError || err instanceof Error ? err.message : String(err);
+
+export function SetupPage(): JSX.Element {
+  const bridge = desktopBridge();
+  const [cloud, setCloud] = useState<CloudStatus | null>(null);
+
+  useEffect(() => {
+    if (!bridge) return;
+    let alive = true;
+    void bridge.cloud.status().then((s) => {
+      if (alive) setCloud(s);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [bridge]);
+
+  if (!bridge) {
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>This page belongs to the desktop app</AlertTitle>
+        <AlertDescription>Open Dispatch from your applications, not in a browser tab.</AlertDescription>
+      </Alert>
+    );
+  }
+
+  return (
+    <Reveal as="section" className="mx-auto flex max-w-3xl flex-col gap-8 pb-16">
+      <RevealItem as="div" className="flex flex-col gap-2 pt-6">
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-text-faint">setup · four steps</p>
+        <h1 className="font-display text-5xl font-light leading-none tracking-tight text-text">
+          Your machine, <span className="font-heavy text-accent-brand">your</span> accounts.
+        </h1>
+        <p className="max-w-xl text-sm text-text-dim">
+          Dispatch works in a browser window on this computer, signed in as you. Nothing you sign into here leaves it.
+        </p>
+      </RevealItem>
+
+      <RevealItem>
+        <SignInStep status={cloud} onStatus={setCloud} />
+      </RevealItem>
+      <RevealItem>
+        <WindowStep
+          index={2}
+          kind="jobright"
+          title="Connect JobRight"
+          blurb="Dispatch reads your JobRight feed and applies from it. Open the window, sign in to JobRight, then check."
+        />
+      </RevealItem>
+      <RevealItem>
+        <WindowStep
+          index={3}
+          kind="gmail"
+          title="Connect Gmail"
+          optional
+          blurb="Only for outreach drafts and emailed sign-in codes. Drafts are saved for you to read; Dispatch never sends."
+        />
+      </RevealItem>
+      <RevealItem>
+        <Card>
+          <CardHeader>
+            <StepHeading index={4} title="Choose what Dispatch may do" />
+            <CardDescription>
+              Everything starts switched off, and nothing is submitted until you turn that on.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <Link to="/settings">Open settings</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </RevealItem>
+      <RevealItem as="p" className="font-mono text-2xs text-text-faint">
+        Dispatch {bridge.version} · {bridge.platform}
+      </RevealItem>
+    </Reveal>
+  );
+}
+
+function StepHeading(props: { index: number; title: string; optional?: boolean; done?: boolean }): JSX.Element {
+  return (
+    <CardTitle className="flex items-baseline gap-3 font-display text-2xl font-light">
+      <span className="font-mono text-xs font-heavy text-accent-brand">0{props.index}</span>
+      {props.title}
+      {props.optional ? <Badge variant="outline">optional</Badge> : null}
+      {props.done ? <Badge>done</Badge> : null}
+    </CardTitle>
+  );
+}
+
+function SignInStep(props: { status: CloudStatus | null; onStatus: (s: CloudStatus) => void }): JSX.Element {
+  const bridge = desktopBridge();
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [stage, setStage] = useState<"email" | "code">("email");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const status = props.status;
+
+  if (!bridge) return <></>;
+
+  const client = async () => {
+    const cfg = await bridge.cloud.config();
+    if (!cfg.supabase_url || !cfg.supabase_anon_key) throw new Error("This build has no account service configured.");
+    return createTransientClient(cfg.supabase_url, cfg.supabase_anon_key);
+  };
+
+  const attempt = async (work: () => Promise<void>): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      await work();
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendCode = (): Promise<void> =>
+    attempt(async () => {
+      const { error: failed } = await (await client()).auth.signInWithOtp({ email: email.trim() });
+      if (failed) throw new Error(failed.message);
+      setStage("code");
+    });
+
+  const confirmCode = (): Promise<void> =>
+    attempt(async () => {
+      const { data, error: failed } = await (await client()).auth.verifyOtp({
+        email: email.trim(),
+        token: code.trim(),
+        type: "email",
+      });
+      if (failed) throw new Error(failed.message);
+      const session = data.session;
+      if (!session || typeof session.expires_at !== "number") throw new Error("The code was accepted but no session came back.");
+      const kept = await bridge.cloud.setSession({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+        expires_at: session.expires_at,
+      });
+      props.onStatus(kept.status);
+      if (!kept.ok) throw new Error(kept.error ?? "Sign-in could not be completed.");
+      setCode("");
+      setStage("email");
+    });
+
+  return (
+    <Card>
+      <CardHeader>
+        <StepHeading index={1} title="Sign in" done={status?.signed_in === true} />
+        <CardDescription>
+          {status?.signed_in
+            ? `Signed in as ${status.email ?? "you"}.`
+            : "We email you a six-digit code. There is no password to remember."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {status?.problem ? (
+          <Alert variant="destructive">
+            <AlertTitle>Sign-in is not available on this computer</AlertTitle>
+            <AlertDescription>{status.problem}</AlertDescription>
+          </Alert>
+        ) : null}
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
+        {status?.signed_in ? (
+          <div>
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => void attempt(async () => props.onStatus(await bridge.cloud.signOut()))}
+            >
+              Sign out
+            </Button>
+          </div>
+        ) : stage === "email" ? (
+          <form
+            className="flex flex-wrap items-end gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void sendCode();
+            }}
+          >
+            <div className="flex min-w-64 flex-1 flex-col gap-1.5">
+              <Label htmlFor="setup-email">Email</Label>
+              <Input
+                id="setup-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <Button type="submit" disabled={busy || status?.problem != null || email.trim() === ""}>
+              {busy ? "Sending…" : "Email me a code"}
+            </Button>
+          </form>
+        ) : (
+          <form
+            className="flex flex-wrap items-end gap-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void confirmCode();
+            }}
+          >
+            <div className="flex min-w-40 flex-col gap-1.5">
+              <Label htmlFor="setup-code">Code sent to {email.trim()}</Label>
+              <Input
+                id="setup-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                className="font-mono tracking-[0.4em]"
+                required
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+            </div>
+            <Button type="submit" disabled={busy || code.trim().length < 6}>
+              {busy ? "Checking…" : "Sign in"}
+            </Button>
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => setStage("email")}>
+              Use another email
+            </Button>
+          </form>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function WindowStep(props: {
+  index: number;
+  kind: WindowKind;
+  title: string;
+  blurb: string;
+  optional?: boolean;
+}): JSX.Element {
+  const status = usePoll<WindowStatus>(
+    () => apiGet<WindowStatus>(`/api/desktop/chrome/${props.kind}/status`),
+    4000,
+  );
+  const [runId, setRunId] = useState<string | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const check = useRunEvents(runId);
+  const run = check.run;
+  const checking = run !== null && ["pending", "running", "awaiting_confirmation"].includes(run.status);
+  const verified = run?.status === "succeeded";
+  const s = status.data;
+
+  const attempt = async (work: () => Promise<void>): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      await work();
+      status.refresh();
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <StepHeading
+          index={props.index}
+          title={props.title}
+          done={verified}
+          {...(props.optional ? { optional: true } : {})}
+        />
+        <CardDescription>{props.blurb}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {s?.problem ? (
+          <Alert variant="destructive">
+            <AlertTitle>No browser found</AlertTitle>
+            <AlertDescription>{s.problem}</AlertDescription>
+          </Alert>
+        ) : null}
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
+        {run && run.status !== "succeeded" && !checking ? (
+          <Alert variant="destructive">
+            <AlertTitle>Not signed in yet</AlertTitle>
+            <AlertDescription>
+              {run.error ?? "The check did not find a signed-in session."} Finish signing in inside the window, then
+              check again.
+            </AlertDescription>
+          </Alert>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-3">
+          <Badge variant={s?.reachable ? "default" : "outline"}>
+            {s === null ? "looking…" : s.reachable ? "window open" : "window not open"}
+          </Badge>
+          <Badge variant={verified ? "default" : "outline"}>
+            {verified ? "signed in" : checking ? "checking…" : "not checked"}
+          </Badge>
+          {s?.browser ? <span className="font-mono text-2xs text-text-faint">{s.browser.channel}</span> : null}
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant={s?.reachable ? "outline" : "default"}
+            disabled={busy || s === null || s.browser === null || s.reachable}
+            onClick={() => void attempt(async () => void (await apiPost(`/api/desktop/chrome/${props.kind}/open`, {})))}
+          >
+            Open the window
+          </Button>
+          <Button
+            disabled={busy || checking || !s?.reachable}
+            onClick={() =>
+              void attempt(async () => {
+                const started = await apiPost<{ run_id: string }>(`/api/desktop/chrome/${props.kind}/verify`, {});
+                setRunId(started.run_id);
+              })
+            }
+          >
+            {checking ? "Checking…" : "I've signed in — check"}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

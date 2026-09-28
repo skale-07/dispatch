@@ -20,6 +20,18 @@ import {
  * the launcher-owned schema is what protects data); it is still supplied
  * by env at build time, never committed.
  */
+/**
+ * Desktop sign-in only. The client exists for the length of one sign-in:
+ * it keeps nothing and renews nothing, because inside the desktop app the
+ * shell holds the session and is the only thing that renews it (a refresh
+ * token is single-use — two refreshers would sign the user out).
+ */
+export function createTransientClient(url: string, anonKey: string): SupabaseClient {
+  return createClient(url, anonKey, {
+    auth: { detectSessionInUrl: false, persistSession: false, autoRefreshToken: false },
+  });
+}
+
 export const supabase: SupabaseClient | null = SUPABASE_CONFIGURED
   ? createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
       auth: {

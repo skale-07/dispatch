@@ -27,6 +27,9 @@ import { DispatchMark } from "./components/DispatchMark";
 import { Icon } from "./components/Icon";
 import { AnimatePresence, arriveAndDepart, m } from "./components/Animated";
 import { CommandBar } from "./components/CommandBar";
+import { DESKTOP } from "./lib/appConfig";
+import { desktopBridge } from "./lib/desktop";
+import { SetupPage } from "./pages/desktop/SetupPage";
 
 /**
  * The INTERNAL operator console — the whole app this frontend used to be.
@@ -51,6 +54,16 @@ const PRIMARY_NAV = [
   { to: "/welcome", label: "Setup guide", end: false },
 ];
 
+/**
+ * Inside the desktop app: the same pages, with Setup in place of the
+ * operator setup guide (which walks through env files and CLI commands a
+ * desktop user never sees).
+ */
+const DESKTOP_NAV = [
+  ...PRIMARY_NAV.filter((item) => item.to !== "/welcome"),
+  { to: "/setup", label: "Setup", end: false },
+];
+
 const ADVANCED_NAV = [
   { to: "/overview", label: "Overview" },
   { to: "/insights", label: "Insights" },
@@ -70,9 +83,12 @@ export function ConsoleApp(): JSX.Element {
     10000,
   );
   const needsYou = reviews.data?.length ?? 0;
+  const primaryNav = DESKTOP ? DESKTOP_NAV : PRIMARY_NAV;
+  // Operator-grade pages stay out of the way in the desktop app unless asked for.
+  const showAdvanced = !DESKTOP || desktopBridge()?.devMode === true;
 
   useEffect(() => {
-    document.title = "Dispatch — application operator console";
+    document.title = DESKTOP ? "Dispatch" : "Dispatch — application operator console";
   }, []);
 
   const toggleAdvanced = (): void => {
@@ -97,7 +113,7 @@ export function ConsoleApp(): JSX.Element {
         </div>
         <CommandBar />
         <nav aria-label="Primary">
-          {PRIMARY_NAV.map((item) => (
+          {primaryNav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -112,15 +128,17 @@ export function ConsoleApp(): JSX.Element {
               ) : null}
             </NavLink>
           ))}
-          <button
-            className="ghost nav-group-toggle"
-            onClick={toggleAdvanced}
-            aria-expanded={advancedOpen}
-          >
-            <Icon name={advancedOpen ? "chevron-down" : "chevron-right"} size={13} />{" "}
-            advanced
-          </button>
-          {advancedOpen
+          {showAdvanced ? (
+            <button
+              className="ghost nav-group-toggle"
+              onClick={toggleAdvanced}
+              aria-expanded={advancedOpen}
+            >
+              <Icon name={advancedOpen ? "chevron-down" : "chevron-right"} size={13} />{" "}
+              advanced
+            </button>
+          ) : null}
+          {showAdvanced && advancedOpen
             ? ADVANCED_NAV.map((item) => (
                 <NavLink
                   key={item.to}
@@ -146,7 +164,7 @@ export function ConsoleApp(): JSX.Element {
         <div className="foot">
           every application accounted for
           <br />
-          localhost only · mutations need the boot token
+          {DESKTOP ? "runs on this computer" : "localhost only · mutations need the boot token"}
         </div>
       </aside>
 
@@ -190,6 +208,7 @@ export function ConsoleApp(): JSX.Element {
           />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/welcome" element={<WelcomePage />} />
+          {DESKTOP ? <Route path="/setup" element={<SetupPage />} /> : null}
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route
             path="*"

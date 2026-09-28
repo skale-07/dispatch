@@ -1,0 +1,61 @@
+# Packaging for the desktop app. Run from a DEDICATED worktree, never the
+# operator's live checkout: the native rebuild rewrites
+# node_modules/better-sqlite3 for Electron's ABI and breaks `npm run console`
+# there until `npm rebuild` (desktop/README.md).
+appId: com.dispatch-co.desktop
+productName: Dispatch
+copyright: Copyright (c) Dispatch
+
+directories:
+  output: release
+  buildResources: desktop/build
+
+files:
+  - package.json
+  - desktop/dist/**
+  - desktop/app-config.json
+  - frontend/dist-desktop/**
+  - prompts/**
+  - "!**/*.map"
+  - "!**/*.test.*"
+
+# First tester build: no archive. The engine's children run the app binary
+# as plain Node on ES modules; that combination inside an archive is the one
+# thing the plan left unverified. Turn the archive on only after a packaged
+# run proves it, and flip onlyLoadAppFromAsar with it.
+asar: false
+npmRebuild: true
+nodeGypRebuild: false
+
+electronFuses:
+  runAsNode: true
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: false
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: Dispatch-Setup-${version}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: false
+  deleteAppDataOnUninstall: false
+
+mac:
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+
+publish:
+  provider: generic
+  url: https://updates.dispatch-co.com/stable

@@ -337,9 +337,15 @@ export function startConsole(input: {
    */
   runManager?: RunManager;
   extraRoutes?: Route[];
+  /**
+   * The desktop shell mints the per-boot token itself: its routes and its
+   * children need it before the server exists. Default: minted here.
+   */
+  token?: string;
 }): Promise<{ server: Server; url: string; token: string; hosted: boolean }> {
   const cfg = getConfig();
-  const token = generateBootToken();
+  const token = input.token ?? generateBootToken();
+  if (!/^[a-f0-9]{64}$/.test(token)) throw new Error("console token must be 64 hex characters");
   // Hosted mode: config already refused to load without SUPABASE_URL + both
   // allowlists (loadConfig), so building the authenticator cannot half-work.
   const hosted = cfg.consoleHostedModeEnabled

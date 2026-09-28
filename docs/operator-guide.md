@@ -2688,6 +2688,32 @@ JobRight's session is also saved for the headless feed reader; Gmail's
 cookies are not written to disk, because Gmail is only ever driven
 through the open window.
 
+### The shell — `desktop/`
+
+An Electron host around the same engine, console server and console UI.
+How to build it, where it keeps files, and what it guarantees are in
+`desktop/README.md`. The points that matter when operating:
+
+- **Build in a separate worktree.** Packaging rebuilds `better-sqlite3`
+  for Electron and breaks `npm run console` in the same checkout until
+  `npm rebuild better-sqlite3`. Installing the `electron` package does not.
+- **No env file.** Capabilities come from Settings inside the app
+  (`settings.json` in the user's data folder). Everything starts off, and
+  "Real applications" off means `DRY_RUN` stays on.
+- **The console inside the app** listens on a loopback port the OS picks,
+  not 8899, so it never collides with a checkout's console.
+- **Sign-in** is an emailed code. The session is sealed by the operating
+  system and held by the app's main process; no secure storage, no sign-in.
+- **Logs:** `logs/main.log` in the user's data folder.
+
+The console UI has a desktop mode (`npm run frontend:build:desktop`,
+output `frontend/dist-desktop`): a Setup page in place of the operator
+setup guide, a settings card in place of the token card, and the operator
+pages behind developer mode. `npm run frontend:build` is unchanged.
+
+`startConsole` accepts a `token` so the shell can mint the per-boot token
+before the server exists; without it the token is minted as before.
+
 ### The model proxy
 
 The desktop app holds no provider key. It sends the same request a

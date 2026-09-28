@@ -1,3 +1,5 @@
+import "../lib/desktop";
+
 /**
  * Typed fetch against the console API. The bearer token authorizes every
  * mutation; it arrives once in the URL fragment (never sent to a server,
@@ -16,7 +18,9 @@ export function readTokenFromHash(): void {
 }
 
 export function getToken(): string | null {
-  return sessionStorage.getItem(TOKEN_KEY);
+  // Inside the desktop app the shell hands the token over directly; the
+  // fragment and sessionStorage remain how a browser tab gets it.
+  return sessionStorage.getItem(TOKEN_KEY) ?? window.dispatchDesktop?.consoleToken ?? null;
 }
 
 export function setToken(token: string): void {
