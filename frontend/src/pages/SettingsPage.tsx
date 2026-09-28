@@ -7,6 +7,7 @@ import { Skeleton } from "../components/Skeleton";
 import { Icon } from "../components/Icon";
 import { DesktopFlagsCard } from "../components/desktop/DesktopFlagsCard";
 import { DESKTOP } from "../lib/appConfig";
+import { desktopBridge } from "../lib/desktop";
 
 type ExtensionStatus = {
   verdict: "present" | "unknown";
@@ -46,7 +47,11 @@ export function SettingsPage(): JSX.Element {
       {/* The desktop app has no token to paste, drafts through the open
           Gmail window rather than OAuth, and does not drive the extension. */}
       {DESKTOP ? <DesktopFlagsCard /> : <TokenCard />}
-      <CapabilitiesCard flags={flags.data} summary={summary.data} />
+      {/* The ceiling card speaks of env files and restarts; in the desktop app
+          the card above IS the ceiling, so this one is for developer mode. */}
+      {DESKTOP && desktopBridge()?.devMode !== true ? null : (
+        <CapabilitiesCard flags={flags.data} summary={summary.data} />
+      )}
       {DESKTOP ? null : <GmailCard status={gmail.data} onChanged={gmail.refresh} />}
       <DefaultResumeCard />
       {DESKTOP ? null : <ExtensionCard />}

@@ -25,6 +25,10 @@ export function sameOrigin(a: string, b: string): boolean {
 /**
  * The site's policy (deploy/aws/response-headers.json) with connect-src
  * narrowed to what this build talks to. Nothing may be framed.
+ *
+ * font-src allows data: because the bundle inlines a small face as a data
+ * URI; without it the running app refused that font (seen 2026-09-28). A
+ * data: font cannot run code or reach the network.
  */
 export function contentSecurityPolicy(connectOrigins: string[]): string {
   const extra = connectOrigins
@@ -35,7 +39,7 @@ export function contentSecurityPolicy(connectOrigins: string[]): string {
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
-    "font-src 'self'",
+    "font-src 'self' data:",
     `connect-src ${["'self'", ...extra].join(" ")}`,
     "frame-src 'none'",
     "form-action 'self'",

@@ -47,6 +47,10 @@ describe("what the window may do", () => {
   it("the policy frames nothing, runs no inline script, and calls only what the build names", () => {
     const csp = contentSecurityPolicy(["https://project.supabase.co", "https://api.example.test"]);
     expect(csp).toContain("frame-src 'none'");
+    // the bundle inlines one face as a data URI; nothing else may come from data:
+    expect(csp).toContain("font-src 'self' data:;");
+    expect(csp).toContain("img-src 'self' data:;");
+    expect([...csp.matchAll(/data:/g)]).toHaveLength(2);
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("script-src 'self';");
     expect(csp).not.toMatch(/script-src[^;]*unsafe/);
@@ -65,7 +69,7 @@ describe("what the window may do", () => {
       "Content-Security-Policy"
     ]!;
     const split = (v: string): string[] => v.split(";").map((s) => s.trim());
-    const differs = (s: string): boolean => /^(connect-src|img-src|form-action) /.test(s);
+    const differs = (s: string): boolean => /^(connect-src|img-src|form-action|font-src) /.test(s);
     expect(split(contentSecurityPolicy([])).filter((s) => !differs(s))).toEqual(split(site).filter((s) => !differs(s)));
   });
 });

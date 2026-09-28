@@ -47,7 +47,10 @@ export function DesktopFlagsCard(): JSX.Element {
     }
   };
 
-  const settable = data?.flags.filter((f) => f.user_settable) ?? [];
+  // In the order a person meets them (open the page, fill, submit, …), not the engine's.
+  const order = Object.keys(FLAG_LABELS);
+  const rank = (key: string): number => (order.indexOf(key) === -1 ? order.length : order.indexOf(key));
+  const settable = (data?.flags.filter((f) => f.user_settable) ?? []).sort((a, b) => rank(a.key) - rank(b.key));
   const unavailable = data?.flags.filter((f) => !f.user_settable) ?? [];
 
   return (

@@ -205,7 +205,7 @@ function SignInStep(props: { status: CloudStatus | null; onStatus: (s: CloudStat
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        {status?.signed_in ? (
+        {status?.problem ? null : status?.signed_in ? (
           <div>
             <Button
               variant="outline"
@@ -234,7 +234,7 @@ function SignInStep(props: { status: CloudStatus | null; onStatus: (s: CloudStat
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            <Button type="submit" disabled={busy || status?.problem != null || email.trim() === ""}>
+            <Button type="submit" disabled={busy || email.trim() === ""}>
               {busy ? "Sending…" : "Email me a code"}
             </Button>
           </form>

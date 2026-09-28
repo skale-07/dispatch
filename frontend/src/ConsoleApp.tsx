@@ -109,7 +109,7 @@ export function ConsoleApp(): JSX.Element {
           <span className="brand-mark">
             <DispatchMark size={18} />
           </span>
-          dispatch<span>·console</span>
+          dispatch{DESKTOP ? null : <span>·console</span>}
         </div>
         <CommandBar />
         <nav aria-label="Primary">
