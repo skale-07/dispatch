@@ -1,0 +1,64 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "stopped",
+  "steps": [
+    {
+      "observation": "551d25ca3841ff3b",
+      "action": "click",
+      "reason": "one unambiguous Apply control",
+      "result": "clicked observed control; next observation checks progress",
+      "target": "control-34"
+    },
+    {
+      "observation": "d4cddf9aacf57642",
+      "action": "authenticate",
+      "reason": "Login/profile required to apply; use approved portal-auth service.",
+      "result": "portal auth: not_an_auth_wall",
+      "model": "claude-opus-5"
+    },
+    {
+      "observation": "d4cddf9aacf57642",
+      "action": "click",
+      "reason": "Login page needed to proceed; open the actual login form rather than the profile-creation notice.",
+      "result": "clicked observed control; next observation checks progress",
+      "model": "claude-opus-5",
+      "target": "control-36"
+    },
+    {
+      "observation": "443cdf8e615c7fa2",
+      "action": "authenticate",
+      "reason": "Genuine iCIMS/Rivian login wall now shown; use approved portal-auth service to sign in.",
+      "result": "portal auth: not_an_auth_wall",
+      "model": "claude-opus-5"
+    },
+    {
+      "observation": "cede42bd4ae6a668",
+      "action": "click",
+      "reason": "Credentials already populated by portal-auth; submit login to proceed.",
+      "result": "clicked observed control; next observation checks progress",
+      "model": "claude-opus-5",
+      "target": "control-0"
+    },
+    {
+      "observation": "69c3b65ef062bea7",
+      "action": "authenticate",
+      "reason": "Password step of iCIMS login wall; credential service must supply the password (field empty, 'Password is required').",
+      "result": "portal auth: not_an_auth_wall",
+      "model": "claude-opus-5"
+    },
+    {
+      "observation": "69c3b65ef062bea7",
+      "action": "stop",
+      "reason": "Blocked at iCIMS password step: password field empty and the portal-auth service repeatedly returns not_an_auth_wall, so no credential can be supplied and I may not invent one. Cannot progress to the Rivian application form.",
+      "result": "model stopped",
+      "model": "claude-opus-5"
+    }
+  ],
+  "notes": [
+    "model calls: 6 of 7 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-ce70e612-fefb-43bc-8530-60be00a87fa6\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-ce70e612-fefb-43bc-8530-60be00a87fa6\\page.png"
+  ]
+}
