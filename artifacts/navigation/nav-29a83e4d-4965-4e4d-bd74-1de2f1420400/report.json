@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-29a83e4d-4965-4e4d-bd74-1de2f1420400",
+  "application_id": "78e86b40-8f19-4094-b558-464910f31d02",
+  "jobright_job_id": "6a9e670668f82b4036739e40",
+  "method": "anchor_href",
+  "resolved_url": "https://nxp.wd3.myworkdayjobs.com/careers/job/San-Jose-Holger-Way/Embedded-Machine-Learning---Radar-Processing-Intern---Summer-2027_R-10065534",
+  "resolved_ats": "workday",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (11 candidates, employer match)",
+      "evidence": "nxp.wd3.myworkdayjobs.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "nxp",
+    "detail": "token \"nxp\" ~ slug \"nxp\"",
+    "expected_company": "NXP Semiconductors",
+    "url": "https://nxp.wd3.myworkdayjobs.com/careers/job/San-Jose-Holger-Way/Embedded-Machine-Learning---Radar-Processing-Intern---Summer-2027_R-10065534?jr_id=6a9e670668f82b4036739e40"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T10:52:08.934Z"
+}
