@@ -164,8 +164,8 @@ experience step offers **Fill from resume** — the PDF is read in the
 browser and either the user's own assistant (prompt with the resume text
 and the exact fields pre-filled) or the on-device reader proposes one
 editable card per role, every school and the skills list; nothing saves
-until the user continues. `tenant:materialize` maps those rows to the
-structured entries above (`toEngineEmployment` / `toEngineEducation` in
+until the user continues. The desktop app's profile pull maps those rows
+to the structured entries above (`toEngineEmployment` / `toEngineEducation` in
 `src/cloud/tenantMaterializer.ts`): a blank or "Remote" location becomes
 the profile's home city, a year without a month keeps the year with a
 blank month (a Month/Year widget is then left as a to-do, never filled
@@ -793,11 +793,7 @@ contract rather than trusted.
 | `ATS_DISCOVERY_ENABLED` | `false` | Enqueue from public ATS board APIs (`discover:ats`, §21) — creates jobs + applications |
 | `OUTREACH_CDP_URL` | *(empty)* | Run the Gmail tail (drafts + verification-code reads) in its OWN debug Chrome so it never competes with the applier for the browser a live fill is typing into. Start it with `npm run chrome:debug:gmail`, then point this at it (e.g. `http://127.0.0.1:9223`) and sign into Gmail once in that window. Empty, unreachable, or not signed in ⇒ the Gmail tail uses `AGENT_CDP_URL` exactly as before — a second browser is an optimisation, never a precondition for drafting. |
 | `SUPABASE_SYNC_ENABLED` | `false` | One-way aggregate status mirror to Supabase (`cloud:sync`, §25) — never PII, never read back; also gates `cloud:schema -- apply` (§26), `invites:mint --load` and `invites:roundtrip` (§24) |
-| `CONSOLE_HOSTED_MODE_ENABLED` | `false` | Console may bind a public interface: Supabase JWT on every `/api` request + hostname/user allowlists + read-only (§16, "Hosted mode"). Never on the engine machine's local console |
-| `TENANT_ENGINE_ENABLED` | `false` | The engine may materialize a hosted user's workspace under `TENANTS_ROOT` (`private/tenants/<uuid>/`) and run `auto:cycle` for them as a child whose flags are the ceiling ∩ the tenant's own (autopush / agent fallback / CDP autolaunch / Outlook / triage-act / ATS discovery forced off; portal password and access token stripped). Requires `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` or refuses to boot; `SUPABASE_SYNC_USER_ID` is not needed — tenants carry their own ids. `TENANT_MAX_CONCURRENT` (1–8, default 1) bounds child processes |
-| `REMOTE_BROWSER_ENABLED` | `false` | The engine may attach over CDP to a NON-loopback browser — the remote session a hosted user drives during a JobRight sign-in handoff. Off: only `127.0.0.1` CDP URLs are accepted anywhere. Requires the selected provider's credentials (`REMOTE_BROWSER_PROVIDER=browserbase` ⇒ `BROWSERBASE_API_KEY` + `BROWSERBASE_PROJECT_ID`; `browser_use` ⇒ `BROWSER_USE_ENABLED` + `BROWSER_USE_API_KEY`; secrets, never logged) or refuses to boot |
-| `BROWSER_USE_ENABLED` | `false` | Browser Use Cloud (API v4 via `browser-use-sdk`) may be called at all: managed browsers as the remote-browser provider (CAPTCHA solving always off), run status / result reads, and `npm run browseruse -- sweep`. Requires `BROWSER_USE_API_KEY` (secret) or refuses to boot |
-| `BROWSER_USE_AGENT_ENABLED` | `false` | Hosted Browser Use agent runs may be CREATED (`npm run browseruse -- run`); each spends credits, capped per run by `BROWSER_USE_MAX_COST_USD` (default and schema maximum `1`), default model `BROWSER_USE_MODEL=gpt-5.6-luna`. Inert without `BROWSER_USE_ENABLED` |
+
 
 Console-only (not capability flags): `CONSOLE_HOST` (`127.0.0.1`,
 validated unless hosted mode is on) and `CONSOLE_PORT` (`8899`). The
@@ -1063,19 +1059,10 @@ Two security properties hold on every request: the server binds
 stops a hostile page in your browser from reaching the API by DNS
 rebinding.
 
-**Hosted mode** (`CONSOLE_HOSTED_MODE_ENABLED=true`; for a deployed
-container, never the machine you run the pipeline on). The two local
-properties are REPLACED, not relaxed: the `Host` header must match
-`CONSOLE_HOSTED_ALLOWED_HOSTS`, every `/api` request (reads included)
-must carry `Authorization: Bearer <Supabase Auth JWT>` that verifies
-against `SUPABASE_URL`'s JWKS (ES256/RS256; issuer, audience
-`authenticated`, expiry) with a `sub` in `CONSOLE_HOSTED_ALLOWED_USER_IDS`
-(your own cloud account), and every `POST` is refused — the hosted
-console is read-only. The `#token=` URL does not exist in this mode; the
-static bundle is served without a token (it holds no data). Missing any
-of the three settings ⇒ the process refuses to start. The SPA must send
-the Supabase session's `access_token` as the bearer for hosted API calls
-(frontend contract; see `deploy/first-deploy.md` Part C2).
+There is no other mode. The hosted console — a public bind behind a
+Supabase token — was removed on 2026-09-28 with the hosted engine;
+`CONSOLE_HOSTED_MODE_ENABLED` is no longer read, and `CONSOLE_HOST`
+accepts loopback only whatever else is set.
 
 The read-only dashboard (§12) is unchanged and still GET-only. The console
 is a separate server; run either or both.
@@ -2354,182 +2341,43 @@ npm run cloud:schema -- apply      # run supabase/migrations/ then verify
 - No token? Paste the files into the dashboard SQL Editor in filename
   order, then run `verify`.
 
-## 27. Tenant workspaces — `tenant:materialize` / `tenant:status`
+## 27. The hosted engine — removed 2026-09-28
 
-```
-npm run tenant:materialize -- --user <uuid> [--force] [--skip-sensitive]
-npm run tenant:materialize -- --all [--force]
-npm run tenant:status                    # every workspace under TENANTS_ROOT
-npm run tenant:status -- --user <uuid>   # one
-```
+This section described running applications for other people on a
+server: tenant workspaces (`tenant:materialize`, `tenant:status`,
+`tenant:run`, `tenant:scheduler`), the remote sign-in browser
+(`remote:probe`, Browserbase) and Browser Use Cloud (`browseruse`).
+The product is now a desktop app (§29): each person's engine runs on
+their own machine, in their own browser, with their own session.
 
-A hosted user gets their own workspace under `TENANTS_ROOT` (default
-`private/tenants/<uuid>/`): `private/candidate/` (the same files §0 has
-you write for yourself — `public-profile.json`, `screeners.json`,
-`about-me.md`, `resumes/<variant>.pdf` + `default.pdf`, `transcript.pdf`,
-`personas/default.json`, `application-education-policy.json`,
-`sensitive-profile.enc`), `secrets/*.enc`, their OWN `data/app.sqlite`,
-`artifacts/`, `runs/`. One engine process = one tenant; nothing in the
-operator's `private/` is shared except `answer-aliases.json` (a phrase
-book, not user data).
+What that removal means when operating:
 
-- **materialize** needs `TENANT_ENGINE_ENABLED=true` and
-  `SUPABASE_SYNC_ENABLED=true` (+ `SUPABASE_URL`,
-  `SUPABASE_SERVICE_ROLE_KEY`); either off ⇒ refuses by name. It pulls the
-  onboarded users (the same read as `cloud:sync --profiles`), maps each
-  one through `src/cloud/tenantMaterializer.ts` (nothing invented: an
-  unknown fact is `""`, which the engine treats as "skip / ask per
-  application") and writes the files above, idempotently. Documents are
-  downloaded once per upload (`documents.state.json` remembers
-  `uploaded_at`; `--force` re-downloads). The self-identification answers
-  are read through the service-role RPC for that user only and written
-  ONLY as `sensitive-profile.enc` under that tenant's key (HKDF of the
-  DPAPI-wrapped `TENANTS_ROOT/master.key.dpapi`, created on first use);
-  consent withdrawn in the app ⇒ the sealed file is removed on the next
-  run. `--skip-sensitive` leaves that step out (a dry materialization for
-  inspection). Each workspace prints a report (`written`, `removed`,
-  `downloaded`, `unchanged`, `persona`, `sensitiveProfile`).
-- **status** is read-only and needs no flag: per workspace the manifest's
-  email / `materialized_at` / eligibility, the file count, the sealed
-  secret names, whether a database exists, and any plaintext left under
-  `private/unsealed/` — that list must be empty between runs; a non-empty
-  one is printed as a WARNING.
-- **run** (`npm run tenant:run -- --user <uuid> --kind apply [--job <id>]
-  [--max-submits N] [--max-apps N] [--duration <min>] [--app-deadline <sec>]`)
-  does one job for one tenant, same two gates. In order: materialize →
-  read the tenant's quota (`user_quota_status`; no row ⇒ nothing runs;
-  COMPLETED rows in the tenant's own SQLite that the mirror has not
-  counted yet are subtracted too) → require a sealed JobRight session
-  (`secrets/jobright.storage.enc`); without one it opens a
-  `jobright_connect` handoff on the dashboard, marks the engine `parked`
-  and stops — it never opens a login page → unseal that session to
-  `private/auth/jobright.storage.json` → spawn `auto:cycle` as a child
-  headless, with the tenant's `PRIVATE_DIR` / `DATABASE_PATH` /
-  `ARTIFACTS_DIR`, `CANDIDATE_KEY_PROVIDER=tenant`, unattended submits
-  capped at the quota budget, and an env that is your `.env`'s flag
-  ceiling narrowed further (artifact autopush, the agent leg, CDP
-  autolaunch, extension fill, Outlook, triage acting, board discovery and
-  Gmail drafting/verification forced off; `PORTAL_LOGIN_PASSWORD`,
-  `SUPABASE_ACCESS_TOKEN`, the service key and the tenancy switches
-  stripped) — a child can never hold a flag your `.env` lacks; hard
-  timeout = duration + 10 min, then the process tree is killed → every
-  plaintext wiped (also on error) → status + receipts synced under the
-  tenant's id → handoff tasks derived from the tenant's own review items
-  (`AUTH_REQUIRED` for JobRight ⇒ `jobright_reconnect`, other sign-in
-  walls ⇒ `ats_login`, `CAPTCHA_REQUIRED` ⇒ `captcha`) →
-  `runs/<job>/result.json` (+ `child.log`) → `complete_engine_job` when
-  `--job` was given. Exit code 1 for anything but `completed` /
-  `quota_exhausted`. `--kind outreach` is refused as `unsupported_kind`
-  until the tenant Gmail transport switch lands.
-- **feed_sample** (`--kind feed_sample`, also what the dashboard's
-  "sample my feed" button enqueues) is the soft check that the user's own
-  JobRight filters produce work: with a sealed session it opens their
-  Recommended feed headless in a child that has every gated flag off and
-  `DRY_RUN` on, parses up to 10 cards, wipes the unsealed state, and
-  writes titles / companies / locations only to `jobright_feed_samples`
-  (never a description, never a job row). No session ⇒ a
-  `jobright_connect` handoff; a login wall ⇒ a `jobright_reconnect`
-  handoff and the integration marked `expired`. The same expiry chain
-  runs after an apply job: `AUTH_REQUIRED` for JobRight ⇒
-  `jobright_reconnect` + `expired`, the scheduler stops planning for that
-  user until `reconnect_verify` seals a new session, resolves the parks
-  and requeues the applications.
-- **reconnect_verify** (`npm run tenant:run -- --user <uuid> --kind
-  reconnect_verify --task <handoff task id> [--job <id>]`) is the engine
-  half of the JobRight connect / reconnect handoff. The task must be the
-  tenant's own `jobright_connect` or `jobright_reconnect` in status
-  `user_done` (the user clicked "I'm signed in" in the web app); anything
-  else is refused with the reason and no browser is opened. It attaches
-  to the SAME remote browser session the user drove (CDP over the
-  provider's connect URL, admitted by `src/auth/cdpPolicy.ts` only when
-  `REMOTE_BROWSER_ENABLED=true` — with the flag off every non-loopback
-  CDP endpoint is refused by name), validates the JobRight app shell the
-  way every run does, seals the storageState as
-  `secrets/jobright.storage.enc` under the tenant's key, marks the
-  integration `connected` (premium promoted only on page evidence),
-  resolves the tenant's JobRight `AUTH_REQUIRED` parks and requeues those
-  applications, and releases the remote session. A capture that does not
-  look signed in reopens the task with the reason (up to 3 attempts),
-  then fails it.
-- `npm run remote:probe -- [--wait <sec>]` is the M16 spike as a command
-  (behind `REMOTE_BROWSER_ENABLED` + `BROWSERBASE_API_KEY` /
-  `BROWSERBASE_PROJECT_ID`): one remote session, the LIVE VIEW URL
-  printed for you to sign in, then attach → validate → capture to
-  `private/cloud/spike/jobright.storage.json` → release, with a JSON
-  report. It never touches your own `private/auth/`. Results go into
-  `docs/roadmap/browserbase-spike-2026-09-14.md`.
-- **Browser Use Cloud** (`REMOTE_BROWSER_PROVIDER=browser_use` +
-  `BROWSER_USE_ENABLED` + `BROWSER_USE_API_KEY`) is the second provider
-  behind the same seam: a managed browser per handoff (its `liveUrl` is
-  what the web app embeds, its `cdpUrl` what the engine attaches to;
-  CAPTCHA solving is always off; one provider profile per tenant is the
-  persisted context; every engine browser carries `origin=jobright-agent`
-  metadata). Browsers bill per minute from creation, so every path that
-  creates one releases it in `finally`. `npm run browseruse -- <cmd>`
-  is the operator surface (one JSON report each; keys and CDP URLs are
-  never printed):
-  - `run --task "<text>" [--model m] [--max-cost 0.5] [--session <id>]
-    [--wait [--timeout-min 10]] [--schema shape.json]` creates ONE hosted
-    agent run (needs `BROWSER_USE_AGENT_ENABLED`; `--max-cost` above
-    `BROWSER_USE_MAX_COST_USD` is refused locally; the cap goes to the
-    provider as `maxCostUsd`; `--session` makes it a follow-up turn in an
-    existing session). A create whose outcome is unknown (timeout, 5xx)
-    is logged to the ledger as `create_ambiguous`, reported, and never
-    re-sent — reconcile with `runs` first. With `--wait` the run is
-    polled on the cheap status endpoint (the poll count follows the
-    timeout, ceiling 4 h; three consecutive poll failures count as a
-    timeout), a run still going at the deadline is CANCELLED so it stops
-    billing (a failed cancel still fetches the real state), and the
-    result is validated: `completed`, non-empty, cost within the cap, and
-    (with `--schema`, a `{key: type}` shape) parseable JSON of that
-    shape. Exit code 1 when validation fails.
-  - A hosted run's browser is provisioned by the provider, not through
-    the managed-browser path, and the v4 run API has no CAPTCHA setting:
-    the engine cannot turn the provider's solver off there, and the
-    hosted agent is a model that may work through one itself. The
-    engine's own CAPTCHA posture (park, never solve) holds for every
-    browser THIS engine drives; hosted runs are an operator decision per
-    task — do not point one at a form the engine would have parked.
-  - `status --run <id>`, `result --run <id> [--schema …]` (validation of
-    an existing run), `cancel --run <id>`, `runs [--limit 20]`.
-  - `browsers` (active browsers: `engine_owned` = created by this
-    engine, `run_owned` = spawned by a hosted run), `stop --browser
-    <id>`, and `sweep [--older-than-min 30] [--dry-run]`: cancel
-    non-terminal runs older than the threshold that THIS engine created
-    (ids from the ledger — a run started from the dashboard or another
-    tool on the same key is counted as `foreign_stale_runs`, never
-    cancelled) and stop ENGINE browsers older than the threshold
-    (bounded to 50 actions and 5 pages; browsers without the origin
-    label are counted as run-owned or foreign and never touched). Run
-    the sweep after any crashed hosted run.
-  - Every create (including an ambiguous one), cancel, stop and
-    validation is appended to `private/browser-use/ledger.jsonl` for
-    spend reconciliation; the handoff provider writes the same ledger.
-- **scheduler** (`npm run tenant:scheduler -- [--duration <min>]
-  [--interval <sec>] [--max-concurrent N] [--once]`, same two gates) is
-  the autonomous loop. Each tick: reap expired job leases → handoff
-  poller (`requested` JobRight connect/reconnect tasks get a remote
-  browser session and go `live` with the view the web app embeds —
-  needs `REMOTE_BROWSER_ENABLED`, otherwise the task fails with "remote
-  browser refused" as its reason; `live` tasks past their 15 minutes
-  expire and the session is released; `user_done` tasks enqueue a
-  `reconnect_verify` job) → planner (every user with JobRight
-  `connected`, quota remaining, not paused, no blocking JobRight handoff,
-  no active apply job and none created in the last 60 minutes gets ONE
-  `apply` job; at most 5 new per tick; a double-enqueue is refused by the
-  queue's own unique index) → lease up to `--max-concurrent` (default
-  `TENANT_MAX_CONCURRENT`, 1) `apply` / `reconnect_verify` jobs and run
-  each through `tenant:run`'s code path. Bounded by `--duration` (default
-  60) AND a tick cap; Ctrl+C stops leasing after the current tick (a
-  running child finishes or hits its own timeout). Prints the per-tick
-  report as JSON. `outreach` / `feed_sample` jobs are not leased until
-  their milestones land — they stay `queued`.
+- The commands above no longer exist.
+- `TENANT_ENGINE_ENABLED`, `REMOTE_BROWSER_ENABLED`,
+  `BROWSER_USE_ENABLED`, `BROWSER_USE_AGENT_ENABLED` and
+  `CONSOLE_HOSTED_MODE_ENABLED` are no longer read. Left in an env
+  file they change nothing.
+- The engine attaches over CDP to a browser on this machine and no
+  other (`src/auth/cdpPolicy.ts`). No setting widens that.
+- `CANDIDATE_KEY_PROVIDER=tenant` is refused like any unknown name.
+- `private/tenants/` is no longer read or written. If the folder
+  exists it holds sealed sessions of people who used the hosted
+  engine; nothing here deletes it.
+- The database objects the hosted engine used stay in the migration
+  history (`engine_jobs`, `handoff_tasks`, `jobright_feed_samples`,
+  `gmail_oauth_requests`). Nothing leases from the queue now, so a job
+  the web app enqueues stays `queued`.
+- Kept: `src/cloud/tenantMaterializer.ts` (the desktop app's profile
+  pull uses it) and `src/cloud/outreachDrafts.ts` (the one mirror a
+  desktop user may write; nothing calls it yet).
+
+The code is in the history before the commit that removed it.
 
 ## 28. Per-user Gmail — drafts only
 
-A hosted user connects their own Gmail so the engine can (a) read
-verification codes job portals send them and (b) write referral emails
-into their **Drafts** for them to review and send. Two scopes, pinned in
+The engine (a) reads verification codes job portals send and (b) writes
+referral emails into **Drafts** for the person to review and send. Two
+scopes, pinned in
 `src/gmail/readonlyGuards.ts`: `gmail.readonly` and the compose scope
 (operator decision 2026-09-11 — it is the one scope that lets an app
 create a draft). Nothing in this repo can send: every Gmail send endpoint
@@ -2540,47 +2388,21 @@ and `GET users/me/drafts/{id}` and asserts that per request, and a
 draft is only reported as created after a read-back shows it carrying the
 `DRAFT` label.
 
-How a user connects (plan M19):
+**Connecting through the web app does not work today.** The web app's
+integrations step still runs the consent and `submit_gmail_oauth_code`
+still enqueues a `gmail_exchange` job, but the job ran in the hosted
+engine, which was removed on 2026-09-28. Nothing exchanges the code.
+The exchange itself (`src/gmail/oauthExchange.ts`) and the drafts-only
+transport (`createDraftViaApi`) are kept and unit-tested; neither has a
+caller.
 
-1. The web app's integrations step runs a PKCE consent against Dispatch's
-   own Google **Web** OAuth client (`VITE_GMAIL_OAUTH_CLIENT_ID` in the
-   frontend build; unset ⇒ the card refuses by name). The browser holds
-   the public client id only.
-2. Google redirects to `/gmail/callback`; the page matches its stored
-   state and hands code + PKCE verifier to `submit_gmail_oauth_code`
-   (`20260914000100`), which stores them in `gmail_oauth_requests` (no
-   client can read that table), marks the integration `pending_handoff`
-   and enqueues a `gmail_exchange` job.
-3. The scheduler leases it; `tenant:run --kind gmail_exchange` exchanges
-   the code with `GMAIL_OAUTH_CLIENT_ID` / `GMAIL_OAUTH_CLIENT_SECRET` from
-   the engine `.env` (only the engine holds the secret), **refuses** any
-   grant that is wider than readonly + compose, lacks readonly, or has no
-   refresh token (the request is deleted and the integration row carries
-   the reason), stores the refresh token as cloud ciphertext
-   (`engine_store_integration_secret`; the client secret is never sent to
-   the cloud), seals a workspace copy as `secrets/gmail.oauth.enc` under
-   the tenant key, deletes the request, and marks Gmail `connected` with
-   the account email. A request older than 15 minutes is dead.
-4. After each tenant run the engine mirrors THAT a draft exists
-   (company, contact, subject, draft id — never a body) to
-   `outreach_drafts` for the dashboard.
-
-What is still operator-only: your own `npm run gmail:auth` grant stays
-readonly-only; the outreach worker's drafting still runs over the debug
-Chrome (`GMAIL_DRAFTS_ENABLED`, §10–11) — the drafts-only API transport
-exists (`createDraftViaApi`) but the outreach pipeline's switch to it for
-tenant children is a follow-up, and tenant children keep Gmail drafting
-forced off until then (`src/tenants/childEnv.ts`). In Google's Testing
-mode a refresh token expires after 7 days ⇒ the refresh answers
-`invalid_grant` ⇒ a `gmail_reconnect` handoff; start restricted-scope
-verification (CASA) early. Levels: engine + SPA UNIT_CONFIRMED; the live
-exchange and one API draft read back from a test mailbox are UNVERIFIED
-until the Web client exists and the migration is applied.
+What works: in a checkout and in the desktop app, drafting runs in the
+person's own signed-in browser (`GMAIL_DRAFTS_ENABLED`, §10–11), and
+your own `npm run gmail:auth` grant stays readonly-only.
 
 ### Field signals (plan M21) — what `cloud:sync` also pushes
 
-By default every `cloud:sync` pass (and every tenant run, with the
-tenant's id) pushes **field signals**: for each question the engine met on
+By default every `cloud:sync` pass pushes **field signals**: for each question the engine met on
 a form — a canonical field key or a 12-hex fingerprint of the label — the
 ATS, how many forms showed it and how often it went unanswered, plus
 per-application events (`unanswered_required`, `skip_unmapped`,

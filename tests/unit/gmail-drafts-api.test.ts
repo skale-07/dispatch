@@ -4,7 +4,6 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { identityFromProfile } from "../../src/candidate/identity.js";
 import { parsePublicProfile } from "../../src/candidate/publicProfile.js";
-import { readEncryptedFile } from "../../src/candidate/sensitiveCrypto.js";
 import { loadConfig } from "../../src/config/env.js";
 import { assertScopesAllowed, refreshAccessToken } from "../../src/gmail/accessToken.js";
 import { assertDraftsOnlyEndpoint, buildRfc822, createDraftViaApi, toBase64Url } from "../../src/gmail/draftsApi.js";
@@ -21,22 +20,18 @@ import { gmailTokenPath, normalizeGmailToken, readGmailToken, tokenScopes } from
 import { upsertJobByFingerprint } from "../../src/jobs/repository.js";
 import { createApplication } from "../../src/queue/stateMachine.js";
 import { closeDatabase, migrate, openDatabase } from "../../src/storage/db/client.js";
-import { GMAIL_TOKEN_SECRET, runGmailExchange } from "../../src/tenants/gmailExchange.js";
-import { deriveTenantKey } from "../../src/tenants/keys.js";
-import { selectOutreachDraftRows } from "../../src/tenants/outreachMirror.js";
-import { tenantPaths } from "../../src/tenants/paths.js";
+import { selectOutreachDraftRows } from "../../src/cloud/outreachDrafts.js";
 
 /**
  * Plan M19 — per-user Gmail, drafts only. The compose scope is admitted
  * deliberately (operator decision 2026-09-11) and everything that could
  * send is banned or structurally absent: the identifier list, the token
  * file's scope set, the two-endpoint API transport with a per-request
- * assertion, the exchange's refusals, and the tenant job that stores the
- * grant as ciphertext. UNIT_CONFIRMED; nothing here touches Google.
+ * assertion, and the exchange's refusals. UNIT_CONFIRMED; nothing here
+ * touches Google.
  */
 
 const UID = "11111111-2222-4333-8444-555555555555";
-const KEY = deriveTenantKey(Buffer.alloc(32, 5), UID);
 const MODIFY = "https://www.googleapis.com/auth/gmail.mod" + "ify"; // split so the literal scan stays meaningful
 
 type Req = { url: string; method: string; body: string | null; auth: string | null };
@@ -180,73 +175,6 @@ describe("authorization-code exchange (UNIT_CONFIRMED)", () => {
     await expect(refreshAccessToken({ clientId: "c", clientSecret: "s", refreshToken: "r", fetchImpl: bad.fetchImpl })).rejects.toThrow(GmailWriteForbiddenError);
     const dead = fakeFetch({ "POST /token": { status: 400, json: { error: "invalid_grant" } } });
     await expect(refreshAccessToken({ clientId: "c", clientSecret: "s", refreshToken: "r", fetchImpl: dead.fetchImpl })).rejects.toThrow(/invalid_grant/);
-  });
-});
-
-describe("gmail_exchange tenant job (UNIT_CONFIRMED)", () => {
-  type Call = { rpc?: string; args?: Record<string, unknown>; deleted?: string };
-  function fakeClient(row: Record<string, unknown> | null) {
-    const calls: Call[] = [];
-    const client = {
-      from: () => ({
-        select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: row, error: null }) }) }),
-        delete: () => ({ eq: async (_c: string, v: string) => { calls.push({ deleted: v }); return { error: null }; } }),
-      }),
-      rpc: async (fn: string, args: Record<string, unknown>) => { calls.push({ rpc: fn, args }); return { data: null, error: null }; },
-    };
-    return { client, calls };
-  }
-  const config = loadConfig({ NODE_ENV: "test", DATABASE_PATH: "data/test.sqlite", GMAIL_OAUTH_CLIENT_ID: "web-id", GMAIL_OAUTH_CLIENT_SECRET: "web-secret" });
-  const NOW = new Date("2026-09-14T07:00:00Z");
-  const fresh = { user_id: UID, code: "4/abc", code_verifier: "ver", redirect_uri: "https://app/gmail/callback", created_at: "2026-09-14T06:55:00Z" };
-
-  it("connected: ciphertext stored without the client secret, workspace copy sealed under the tenant key, request deleted", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "dispatch-gx-"));
-    try {
-      const paths = tenantPaths(UID, root);
-      const { client, calls } = fakeClient(fresh);
-      const seen: Record<string, unknown>[] = [];
-      const r = await runGmailExchange({
-        client, config, userId: UID, paths, tenantKey: KEY, now: () => NOW,
-        exchange: async (input) => { seen.push(input); return { refreshToken: "rt", scopes: [GMAIL_COMPOSE_SCOPE, GMAIL_READONLY_SCOPE], accountEmail: "maya@gmail.com", obtainedAt: NOW.toISOString() }; },
-      });
-      expect(r.outcome).toBe("connected");
-      expect(seen[0]).toMatchObject({ code: "4/abc", codeVerifier: "ver", redirectUri: "https://app/gmail/callback", clientId: "web-id", clientSecret: "web-secret" });
-      const store = calls.find((c) => c.rpc === "engine_store_integration_secret")!;
-      expect(store.args).toMatchObject({ p_user: UID, p_provider: "gmail", p_meta: { account_email: "maya@gmail.com" } });
-      expect(String(store.args!["p_secret"])).not.toContain("web-secret");
-      expect(JSON.parse(String(store.args!["p_secret"]))).toMatchObject({ refresh_token: "rt", scopes: [GMAIL_COMPOSE_SCOPE, GMAIL_READONLY_SCOPE] });
-      expect(calls.some((c) => c.deleted === UID)).toBe(true);
-      const sealed = readEncryptedFile<{ refresh_token: string; client_secret: string; scopes: string[] }>(path.join(paths.secretsDir, `${GMAIL_TOKEN_SECRET}.enc`), KEY);
-      expect(sealed.refresh_token).toBe("rt");
-      expect(sealed.client_secret).toBe("web-secret");
-      expect(fs.readFileSync(r.sealedPath!, "utf8")).not.toContain("rt\"");
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
-    }
-  });
-
-  it("no request ⇒ no_request; stale ⇒ deleted + disconnected with the reason; refused grant ⇒ refused; missing client settings ⇒ refused before any read", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "dispatch-gx2-"));
-    try {
-      const paths = tenantPaths(UID, root);
-      expect((await runGmailExchange({ client: fakeClient(null).client, config, userId: UID, paths, tenantKey: KEY })).outcome).toBe("no_request");
-      const stale = fakeClient({ ...fresh, created_at: "2026-09-14T06:00:00Z" });
-      const s = await runGmailExchange({ client: stale.client, config, userId: UID, paths, tenantKey: KEY, now: () => NOW });
-      expect(s.outcome).toBe("stale");
-      expect(stale.calls.some((c) => c.deleted === UID)).toBe(true);
-      expect(stale.calls.find((c) => c.rpc === "engine_set_integration_status")!.args).toMatchObject({ p_provider: "gmail", p_status: "disconnected" });
-      const refused = fakeClient(fresh);
-      const rr = await runGmailExchange({ client: refused.client, config, userId: UID, paths, tenantKey: KEY, now: () => NOW, exchange: async () => { throw new GmailWriteForbiddenError("Gmail grant carries scopes outside readonly+compose (x) — drafts only; refusing."); } });
-      expect(rr.outcome).toBe("refused");
-      expect(fs.existsSync(path.join(paths.secretsDir, `${GMAIL_TOKEN_SECRET}.enc`))).toBe(false);
-      const noCreds = loadConfig({ NODE_ENV: "test", DATABASE_PATH: "data/test.sqlite" });
-      const nc = await runGmailExchange({ client: fakeClient(fresh).client, config: noCreds, userId: UID, paths, tenantKey: KEY });
-      expect(nc.outcome).toBe("refused");
-      expect(nc.reason).toMatch(/GMAIL_OAUTH_CLIENT_ID/);
-    } finally {
-      fs.rmSync(root, { recursive: true, force: true });
-    }
   });
 });
 

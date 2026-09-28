@@ -1,11 +1,10 @@
 import { createPublicKey, verify as cryptoVerify, type KeyObject } from "node:crypto";
 
 /**
- * Supabase Auth JWT verification — the pure primitives, extracted from
- * src/console/hostedAuth.ts (plan valiant-orbiting-torvalds, B1) so the
- * AWS LLM proxy can verify a user's access token without importing the
- * console. hostedAuth.ts re-exports every name here, unchanged in
- * behaviour, so its importers and its test never notice the move.
+ * Supabase Auth JWT verification — the pure primitives the AWS LLM proxy
+ * uses to verify a user's access token. They began in the hosted
+ * console's auth module, which was removed with the hosted engine
+ * (2026-09-28); the behaviour here did not change.
  *
  * Zero dependencies: JWS verification uses node:crypto directly (ES256 —
  * what Supabase issues for asymmetric-key projects — and RS256). Nothing

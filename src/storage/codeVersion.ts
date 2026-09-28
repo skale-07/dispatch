@@ -13,8 +13,8 @@ let cached: string | null = null;
 
 export function codeVersion(): string {
   if (cached !== null) return cached;
-  // A container has no .git; the image bakes the sha as CODE_VERSION
-  // (deploy/engine.Dockerfile ARG) so hosted rows still carry it.
+  // A packaged build has no .git: the desktop shell sets CODE_VERSION to
+  // the app's version, and an image bakes the sha in the same way.
   cached = process.env.CODE_VERSION?.trim() || readGitShortSha() || "unknown";
   return cached;
 }

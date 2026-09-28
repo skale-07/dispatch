@@ -74,7 +74,7 @@ export class PlaywrightServiceSession implements ServiceSession {
       // We do not own this browser: close() disconnects and must never kill
       // it or close its real contexts/pages.
       const cdpUrl = this.cdpUrlOverride ?? getConfig().agentCdpUrl;
-      // Loopback always; a remote (handoff) browser only behind REMOTE_BROWSER_ENABLED.
+      // Loopback only: a browser on this machine.
       assertCdpUrlAllowed(cdpUrl);
       try {
         this.browser = await chromium.connectOverCDP(cdpUrl, { timeout: 20_000 });

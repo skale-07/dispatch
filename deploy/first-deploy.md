@@ -1,5 +1,13 @@
 # First deploy — step by step
 
+> **2026-09-28: the hosted engine and the hosted console were removed
+> from the code.** Every step below that sets
+> `CONSOLE_HOSTED_MODE_ENABLED`, `TENANT_ENGINE_ENABLED`,
+> `REMOTE_BROWSER_ENABLED`, a `BROWSERBASE_*` value, or runs
+> `npm run remote:probe`, describes something that no longer exists.
+> Those steps are kept as history only. Part A (Supabase, static site,
+> domain) still applies; the current runbook is `deploy/aws/README.md`.
+
 Companion to `docs/roadmap/cloud-deploy.md`. Three parts, in the order
 you will actually do them:
 

@@ -236,21 +236,6 @@ const envSchema = z.object({
   /** Operator console (frontend + guarded mutation API). Localhost only. */
   CONSOLE_HOST: z.string().default("127.0.0.1"),
   CONSOLE_PORT: z.coerce.number().int().positive().default(8899),
-  /**
-   * Hosted console (docs/roadmap/cloud-deploy.md "Hosted-auth design").
-   * Off (default): local security model byte-for-byte — loopback bind
-   * assertion, Host pin, per-boot token. On: the console may bind a
-   * public interface; EVERY /api request needs a Supabase Auth JWT
-   * (verified against the project JWKS) whose `sub` is allowlisted, the
-   * Host header must match CONSOLE_HOSTED_ALLOWED_HOSTS, and mutations
-   * are refused (read-only). Requires SUPABASE_URL + both lists below;
-   * refuses to boot otherwise.
-   */
-  CONSOLE_HOSTED_MODE_ENABLED: boolFromEnv.default(false),
-  /** Comma-separated deployed hostnames accepted in the Host header (hosted mode). */
-  CONSOLE_HOSTED_ALLOWED_HOSTS: z.string().default(""),
-  /** Comma-separated auth.users UUIDs allowed to read this console (hosted mode). */
-  CONSOLE_HOSTED_ALLOWED_USER_IDS: z.string().default(""),
   CANDIDATE_DATA_KEY_NAME: z
     .string()
     .default("jobright-application-agent/candidate-data-key"),
@@ -290,15 +275,6 @@ const envSchema = z.object({
    */
   SUPABASE_ACCESS_TOKEN: z.string().optional(),
   /**
-   * Multi-tenant engine (plan v0.5, docs/roadmap/cloud-deploy.md): the
-   * engine may materialize a HOSTED user's workspace under TENANTS_ROOT
-   * and run auto:cycle for them as a child process (flags = the ceiling ∩
-   * the tenant's own; several forced off; secrets stripped). Requires
-   * SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY; refuses to boot otherwise.
-   * SUPABASE_SYNC_USER_ID is not needed — tenants carry their own ids.
-   */
-  TENANT_ENGINE_ENABLED: boolFromEnv.default(false),
-  /**
    * Pick applications on this ATS before every other tier (operator
    * directive 2026-09-16 "focus on workday jobs for now"). A PREFERENCE,
    * not a filter: nothing is excluded, so the loop still works the
@@ -306,46 +282,6 @@ const envSchema = z.object({
    * Empty (default) = the standard ordering.
    */
   ATS_FOCUS: z.string().default(""),
-  /** Where tenant workspaces live (private/tenants/<uuid>/). Plain path. */
-  TENANTS_ROOT: z.string().default("private/tenants"),
-  /** Bound on concurrent tenant child processes; this box carries one. */
-  TENANT_MAX_CONCURRENT: z.coerce.number().int().min(1).max(8).default(1),
-  /**
-   * The engine may attach over CDP to a NON-loopback browser — the remote
-   * session a hosted user drives during a JobRight sign-in handoff. Off:
-   * only 127.0.0.1 CDP URLs are accepted anywhere (src/auth/cdpPolicy.ts).
-   * Requires the provider credentials; refuses to boot otherwise.
-   */
-  REMOTE_BROWSER_ENABLED: boolFromEnv.default(false),
-  /** SECRET: never logged, never artifacted, never in any frontend. */
-  BROWSERBASE_API_KEY: z.string().optional(),
-  BROWSERBASE_PROJECT_ID: z.string().optional(),
-  /**
-   * Which provider REMOTE_BROWSER_ENABLED selects: browserbase (default)
-   * or browser_use (Browser Use Cloud managed browsers, which also needs
-   * BROWSER_USE_ENABLED). The selected provider's credentials are required
-   * at boot.
-   */
-  REMOTE_BROWSER_PROVIDER: z.enum(["browserbase", "browser_use"]).default("browserbase"),
-  /**
-   * Browser Use Cloud (API v4) may be called at all: managed browsers as
-   * the remote-browser provider, run status / result reads, cancel and
-   * stop sweeps. Requires BROWSER_USE_API_KEY or refuses to boot. Fail
-   * closed.
-   */
-  BROWSER_USE_ENABLED: boolFromEnv.default(false),
-  /**
-   * Hosted agent runs may be CREATED — each one spends credits, capped per
-   * run by BROWSER_USE_MAX_COST_USD. Inert without BROWSER_USE_ENABLED.
-   */
-  BROWSER_USE_AGENT_ENABLED: boolFromEnv.default(false),
-  /** SECRET: never logged, never artifacted, never in any frontend. */
-  BROWSER_USE_API_KEY: z.string().optional(),
-  BROWSER_USE_MODEL: z.string().default("gpt-5.6-luna"),
-  /** Per-run spend ceiling forwarded as maxCostUsd; the schema caps it at $1. */
-  BROWSER_USE_MAX_COST_USD: z.coerce.number().positive().max(1).default(1),
-  /** Managed-browser lifetime in minutes for a handoff (provider max 240). */
-  BROWSER_USE_BROWSER_TIMEOUT_MIN: z.coerce.number().int().min(1).max(240).default(20),
   /**
    * Per-user Gmail (plan v0.5 M19): Dispatch's own Google WEB OAuth client.
    * The SPA runs the PKCE consent with the client id; only the ENGINE holds
@@ -429,10 +365,6 @@ export type AppConfig = {
   dashboardPort: number;
   consoleHost: string;
   consolePort: number;
-  /** Hosted console: Supabase-JWT auth + host allowlist + read-only. Fail closed. */
-  consoleHostedModeEnabled: boolean;
-  consoleHostedAllowedHosts: string[];
-  consoleHostedAllowedUserIds: string[];
   candidateDataKeyName: string;
   artifactsDir: string;
   privateDir: string;
@@ -447,26 +379,6 @@ export type AppConfig = {
   supabaseSyncUserId: string | undefined;
   /** Present only when the operator configured it; consumers must not log it. */
   supabaseAccessToken: string | undefined;
-  /** Multi-tenant engine: hosted users' workspaces + child runs. Fail closed. */
-  tenantEngineEnabled: boolean;
-  tenantsRoot: string;
-  tenantMaxConcurrent: number;
-  /** Non-loopback CDP attach (remote handoff browser). Fail closed. */
-  remoteBrowserEnabled: boolean;
-  /** Present only when the operator configured it; consumers must not log it. */
-  browserbaseApiKey: string | undefined;
-  browserbaseProjectId: string | undefined;
-  /** Which provider the remote-browser seam resolves to behind REMOTE_BROWSER_ENABLED. */
-  remoteBrowserProvider: "browserbase" | "browser_use";
-  /** Browser Use Cloud may be called (managed browsers, run reads, sweeps). Fail closed. */
-  browserUseEnabled: boolean;
-  /** Browser Use hosted agent runs may be created (spend). Inert without browserUseEnabled. */
-  browserUseAgentEnabled: boolean;
-  /** Present only when the operator configured it; consumers must not log it. */
-  browserUseApiKey: string | undefined;
-  browserUseModel: string;
-  browserUseMaxCostUsd: number;
-  browserUseBrowserTimeoutMin: number;
   /** Per-user Gmail Web OAuth client (engine-side exchange). Secret never logged. */
   gmailOauthClientId: string | undefined;
   gmailOauthClientSecret: string | undefined;
@@ -476,11 +388,6 @@ export type AppConfig = {
 };
 
 let cached: AppConfig | undefined;
-
-/** Comma/whitespace-separated list → trimmed, lowercased, de-duplicated. */
-function splitList(raw: string): string[] {
-  return [...new Set(raw.split(/[,\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean))];
-}
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = envSchema.parse(env);
@@ -507,64 +414,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       throw new Error("LLM_PROXY_URL must be an https URL (http is accepted only for 127.0.0.1 or localhost)");
     }
   }
-  const hostedAllowedHosts = splitList(parsed.CONSOLE_HOSTED_ALLOWED_HOSTS);
-  const hostedAllowedUserIds = splitList(parsed.CONSOLE_HOSTED_ALLOWED_USER_IDS);
-  if (!parsed.CONSOLE_HOSTED_MODE_ENABLED) {
-    // Local mode: the loopback assertion, unchanged.
-    if (parsed.CONSOLE_HOST !== "127.0.0.1" && parsed.CONSOLE_HOST !== "localhost") {
-      throw new Error(
-        `CONSOLE_HOST must be 127.0.0.1 or localhost (got ${parsed.CONSOLE_HOST})`,
-      );
-    }
-  } else {
-    // Hosted mode is additive and fail-closed: a public bind with any of
-    // its inputs missing must not boot at all.
-    const missing: string[] = [];
-    if (!parsed.SUPABASE_URL) missing.push("SUPABASE_URL");
-    if (hostedAllowedHosts.length === 0) missing.push("CONSOLE_HOSTED_ALLOWED_HOSTS");
-    if (hostedAllowedUserIds.length === 0) missing.push("CONSOLE_HOSTED_ALLOWED_USER_IDS");
-    if (missing.length > 0) {
-      throw new Error(
-        `CONSOLE_HOSTED_MODE_ENABLED=true requires ${missing.join(", ")} (hosted console is fail-closed)`,
-      );
-    }
-  }
-
-  // Tenancy flags are additive and fail-closed like hosted mode: enabled
-  // with an input missing, the process must not boot at all.
-  if (parsed.TENANT_ENGINE_ENABLED) {
-    const missing: string[] = [];
-    if (!parsed.SUPABASE_URL) missing.push("SUPABASE_URL");
-    if (!parsed.SUPABASE_SERVICE_ROLE_KEY) missing.push("SUPABASE_SERVICE_ROLE_KEY");
-    if (missing.length > 0) {
-      throw new Error(
-        `TENANT_ENGINE_ENABLED=true requires ${missing.join(", ")} (tenant engine is fail-closed)`,
-      );
-    }
-  }
-  const browserUseKey = parsed.BROWSER_USE_API_KEY?.trim() || undefined;
-  if (parsed.BROWSER_USE_ENABLED && !browserUseKey) {
-    throw new Error("BROWSER_USE_ENABLED=true requires BROWSER_USE_API_KEY (Browser Use is fail-closed)");
-  }
-  if (parsed.REMOTE_BROWSER_ENABLED) {
-    const missing: string[] = [];
-    if (parsed.REMOTE_BROWSER_PROVIDER === "browser_use") {
-      if (!parsed.BROWSER_USE_ENABLED) missing.push("BROWSER_USE_ENABLED");
-      if (!browserUseKey) missing.push("BROWSER_USE_API_KEY");
-      if (missing.length > 0) {
-        throw new Error(
-          `REMOTE_BROWSER_ENABLED=true with REMOTE_BROWSER_PROVIDER=browser_use requires ${missing.join(", ")} (remote browser is fail-closed)`,
-        );
-      }
-    } else {
-      if (!parsed.BROWSERBASE_API_KEY) missing.push("BROWSERBASE_API_KEY");
-      if (!parsed.BROWSERBASE_PROJECT_ID) missing.push("BROWSERBASE_PROJECT_ID");
-      if (missing.length > 0) {
-        throw new Error(
-          `REMOTE_BROWSER_ENABLED=true requires ${missing.join(", ")} (remote browser is fail-closed)`,
-        );
-      }
-    }
+  // The console is local: it binds loopback and nothing else. No setting
+  // widens this (the hosted console was removed 2026-09-28).
+  if (parsed.CONSOLE_HOST !== "127.0.0.1" && parsed.CONSOLE_HOST !== "localhost") {
+    throw new Error(
+      `CONSOLE_HOST must be 127.0.0.1 or localhost (got ${parsed.CONSOLE_HOST})`,
+    );
   }
 
   const forbiddenSendFlag = ["EMAIL", "SEND", "ENABLED"].join("_");
@@ -640,9 +495,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     dashboardPort: parsed.DASHBOARD_PORT,
     consoleHost: parsed.CONSOLE_HOST,
     consolePort: parsed.CONSOLE_PORT,
-    consoleHostedModeEnabled: parsed.CONSOLE_HOSTED_MODE_ENABLED,
-    consoleHostedAllowedHosts: hostedAllowedHosts,
-    consoleHostedAllowedUserIds: hostedAllowedUserIds,
     candidateDataKeyName: parsed.CANDIDATE_DATA_KEY_NAME,
     artifactsDir: resolveDataPath(parsed.ARTIFACTS_DIR),
     privateDir: resolveDataPath(parsed.PRIVATE_DIR),
@@ -654,19 +506,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     supabaseServiceRoleKey: parsed.SUPABASE_SERVICE_ROLE_KEY,
     supabaseSyncUserId: parsed.SUPABASE_SYNC_USER_ID,
     supabaseAccessToken: parsed.SUPABASE_ACCESS_TOKEN,
-    tenantEngineEnabled: parsed.TENANT_ENGINE_ENABLED,
-    tenantsRoot: resolveDataPath(parsed.TENANTS_ROOT),
-    tenantMaxConcurrent: parsed.TENANT_MAX_CONCURRENT,
-    remoteBrowserEnabled: parsed.REMOTE_BROWSER_ENABLED,
-    browserbaseApiKey: parsed.BROWSERBASE_API_KEY,
-    browserbaseProjectId: parsed.BROWSERBASE_PROJECT_ID,
-    remoteBrowserProvider: parsed.REMOTE_BROWSER_PROVIDER,
-    browserUseEnabled: parsed.BROWSER_USE_ENABLED,
-    browserUseAgentEnabled: parsed.BROWSER_USE_AGENT_ENABLED,
-    browserUseApiKey: browserUseKey,
-    browserUseModel: parsed.BROWSER_USE_MODEL.trim() || "gpt-5.6-luna",
-    browserUseMaxCostUsd: parsed.BROWSER_USE_MAX_COST_USD,
-    browserUseBrowserTimeoutMin: parsed.BROWSER_USE_BROWSER_TIMEOUT_MIN,
     gmailOauthClientId: parsed.GMAIL_OAUTH_CLIENT_ID?.trim() || undefined,
     gmailOauthClientSecret: parsed.GMAIL_OAUTH_CLIENT_SECRET?.trim() || undefined,
     gmailOauthRedirectUri: parsed.GMAIL_OAUTH_REDIRECT_URI?.trim() || undefined,

@@ -5,20 +5,13 @@ import { CONTRACT } from "../../frontend/src/public/contract.js";
 import { GMAIL_READONLY_SCOPE } from "../../src/gmail/readonlyGuards.js";
 import { EXPECTED_RPCS, RPC_PROBE_ARGS } from "../../src/cloud/schema.js";
 import { ENGINE_STATUS_COLUMNS, toEngineStatusRow } from "../../src/cloud/syncMapping.js";
-import {
-  completeEngineJob,
-  type EngineQueueClient,
-  leaseEngineJobs,
-  reapEngineJobLeases,
-  toEngineJobResult,
-  toFeedSampleRow,
-  toHandoffTaskRow,
-  toOutreachDraftRow,
-  toUserIntegrationsRow,
-} from "../../src/cloud/engineQueue.js";
+import { pushOutreachDrafts, toOutreachDraftRow } from "../../src/cloud/outreachDrafts.js";
 
 /**
- * Engine queue (migration 20260911000800 + src/cloud/engineQueue.ts).
+ * Engine queue (migration 20260911000800). The engine that leased from it
+ * was removed 2026-09-28; the migration stays in the history, so what it
+ * grants is still pinned here. Of the mappers, the outreach-draft one
+ * survives in src/cloud/outreachDrafts.ts.
  * UNIT_CONFIRMED — the SQL is proven live by `cloud:schema -- apply/verify`.
  *
  * What must never rot:
@@ -236,38 +229,6 @@ describe("engine queue is registered with the schema probe and the SPA (UNIT_CON
 });
 
 describe("engine → cloud mappers are the data boundary (UNIT_CONFIRMED)", () => {
-  it("a feed sample carries title, company and location — and drops everything else", () => {
-    const row = toFeedSampleRow({
-      userId: "u1",
-      now: new Date("2026-09-12T00:00:00.000Z"),
-      jobs: [
-        {
-          title: "Data Analyst",
-          company: "Acme",
-          location: "Columbus, OH",
-          // A caller passing a whole posting must not leak it.
-          ...({ description: "SECRET", url: "https://x", salary: "$1" } as Record<string, unknown>),
-        },
-      ],
-      totalCount: 42,
-    });
-    expect(Object.keys(row.jobs[0]!).sort()).toEqual(["company", "location", "title"]);
-    expect(JSON.stringify(row)).not.toContain("SECRET");
-    // The sample is truncated; the count is what the feed really had.
-    expect(row.count).toBe(42);
-  });
-
-  it("a feed sample is capped so it stays a teaser, not a feed dump", () => {
-    const jobs = Array.from({ length: 100 }, (_, i) => ({
-      title: `t${i}`,
-      company: "c",
-      location: "l",
-    }));
-    const row = toFeedSampleRow({ userId: "u1", now: new Date(), jobs });
-    expect(row.jobs.length).toBe(25);
-    expect(row.count).toBe(100);
-  });
-
   it("an outreach draft records that a draft exists, never its body", () => {
     const row = toOutreachDraftRow({
       userId: "u1",
@@ -289,82 +250,42 @@ describe("engine → cloud mappers are the data boundary (UNIT_CONFIRMED)", () =
     expect(SQL).not.toMatch(/^\s*body\b/m);
   });
 
-  it("a handoff task's context is whitelisted — a caller cannot smuggle page content in", () => {
-    const row = toHandoffTaskRow({
+  it("the mapper refuses a missing user id rather than writing an orphan row", () => {
+    expect(() => toOutreachDraftRow({ userId: "", engineApplicationId: "a" })).toThrow(/cloud user id/);
+    expect(() => toOutreachDraftRow({ userId: "u", engineApplicationId: " " })).toThrow(/engine application id/);
+  });
+
+  it("text is trimmed and clamped, and blank becomes null", () => {
+    const row = toOutreachDraftRow({
       userId: "u1",
-      kind: "jobright_reconnect",
-      status: "open",
-      reason: "JobRight session expired",
-      host: "jobright.ai",
-      engineApplicationId: "app-9",
-      ats: "workday",
-      ...({ password: "hunter2" } as Record<string, unknown>),
+      engineApplicationId: "app-1",
+      company: "  Acme  ",
+      contactName: "   ",
+      subject: "x".repeat(500),
     });
-    expect(Object.keys(row.context).sort()).toEqual(["ats", "engine_application_id", "host"]);
-    expect(JSON.stringify(row)).not.toContain("hunter2");
+    expect(row.company).toBe("Acme");
+    expect(row.contact_name).toBeNull();
+    expect(row.subject).toHaveLength(300);
+    expect(row.gmail_draft_id).toBeNull();
   });
 
-  it("the mappers refuse a missing user id rather than writing an orphan row", () => {
-    expect(() => toHandoffTaskRow({ userId: " ", kind: "captcha", status: "open" })).toThrow(
-      /cloud user id/,
-    );
-    expect(() => toFeedSampleRow({ userId: "", now: new Date(), jobs: [] })).toThrow(/cloud user id/);
-    expect(() => toOutreachDraftRow({ userId: "", engineApplicationId: "a" })).toThrow(
-      /cloud user id/,
-    );
-    expect(() => toOutreachDraftRow({ userId: "u", engineApplicationId: " " })).toThrow(
-      /engine application id/,
-    );
-  });
-
-  it("an unknown handoff kind or status is a throw, not a row the CHECK will reject later", () => {
-    expect(() =>
-      toHandoffTaskRow({ userId: "u", kind: "sso_login" as never, status: "open" }),
-    ).toThrow(/unknown handoff kind/);
-    expect(() =>
-      toHandoffTaskRow({ userId: "u", kind: "captcha", status: "done" as never }),
-    ).toThrow(/unknown handoff status/);
-  });
-
-  it("a completion result is small, fixed-shape, and clamps its own backoff", () => {
-    const r = toEngineJobResult({
-      jobId: "j1",
-      status: "failed",
-      applied: 3,
-      submitted: 1,
-      error: "portal timeout",
-      retryAfterSeconds: 5,
+  it("the push writes only to outreach_drafts, does nothing for no rows, and surfaces the database's message", async () => {
+    const calls: Array<{ table: string; rows: unknown; onConflict: string | undefined }> = [];
+    const client = (error: { message: string } | null) => ({
+      from: (table: string) => ({
+        upsert: async (rows: unknown, options?: { onConflict?: string }) => {
+          calls.push({ table, rows, onConflict: options?.onConflict });
+          return { error };
+        },
+      }),
     });
-    expect(Object.keys(r.p_result).sort()).toEqual(["applied", "error", "note", "submitted"]);
-    expect(r.p_retry_after_s).toBe(10);
-    expect(toEngineJobResult({ jobId: "j", status: "dead", retryAfterSeconds: 10 ** 9 }).p_retry_after_s).toBe(86_400);
-    expect(() => toEngineJobResult({ jobId: "j", status: "leased" as never })).toThrow(
-      /unknown engine job completion/,
-    );
+    expect(await pushOutreachDrafts(client(null), [])).toBe(0);
+    expect(calls).toEqual([]);
+    const row = toOutreachDraftRow({ userId: "u1", engineApplicationId: "app-1", gmailDraftId: "r-1" });
+    expect(await pushOutreachDrafts(client(null), [row])).toBe(1);
+    expect(calls).toEqual([{ table: "outreach_drafts", rows: [row], onConflict: "user_id,engine_application_id,gmail_draft_id" }]);
+    await expect(pushOutreachDrafts(client({ message: "denied" }), [row])).rejects.toThrow(/outreach_drafts upsert failed: denied/);
   });
-
-  it("a Gmail grant wider than the product's own scopes is dropped, not stored", () => {
-    const row = toUserIntegrationsRow({
-      userId: "u1",
-      provider: "gmail",
-      status: "connected",
-      // A consent screen can return more than was asked for; only what the
-      // safety boundary sanctions may be recorded. The wider scopes are
-      // built here rather than written out, because several of them are
-      // forbidden identifiers repo-wide (src/gmail/readonlyGuards.ts).
-      scopes: [
-        GMAIL_READONLY_SCOPE,
-        ["https://www.googleapis.com/auth/gmail", "compose"].join("."),
-        "https://mail.google.com/",
-      ],
-    });
-    expect(row.scopes).toEqual([GMAIL_READONLY_SCOPE]);
-    // jobright has no OAuth scopes at all.
-    expect(
-      toUserIntegrationsRow({ userId: "u1", provider: "jobright", status: "connected" }).scopes,
-    ).toEqual([]);
-  });
-
   it("engine_status carries the live state, and explains itself only when parked", () => {
     const base = {
       userId: "u1",
@@ -395,68 +316,5 @@ describe("engine → cloud mappers are the data boundary (UNIT_CONFIRMED)", () =
     expect(() => toEngineStatusRow({ ...base, state: "burning" as never })).toThrow(
       /unknown engine state/,
     );
-  });
-});
-
-describe("engine queue client (UNIT_CONFIRMED)", () => {
-  function fakeClient(
-    rpcImpl: (fn: string, args?: Record<string, unknown>) => { data: unknown; error: { message: string } | null },
-  ): { client: EngineQueueClient; calls: Array<{ fn: string; args: Record<string, unknown> | undefined }> } {
-    const calls: Array<{ fn: string; args: Record<string, unknown> | undefined }> = [];
-    return {
-      calls,
-      client: {
-        rpc: (fn, args) => {
-          calls.push({ fn, args });
-          return Promise.resolve(rpcImpl(fn, args));
-        },
-        from: () => ({ upsert: () => Promise.resolve({ error: null }) }),
-      },
-    };
-  }
-
-  it("clamps the lease batch and passes null kinds rather than an empty filter", async () => {
-    const { client, calls } = fakeClient(() => ({ data: [], error: null }));
-    await leaseEngineJobs(client, { owner: "worker-1", limit: 9999, kinds: [] });
-    expect(calls[0]!.args!.p_limit).toBe(50);
-    // An empty array would match nothing; null means "any kind".
-    expect(calls[0]!.args!.p_kinds).toBeNull();
-
-    await leaseEngineJobs(client, { owner: "worker-1", limit: 0, kinds: ["apply"] });
-    expect(calls[1]!.args!.p_limit).toBe(1);
-    expect(calls[1]!.args!.p_kinds).toEqual(["apply"]);
-  });
-
-  it("refuses to lease without an owner, before any call is made", async () => {
-    const { client, calls } = fakeClient(() => ({ data: [], error: null }));
-    await expect(leaseEngineJobs(client, { owner: "  " })).rejects.toThrow(/owner/);
-    expect(calls).toHaveLength(0);
-  });
-
-  it("surfaces the database's own message and returns [] for a non-array answer", async () => {
-    const failing = fakeClient(() => ({ data: null, error: { message: "permission denied" } }));
-    await expect(leaseEngineJobs(failing.client, { owner: "w" })).rejects.toThrow(
-      /lease_engine_jobs failed: permission denied/,
-    );
-    const empty = fakeClient(() => ({ data: null, error: null }));
-    expect(await leaseEngineJobs(empty.client, { owner: "w" })).toEqual([]);
-  });
-
-  it("completion forwards exactly the mapper's argument names", async () => {
-    const { client, calls } = fakeClient(() => ({ data: { id: "j1", status: "succeeded" }, error: null }));
-    const result = toEngineJobResult({ jobId: "j1", status: "succeeded", applied: 2 });
-    await completeEngineJob(client, result);
-    expect(calls[0]!.fn).toBe("complete_engine_job");
-    expect(Object.keys(calls[0]!.args!).sort()).toEqual([
-      "p_job",
-      "p_result",
-      "p_retry_after_s",
-      "p_status",
-    ]);
-  });
-
-  it("the reaper's counts are normalised even when the row comes back empty", async () => {
-    const { client } = fakeClient(() => ({ data: {}, error: null }));
-    expect(await reapEngineJobLeases(client)).toEqual({ requeued: 0, dead: 0 });
   });
 });

@@ -1,14 +1,9 @@
-import { getConfig } from "../config/index.js";
-
 /**
- * Where the engine may attach over CDP (plan v0.5, M17).
- *
- * Loopback — the operator's own debug Chrome on 127.0.0.1 / localhost /
- * [::1] — is always allowed. Anything else is a REMOTE browser (the
- * Browserbase handoff session a hosted user drives) and requires
- * REMOTE_BROWSER_ENABLED, which itself refuses to boot without a
- * provider. Called once in serviceSession.ts before the existing
- * `connectOverCDP`, so no new chromium.* call site exists anywhere.
+ * Where the engine may attach over CDP: loopback only — the person's own
+ * debug Chrome on 127.0.0.1 / localhost / [::1]. There is no setting that
+ * widens this; the remote-browser path that once did was removed with the
+ * hosted engine (2026-09-28). Called once in serviceSession.ts before
+ * `connectOverCDP`.
  */
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]", "0.0.0.0"]);
@@ -22,9 +17,8 @@ export function isLoopbackCdpUrl(url: string): boolean {
   }
 }
 
-export function assertCdpUrlAllowed(url: string, remoteBrowserEnabled = getConfig().remoteBrowserEnabled): void {
+export function assertCdpUrlAllowed(url: string): void {
   if (isLoopbackCdpUrl(url)) return;
-  if (remoteBrowserEnabled) return;
   let host = url;
   try {
     host = new URL(url).host;
@@ -32,6 +26,6 @@ export function assertCdpUrlAllowed(url: string, remoteBrowserEnabled = getConfi
     // unparsable — refuse with the raw text, key material never appears in a hostname
   }
   throw new Error(
-    `Refusing to attach to a non-loopback CDP endpoint (${host}): REMOTE_BROWSER_ENABLED is false (fail-closed default).`,
+    `Refusing to attach to a non-loopback CDP endpoint (${host}): only a browser on this machine may be attached to.`,
   );
 }

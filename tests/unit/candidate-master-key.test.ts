@@ -10,7 +10,6 @@ import {
   resolveCandidateDataKey,
   selectedKeyProvider,
 } from "../../src/candidate/sensitiveCrypto.js";
-import { TENANT_STRIPPED_KEYS } from "../../src/tenants/childEnv.js";
 import { CONTROLLED_FILL_ENV_KEYS } from "../helpers/fillEnvIsolation.js";
 
 /**
@@ -59,7 +58,7 @@ describe("the desktop provider (UNIT_CONFIRMED)", () => {
   it("is selected by name, and unknown names are still refused", () => {
     expect(selectedKeyProvider({ CANDIDATE_KEY_PROVIDER: "desktop" })).toBe("desktop");
     expect(selectedKeyProvider({ CANDIDATE_KEY_PROVIDER: " Desktop " })).toBe("desktop");
-    expect(() => selectedKeyProvider({ CANDIDATE_KEY_PROVIDER: "keychain" })).toThrow(/dpapi\|env\|tenant\|desktop/);
+    expect(() => selectedKeyProvider({ CANDIDATE_KEY_PROVIDER: "keychain" })).toThrow(/dpapi\|env\|desktop\|none/);
   });
 
   it("takes strict material: 64 hex or 44-char base64 of 32 bytes", () => {
@@ -116,8 +115,7 @@ describe("the desktop provider (UNIT_CONFIRMED)", () => {
     expect(() => decryptJson(blob, parseMasterKeyMaterial("f".repeat(64), "K"))).toThrow();
   });
 
-  it("the key is kept out of a tenant's run and out of a test's ambient environment", () => {
-    expect(TENANT_STRIPPED_KEYS).toContain("DISPATCH_CANDIDATE_KEY");
+  it("the key is kept out of a test's ambient environment", () => {
     expect(CONTROLLED_FILL_ENV_KEYS).toContain("DISPATCH_CANDIDATE_KEY");
   });
 });

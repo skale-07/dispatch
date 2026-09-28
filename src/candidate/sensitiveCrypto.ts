@@ -3,8 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { getConfig } from "../config/index.js";
-import { deriveTenantKey } from "../tenants/keys.js";
-import { tenantMasterKeyPath } from "../tenants/paths.js";
 
 const KEY_BYTES = 32;
 
@@ -22,14 +20,11 @@ export function candidateKeyPaths(privateDir = getConfig().privateDir): {
 }
 
 /**
- * The key-provider seam (plan v0.5, M13). Three providers, selected by
+ * The key-provider seam. Four providers, selected by
  * CANDIDATE_KEY_PROVIDER in the process env:
  *
- *   dpapi   the operator's own Windows DPAPI-wrapped master (today's path)
+ *   dpapi   the operator's own Windows DPAPI-wrapped master
  *   env     the insecure test key (ALLOW_INSECURE_CANDIDATE_KEY=1 + CANDIDATE_DATA_KEY)
- *   tenant  a per-tenant key: HKDF of the DPAPI-wrapped master under
- *           TENANTS_ROOT with TENANT_USER_ID as the salt (src/tenants/keys.ts).
- *           Set only in a tenant child's env by the tenant runner.
  *   desktop the desktop app's key: DISPATCH_CANDIDATE_KEY, 32 random bytes
  *           the app's main process unsealed from the operating system's
  *           store (desktop/main/candidateKey.ts) and put in its own and its
@@ -41,16 +36,17 @@ export function candidateKeyPaths(privateDir = getConfig().privateDir): {
  *           not `desktop` with the key missing, so that nothing read
  *           later — an env file in the data folder — can fill the gap.
  *
- * ABSENT ⇒ exactly the pre-M13 behaviour: env when the insecure switch is
- * on, otherwise dpapi. A later Fargate deployment swaps the master's
- * source (KMS) inside the tenant branch; nothing above this seam changes.
+ * ABSENT ⇒ env when the insecure switch is on, otherwise dpapi.
+ *
+ * `tenant`, the hosted engine's per-user key, was removed with it
+ * (2026-09-28) and is refused like any other unknown name.
  */
-export type CandidateKeyProvider = "dpapi" | "env" | "tenant" | "desktop" | "none";
+export type CandidateKeyProvider = "dpapi" | "env" | "desktop" | "none";
 
 export function selectedKeyProvider(env: NodeJS.ProcessEnv = process.env): CandidateKeyProvider {
   const raw = env.CANDIDATE_KEY_PROVIDER?.trim().toLowerCase();
-  if (raw === "dpapi" || raw === "env" || raw === "tenant" || raw === "desktop" || raw === "none") return raw;
-  if (raw) throw new Error(`CANDIDATE_KEY_PROVIDER must be dpapi|env|tenant|desktop|none (got "${raw}")`);
+  if (raw === "dpapi" || raw === "env" || raw === "desktop" || raw === "none") return raw;
+  if (raw) throw new Error(`CANDIDATE_KEY_PROVIDER must be dpapi|env|desktop|none (got "${raw}")`);
   return env.ALLOW_INSECURE_CANDIDATE_KEY === "1" ? "env" : "dpapi";
 }
 
@@ -59,8 +55,6 @@ export function resolveCandidateDataKey(): Buffer {
   switch (selectedKeyProvider()) {
     case "env":
       return insecureEnvKey();
-    case "tenant":
-      return resolveTenantKey();
     case "desktop":
       return desktopKey();
     case "none":
@@ -101,48 +95,6 @@ function operatorDpapiKey(): Buffer {
     "Candidate data key unavailable. On Windows, DPAPI master.key.dpapi is used. " +
       "For tests only, set ALLOW_INSECURE_CANDIDATE_KEY=1 and CANDIDATE_DATA_KEY.",
   );
-}
-
-/**
- * Per-tenant key. The master is the DPAPI-wrapped file under TENANTS_ROOT
- * (or, in tests, the insecure env material standing in for it); the
- * tenant key is derived, never stored, and the master never leaves here.
- */
-function resolveTenantKey(): Buffer {
-  const userId = process.env.TENANT_USER_ID?.trim();
-  if (!userId) {
-    throw new Error("CANDIDATE_KEY_PROVIDER=tenant requires TENANT_USER_ID in the child env");
-  }
-  return deriveTenantKey(resolveTenantMasterKey(), userId);
-}
-
-/**
- * The tenant MASTER (the parent process — materializer, runner — needs it
- * to derive a tenant's key before spawning the child). DPAPI-wrapped file
- * under TENANTS_ROOT, created on first use; in tests the insecure env
- * material stands in for it. Callers derive; they never persist this.
- */
-export function resolveTenantMasterKey(tenantsRoot = getConfig().tenantsRoot): Buffer {
-  // Hosted engine (deploy/aws): the master is injected by the host's
-  // secret store (AWS Secrets Manager → the container env) and never
-  // touches disk. Strict material only — 32 random bytes as hex or
-  // base64 — so a passphrase cannot be mistaken for a key.
-  const hosted = process.env.TENANT_MASTER_KEY;
-  if (hosted !== undefined) return parseTenantMasterKey(hosted);
-  if (process.env.ALLOW_INSECURE_CANDIDATE_KEY === "1" && process.env.CANDIDATE_DATA_KEY) {
-    return normalizeKeyMaterial(process.env.CANDIDATE_DATA_KEY);
-  }
-  if (process.platform !== "win32") {
-    throw new Error(
-      "tenant master key: set TENANT_MASTER_KEY (32 random bytes, hex or base64, from the host's secret store) — Windows DPAPI is not available here",
-    );
-  }
-  return loadOrCreateDpapiKey(tenantMasterKeyPath(tenantsRoot));
-}
-
-/** 64 hex chars or base64 of exactly 32 bytes; anything else is refused by name (the value itself is never echoed). */
-export function parseTenantMasterKey(raw: string): Buffer {
-  return parseMasterKeyMaterial(raw, "TENANT_MASTER_KEY", " (generate: openssl rand -hex 32)");
 }
 
 /** Strict key material under the name it arrived by. A passphrase is refused, never hashed into a key. */

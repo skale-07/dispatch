@@ -138,7 +138,6 @@ describe("the working-directory census is frozen", () => {
     recorder: 3,
     sandbox: 2,
     storage: 1,
-    tenants: 5,
     util: 1,
   };
   const NEEDLE = ["process", "cwd()"].join(".");
