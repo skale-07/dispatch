@@ -521,6 +521,25 @@ const TENANT_TRADE_NAMES: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["merck", new Set(["msd"])],
 ]);
 
+/**
+ * The same kind of pair, keyed on the company's WHOLE name instead of one
+ * word of it. A multi-word company cannot use the map above: keyed on
+ * "hudson", the pair would also admit every other company with that word in
+ * its name. Here the key is every comparable word of the name, joined, and
+ * must equal it exactly; the tenant must equal the slug exactly.
+ *
+ * hudsonrivertrading → wehrtyou: Hudson River Trading's Greenhouse board is
+ * `job-boards.greenhouse.io/wehrtyou` ("we HRT you"). Live 2026-09-28, app
+ * 4396ec8d: the form was filled to READY_TO_SUBMIT on that board — the
+ * operator's own link for this posting — and the submit was refused,
+ * `stored employer URL belongs to "wehrtyou", not Hudson River Trading`.
+ * The initials "hrt" sit inside the slug, but no rule matches initials in
+ * the middle of a slug, and none should.
+ */
+const TENANT_NAMES_BY_FULL_NAME: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ["hudsonrivertrading", new Set(["wehrtyou"])],
+]);
+
 /** Shared token/initials/joined comparison; returns the reason on a hit. */
 function slugMatchesCompany(
   slugCompact: string,
@@ -530,6 +549,9 @@ function slugMatchesCompany(
     if (TENANT_TRADE_NAMES.get(token)?.has(slugCompact)) {
       return `trade name "${token}" is registered as tenant "${slugCompact}" (#280)`;
     }
+  }
+  if (TENANT_NAMES_BY_FULL_NAME.get(id.joined)?.has(slugCompact)) {
+    return `company "${id.joined}" is registered as tenant "${slugCompact}" (#280)`;
   }
   // Live 2026-09-14 (app 2ac2e197): "RS&H" splits into "rs" + "h", so no
   // token, initials or joined rule can see the tenant "rsandh" — a correct URL

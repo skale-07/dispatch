@@ -607,6 +607,31 @@ describe("#280 curated tenant trade names", () => {
     );
     expect(other.verdict).toBe("mismatch");
   });
+
+  it('"Hudson River Trading" matches its Greenhouse board "wehrtyou", by whole name only', () => {
+    // Live 2026-09-28, app 4396ec8d: filled to READY_TO_SUBMIT on this board and
+    // refused at submit — `stored employer URL belongs to "wehrtyou", not
+    // Hudson River Trading`.
+    const BOARD = "https://job-boards.greenhouse.io/wehrtyou/jobs/8222414";
+    for (const name of ["Hudson River Trading", "Hudson River Trading LLC", "hudson river trading"]) {
+      const hit = checkUrlCongruence(name, BOARD);
+      expect(hit.verdict, name).toBe("match");
+      expect(hit.detail, name).toMatch(/company "hudsonrivertrading" is registered as tenant "wehrtyou"/);
+    }
+
+    // Sharing a word with the name is not being the company.
+    // (A company actually named "HRT ..." matches this board by the older
+    // token-inside-slug rule; that is not this pair's doing and is not tested here.)
+    for (const other of ["Hudson Bay Capital", "River Trading", "Hudson River Park Trust", "Two Sigma"]) {
+      expect(checkUrlCongruence(other, BOARD).verdict, other).toBe("mismatch");
+    }
+
+    // The tenant is exact: a board that merely contains it is someone else's.
+    for (const near of ["wehrtyoutoo", "wehrt", "hrt"]) {
+      const v = checkUrlCongruence("Hudson River Trading", `https://job-boards.greenhouse.io/${near}/jobs/1`);
+      expect(v.detail ?? "", near).not.toMatch(/registered as tenant/);
+    }
+  });
 });
 
 describe('"&" spelled out in a tenant slug', () => {
