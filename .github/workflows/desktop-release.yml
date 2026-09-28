@@ -1,0 +1,100 @@
+# Builds the Windows installer on a clean machine. A clean machine is the
+# point: packaging rebuilds better-sqlite3 for Electron, which must never
+# happen in a checkout someone runs the engine from (desktop/README.md).
+#
+# Runs on a tag `desktop-v<version>` or by hand. It BUILDS and keeps the
+# installer as a workflow artifact; it does not publish to the update feed.
+# Publishing is `deploy/aws/deploy.sh updates-push`, run by a person, until
+# the build is signed.
+name: desktop-release
+
+on:
+  push:
+    tags: ["desktop-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      # The engine drives the user's own browser; no browser is bundled or downloaded.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      # Unsigned for now: do not let the builder look for a certificate.
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          npm --prefix frontend ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: |
+          npm run typecheck
+          npm run desktop:typecheck
+          npm run frontend:typecheck
+
+      # Before the native rebuild: these run under plain Node.
+      - name: Release gate (compiled runner, packaged mode)
+        run: npx vitest run tests/unit/desktop-packaged-runner.test.ts tests/unit/desktop-shell.test.ts tests/unit/desktop-cloud-session.test.ts tests/unit/desktop-routes.test.ts
+
+      # Public values only, from repository VARIABLES (not secrets): the
+      # bundle is readable by anyone who installs it. appConfig.ts refuses a
+      # service-role key at load, whatever it is called.
+      - name: Write the app config
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ vars.DESKTOP_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.DESKTOP_SUPABASE_ANON_KEY }}
+          LLM_PROXY_URL: ${{ vars.DESKTOP_LLM_PROXY_URL }}
+          UPDATES_URL: ${{ vars.DESKTOP_UPDATES_URL }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const config = {
+              supabaseUrl: process.env.SUPABASE_URL || "",
+              supabaseAnonKey: process.env.SUPABASE_ANON_KEY || "",
+              llmProxyUrl: process.env.LLM_PROXY_URL || "",
+              updatesUrl: process.env.UPDATES_URL || "",
+            };
+            const missing = Object.entries(config).filter(([, v]) => v === "").map(([k]) => k);
+            if (missing.length) { console.error("missing repository variables for: " + missing.join(", ")); process.exit(1); }
+            fs.writeFileSync("desktop/app-config.json", JSON.stringify(config, null, 2) + "\n");
+            console.log("wrote desktop/app-config.json (" + Object.keys(config).length + " public values)");
+          '
+
+      - name: Build
+        run: |
+          npm run frontend:build:desktop
+          npm run desktop:build
+
+      - name: Package
+        run: npm run desktop:dist
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: dispatch-windows-${{ github.ref_name }}
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            release/*.exe
+            release/*.exe.blockmap
+            release/latest.yml

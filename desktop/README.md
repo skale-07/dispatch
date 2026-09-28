@@ -87,6 +87,9 @@ Everything the user owns is under Electron's `userData` folder
   as plain Node on ES modules; that inside an archive is unproven. Turn the
   archive on, with `onlyLoadAppFromAsar`, only after a packaged run proves it.
 - **Unsigned.** Windows will warn on install until the build is signed.
+  `.github/workflows/desktop-release.yml` builds the installer on a clean
+  machine (tag `desktop-v<version>`) and keeps it as a workflow artifact;
+  it does not publish to the update feed.
 - **No auto-update yet.** The feed URL is configured; the updater is not
   wired.
 - **Candidate profile key** uses Windows DPAPI. macOS needs the safeStorage
