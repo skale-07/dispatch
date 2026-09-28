@@ -293,7 +293,26 @@ export function HomePage(): JSX.Element {
           )}
         </div>
 
-        <div className="card">
+        {/* The checklist below is the operator's: env flags, Outlook, the
+            console. A desktop user's setup is the Setup page. */}
+        <div className="card" hidden={!DESKTOP}>
+          <h2>Setup</h2>
+          <p className="muted flush-top">
+            Sign in, bring your profile, and connect JobRight and Gmail. What
+            Dispatch may do is chosen in Settings.
+          </p>
+          <p className="faint flush-bottom">
+            <Link to="/setup">
+              open setup <Icon name="arrow-right" size={13} />
+            </Link>
+            {" · "}
+            <Link to="/settings">
+              open settings <Icon name="arrow-right" size={13} />
+            </Link>
+          </p>
+        </div>
+
+        <div className="card" hidden={DESKTOP}>
           <h2>Setup</h2>
           <ul className="setup-list">
             {readiness.map((r) => (
