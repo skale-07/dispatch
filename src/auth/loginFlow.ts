@@ -4,6 +4,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { closeDatabase, migrate, openDatabase } from "../storage/db/client.js";
 import { logger } from "../logging/logger.js";
 import { waitForEnter } from "../util/stdin.js";
+import { chromeCdpLaunchArgs, findAnyBrowser } from "../browser/chromeLocator.js";
 import {
   browserChannelHint,
   browserLaunchOptions,
@@ -96,19 +97,44 @@ export async function runLoginFlow(options: {
 /**
  * Attach to Chrome started by the operator (no Playwright launch during Google OAuth).
  */
+export type CdpLoginSeams = {
+  /** Replaces the stdin prompt: a console run has no terminal to press Enter in. */
+  waitForEnterImpl?: (prompt: string) => Promise<void>;
+  /** Replaces console.log for the progress lines. */
+  log?: (line: string) => void;
+};
+
+export type CdpLoginResult = {
+  service: ServiceName;
+  status: string;
+  url: string;
+  /** false when the caller asked for the session not to be written to disk. */
+  state_saved: boolean;
+};
+
 export async function runCdpLoginFlow(options: {
   service: ServiceName;
   cdpUrl: string;
-}): Promise<void> {
+  seams?: CdpLoginSeams;
+  /**
+   * false = verify only. The debug profile already holds the session, so a
+   * caller that attaches over CDP every time needs no copy of the cookies
+   * on disk. Default true (the CLI's behaviour).
+   */
+  saveState?: boolean;
+}): Promise<CdpLoginResult> {
   const cfg = getServiceAuthConfig(options.service);
   const cdpUrl = options.cdpUrl.trim() || DEFAULT_CDP;
+  const waitForEnterImpl = options.seams?.waitForEnterImpl ?? waitForEnter;
+  const say = options.seams?.log ?? ((line: string) => console.log(line));
+  const saveState = options.saveState !== false;
 
-  console.log(`\nLogin via CDP: ${options.service}`);
-  console.log(`CDP: ${cdpUrl}`);
-  console.log(
+  say(`\nLogin via CDP: ${options.service}`);
+  say(`CDP: ${cdpUrl}`);
+  say(
     "Playwright will attach to your already-running Chrome and only SAVE the session.",
   );
-  console.log("Complete Google Sign-In in that Chrome window first if needed.\n");
+  say("Complete Google Sign-In in that Chrome window first if needed.\n");
 
   let browser: Browser;
   try {
@@ -137,8 +163,8 @@ export async function runCdpLoginFlow(options: {
       await page.goto(cfg.loginUrl, { waitUntil: "domcontentloaded", timeout: 60_000 });
     }
 
-    console.log(`Attached. Current URL: ${page.url()}`);
-    await waitForEnter(
+    say(`Attached. Current URL: ${page.url()}`);
+    await waitForEnterImpl(
       "Press Enter after you are logged into JobRight in that Chrome window... ",
     );
 
@@ -155,19 +181,21 @@ export async function runCdpLoginFlow(options: {
       );
     }
 
-    ensureParentDir(cfg.storageStatePath);
-    const state = await context.storageState();
-    writeStorageStateFile(cfg.storageStatePath, state);
-    assertLooksLikeStorageState(cfg.storageStatePath);
+    if (saveState) {
+      ensureParentDir(cfg.storageStatePath);
+      const state = await context.storageState();
+      writeStorageStateFile(cfg.storageStatePath, state);
+      assertLooksLikeStorageState(cfg.storageStatePath);
+    }
 
     const db = openDatabase();
     try {
       migrate(db);
       upsertServiceSessionStatus(db, {
         service: options.service,
-        mode: "STORAGE_STATE",
+        mode: saveState ? "STORAGE_STATE" : "CDP_ATTACH",
         validation,
-        metadata: { login: true, method: "cdp", cdpUrl },
+        metadata: { login: true, method: "cdp", cdpUrl, state_saved: saveState },
       });
     } finally {
       closeDatabase(db);
@@ -178,8 +206,18 @@ export async function runCdpLoginFlow(options: {
       action: "login_complete_cdp",
       metadata: { status: validation.status },
     });
-    console.log(`Authenticated. Saved storageState: ${cfg.storageStatePath}`);
-    console.log("You can close the debug Chrome window now.");
+    if (saveState) {
+      say(`Authenticated. Saved storageState: ${cfg.storageStatePath}`);
+      say("You can close the debug Chrome window now.");
+    } else {
+      say("Authenticated. The session stays in the debug Chrome profile; keep that window open.");
+    }
+    return {
+      service: options.service,
+      status: validation.status,
+      url: validation.url,
+      state_saved: saveState,
+    };
   } finally {
     // Disconnect only — do not kill the user's Chrome.
     await browser.close();
@@ -253,27 +291,8 @@ export function defaultCdpUrl(): string {
   return process.env.CDP_URL?.trim() || DEFAULT_CDP;
 }
 
-/**
- * Flags for the operator debug Chrome. `--remote-allow-origins=*` is
- * required on modern Chrome: without it `/json/version` and the websocket
- * still answer, but Playwright's connectOverCDP hangs after "ws connected"
- * (live 2026-08-12, Chrome 151).
- */
-export function chromeCdpLaunchArgs(input: {
-  port: string;
-  userDataDir: string;
-  startUrl?: string;
-}): string[] {
-  return [
-    `--remote-debugging-port=${input.port}`,
-    `--remote-debugging-address=127.0.0.1`,
-    "--remote-allow-origins=*",
-    `--user-data-dir=${input.userDataDir}`,
-    "--no-first-run",
-    "--no-default-browser-check",
-    input.startUrl ?? "about:blank",
-  ];
-}
+/** Lives in src/browser/chromeLocator.ts; re-exported for the scripts that import it from here. */
+export { chromeCdpLaunchArgs };
 
 function jobrightGoogleWarning(): string {
   return [
@@ -304,25 +323,10 @@ function googleOauthHint(url: string): string {
   ].join("\n");
 }
 
-/** Resolve Chrome executable on Windows for debug launcher scripts. */
+/**
+ * The user's browser for the debug launchers: Chrome where it is installed,
+ * Edge otherwise — Windows, macOS and Linux (src/browser/chromeLocator.ts).
+ */
 export function findChromeExecutable(): string | null {
-  const candidates = [
-    process.env.CHROME_PATH,
-    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-    process.env.LOCALAPPDATA
-      ? path.join(
-          process.env.LOCALAPPDATA,
-          "Google",
-          "Chrome",
-          "Application",
-          "chrome.exe",
-        )
-      : undefined,
-  ].filter(Boolean) as string[];
-
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return candidate;
-  }
-  return null;
+  return findAnyBrowser("chrome")?.path ?? null;
 }

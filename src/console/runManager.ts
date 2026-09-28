@@ -53,7 +53,11 @@ export type RunKind =
   | "contacts"
   | "email"
   | "gmail_draft"
-  | "outreach";
+  | "outreach"
+  // Desktop sign-in check: attach to the debug Chrome the user signed into
+  // and confirm the session. A child run so Playwright stays out of the
+  // process that hosts the console, and SSE carries the progress.
+  | "login_verify";
 export type RunStatus =
   | "pending"
   | "running"

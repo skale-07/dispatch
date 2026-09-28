@@ -163,7 +163,8 @@
         "src/browser/browserUse/provider.ts": "browserUseProvider — managed browsers as the RemoteBrowserProvider (profile = persisted context, liveUrl for the web app, cdpUrl for the attach; solveCaptchas always false; origin metadata marks engine browsers; an unusable browser is stopped before the error)",
         "src/browser/browserUse/runs.ts": "hosted agent runs: resolveRunRequest (model from the v4 list, maxCostUsd ≤ BROWSER_USE_MAX_COST_USD), startRun (one create, behind BROWSER_USE_AGENT_ENABLED), waitForRun (status polls capped by time AND count; timeout cancels the run), validateRunResult (completed + non-empty + within cap + optional schema), sweepAbandoned (cancel old non-terminal runs THIS engine created per the ledger, stop old engine-labelled browsers; foreign ones only counted; bounded)",
         "src/browser/browserUse/ledger.ts": "append-only JSONL under private/browser-use/ of every run/browser this engine created (ambiguous creates included) or acted on, for spend reconciliation; readLedgerRunIds feeds the sweep",
-        "src/browser/browserUseCli.ts": "npm run browseruse -- run|status|result|cancel|runs|browsers|stop|sweep — the operator surface; one JSON report; keys and CDP URLs never printed"
+        "src/browser/browserUseCli.ts": "npm run browseruse -- run|status|result|cancel|runs|browsers|stop|sweep — the operator surface; one JSON report; keys and CDP URLs never printed",
+        "src/browser/chromeLocator.ts": "where the user own Chrome or Edge is installed on Windows, macOS and Linux (pure, injectable existence check) and the debug launch flags"
       },
       "gates": [
         "BROWSER_USE_ENABLED",
@@ -222,6 +223,12 @@
         ],
         "src/browser/liveHtml.ts": [
           "readLiveHtml"
+        ],
+        "src/browser/chromeLocator.ts": [
+          "findBrowserExecutable",
+          "findAnyBrowser",
+          "browserCandidates",
+          "chromeCdpLaunchArgs"
         ]
       }
     },
@@ -712,7 +719,8 @@
         "src/automation/cdpChrome.ts": "CDP_AUTOLAUNCH_ENABLED debug-Chrome self-repair",
         "src/automation/connectivity.ts": "#203 uplink guard: isNetworkOutageError + bounded waitForConnectivity; worker stops network_unreachable instead of burning the queue",
         "src/automation/skipRequests.ts": "requestSkip — cooperative operator skip; runPipeline reads it between steps so a stuck job can be abandoned at a safe boundary",
-        "src/automation/extensionPreflight.ts": "extension presence probes (CDP target scan + DOM markers); verdict present|unknown, never confident absent"
+        "src/automation/extensionPreflight.ts": "extension presence probes (CDP target scan + DOM markers); verdict present|unknown, never confident absent",
+        "src/automation/debugChromeManager.ts": "the two debug browsers (jobright, gmail): profile + port per kind, operator-initiated launch (ungated) vs unattended ensure (CDP_AUTOLAUNCH_ENABLED), pid listing and kill confined to the dedicated profiles"
       },
       "key_exports": {
         "src/automation/worker.ts": [
@@ -728,6 +736,13 @@
           "clearSkipRequest",
           "unskip",
           "getSkipRequest"
+        ],
+        "src/automation/debugChromeManager.ts": [
+          "debugChromeProfile",
+          "launchDebugChrome",
+          "ensureDebugChrome",
+          "probeDebugChrome",
+          "assertDebugProfileDir"
         ]
       },
       "gates": [
@@ -752,7 +767,8 @@
         "src/console/runManager.ts": "single-active-run child process manager",
         "src/console/runner.ts": "child entry: kind -> domain function (pipeline, nav, submit, discover, automation, contacts, email, gmail_draft, outreach)",
         "src/console/runTimeline.ts": "self-contained HTML run timeline artifact",
-        "src/console/desktopEnv.ts": "the desktop shell's environment: user settings become the same flag ceiling an operator .env provides; forced-off flags, never-present keys, two-root relocation"
+        "src/console/desktopEnv.ts": "the desktop shell's environment: user settings become the same flag ceiling an operator .env provides; forced-off flags, never-present keys, two-root relocation",
+        "src/console/desktopRoutes.ts": "routes mounted only by the desktop shell: settings, the two browser windows (status/open/verify), and the session token the engine children fetch (bearer-checked on GET too)"
       },
       "key_exports": {
         "src/console/flagCeiling.ts": [
@@ -776,6 +792,9 @@
           "desktopFlagReport",
           "DESKTOP_USER_FLAGS",
           "DESKTOP_FORCED_OFF"
+        ],
+        "src/console/desktopRoutes.ts": [
+          "buildDesktopRoutes"
         ]
       },
       "gates": [

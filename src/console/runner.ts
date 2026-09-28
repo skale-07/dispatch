@@ -22,13 +22,16 @@ import {
 import { makeLlmClient } from "../contacts/emailLlm.js";
 import { createGmailDraft } from "../outreach/gmailDrafts.js";
 import { runOutreachPipeline } from "../outreach/outreachPipeline.js";
+import { debugChromeProfile, parseDebugChromeKind } from "../automation/debugChromeManager.js";
+import { runCdpLoginFlow } from "../auth/loginFlow.js";
+import { isRunKind, RUN_KINDS } from "./runRoutes.js";
 
 /** Outreach loops stay bounded — a run never fans past this many contacts. */
 const MAX_EMAIL_GENERATIONS_PER_RUN = 8;
 
 /**
  * Child entrypoint for console-launched runs:
- *   tsx src/console/runner.ts <pipeline|nav|submit> --args <args.json>
+ *   tsx src/console/runner.ts <kind> --args <args.json>   (kinds: RUN_KINDS)
  * Emits single-line control frames on stdout (hello / confirm_request /
  * report / error); everything else on stdout/stderr is log noise the
  * parent streams verbatim. The report is ALSO written to report.json next
@@ -51,6 +54,8 @@ type RunnerArgs = {
   arm_run_id?: string;
   discover_max?: number;
   rediscover_every?: number;
+  /** login_verify: which debug Chrome to check (jobright | gmail). */
+  service?: string;
   report_path: string;
 };
 
@@ -60,23 +65,10 @@ function emit(frame: Parameters<typeof serializeFrame>[0]): void {
 
 async function main(): Promise<void> {
   const [kind, argsFlag, argsPath] = process.argv.slice(2);
-  if (
-    (kind !== "pipeline" &&
-      kind !== "nav" &&
-      kind !== "submit" &&
-      kind !== "discover" &&
-      kind !== "automation" &&
-      kind !== "contacts" &&
-      kind !== "email" &&
-      kind !== "gmail_draft" &&
-      kind !== "outreach") ||
-    argsFlag !== "--args" ||
-    !argsPath
-  ) {
+  if (!isRunKind(kind) || argsFlag !== "--args" || !argsPath) {
     emit({
       jaa_frame: "error",
-      message:
-        "usage: runner <pipeline|nav|submit|discover|automation|contacts|email|gmail_draft|outreach> --args <file>",
+      message: `usage: runner <${RUN_KINDS.join("|")}> --args <file>`,
     });
     process.exit(2);
     return;
@@ -249,6 +241,22 @@ async function main(): Promise<void> {
         drafted: results.filter((r) => r.status === "DRAFTED").length,
         results,
       };
+    } else if (kind === "login_verify") {
+      // The user signed in themselves, in the debug Chrome, and then asked for
+      // this check — so there is nothing to wait for. JobRight keeps a copy
+      // of its session for the headless feed reader; Gmail is only ever
+      // driven over CDP, so its cookies are not written to disk.
+      const service = parseDebugChromeKind(args.service);
+      if (!service) throw new Error("login_verify requires service (jobright | gmail)");
+      report = await runCdpLoginFlow({
+        service,
+        cdpUrl: debugChromeProfile(service).cdpUrl,
+        saveState: service === "jobright",
+        seams: {
+          waitForEnterImpl: async () => undefined,
+          log: (line) => console.error(line),
+        },
+      });
     } else if (kind === "outreach") {
       const refs = (args.refs ?? []).filter(
         (r) => typeof r === "string" && r.trim().length > 0,

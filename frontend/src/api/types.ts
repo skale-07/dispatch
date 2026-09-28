@@ -125,7 +125,8 @@ export type RunKind =
   | "contacts"
   | "email"
   | "gmail_draft"
-  | "outreach";
+  | "outreach"
+  | "login_verify";
 
 export type RunRecord = {
   id: string;

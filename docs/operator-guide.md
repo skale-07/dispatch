@@ -2632,6 +2632,62 @@ forced off with a stated reason (`ARTIFACT_AUTOPUSH_ENABLED`, the two
 removed from the environment even when the user's own shell exports them.
 There is no new capability flag: the shell is a runtime mode.
 
+### The two browser windows — `src/automation/debugChromeManager.ts`
+
+The engine drives the browser the user already has; it never bundles or
+downloads one. `src/browser/chromeLocator.ts` finds Chrome, else Edge, on
+Windows, macOS and Linux (`CHROME_PATH` / `EDGE_PATH` override; a path
+that does not exist is passed over). macOS and Linux paths are
+`UNVERIFIED` against a real machine.
+
+| Window | Setting | Default port | Profile |
+| --- | --- | --- | --- |
+| `jobright` — the applier | `AGENT_CDP_URL` | 9222 | `private/browser-profiles/jobright-cdp` |
+| `gmail` — the Gmail tail | `OUTREACH_CDP_URL` | 9223 | `private/browser-profiles/gmail-cdp` |
+
+Two ways a window gets started, differing only in who asked:
+
+- **A person asked** (`launchDebugChrome`, the desktop app's "open"
+  button): not gated. Opens on the sign-in page.
+- **Nobody is there** (`ensureDebugChrome`, the unattended loop): refused
+  unless `CDP_AUTOLAUNCH_ENABLED`.
+
+Both refuse a URL that is not loopback, make one spawn, and poll ten
+times. Listing and killing processes is confined to the two dedicated
+profiles; any other directory is refused by name. `npm run
+chrome:debug:jobright` / `chrome:debug:gmail` and the loop's
+`ensureCdpChrome` / `restartCdpChrome` behave as before.
+
+In a checkout nothing changes except that a machine with Edge and no
+Chrome now finds a browser.
+
+### Desktop routes — `src/console/desktopRoutes.ts`
+
+Mounted only by the desktop shell; `npm run console` does not serve them.
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/desktop/settings` | settings, problems, one row per flag (`on` / `off` / `forced_off` + reason) |
+| `POST /api/desktop/settings` | partial update; a flag this build cannot grant is a 400 and nothing is written |
+| `GET /api/desktop/chrome/:kind/status` | URL, whether it answers, which browser would be used |
+| `POST /api/desktop/chrome/:kind/open` | start that window on its sign-in page |
+| `POST /api/desktop/chrome/:kind/verify` | start a `login_verify` run; 409 when the window is not open |
+| `GET /api/desktop/session/token` | the signed-in user's access token, for the engine's children |
+| `POST /api/desktop/session/refresh` | renew it (the shell is the only refresher) |
+
+The console's other GET routes need no bearer token. The two session
+routes check it themselves, on GET as well, and return exactly
+`access_token` and `expires_at` — the refresh token never leaves the
+shell.
+
+`login_verify` is a run kind like the others (`POST /api/runs` with
+`params.service` = `jobright` or `gmail`). It attaches to the window,
+confirms the session, and waits for nothing: the person has already
+signed in. It needs no capability flag — it fills and submits nothing.
+JobRight's session is also saved for the headless feed reader; Gmail's
+cookies are not written to disk, because Gmail is only ever driven
+through the open window.
+
 ### The model proxy
 
 The desktop app holds no provider key. It sends the same request a

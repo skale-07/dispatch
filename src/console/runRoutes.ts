@@ -1,6 +1,7 @@
 import type { ServerResponse } from "node:http";
 import type { Db } from "../storage/db/client.js";
 import { getArmStatus } from "../automation/armSession.js";
+import { parseDebugChromeKind } from "../automation/debugChromeManager.js";
 import { readJsonBody } from "./body.js";
 import type { Route } from "./routes.js";
 import {
@@ -45,7 +46,17 @@ const KIND_MINIMUMS: Record<RunKind, { flags: GatedFlagKey[]; live_mode: boolean
     ],
     live_mode: false,
   },
+  // Reads a session the user created by signing in themselves; fills
+  // nothing and submits nothing, so it needs no capability flag.
+  login_verify: { flags: [], live_mode: false },
 };
+
+/** Every kind the console can start; the runner accepts the same list. */
+export const RUN_KINDS = Object.keys(KIND_MINIMUMS) as RunKind[];
+
+export function isRunKind(value: unknown): value is RunKind {
+  return typeof value === "string" && (RUN_KINDS as string[]).includes(value);
+}
 
 function json(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, {
@@ -144,21 +155,8 @@ export function buildRunRoutes(deps: { runManager: RunManager; db: Db }): Route[
       handler: async ({ req, res }) => {
         const body = await readJsonBody(req);
         const kind = body["kind"];
-        if (
-          kind !== "pipeline" &&
-          kind !== "nav" &&
-          kind !== "submit" &&
-          kind !== "discover" &&
-          kind !== "automation" &&
-          kind !== "contacts" &&
-          kind !== "email" &&
-          kind !== "gmail_draft" &&
-          kind !== "outreach"
-        ) {
-          json(res, 400, {
-            error:
-              "kind must be pipeline | nav | submit | discover | automation | contacts | email | gmail_draft | outreach",
-          });
+        if (!isRunKind(kind)) {
+          json(res, 400, { error: `kind must be ${RUN_KINDS.join(" | ")}` });
           return;
         }
         let params =
@@ -186,6 +184,10 @@ export function buildRunRoutes(deps: { runManager: RunManager; db: Db }): Route[
           typeof params["application_id"] !== "string"
         ) {
           json(res, 400, { error: `${kind} requires params.application_id` });
+          return;
+        }
+        if (kind === "login_verify" && parseDebugChromeKind(params["service"]) === null) {
+          json(res, 400, { error: "login_verify requires params.service (jobright | gmail)" });
           return;
         }
         if (kind === "outreach") {
