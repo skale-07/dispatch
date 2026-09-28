@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-bbe1fcb0-9ae0-46ba-9a61-e5d848eb10d6",
+  "application_id": "f7c074f8-3506-44dc-ad05-4cd0d8b81e4e",
+  "jobright_job_id": "6ab9f36739fd8792cb741899",
+  "method": "anchor_href",
+  "resolved_url": "https://fox.wd1.myworkdayjobs.com/domestic/job/New-York-New-York-USA/Summer-2027-FOX-News-Media-Internship-Program---Data-Analytics---New-York_R50033981",
+  "resolved_ats": "workday",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (11 candidates, employer match)",
+      "evidence": "fox.wd1.myworkdayjobs.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "fox",
+    "detail": "token \"fox\" ~ slug \"fox\"",
+    "expected_company": "Fox Corporation",
+    "url": "https://fox.wd1.myworkdayjobs.com/domestic/job/New-York-New-York-USA/Summer-2027-FOX-News-Media-Internship-Program---Data-Analytics---New-York_R50033981?jr_id=6ab9f36739fd8792cb741899"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T05:19:01.761Z"
+}
