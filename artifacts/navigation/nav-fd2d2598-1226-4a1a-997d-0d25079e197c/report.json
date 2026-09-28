@@ -1,0 +1,50 @@
+{
+  "run_id": "nav-fd2d2598-1226-4a1a-997d-0d25079e197c",
+  "application_id": "ad72e91c-bee0-47f6-b0c4-375d229ffeb9",
+  "jobright_job_id": "6aba2ad25ee32e740e3a4d88",
+  "method": "anchor_llm",
+  "resolved_url": "https://career8.successfactors.com/career?career_ns=job_listing&company=MoodysProd&navBarLevel=JOB_SEARCH&rcm_site_locale=en_US&career_job_req_id=14704&selected_lang=en_US&jobAlertController_jobAlertId=&jobAlertController_jobAlertName=&browserTimeZone=America%2FNew_York",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "no congruent apply href (11 external links)",
+      "evidence": "career8.successfactors.com, www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.moodys.com"
+    },
+    {
+      "phase": "B_apply_click",
+      "outcome": "unresolved by deterministic phases"
+    },
+    {
+      "phase": "A_anchor_llm",
+      "outcome": "candidate promoted by adjudication",
+      "evidence": "career8.successfactors.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [
+    "phase A: 9 external host(s) seen: career8.successfactors.com, www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.moodys.com, www.fool.com, www.tradingview.com, www.marketscreener.com",
+    "no standard Apply control found (exact and broad name tiers both empty)",
+    "anchor adjudication: promoted career8.successfactors.com",
+    "anchor adjudication rationale (UNVERIFIED): SuccessFactors ATS link with company=MoodysProd and a specific job req id — the employer's own application page.",
+    "employer congruence unverifiable (no employer name decodable from URL (host and path are generic)) — recorded"
+  ],
+  "congruence": {
+    "verdict": "unknown",
+    "slug": null,
+    "detail": "no employer name decodable from URL (host and path are generic)",
+    "expected_company": "Moody's Analytics",
+    "url": "https://career8.successfactors.com/career?career_ns=job_listing&company=MoodysProd&navBarLevel=JOB_SEARCH&rcm_site_locale=en_US&career_job_req_id=14704&selected_lang=en_US&jobAlertController_jobAlertId=&jobAlertController_jobAlertName=&browserTimeZone=America%2FNew_York&jr_id=6aba2ad25ee32e740e3a4d88"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T09:01:50.799Z"
+}
