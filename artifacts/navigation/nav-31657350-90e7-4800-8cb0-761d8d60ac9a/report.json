@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-31657350-90e7-4800-8cb0-761d8d60ac9a",
+  "application_id": "4ad9476d-7615-459a-8f2a-8c8a491a8ade",
+  "jobright_job_id": "6a9b091890a313642c65842d",
+  "method": "anchor_href",
+  "resolved_url": "https://careers.bain.com/jobs/FolderDetail?folderId=109508",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (11 candidates, employer match)",
+      "evidence": "careers.bain.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "bain",
+    "detail": "name with \"&\" spelled out = slug \"bain\" (from URL host)",
+    "expected_company": "Bain & Company",
+    "url": "https://careers.bain.com/jobs/FolderDetail?folderId=109508&source=Linked-In&jr_id=6a9b091890a313642c65842d"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T08:31:52.987Z"
+}

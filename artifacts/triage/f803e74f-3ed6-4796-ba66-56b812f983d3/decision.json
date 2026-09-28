@@ -1,0 +1,119 @@
+{
+  "decision_id": "f803e74f-3ed6-4796-ba66-56b812f983d3",
+  "application_id": "4ad9476d-7615-459a-8f2a-8c8a491a8ade",
+  "signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|careers.bain.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "4ad9476d-7615-459a-8f2a-8c8a491a8ade",
+    "company": "Bain & Company",
+    "role": "AI Engineering Intern (Summer 2027)",
+    "state": "NATIVE_AUTOFILL_RUNNING",
+    "attempt": 1,
+    "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|careers.bain.com",
+    "end_host": "careers.bain.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-28T08:31:57.943Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T08:31:53.062Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T08:31:53.058Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T08:31:51.587Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 d5f6e2353444)",
+        "at": "2026-09-28T08:31:51.574Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T08:31:51.547Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T08:30:10.779Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T08:30:10.761Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T08:30:10.761Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T08:30:10.759Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "bain",
+        "detail": "name with \"&\" spelled out = slug \"bain\" (from URL host)",
+        "expected_company": "Bain & Company",
+        "url": "https://careers.bain.com/jobs/FolderDetail?folderId=109508&source=Linked-In&jr_id=6a9b091890a313642c65842d"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (11 candidates, employer match)",
+          "evidence": "careers.bain.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"park_for_operator\", \"rationale\": \"Navigation resolved correctly (employer host congruent, no nav wall), materials verified. Failure is a portal sign-in requirement at careers.bain.com during autofill — credentials/account creation is a human decision, not transient. Only one attempt, so no permanent-wall evidence yet; requeuing would repeat the same block.\", \"confidence\": \"medium\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: d8e48779-2aad-45a7-bb89-5bc099aae8f8",
+  "rationale_unverified": "Navigation resolved correctly (employer host congruent, no nav wall), materials verified. Failure is a portal sign-in requirement at careers.bain.com during autofill — credentials/account creation is a human decision, not transient. Only one attempt, so no permanent-wall evidence yet; requeuing would repeat the same block."
+}
