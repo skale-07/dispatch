@@ -1,0 +1,32 @@
+{
+  "ats": "generic",
+  "url": "https://careers.rivian.com/jobs/33745",
+  "requested_url": "https://careers.rivian.com/jobs/33745",
+  "mode": "refused",
+  "gate": {
+    "ok": false,
+    "failure_code": "UNKNOWN_LANDING",
+    "reason": "no signals matched",
+    "final_url": "https://us-careers-rivian.icims.com/jobs/33745/login?_sp=b6f83d20-b2ca-4b88-8dcd-9cba62cf350b.1790595215873&mobile=false&width=565&height=500&bga=true&needsRedirect=false&jan1offset=-300&jun1offset=-240",
+    "page_class": "unknown"
+  },
+  "plan_summary": null,
+  "plan_fields": null,
+  "form_snapshot_path": null,
+  "fill": null,
+  "verify": null,
+  "uploads": null,
+  "validation_level": "UNVERIFIED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: posting (no fields, Apply CTA present)",
+    "landed on a posting (no fields, Apply CTA present); clicking Apply via role=link \"Apply\"",
+    "Apply landed on: unknown (no signals matched)",
+    "landing re-read via child frame: captcha: challenge_iframe_rendered,hcaptcha_widget_container,readable_application_form_present (in same-origin child frame https://us-careers-rivian.icims.com/jobs/33745/login?in_iframe=1&mobile=false&width=565&height=500&bga=true&needsRedirec)",
+    "parked: page class unknown (no signals matched) — not a form, posting, or login wall",
+    "render wait: marker after 20 poll(s) / 10231ms, final html 281104 chars",
+    "child frames (3): https://us-careers-rivian.icims.com/jobs/33745/login?in_iframe=1&mobile=false&wi | https://newassets.hcaptcha.com/captcha/v1/33e17445452ab4888e3f4665a714b729e48a7a | https://newassets.hcaptcha.com/captcha/v1/33e17445452ab4888e3f4665a714b729e48a7a"
+  ],
+  "written_at": "2026-09-28T11:33:47.100Z"
+}

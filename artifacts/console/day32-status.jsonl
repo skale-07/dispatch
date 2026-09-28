@@ -933,3 +933,4 @@
 {"t":"2026-09-28T11:27:42.851Z","cycle":"933","file":"cycle-2026-09-28T11-26-53-433Z.json","outcome":"completed","apps":0,"submits":0,"stopped":"queue_drained","per":[],"notes":[]}
 {"t":"2026-09-28T11:28:50.032Z","cycle":"934","file":"cycle-2026-09-28T11-27-55-529Z.json","outcome":"completed","apps":0,"submits":0,"stopped":"queue_drained","per":[],"notes":[]}
 {"t":"2026-09-28T11:32:06.305Z","cycle":"935","file":"cycle-2026-09-28T11-29-02-644Z.json","outcome":"completed","apps":1,"submits":0,"stopped":"apps_cap","per":[{"id":"15704f7d","end":"NATIVE_AUTOFILL_RUNNING","stop":"generic live fill refused: POSTING_MISMATCH","submitted":false}],"notes":[]}
+{"t":"2026-09-28T11:33:17.160Z","cycle":"936","file":"cycle-2026-09-28T11-32-19-165Z.json","outcome":"completed","apps":0,"submits":0,"stopped":"queue_drained","per":[],"notes":[]}
