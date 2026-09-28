@@ -1,0 +1,72 @@
+{
+  "url": "https://jobs.smartrecruiters.com/BoschGroup/744000150217878-ai-engineering-intern-october-2026-august-2027-",
+  "classification": {
+    "page_class": "posting",
+    "field_count": 0,
+    "evidence": "no fields, Apply CTA present"
+  },
+  "frames": [
+    {
+      "id": "frame-0",
+      "url": "https://jobs.smartrecruiters.com/BoschGroup/744000150217878-ai-engineering-intern-october-2026-august-2027-",
+      "text": "Sorry, Internet Explorer 11 is no longer supported by SmartRecruiters Please update to one of the following browsers: Google Chrome Microsoft Edge Apple Safari Mozilla Firefox You can find details about supported web browsershere. AI Engineering Intern (October 2026 - August 2027)This job has expiredSorry, this job has expiredOther jobs at Bosch GroupMarket & Business Strategy ManagerPlymouth, MIMID-LEVEL SALES CONTROLLING ANALYST (35713)Campinas, BrazilJUNIOR SALES CONTROLLING ANALYST (35715 / 35716 / 35891)Campinas, BrazilShow all jobsShare to WeChat×Copy the link and open WeChat to share.Copy to clipboardOpen WeChatShare to WeChat×Use Scan QR Code in WeChat and click ··· to share. AI Engineering Intern (October 2026 - August 2027)15000 N Haggerty Rd, Plymouth, MI 48170, USAIntern",
+      "page_class": "posting"
+    }
+  ],
+  "controls": [
+    {
+      "id": "control-0",
+      "frame": "frame-0",
+      "text": "",
+      "href": "https://www.bosch.com/",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-1",
+      "frame": "frame-0",
+      "text": "Sorry, this job has expired",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-2",
+      "frame": "frame-0",
+      "text": "Market & Business Strategy Manager",
+      "href": "/BoschGroup/744000151912571-market-business-strategy-manager",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-3",
+      "frame": "frame-0",
+      "text": "MID-LEVEL SALES CONTROLLING ANALYST (35713)",
+      "href": "/BoschGroup/744000151900830-mid-level-sales-controlling-analyst-35713-",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-4",
+      "frame": "frame-0",
+      "text": "JUNIOR SALES CONTROLLING ANALYST (35715 / 35716 / 35891)",
+      "href": "/BoschGroup/744000151900809-junior-sales-controlling-analyst-35715-35716-35891-",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-5",
+      "frame": "frame-0",
+      "text": "Show all jobs",
+      "href": "https://www.bosch.com/careers/",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    }
+  ]
+}

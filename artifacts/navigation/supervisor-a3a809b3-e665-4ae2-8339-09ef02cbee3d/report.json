@@ -1,0 +1,49 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "stopped",
+  "steps": [
+    {
+      "observation": "b4f603225d0c5dfb",
+      "action": "click",
+      "reason": "one unambiguous Apply control",
+      "result": "clicked observed control; next observation checks progress",
+      "target": "control-32"
+    },
+    {
+      "observation": "b25c83c6dbdadd3b",
+      "action": "form_ready",
+      "reason": "iCIMS applicant entry form for the UWM 2027 Technology Summer Internship is displayed with identity fields (Email, Phone Country Code, Number) ready for filling.",
+      "result": "refused: applicant form not independently observed",
+      "model": "claude-opus-5"
+    },
+    {
+      "observation": "b25c83c6dbdadd3b",
+      "action": "open_frame",
+      "reason": "The applicant entry form (Email, Phone) lives in the embedded iCIMS iframe; opening it directly in this tab should let the field detection see the real identity fields instead of the outer posting shell.",
+      "result": "opened observed frame URL",
+      "model": "claude-opus-5",
+      "target": "frame-1"
+    },
+    {
+      "observation": "415f8bca622f787c",
+      "action": "form_ready",
+      "reason": "Screenshot shows UWM Careers 'Enter Your Information' applicant identity fields (Email, Phone Country Code, Number) on the iCIMS page for job 15881.",
+      "result": "refused: applicant form not independently observed",
+      "model": "claude-opus-5"
+    },
+    {
+      "observation": "fddce56e363c688e",
+      "action": "stop",
+      "reason": "The applicant identity entry form (Email, Phone) is displayed in the embedded iCIMS frame, but form_ready was refused twice because the deterministic field check does not register the fields in this nested frame, and the page is gated behind an hCaptcha challenge ('Please try again') that blocks progressing via the disabled Next control. No remaining navigation action would change this; a human/captcha-capable step is required.",
+      "result": "model stopped",
+      "model": "claude-opus-5"
+    }
+  ],
+  "notes": [
+    "model calls: 4 of 5 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a3a809b3-e665-4ae2-8339-09ef02cbee3d\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a3a809b3-e665-4ae2-8339-09ef02cbee3d\\page.png"
+  ]
+}

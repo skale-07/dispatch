@@ -1,0 +1,20 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "stopped",
+  "steps": [
+    {
+      "observation": "51c9d42fa0d1cfe1",
+      "action": "stop",
+      "reason": "Posting URL returns 'The page you are looking for doesn't exist.' on RTX's Workday site — the requisition is no longer available, a concrete blocker.",
+      "result": "model stopped",
+      "model": "claude-opus-5"
+    }
+  ],
+  "notes": [
+    "model calls: 1 of 1 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-4a1fbd7f-48ef-4846-b625-b7c2ed6fb0bf\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-4a1fbd7f-48ef-4846-b625-b7c2ed6fb0bf\\page.png"
+  ]
+}

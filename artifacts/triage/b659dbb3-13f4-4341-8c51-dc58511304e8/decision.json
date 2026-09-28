@@ -1,0 +1,174 @@
+{
+  "decision_id": "b659dbb3-13f4-4341-8c51-dc58511304e8",
+  "application_id": "04e7ae17-c774-4c2e-a3c2-3fd6a687737f",
+  "signature": "NATIVE_AUTOFILL_RUNNING|-|unknown|careers-uwmcareers.icims.com",
+  "forbidden_actions": [
+    "requeue_same"
+  ],
+  "bundle": {
+    "application_id": "04e7ae17-c774-4c2e-a3c2-3fd6a687737f",
+    "company": "United Wholesale Mortgage",
+    "role": "2027 Technology Summer Internship Program",
+    "state": "NATIVE_AUTOFILL_RUNNING",
+    "attempt": 2,
+    "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|unknown|careers-uwmcareers.icims.com",
+    "end_host": "careers-uwmcareers.icims.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-28T04:32:15.485Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T04:32:13.660Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T04:32:13.649Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "APPLICATION_OPENING",
+        "reason": "nav audit: wrong-employer URL cleared (URL names \"uwmcareers\" (tenant), which shares nothing with company \"United Wholesale Mortgage\")",
+        "at": "2026-09-18T09:32:18.500Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-18T09:30:28.955Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-18T09:30:26.477Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-18T09:30:26.459Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "APPLICATION_OPENING",
+        "reason": "nav audit: wrong-employer URL cleared (URL names \"uwmcareers\" (tenant), which shares nothing with company \"United Wholesale Mortgage\")",
+        "at": "2026-09-18T08:46:32.834Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-18T08:44:38.213Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-18T08:44:35.377Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-18T08:44:35.370Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "APPLICATION_OPENING",
+        "reason": "nav audit: wrong-employer URL cleared (URL names \"uwmcareers\" (tenant), which shares nothing with company \"United Wholesale Mortgage\")",
+        "at": "2026-09-16T11:55:39.576Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-16T11:53:37.377Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-16T11:53:32.270Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-16T11:53:32.258Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_llm",
+      "notes": [
+        "phase A: anchor reads as \"uwmcareers\" (URL names \"uwmcareers\" (tenant), which shares nothing with company \"United Wholesale Mortgage\") — not preferred, deferring to the Apply click",
+        "phase A: 6 external host(s) seen: careers-uwmcareers.icims.com, www.linkedin.com, x.com, www.crunchbase.com, www.prnewswire.com, www.housingwire.com",
+        "no standard Apply control found (exact and broad name tiers both empty)",
+        "anchor adjudication: promoted careers-uwmcareers.icims.com",
+        "anchor adjudication rationale (UNVERIFIED): iCIMS ATS tenant 'uwmcareers' = UWM's own careers site, and job title matches exactly; others are news articles.",
+        "congruence: URL names \"uwmcareers\", not \"United Wholesale Mortgage\" (URL names \"uwmcareers\" (tenant), which shares nothing with company \"United Wholesale Mortgage\") — recorded, not refused"
+      ],
+      "congruence": {
+        "verdict": "mismatch",
+        "slug": "uwmcareers",
+        "detail": "URL names \"uwmcareers\" (tenant), which shares nothing with company \"United Wholesale Mortgage\"",
+        "expected_company": "United Wholesale Mortgage",
+        "url": "https://careers-uwmcareers.icims.com/jobs/15881/2027-technology-summer-internship-program/job?in_iframe=1&jr_id=6aa802d4930bff471a2a49d6"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "no congruent apply href (9 external links)",
+          "evidence": "careers-uwmcareers.icims.com, www.linkedin.com, x.com, www.crunchbase.com, www.prnewswire.com, www.housingwire.com"
+        },
+        {
+          "phase": "B_apply_click",
+          "outcome": "unresolved by deterministic phases"
+        },
+        {
+          "phase": "A_anchor_llm",
+          "outcome": "candidate promoted by adjudication",
+          "evidence": "careers-uwmcareers.icims.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [
+      {
+        "action": "requeue_same",
+        "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|unknown|careers-uwmcareers.icims.com",
+        "outcome_status": "EXPIRED",
+        "created_at": "2026-09-14T14:29:17.304Z"
+      }
+    ],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"Loop: nav audit repeatedly clears careers-uwmcareers.icims.com as wrong-employer, yet that iCIMS tenant is plausibly UWM's own site, so re-resolving navigation just recreates the same cycle. No wall, no duplicates, materials not implicated, and requeue_same already expired. A human must confirm the tenant/company congruence.\",\"confidence\":\"medium\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: bd293830-9e7f-43df-bd97-ac45f65600f1",
+  "rationale_unverified": "Loop: nav audit repeatedly clears careers-uwmcareers.icims.com as wrong-employer, yet that iCIMS tenant is plausibly UWM's own site, so re-resolving navigation just recreates the same cycle. No wall, no duplicates, materials not implicated, and requeue_same already expired. A human must confirm the tenant/company congruence."
+}

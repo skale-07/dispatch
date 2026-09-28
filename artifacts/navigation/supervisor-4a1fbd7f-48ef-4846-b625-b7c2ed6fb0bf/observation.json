@@ -1,0 +1,135 @@
+{
+  "url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-MA-TEWKSBURY-TB3--50-Apple-Hill-Dr--CONCORD-BLDG-Tewksbury-Tb3-300-Concord/Software-Development-Intern--Summer-2027-_01875413",
+  "classification": {
+    "page_class": "unknown",
+    "field_count": 0,
+    "evidence": "no signals matched"
+  },
+  "frames": [
+    {
+      "id": "frame-0",
+      "url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-MA-TEWKSBURY-TB3--50-Apple-Hill-Dr--CONCORD-BLDG-Tewksbury-Tb3-300-Concord/Software-Development-Intern--Summer-2027-_01875413",
+      "text": "Skip to main contentThis site uses necessary cookies that enable core functionality such as security, network management, and accessibility. You may disable these by changing your browser settings, but this may affect how the website functions. For more information on how we use cookies please visit our Website and Mobile Privacy Notice.DeclineAccept CookiesEnglishSign InSearch for JobsThe page you are looking for doesn't exist.Search for JobsFollow UsJob Applicant Privacy Notice© 2026 Workday, Inc. All rights reserved.",
+      "page_class": "unknown"
+    }
+  ],
+  "controls": [
+    {
+      "id": "control-0",
+      "frame": "frame-0",
+      "text": "Sign In",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-1",
+      "frame": "frame-0",
+      "text": "Skip to main content",
+      "href": "",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-2",
+      "frame": "frame-0",
+      "text": "Website and Mobile Privacy Notice",
+      "href": "http://www.rtx.com/privacy/Job-Applicant-Privacy-Notice",
+      "tag": "a",
+      "type": "",
+      "allowed": false
+    },
+    {
+      "id": "control-3",
+      "frame": "frame-0",
+      "text": "Decline",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-4",
+      "frame": "frame-0",
+      "text": "Accept Cookies",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-5",
+      "frame": "frame-0",
+      "text": "",
+      "href": "/en-US/rec_rtx_ext_gateway",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-6",
+      "frame": "frame-0",
+      "text": "English",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-7",
+      "frame": "frame-0",
+      "text": "Search for Jobs",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-8",
+      "frame": "frame-0",
+      "text": "main menu",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-9",
+      "frame": "frame-0",
+      "text": "Search for Jobs",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-10",
+      "frame": "frame-0",
+      "text": "Facebook",
+      "href": "https://www.facebook.com/RaytheonTechnologies/",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-11",
+      "frame": "frame-0",
+      "text": "X",
+      "href": "https://twitter.com/RaytheonTech",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-12",
+      "frame": "frame-0",
+      "text": "Job Applicant Privacy Notice",
+      "href": "https://www.rtx.com/privacy/Job-Applicant-Privacy-Notice",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    }
+  ]
+}

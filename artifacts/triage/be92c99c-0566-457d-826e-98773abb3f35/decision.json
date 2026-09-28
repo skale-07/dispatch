@@ -1,0 +1,173 @@
+{
+  "decision_id": "be92c99c-0566-457d-826e-98773abb3f35",
+  "application_id": "4396ec8d-ec5e-471e-a5e4-e1fbac3b67ac",
+  "signature": "READY_TO_SUBMIT|-|unknown|job-boards.greenhouse.io",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "4396ec8d-ec5e-471e-a5e4-e1fbac3b67ac",
+    "company": "Hudson River Trading",
+    "role": "Data Scientist Intern - 2027",
+    "state": "READY_TO_SUBMIT",
+    "attempt": 2,
+    "failure_signature": "READY_TO_SUBMIT|-|unknown|job-boards.greenhouse.io",
+    "end_host": "job-boards.greenhouse.io",
+    "recent_events": [
+      {
+        "from": "FIELD_VERIFICATION",
+        "to": "READY_TO_SUBMIT",
+        "reason": "pipeline: fill rehearsal verified",
+        "at": "2026-09-28T04:28:20.479Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "FIELD_VERIFICATION",
+        "reason": "pipeline: fill executed (live fill: 29 filled (held for submit))",
+        "at": "2026-09-28T04:28:20.477Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-28T04:26:12.934Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T04:26:11.075Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: greenhouse URL validated",
+        "at": "2026-09-28T04:26:11.058Z"
+      },
+      {
+        "from": "FAILED_RETRYABLE",
+        "to": "APPLICATION_OPENING",
+        "reason": "nav audit: wrong-employer URL cleared (slug \"wehrtyou\" shares nothing with company \"Hudson River Trading\")",
+        "at": "2026-09-23T19:01:22.643Z"
+      },
+      {
+        "from": "READY_TO_SUBMIT",
+        "to": "FAILED_RETRYABLE",
+        "reason": "nav audit: wrong-employer URL cleared (slug \"wehrtyou\" shares nothing with company \"Hudson River Trading\")",
+        "at": "2026-09-23T19:01:22.642Z"
+      },
+      {
+        "from": "FIELD_VERIFICATION",
+        "to": "READY_TO_SUBMIT",
+        "reason": "pipeline: fill rehearsal verified",
+        "at": "2026-09-23T18:51:09.003Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "FIELD_VERIFICATION",
+        "reason": "pipeline: fill executed (live fill: 26 filled (held for submit))",
+        "at": "2026-09-23T18:51:09.000Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-23T18:49:25.579Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-23T18:49:16.809Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: greenhouse URL validated",
+        "at": "2026-09-23T18:49:16.803Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-23T18:49:16.793Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-23T18:49:16.777Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-23T18:49:16.759Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_llm",
+      "notes": [
+        "phase A: anchor reads as \"wehrtyou\" (slug \"wehrtyou\" shares nothing with company \"Hudson River Trading\") — not preferred, deferring to the Apply click",
+        "phase A: 9 external host(s) seen: job-boards.greenhouse.io, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.hudsonrivertrading.com, siliconangle.com, www.finsmes.com, www.businesswire.com",
+        "no standard Apply control found (exact and broad name tiers both empty)",
+        "anchor adjudication: promoted job-boards.greenhouse.io",
+        "anchor adjudication rationale (UNVERIFIED): HRT uses Greenhouse board slug 'wehrtyou' (We HRT You); it's the direct job application link for this posting.",
+        "congruence: URL names \"wehrtyou\", not \"Hudson River Trading\" (slug \"wehrtyou\" shares nothing with company \"Hudson River Trading\") — recorded, not refused"
+      ],
+      "congruence": {
+        "verdict": "mismatch",
+        "slug": "wehrtyou",
+        "detail": "slug \"wehrtyou\" shares nothing with company \"Hudson River Trading\"",
+        "expected_company": "Hudson River Trading",
+        "url": "https://job-boards.greenhouse.io/embed/job_app?for=wehrtyou&token=8222414&jr_id=6ab2fdc930340229a3230f3f"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "no congruent apply href (10 external links)",
+          "evidence": "job-boards.greenhouse.io, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.hudsonrivertrading.com"
+        },
+        {
+          "phase": "B_apply_click",
+          "outcome": "unresolved by deterministic phases"
+        },
+        {
+          "phase": "A_anchor_llm",
+          "outcome": "candidate promoted by adjudication",
+          "evidence": "job-boards.greenhouse.io"
+        }
+      ]
+    },
+    "submit": {
+      "outcome": "REFUSED",
+      "reason": "Unattended mode requires an explicit --yes acknowledgment",
+      "brief_items": []
+    },
+    "fill_gate": {
+      "failure_code": null,
+      "page_class": null,
+      "verify_passed": true
+    },
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"park_for_operator\", \"rationale\": \"Fill verified and held at READY_TO_SUBMIT; submit refused only because unattended mode needs explicit --yes. Also the URL slug 'wehrtyou' mismatches the company name (plausibly HRT's real Greenhouse board, but unverified and previously cleared). A human should confirm the board and authorize submit; no requeue would change the outcome.\", \"confidence\": \"high\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: f9a6b6bf-0e88-47fa-99a0-be91223dd1c9",
+  "rationale_unverified": "Fill verified and held at READY_TO_SUBMIT; submit refused only because unattended mode needs explicit --yes. Also the URL slug 'wehrtyou' mismatches the company name (plausibly HRT's real Greenhouse board, but unverified and previously cleared). A human should confirm the board and authorize submit; no requeue would change the outcome."
+}

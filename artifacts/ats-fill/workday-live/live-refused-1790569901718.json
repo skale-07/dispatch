@@ -1,0 +1,46 @@
+{
+  "ats": "workday",
+  "url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-MA-TEWKSBURY-TB3--50-Apple-Hill-Dr--CONCORD-BLDG-Tewksbury-Tb3-300-Concord/Software-Development-Intern--Summer-2027-_01875413",
+  "requested_url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-MA-TEWKSBURY-TB3--50-Apple-Hill-Dr--CONCORD-BLDG-Tewksbury-Tb3-300-Concord/Software-Development-Intern--Summer-2027-_01875413",
+  "mode": "refused",
+  "gate": {
+    "ok": false,
+    "failure_code": "NAVIGATION_INCOMPLETE",
+    "reason": "model calls: 1 of 1 steps",
+    "final_url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-MA-TEWKSBURY-TB3--50-Apple-Hill-Dr--CONCORD-BLDG-Tewksbury-Tb3-300-Concord/Software-Development-Intern--Summer-2027-_01875413",
+    "page_class": "unknown"
+  },
+  "plan_summary": null,
+  "plan_fields": null,
+  "form_snapshot_path": null,
+  "fill": null,
+  "verify": null,
+  "uploads": null,
+  "validation_level": "UNVERIFIED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "navigation supervisor: stopped (1 steps)"
+  ],
+  "navigation_supervisor": {
+    "run_id": "supervisor-4a1fbd7f-48ef-4846-b625-b7c2ed6fb0bf",
+    "outcome": "stopped",
+    "steps": [
+      {
+        "observation": "51c9d42fa0d1cfe1",
+        "action": "stop",
+        "reason": "Posting URL returns 'The page you are looking for doesn't exist.' on RTX's Workday site — the requisition is no longer available, a concrete blocker.",
+        "result": "model stopped",
+        "model": "claude-opus-5"
+      }
+    ],
+    "notes": [
+      "model calls: 1 of 1 steps"
+    ],
+    "evidence": [
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-4a1fbd7f-48ef-4846-b625-b7c2ed6fb0bf\\observation.json",
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-4a1fbd7f-48ef-4846-b625-b7c2ed6fb0bf\\page.png"
+    ]
+  },
+  "written_at": "2026-09-28T04:31:41.718Z"
+}
