@@ -1,0 +1,121 @@
+{
+  "decision_id": "f094062f-4b75-46f5-92b5-662a0caacd23",
+  "application_id": "0a8a2417-6b56-41d8-bdd2-22993d1c14f4",
+  "signature": "FAILED_RETRYABLE|duplicate_url|duplicate_url|-",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "0a8a2417-6b56-41d8-bdd2-22993d1c14f4",
+    "company": "Neuralink",
+    "role": "Software Engineer Intern, Infrastructure",
+    "state": "FAILED_RETRYABLE",
+    "attempt": 1,
+    "failure_signature": "FAILED_RETRYABLE|duplicate_url|duplicate_url|-",
+    "end_host": null,
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "FAILED_RETRYABLE",
+        "reason": "navigation: employer URL already held by another application",
+        "at": "2026-09-28T05:06:51.694Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T05:06:49.506Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-28T05:06:49.498Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T05:06:49.470Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T04:15:31.046Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T04:15:31.033Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T04:15:31.032Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T04:15:31.030Z"
+      }
+    ],
+    "nav": {
+      "wall": "duplicate_url",
+      "method": null,
+      "notes": [
+        "employer URL already held by 1 other application(s): 1e213072 (Neuralink — Software Engineer Intern, Infrastructure, COMPLETED)"
+      ],
+      "congruence": {
+        "verdict": "match",
+        "slug": "neuralink",
+        "detail": "token \"neuralink\" ~ slug \"neuralink\"",
+        "expected_company": "Neuralink",
+        "url": "https://job-boards.greenhouse.io/embed/job_app?for=neuralink&token=5469298003&jr_id=6a07b5bd939a5f01db952f55"
+      },
+      "duplicates": [
+        {
+          "application_id": "1e213072-a614-41a9-9e9f-c8206965333e",
+          "state": "COMPLETED",
+          "company": "Neuralink",
+          "role": "Software Engineer Intern, Infrastructure"
+        }
+      ],
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (10 candidates, employer match)",
+          "evidence": "job-boards.greenhouse.io"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [
+      {
+        "kind": "MANUAL",
+        "title": "Duplicate posting — another application already targets this URL"
+      }
+    ],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"abandon_duplicate\", \"rationale\": \"Evidence shows the same employer URL is already owned by application 1e213072 (Neuralink, same role, COMPLETED). Congruence matches, so this is a genuine duplicate, not a mis-resolved URL. No retry would change the outcome.\", \"confidence\": \"high\"}",
+  "parsed_action": "abandon_duplicate",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "abandoned to FAILED_FINAL",
+  "rationale_unverified": "Evidence shows the same employer URL is already owned by application 1e213072 (Neuralink, same role, COMPLETED). Congruence matches, so this is a genuine duplicate, not a mis-resolved URL. No retry would change the outcome."
+}
