@@ -1,0 +1,296 @@
+{
+  "ats": "generic",
+  "url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210773869",
+  "requested_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210773869",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210773869/apply/email",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 4,
+    "skipped_count": 0,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "oda-work-summary-text-area|input",
+      "label": "Work Summary",
+      "type": "textarea",
+      "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "primary-email-0",
+      "label": "Email Address",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "legal-disclaimer-checkbox",
+      "label": "I agree with the terms and conditions",
+      "type": "checkbox",
+      "canonical_field": "application_consent:legal-disclaimer-checkbox",
+      "action": "FILL",
+      "reason": "Application terms/confirmation checkbox"
+    },
+    {
+      "field_id": "oda-chat-user-text-input",
+      "label": "Ask Me Something",
+      "type": "textarea",
+      "canonical_field": "essay:generated:oda-chat-user-text-input",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "oda-work-summary-text-area|input",
+      "label": "Work Summary",
+      "type": "textarea",
+      "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "primary-email-0",
+      "label": "Email Address",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "legal-disclaimer-checkbox",
+      "label": "I agree with the terms and conditions",
+      "type": "checkbox",
+      "canonical_field": "application_consent:legal-disclaimer-checkbox",
+      "action": "FILL",
+      "reason": "Application terms/confirmation checkbox"
+    },
+    {
+      "field_id": "oda-chat-user-text-input",
+      "label": "Ask Me Something",
+      "type": "textarea",
+      "canonical_field": "essay:generated:oda-chat-user-text-input",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    }
+  ],
+  "form_snapshot_path": null,
+  "fill": {
+    "filled": [
+      "email",
+      "application_consent:legal-disclaimer-checkbox",
+      "email",
+      "application_consent:legal-disclaimer-checkbox"
+    ],
+    "skipped": [
+      "oda-work-summary-text-area|input — control is not visible (collapsed section or unopened editor)",
+      "oda-chat-user-text-input — control is not visible (collapsed section or unopened editor)",
+      "oda-work-summary-text-area|input — control is not visible (collapsed section or unopened editor)",
+      "oda-chat-user-text-input — control is not visible (collapsed section or unopened editor)"
+    ],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "oda-work-summary-text-area|input",
+        "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+        "control_kind": "text",
+        "notes": [
+          "hidden control — skipped fast, not filled",
+          "resolved by id=oda-work-summary-text-area|input (planned textarea), 1 match(es): <textarea type=textarea> display=block visibility=hidden"
+        ]
+      },
+      {
+        "field_id": "primary-email-0",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "legal-disclaimer-checkbox",
+        "canonical_field": "application_consent:legal-disclaimer-checkbox",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "oda-chat-user-text-input",
+        "canonical_field": "essay:generated:oda-chat-user-text-input",
+        "control_kind": "text",
+        "notes": [
+          "hidden control — skipped fast, not filled",
+          "resolved by id=oda-chat-user-text-input (planned textarea), 1 match(es): <textarea type=textarea> display=block visibility=visible"
+        ]
+      },
+      {
+        "field_id": "oda-work-summary-text-area|input",
+        "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+        "control_kind": "text",
+        "notes": [
+          "hidden control — skipped fast, not filled",
+          "resolved by id=oda-work-summary-text-area|input (planned textarea), 1 match(es): <textarea type=textarea> display=block visibility=hidden"
+        ]
+      },
+      {
+        "field_id": "primary-email-0",
+        "canonical_field": "email",
+        "control_kind": "text",
+        "notes": [
+          "already holds \"skale072007@gmail.com\" — verified in place, not retyped"
+        ]
+      },
+      {
+        "field_id": "legal-disclaimer-checkbox",
+        "canonical_field": "application_consent:legal-disclaimer-checkbox",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "oda-chat-user-text-input",
+        "canonical_field": "essay:generated:oda-chat-user-text-input",
+        "control_kind": "text",
+        "notes": [
+          "hidden control — skipped fast, not filled",
+          "resolved by id=oda-chat-user-text-input (planned textarea), 1 match(es): <textarea type=textarea> display=block visibility=visible"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": false,
+    "fields": [
+      {
+        "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+        "expected": "I'm an undergraduate at Johns Hopkins studying Applied Mathematics & Statistics and Economics, class of 2029, and most of my work has been building machine learning systems that have to survive contact with real users and real data. Right now I work on the ML core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, where I own the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, a learning-to-rank layer for alert prioritization, and a retrieval-augmented explanation layer so analysts can read why something was flagged. The prioritization work matters because an anomaly system that fires too often just creates a second problem. Before that I was lead model developer on a Gates Foundation funded Hopkins / South African MRC health equity project, training XGBoost models on a national survey dataset of roughly 10 million records, using SHAP for feature selection, and designing G-formula causal simulations. At Intelehealth I built an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard using stratified sampling to surface systematic failure modes.",
+        "observed": "",
+        "match": false
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "application_consent:legal-disclaimer-checkbox",
+        "expected": true,
+        "observed": true,
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:oda-chat-user-text-input",
+        "expected": "The question I'd want someone at JPMorgan to ask me is where I think automation should stop. I built a Playwright-based job-application agent in TypeScript where every application moves through an explicit state machine, every mutating capability sits behind fail-closed flags like SUBMIT_ENABLED, and free-text and demographic fields are architecturally prevented from being auto-filled because a wrong action there is not recoverable. I also built a validation ladder, from unit-confirmed up to live-mutation-confirmed, so the system can't claim a capability works just because it passed against a local fixture. That discipline came from a real belief, not a style preference: more autonomy is not automatically better, and the boundary between machine action and human judgment should be explicit and testable. My question back is how a Data & AI team inside a bank draws that line at scale, where the regulatory and audit constraints are much harder than anything I've worked under, and how model outputs get validated before anyone acts on them. That's the part of the work I'd want to sit closest to.",
+        "observed": {
+          "value": "",
+          "label": ""
+        },
+        "match": false
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": null,
+  "validation_level": "UNVERIFIED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: posting (Apply CTA present and none of the 2 field(s) ask who you are — page furniture, not an application)",
+    "posting page (Apply CTA present and none of the 2 field(s) ask who you are — page furniture, not an application) but no Apply control found — not filling the posting; no visible apply-ish controls",
+    "navigation supervisor after Apply miss: form_ready (2 steps)",
+    "timing: base page (4 planned) — plan 14s, fill 4s, verify 0s",
+    "page error scan: no visible validation errors on the page",
+    "verify-failed snapshot: verify-failed-snapshot-1790589981549.html",
+    "page-complete waiver (#240): the page requires nothing further and shows no error; 2 planned value(s) left empty — essay:generated:oda-work-summary-text-area|input (left empty); essay:generated:oda-chat-user-text-input (left empty)",
+    "resume on disk but this page has no file input — not an upload miss",
+    "timing: revealed page (4 planned) — plan 17s, fill 11s, verify 0s",
+    "resolved advance: \"Next\"",
+    "form-advance: verify failed on page 2 — not advancing further",
+    "form-advance: filled 1 additional page(s) — form:2/4",
+    "submit not attempted — live fill never submits"
+  ],
+  "navigation_supervisor": {
+    "run_id": "supervisor-a333face-a35f-4df5-a59c-929f3919b96d",
+    "outcome": "form_ready",
+    "steps": [
+      {
+        "observation": "0858c2d45b93ff0d",
+        "action": "click",
+        "reason": "Unlabeled button matches the Apply Now CTA on the posting.",
+        "result": "clicked observed control; next observation checks progress",
+        "model": "claude-opus-5",
+        "target": "control-16"
+      },
+      {
+        "observation": "9eca11c719701d71",
+        "action": "click",
+        "reason": "Click the actual APPLY NOW CTA for this posting.",
+        "result": "clicked observed control; next observation checks progress",
+        "model": "claude-opus-5",
+        "target": "control-0"
+      }
+    ],
+    "notes": [
+      "model calls: 2 of 2 steps"
+    ],
+    "evidence": [
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a333face-a35f-4df5-a59c-929f3919b96d\\observation.json",
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a333face-a35f-4df5-a59c-929f3919b96d\\page.png"
+    ]
+  },
+  "harvested_options": [],
+  "wizard_pages": [
+    {
+      "page": 2,
+      "url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210773869/apply/email",
+      "kind": "form",
+      "fillable": 4,
+      "filled": 2,
+      "verify_passed": false
+    }
+  ],
+  "operator_brief": {
+    "title": "Live fill — generic https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210773869/apply/email",
+    "summary": "2 item(s) need attention (verify failed — submit click blocked)",
+    "items": [
+      {
+        "id": "verify:essay:generated:oda-work-summary-text-area|input",
+        "question": "Work Summary",
+        "field_id": "oda-work-summary-text-area|input",
+        "canonical_field": "essay:generated:oda-work-summary-text-area|input",
+        "kind": "verify_mismatch",
+        "problem": "Expected \"I'm an undergraduate at Johns Hopkins studying Applied Mathematics & Statistics and Economics, class of 2029, and most of my work has been building machine learning systems that have to survive contact with real users and real data. Right now I work on the ML core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, where I own the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, a learning-to-rank layer for alert prioritization, and a retrieval-augmented explanation layer so analysts can read why something was flagged. The prioritization work matters because an anomaly system that fires too often just creates a second problem. Before that I was lead model developer on a Gates Foundation funded Hopkins / South African MRC health equity project, training XGBoost models on a national survey dataset of roughly 10 million records, using SHAP for feature selection, and designing G-formula causal simulations. At Intelehealth I built an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard using stratified sampling to surface systematic failure modes.\"; page shows \"(empty)\"",
+        "expected": "I'm an undergraduate at Johns Hopkins studying Applied Mathematics & Statistics and Economics, class of 2029, and most of my work has been building machine learning systems that have to survive contact with real users and real data. Right now I work on the ML core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, where I own the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, a learning-to-rank layer for alert prioritization, and a retrieval-augmented explanation layer so analysts can read why something was flagged. The prioritization work matters because an anomaly system that fires too often just creates a second problem. Before that I was lead model developer on a Gates Foundation funded Hopkins / South African MRC health equity project, training XGBoost models on a national survey dataset of roughly 10 million records, using SHAP for feature selection, and designing G-formula causal simulations. At Intelehealth I built an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard using stratified sampling to surface systematic failure modes.",
+        "observed": "",
+        "how_to_answer": [
+          "System expected \"I'm an undergraduate at Johns Hopkins studying Applied Mathematics & Statistics and Economics, class of 2029, and most of my work has been building machine learning systems that have to survive contact with real users and real data. Right now I work on the ML core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, where I own the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, a learning-to-rank layer for alert prioritization, and a retrieval-augmented explanation layer so analysts can read why something was flagged. The prioritization work matters because an anomaly system that fires too often just creates a second problem. Before that I was lead model developer on a Gates Foundation funded Hopkins / South African MRC health equity project, training XGBoost models on a national survey dataset of roughly 10 million records, using SHAP for feature selection, and designing G-formula causal simulations. At Intelehealth I built an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard using stratified sampling to surface systematic failure modes.\" but the page is empty after fill. Fix fill path, control type, or map; or enter the value manually and re-verify.",
+          "Profile source: private/candidate/public-profile.json (key: essay:generated:oda-work-summary-text-area|input)",
+          "Alias check: private/candidate/answer-aliases.json phrases for \"essay:generated:oda-work-summary-text-area|input\" should match the on-form question text."
+        ]
+      },
+      {
+        "id": "verify:essay:generated:oda-chat-user-text-input",
+        "question": "Ask Me Something",
+        "field_id": "oda-chat-user-text-input",
+        "canonical_field": "essay:generated:oda-chat-user-text-input",
+        "kind": "verify_mismatch",
+        "problem": "Expected \"The question I'd want someone at JPMorgan to ask me is where I think automation should stop. I built a Playwright-based job-application agent in TypeScript where every application moves through an explicit state machine, every mutating capability sits behind fail-closed flags like SUBMIT_ENABLED, and free-text and demographic fields are architecturally prevented from being auto-filled because a wrong action there is not recoverable. I also built a validation ladder, from unit-confirmed up to live-mutation-confirmed, so the system can't claim a capability works just because it passed against a local fixture. That discipline came from a real belief, not a style preference: more autonomy is not automatically better, and the boundary between machine action and human judgment should be explicit and testable. My question back is how a Data & AI team inside a bank draws that line at scale, where the regulatory and audit constraints are much harder than anything I've worked under, and how model outputs get validated before anyone acts on them. That's the part of the work I'd want to sit closest to.\"; page shows \"(empty)\"",
+        "expected": "The question I'd want someone at JPMorgan to ask me is where I think automation should stop. I built a Playwright-based job-application agent in TypeScript where every application moves through an explicit state machine, every mutating capability sits behind fail-closed flags like SUBMIT_ENABLED, and free-text and demographic fields are architecturally prevented from being auto-filled because a wrong action there is not recoverable. I also built a validation ladder, from unit-confirmed up to live-mutation-confirmed, so the system can't claim a capability works just because it passed against a local fixture. That discipline came from a real belief, not a style preference: more autonomy is not automatically better, and the boundary between machine action and human judgment should be explicit and testable. My question back is how a Data & AI team inside a bank draws that line at scale, where the regulatory and audit constraints are much harder than anything I've worked under, and how model outputs get validated before anyone acts on them. That's the part of the work I'd want to sit closest to.",
+        "observed": {
+          "value": "",
+          "label": ""
+        },
+        "how_to_answer": [
+          "System expected \"The question I'd want someone at JPMorgan to ask me is where I think automation should stop. I built a Playwright-based job-application agent in TypeScript where every application moves through an explicit state machine, every mutating capability sits behind fail-closed flags like SUBMIT_ENABLED, and free-text and demographic fields are architecturally prevented from being auto-filled because a wrong action there is not recoverable. I also built a validation ladder, from unit-confirmed up to live-mutation-confirmed, so the system can't claim a capability works just because it passed against a local fixture. That discipline came from a real belief, not a style preference: more autonomy is not automatically better, and the boundary between machine action and human judgment should be explicit and testable. My question back is how a Data & AI team inside a bank draws that line at scale, where the regulatory and audit constraints are much harder than anything I've worked under, and how model outputs get validated before anyone acts on them. That's the part of the work I'd want to sit closest to.\" but the page is empty after fill. Fix fill path, control type, or map; or enter the value manually and re-verify.",
+          "Profile source: private/candidate/public-profile.json (key: essay:generated:oda-chat-user-text-input)",
+          "Alias check: private/candidate/answer-aliases.json phrases for \"essay:generated:oda-chat-user-text-input\" should match the on-form question text."
+        ]
+      }
+    ],
+    "ok_count": 2,
+    "fail_count": 2
+  },
+  "written_at": "2026-09-28T10:06:52.534Z"
+}

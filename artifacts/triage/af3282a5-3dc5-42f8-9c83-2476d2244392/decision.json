@@ -1,0 +1,155 @@
+{
+  "decision_id": "af3282a5-3dc5-42f8-9c83-2476d2244392",
+  "application_id": "1912b730-46cc-4945-b1d6-148b98dc4f5c",
+  "signature": "AMBIGUOUS_FIELD|-|verify_mismatch|jpmc.fa.oraclecloud.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "1912b730-46cc-4945-b1d6-148b98dc4f5c",
+    "company": "JPMorganChase",
+    "role": "2027 Data & AI Program - Summer Internship - Analyst - United States",
+    "state": "AMBIGUOUS_FIELD",
+    "attempt": 1,
+    "failure_signature": "AMBIGUOUS_FIELD|-|verify_mismatch|jpmc.fa.oraclecloud.com",
+    "end_host": "jpmc.fa.oraclecloud.com",
+    "recent_events": [
+      {
+        "from": "FIELD_VERIFICATION",
+        "to": "AMBIGUOUS_FIELD",
+        "reason": "pipeline: read-back verification failed",
+        "at": "2026-09-28T10:06:52.571Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "FIELD_VERIFICATION",
+        "reason": "pipeline: fill executed (generic live fill: 4 filled (held for submit))",
+        "at": "2026-09-28T10:06:52.569Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: inspection route ready_for_fill_later (NATIVE_ONLY: JOBRIGHT_AUTOFILL_ENABLED is off — native fill)",
+        "at": "2026-09-28T10:05:46.898Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T10:05:45.631Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T10:05:45.627Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T10:05:38.808Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 d5f6e2353444)",
+        "at": "2026-09-28T10:05:38.800Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T10:05:38.777Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T10:05:33.937Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T10:05:33.918Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T10:05:33.917Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T10:05:33.915Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_llm",
+      "notes": [
+        "phase A: 9 external host(s) seen: jpmc.fa.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.jpmorganchase.com, businessday.ng, fortune.com, www.dabafinance.com",
+        "no standard Apply control found (exact and broad name tiers both empty)",
+        "anchor adjudication: promoted jpmc.fa.oraclecloud.com",
+        "anchor adjudication rationale (UNVERIFIED): JPMC-hosted Oracle HCM careers site with a specific job ID — the employer's own application page.",
+        "employer congruence unverifiable (URL carries no employer name specific enough to verify against \"JPMorganChase\") — recorded"
+      ],
+      "congruence": {
+        "verdict": "unknown",
+        "slug": "jpmc",
+        "detail": "URL carries no employer name specific enough to verify against \"JPMorganChase\"",
+        "expected_company": "JPMorganChase",
+        "url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210773869?jr_id=6a8c7134581f2d7bfdfe391c"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "no congruent apply href (11 external links)",
+          "evidence": "jpmc.fa.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.jpmorganchase.com"
+        },
+        {
+          "phase": "B_apply_click",
+          "outcome": "unresolved by deterministic phases"
+        },
+        {
+          "phase": "A_anchor_llm",
+          "outcome": "candidate promoted by adjudication",
+          "evidence": "jpmc.fa.oraclecloud.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": {
+      "failure_code": null,
+      "page_class": "form",
+      "verify_passed": false
+    },
+    "open_review_items": [
+      {
+        "kind": "AMBIGUOUS_FIELD",
+        "title": "Fill verification failed"
+      }
+    ],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"engage_agent_leg\", \"rationale\": \"Navigation resolved only via LLM anchor adjudication and native fill read-back verification failed on an Oracle HCM form (page_class=form, no wall, no failure code). Deterministic tiers found no Apply control and exhausted; a single bounded agent attempt is the cheapest path that could actually complete/verify the fields. No agent leg tried yet.\", \"confidence\": \"medium\"}",
+  "parsed_action": "engage_agent_leg",
+  "validation_note": null,
+  "precondition": {
+    "ok": false,
+    "reason": "no navigation wall in evidence — agent leg only helps nav-walled apps"
+  },
+  "mode": "act",
+  "executed": false,
+  "execution_detail": "precondition failed: no navigation wall in evidence — agent leg only helps nav-walled apps",
+  "rationale_unverified": "Navigation resolved only via LLM anchor adjudication and native fill read-back verification failed on an Oracle HCM form (page_class=form, no wall, no failure code). Deterministic tiers found no Apply control and exhausted; a single bounded agent attempt is the cheapest path that could actually complete/verify the fields. No agent leg tried yet."
+}

@@ -1,0 +1,29 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "form_ready",
+  "steps": [
+    {
+      "observation": "0858c2d45b93ff0d",
+      "action": "click",
+      "reason": "Unlabeled button matches the Apply Now CTA on the posting.",
+      "result": "clicked observed control; next observation checks progress",
+      "model": "claude-opus-5",
+      "target": "control-16"
+    },
+    {
+      "observation": "9eca11c719701d71",
+      "action": "click",
+      "reason": "Click the actual APPLY NOW CTA for this posting.",
+      "result": "clicked observed control; next observation checks progress",
+      "model": "claude-opus-5",
+      "target": "control-0"
+    }
+  ],
+  "notes": [
+    "model calls: 2 of 2 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a333face-a35f-4df5-a59c-929f3919b96d\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a333face-a35f-4df5-a59c-929f3919b96d\\page.png"
+  ]
+}

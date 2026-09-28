@@ -1,0 +1,50 @@
+{
+  "run_id": "nav-f2f5849a-82cb-4bc1-80d7-1f31000353d2",
+  "application_id": "1912b730-46cc-4945-b1d6-148b98dc4f5c",
+  "jobright_job_id": "6a8c7134581f2d7bfdfe391c",
+  "method": "anchor_llm",
+  "resolved_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210773869",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "no congruent apply href (11 external links)",
+      "evidence": "jpmc.fa.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.jpmorganchase.com"
+    },
+    {
+      "phase": "B_apply_click",
+      "outcome": "unresolved by deterministic phases"
+    },
+    {
+      "phase": "A_anchor_llm",
+      "outcome": "candidate promoted by adjudication",
+      "evidence": "jpmc.fa.oraclecloud.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [
+    "phase A: 9 external host(s) seen: jpmc.fa.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.jpmorganchase.com, businessday.ng, fortune.com, www.dabafinance.com",
+    "no standard Apply control found (exact and broad name tiers both empty)",
+    "anchor adjudication: promoted jpmc.fa.oraclecloud.com",
+    "anchor adjudication rationale (UNVERIFIED): JPMC-hosted Oracle HCM careers site with a specific job ID — the employer's own application page.",
+    "employer congruence unverifiable (URL carries no employer name specific enough to verify against \"JPMorganChase\") — recorded"
+  ],
+  "congruence": {
+    "verdict": "unknown",
+    "slug": "jpmc",
+    "detail": "URL carries no employer name specific enough to verify against \"JPMorganChase\"",
+    "expected_company": "JPMorganChase",
+    "url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/210773869?jr_id=6a8c7134581f2d7bfdfe391c"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T10:05:45.601Z"
+}
