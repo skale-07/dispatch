@@ -1,0 +1,64 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "stopped",
+  "steps": [
+    {
+      "observation": "551d25ca3841ff3b",
+      "action": "click",
+      "reason": "one unambiguous Apply control",
+      "result": "clicked observed control; next observation checks progress",
+      "target": "control-34"
+    },
+    {
+      "observation": "d4cddf9aacf57642",
+      "action": "authenticate",
+      "reason": "iCIMS requires profile login before application; use portal-auth service.",
+      "result": "portal auth: not_an_auth_wall",
+      "model": "claude-opus-5"
+    },
+    {
+      "observation": "d4cddf9aacf57642",
+      "action": "click",
+      "reason": "Login link should open the actual sign-in/profile form for this posting; auth service said page isn't an auth wall yet.",
+      "result": "clicked observed control; next observation checks progress",
+      "model": "claude-opus-5",
+      "target": "control-36"
+    },
+    {
+      "observation": "9af74ee9548452b1",
+      "action": "authenticate",
+      "reason": "Genuine iCIMS/Rivian login wall now present; use portal-auth service to sign in.",
+      "result": "portal auth: not_an_auth_wall",
+      "model": "claude-opus-5"
+    },
+    {
+      "observation": "66c0d4828b291db2",
+      "action": "click",
+      "reason": "Credentials appear pre-filled by the auth service; submit login to proceed to the application.",
+      "result": "clicked observed control; next observation checks progress",
+      "model": "claude-opus-5",
+      "target": "control-0"
+    },
+    {
+      "observation": "e0b1ab1260b767a4",
+      "action": "authenticate",
+      "reason": "Password field empty on genuine iCIMS password wall; delegate credential entry to portal-auth service.",
+      "result": "portal auth: not_an_auth_wall",
+      "model": "claude-opus-5"
+    },
+    {
+      "observation": "e0b1ab1260b767a4",
+      "action": "stop",
+      "reason": "Blocked at Rivian/iCIMS password wall: password field is empty and the portal-auth service repeatedly returns not_an_auth_wall, so credentials cannot be supplied. No further navigation can bypass this sign-in.",
+      "result": "model stopped",
+      "model": "claude-opus-5"
+    }
+  ],
+  "notes": [
+    "model calls: 6 of 7 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-1afa3ba1-ca1e-489b-aa80-0caa698f7023\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-1afa3ba1-ca1e-489b-aa80-0caa698f7023\\page.png"
+  ]
+}
