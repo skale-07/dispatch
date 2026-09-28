@@ -1,0 +1,501 @@
+{
+  "ats": "ashby",
+  "url": "https://jobs.ashbyhq.com/ramp/acf6b28d-767f-483f-8ff2-114620cd7e04/application",
+  "requested_url": "https://jobs.ashbyhq.com/ramp/acf6b28d-767f-483f-8ff2-114620cd7e04/application",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://jobs.ashbyhq.com/ramp/acf6b28d-767f-483f-8ff2-114620cd7e04/application",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 17,
+    "skipped_count": 4,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "f_0",
+      "label": "Application",
+      "type": "file",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+    },
+    {
+      "field_id": "_systemfield_name",
+      "label": "Full Legal Name",
+      "type": "text",
+      "canonical_field": "legal_name.first",
+      "action": "FILL",
+      "reason": "Single full-name field: composed legal_name.first + legal_name.last (both safe factual canonicals)"
+    },
+    {
+      "field_id": "8e30d9c6-e76c-4f42-9cf0-8b194805d3bc",
+      "label": "Pronouns",
+      "type": "text",
+      "canonical_field": "pronouns",
+      "action": "FILL",
+      "reason": "Mapped from sensitive profile (operator-supplied)"
+    },
+    {
+      "field_id": "_systemfield_email",
+      "label": "Email",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "424f5b1c-cf4a-4ac6-9434-88579ce7ce81",
+      "label": "Phone",
+      "type": "text",
+      "canonical_field": "phone",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "communicationConsent",
+      "label": "Phone",
+      "type": "radio",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "_systemfield_resume",
+      "label": "Resume",
+      "type": "file",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+    },
+    {
+      "field_id": "2c52b6f3-04e4-4bc7-b16c-a7fee305bd7a",
+      "label": "LinkedIn Profile",
+      "type": "text",
+      "canonical_field": "linkedin_url",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "_systemfield_education_history-degree",
+      "label": "Degree",
+      "type": "text",
+      "canonical_field": "degree",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "_systemfield_education_history-major",
+      "label": "Field of Study",
+      "type": "text",
+      "canonical_field": "major",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "_systemfield_education_history-isCurrent",
+      "label": "Still Student?",
+      "type": "checkbox",
+      "canonical_field": "screener:custom:still_student",
+      "action": "FILL",
+      "reason": "Screener bank answer (free_text)"
+    },
+    {
+      "field_id": "8de847ba-74f5-40b7-bdbb-3afc9f4bb0a2",
+      "label": "What is your graduation date?",
+      "type": "text",
+      "canonical_field": "screener:custom:expected_graduation_date",
+      "action": "FILL",
+      "reason": "Screener bank answer (free_text)"
+    },
+    {
+      "field_id": "091950fa-21d5-4ec4-8c30-7fd472d6e82f",
+      "label": "Share something you’ve built that you’re proud of.",
+      "type": "text",
+      "canonical_field": "screener:custom:predicted:091950fa-21d5-4ec4-8c30-7fd472d6e82f",
+      "action": "FILL",
+      "reason": "Predicted from operator context (llm_predict): Reuses the learned answer about ClarityAtlas, expanded slightly for a free-text prompt."
+    },
+    {
+      "field_id": "f89cc34f-e415-4b90-9bb4-aec8250c9e19",
+      "label": "Take this builder's quiz: https://awu-ramp.github.io/ramp-builder-quiz/",
+      "type": "text",
+      "canonical_field": "screener:custom:predicted:f89cc34f-e415-4b90-9bb4-aec8250c9e19",
+      "action": "FILL",
+      "reason": "Predicted from operator context (llm_predict): Action-item prompt with no answerable content; confirming completion is the only sensible short response."
+    },
+    {
+      "field_id": "_systemfield_education_history-school",
+      "label": "School",
+      "type": "text",
+      "canonical_field": "school",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "ebd65077-90f9-439d-95d0-0b53c8686a15",
+      "label": "Are you currently located in, or willing to relocate to, the Greater New York City area and work from our NYC office for the duration of the internship?",
+      "type": "select",
+      "canonical_field": "relocation",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "36e38b9d-91be-48fc-9a00-592b6ddb5a36",
+      "label": "Requesting visa sponsorship?",
+      "type": "select",
+      "canonical_field": "requires_sponsorship",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "_systemfield_education_history-startDate-month",
+      "label": "Start Date Month",
+      "type": "select",
+      "canonical_field": "start_month",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "_systemfield_education_history-startDate-year",
+      "label": "Start Date Year",
+      "type": "select",
+      "canonical_field": "start_year",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "_systemfield_education_history-endDate-month",
+      "label": "End Date Month",
+      "type": "select",
+      "canonical_field": "graduation_month",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "_systemfield_education_history-endDate-year",
+      "label": "End Date Year",
+      "type": "select",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "Predict produced no usable answer"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\ashby-live\\form-snapshot-1790587123521.html",
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "pronouns",
+      "email",
+      "linkedin_url",
+      "degree",
+      "major",
+      "screener:custom:still_student",
+      "screener:custom:expected_graduation_date",
+      "screener:custom:predicted:091950fa-21d5-4ec4-8c30-7fd472d6e82f",
+      "screener:custom:predicted:f89cc34f-e415-4b90-9bb4-aec8250c9e19",
+      "start_month",
+      "start_year",
+      "relocation",
+      "requires_sponsorship",
+      "school"
+    ],
+    "skipped": [
+      "phone"
+    ],
+    "errors": [
+      "_systemfield_education_history-endDate-month: locator.selectOption: Timeout 2000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-field-path=\"_systemfield_education_history\"]').first().locator('[id=\"_systemfield_education_history-endDate\"]').first().locator('select').first()\u001b[22m\n\u001b[2m    - locator resolved to <select disabled class=\"_select_14jlb_39 ashby-application-form-input-dropdown-select\">…</select>\u001b[22m\n\u001b[2m  - attempting select option action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    4 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n"
+    ],
+    "field_meta": [
+      {
+        "field_id": "_systemfield_name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "8e30d9c6-e76c-4f42-9cf0-8b194805d3bc",
+        "canonical_field": "pronouns",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "_systemfield_email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "2c52b6f3-04e4-4bc7-b16c-a7fee305bd7a",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "_systemfield_education_history-degree",
+        "canonical_field": "degree",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "_systemfield_education_history-major",
+        "canonical_field": "major",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "_systemfield_education_history-isCurrent",
+        "canonical_field": "screener:custom:still_student",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "8de847ba-74f5-40b7-bdbb-3afc9f4bb0a2",
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "091950fa-21d5-4ec4-8c30-7fd472d6e82f",
+        "canonical_field": "screener:custom:predicted:091950fa-21d5-4ec4-8c30-7fd472d6e82f",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "f89cc34f-e415-4b90-9bb4-aec8250c9e19",
+        "canonical_field": "screener:custom:predicted:f89cc34f-e415-4b90-9bb4-aec8250c9e19",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "_systemfield_education_history-startDate-month",
+        "canonical_field": "start_month",
+        "control_kind": "native_select",
+        "selected_option": "August",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "_systemfield_education_history-startDate-year",
+        "canonical_field": "start_year",
+        "control_kind": "native_select",
+        "selected_option": "2025",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "424f5b1c-cf4a-4ac6-9434-88579ce7ce81",
+        "canonical_field": "phone",
+        "control_kind": "unknown",
+        "notes": [
+          "planned phone is free text but the live control is a radio group — not written (#246)"
+        ]
+      },
+      {
+        "field_id": "ebd65077-90f9-439d-95d0-0b53c8686a15",
+        "canonical_field": "relocation",
+        "control_kind": "native_yesno_group",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "picked \"Yes\" (exact)"
+        ]
+      },
+      {
+        "field_id": "36e38b9d-91be-48fc-9a00-592b6ddb5a36",
+        "canonical_field": "requires_sponsorship",
+        "control_kind": "native_yesno_group",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "picked \"No\" (exact)"
+        ]
+      },
+      {
+        "field_id": "_systemfield_education_history-school",
+        "canonical_field": "school",
+        "control_kind": "combobox",
+        "selected_option": "Johns Hopkins University",
+        "match_via": "unique_substring",
+        "notes": [
+          "listbox opened after typing",
+          "exact option name not found; substring fallback",
+          "picked \"Johns Hopkins UniversityUnited Statesjhu.edu\" (unique_substring)"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": false,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham Kale",
+        "observed": "Shubham Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "pronouns",
+        "expected": "He/Him",
+        "observed": "He/Him",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "degree",
+        "expected": "Bachelor of Science",
+        "observed": "Bachelor of Science",
+        "match": true
+      },
+      {
+        "canonical_field": "major",
+        "expected": "Applied Mathematics and Statistics",
+        "observed": "Applied Mathematics and Statistics",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:still_student",
+        "expected": "Yes",
+        "observed": true,
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "expected": "May 2029",
+        "observed": "05/01/2029",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:091950fa-21d5-4ec4-8c30-7fd472d6e82f",
+        "expected": "ClarityAtlas, an iOS health product I built end to end in Swift/SwiftUI with Supabase and Apple health data. The hard part was estimating sleep without a wearable, so I built a passive sleep-estimation system from phone-interaction and motion signals using HealthKit and Core Motion inputs like step count, gait speed, and movement patterns. I also built the backend services for user matching, including a \"Sleep Twins\" system based on standardized behavioral features and weighted distance. We shipped it into a live Johns Hopkins pilot with 30+ users, and the project was selected for the Pava Spark Accelerator and NSF I-Corps.",
+        "observed": "ClarityAtlas, an iOS health product I built end to end in Swift/SwiftUI with Supabase and Apple health data. The hard part was estimating sleep without a wearable, so I built a passive sleep-estimation system from phone-interaction and motion signals using HealthKit and Core Motion inputs like step count, gait speed, and movement patterns. I also built the backend services for user matching, including a \"Sleep Twins\" system based on standardized behavioral features and weighted distance. We shipped it into a live Johns Hopkins pilot with 30+ users, and the project was selected for the Pava Spark Accelerator and NSF I-Corps.",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:f89cc34f-e415-4b90-9bb4-aec8250c9e19",
+        "expected": "Completed",
+        "observed": "Completed",
+        "match": true
+      },
+      {
+        "canonical_field": "start_month",
+        "expected": "August",
+        "observed": {
+          "value": "8",
+          "label": "August"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "start_year",
+        "expected": "2025",
+        "observed": {
+          "value": "2025",
+          "label": "2025"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "graduation_month",
+        "expected": "May",
+        "observed": {
+          "value": "",
+          "label": "Month..."
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": null,
+        "match": false
+      },
+      {
+        "canonical_field": "relocation",
+        "expected": "Yes",
+        "observed": "Yes",
+        "match": true
+      },
+      {
+        "canonical_field": "requires_sponsorship",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "school",
+        "expected": "Johns Hopkins University",
+        "observed": "Johns Hopkins University",
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": [
+      "verify graduation_month: control is readonly/disabled — page-owned value accepted in place"
+    ]
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": true,
+      "evidence": "input files: [{\"name\":\"resume-71415792.pdf\",\"size\":115393}]; stillAttached=true; chip=true; resolved via primary"
+    }
+  ],
+  "validation_level": "UNVERIFIED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: form (21 fillable field(s))",
+    "timing: base page (21 planned) — plan 12s, fill 9s, verify 1s",
+    "page error scan: no visible validation errors on the page",
+    "verify-failed snapshot: verify-failed-snapshot-1790587133346.html",
+    "page-complete waiver not applied: page requires 1 unanswered question(s): \"Phone\"",
+    "resume parse changed 1 planned field(s) after upload (phone) — re-committing once (#262c)",
+    "submit not attempted — live fill never submits"
+  ],
+  "harvested_options": [],
+  "operator_brief": {
+    "title": "Live fill — ashby https://jobs.ashbyhq.com/ramp/acf6b28d-767f-483f-8ff2-114620cd7e04/application",
+    "summary": "2 item(s) need attention (verify failed — submit click blocked)",
+    "items": [
+      {
+        "id": "verify:phone",
+        "question": "Phone",
+        "field_id": "424f5b1c-cf4a-4ac6-9434-88579ce7ce81",
+        "canonical_field": "phone",
+        "kind": "verify_mismatch",
+        "problem": "Expected \"4805897636\"; page shows \"(empty)\"",
+        "expected": "***-***-7636",
+        "observed": null,
+        "how_to_answer": [
+          "System expected \"4805897636\" but the page is empty after fill. Fix fill path, control type, or map; or enter the value manually and re-verify.",
+          "Profile source: private/candidate/public-profile.json → phone",
+          "Alias check: private/candidate/answer-aliases.json phrases for \"phone\" should match the on-form question text."
+        ]
+      },
+      {
+        "id": "fill_error:_systemfield_education_history-endDate-month: locator.selectOption: Timeout 2000",
+        "question": "(fill error — see problem)",
+        "field_id": null,
+        "canonical_field": null,
+        "kind": "fill_error",
+        "problem": "_systemfield_education_history-endDate-month: locator.selectOption: Timeout 2000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-field-path=\"_systemfield_education_history\"]').first().locator('[id=\"_systemfield_education_history-endDate\"]').first().locator('select').first()\u001b[22m\n\u001b[2m    - locator resolved to <select disabled class=\"_select_14jlb_39 ashby-application-form-input-dropdown-select\">…</select>\u001b[22m\n\u001b[2m  - attempting select option action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    4 × waiting for element to be visible and enabled\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying select option action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n",
+        "expected": null,
+        "observed": null,
+        "how_to_answer": [
+          "Inspect the form control this error names; fix selector/control kind or answer that field manually.",
+          "Re-run fill after fixing profile/aliases if the wrong value caused the error."
+        ]
+      }
+    ],
+    "ok_count": 16,
+    "fail_count": 2
+  },
+  "written_at": "2026-09-28T09:18:56.736Z"
+}

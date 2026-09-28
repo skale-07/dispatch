@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-41d68738-0e7f-441b-87c3-7efc73dfb383",
+  "application_id": "2fbc2168-cb39-49a2-b154-b13e0161ac17",
+  "jobright_job_id": "6ab4719f7bd0813713317a30",
+  "method": "anchor_href",
+  "resolved_url": "https://jobs.ashbyhq.com/ramp/acf6b28d-767f-483f-8ff2-114620cd7e04/application",
+  "resolved_ats": "ashby",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (11 candidates, employer match)",
+      "evidence": "jobs.ashbyhq.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "ramp",
+    "detail": "token \"ramp\" ~ slug \"ramp\"",
+    "expected_company": "Ramp",
+    "url": "https://jobs.ashbyhq.com/ramp/acf6b28d-767f-483f-8ff2-114620cd7e04/application?jr_id=6ab4719f7bd0813713317a30"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T09:18:29.781Z"
+}
