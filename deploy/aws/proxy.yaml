@@ -36,7 +36,7 @@ Parameters:
     Description: Key of the Lambda zip in the artifacts bucket, as printed by `deploy.sh proxy-push` (content-hash named)
   Handler:
     Type: String
-    Default: lambda.handler
+    Default: index.handler
     Description: <file>.<export> of the Lambda adapter inside the zip
   ProxySecretArn:
     Type: String
