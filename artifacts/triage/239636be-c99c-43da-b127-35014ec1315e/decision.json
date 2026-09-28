@@ -1,0 +1,119 @@
+{
+  "decision_id": "239636be-c99c-43da-b127-35014ec1315e",
+  "application_id": "9b5cc66a-d57a-47e4-8329-943f43f111fa",
+  "signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|delta.avature.net",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "9b5cc66a-d57a-47e4-8329-943f43f111fa",
+    "company": "Delta Air Lines",
+    "role": "Intern, Innovation - AI Engineering (Spring 2027)",
+    "state": "NATIVE_AUTOFILL_RUNNING",
+    "attempt": 1,
+    "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|delta.avature.net",
+    "end_host": "delta.avature.net",
+    "recent_events": [
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: inspection route ready_for_fill_later (NATIVE_ONLY: JOBRIGHT_AUTOFILL_ENABLED is off — native fill)",
+        "at": "2026-09-28T09:20:11.046Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T09:20:09.519Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T09:20:09.514Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T09:20:07.917Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 d5f6e2353444)",
+        "at": "2026-09-28T09:20:07.909Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T09:20:07.880Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T08:30:10.700Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T08:30:10.684Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T08:30:10.683Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T08:30:10.682Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "delta",
+        "detail": "token \"delta\" ~ slug \"delta\" (from URL host)",
+        "expected_company": "Delta Air Lines",
+        "url": "https://delta.avature.net/careers/JobDetail?jobId=33707&src=jobright&jr_id=6ab1449132552369083e0fb9"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (12 candidates, employer match)",
+          "evidence": "delta.avature.net"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"requeue_same\", \"rationale\": \"First attempt, failure signature indicates a login wall at delta.avature.net but nav evidence shows wall 'none' and clean resolution; materials verified and navigation congruent. No prior attempts on this host and no prior decisions, so a single cheap rerun plausibly clears a transient interruption during native autofill.\", \"confidence\": \"medium\"}",
+  "parsed_action": "requeue_same",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "requeued at attempt 2",
+  "rationale_unverified": "First attempt, failure signature indicates a login wall at delta.avature.net but nav evidence shows wall 'none' and clean resolution; materials verified and navigation congruent. No prior attempts on this host and no prior decisions, so a single cheap rerun plausibly clears a transient interruption during native autofill."
+}

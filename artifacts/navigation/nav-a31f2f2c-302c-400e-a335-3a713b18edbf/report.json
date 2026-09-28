@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-a31f2f2c-302c-400e-a335-3a713b18edbf",
+  "application_id": "9b5cc66a-d57a-47e4-8329-943f43f111fa",
+  "jobright_job_id": "6ab1449132552369083e0fb9",
+  "method": "anchor_href",
+  "resolved_url": "https://delta.avature.net/careers/JobDetail?jobId=33707",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (12 candidates, employer match)",
+      "evidence": "delta.avature.net"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "delta",
+    "detail": "token \"delta\" ~ slug \"delta\" (from URL host)",
+    "expected_company": "Delta Air Lines",
+    "url": "https://delta.avature.net/careers/JobDetail?jobId=33707&src=jobright&jr_id=6ab1449132552369083e0fb9"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T09:20:09.420Z"
+}
