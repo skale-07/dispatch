@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-6ea36866-647e-4304-bb91-bd069993af95",
+  "application_id": "30294a89-ac34-4bd4-b08e-738484a4f3c3",
+  "jobright_job_id": "6ab42a3c64816213f2d97a3a",
+  "method": "anchor_href",
+  "resolved_url": "https://job-boards.greenhouse.io/figma/jobs/6178851004",
+  "resolved_ats": "greenhouse",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (10 candidates, employer match)",
+      "evidence": "job-boards.greenhouse.io"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "figma",
+    "detail": "token \"figma\" ~ slug \"figma\"",
+    "expected_company": "Figma",
+    "url": "https://job-boards.greenhouse.io/embed/job_app?for=figma&token=6178851004&jr_id=6ab42a3c64816213f2d97a3a"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T08:34:04.968Z"
+}
