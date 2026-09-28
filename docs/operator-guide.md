@@ -2783,6 +2783,23 @@ of the outreach worker over verified submissions of the last
 `params.since_hours` (default 12, at most 72). The `automation` kind takes
 two more parameters, `defer_gmail` and `app_deadline_seconds`.
 
+### The device key — `desktop/main/candidateKey.ts`
+
+`CANDIDATE_KEY_PROVIDER` has a fourth value, `desktop`, set only by the
+desktop app. A checkout is unchanged (`dpapi`, or `env` in tests).
+
+- The key is `DISPATCH_CANDIDATE_KEY`: 64 hex characters or 44-character
+  base64 of exactly 32 bytes. Anything else is refused by name; the value
+  is never echoed and a passphrase is never turned into a key.
+- The app makes it once, seals it with the operating system's store
+  (`private/candidate/master.key.safestorage`) and opens it in the main
+  process only.
+- **No fallback.** `desktop` with no key refuses every read and write of
+  protected data. That is what a device with no secure storage, or with a
+  key file it cannot open, gets.
+- A Windows device that already has `master.key.dpapi` stays on `dpapi`.
+- `UNIT_CONFIRMED`; not yet run against a real operating-system store.
+
 ### Updates — `desktop/main/updater.ts`
 
 `UNIT_CONFIRMED` only: no build has yet downloaded or installed an update.

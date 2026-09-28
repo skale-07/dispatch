@@ -56,6 +56,9 @@ export const CONTROLLED_FILL_ENV_KEYS = [
   // (a GCM failure) or, with TENANT_USER_ID, write under someone's key.
   "CANDIDATE_KEY_PROVIDER",
   "TENANT_USER_ID",
+  // The desktop provider's key: ambient, it would decide which key a
+  // fixture seals with.
+  "DISPATCH_CANDIDATE_KEY",
 ] as const;
 
 export type ControlledFillEnvKey = (typeof CONTROLLED_FILL_ENV_KEYS)[number];

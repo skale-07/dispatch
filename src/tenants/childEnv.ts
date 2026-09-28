@@ -71,6 +71,9 @@ export const TENANT_STRIPPED_KEYS: readonly string[] = [
   "TENANT_MAX_CONCURRENT",
   "ALLOW_INSECURE_CANDIDATE_KEY",
   "CANDIDATE_DATA_KEY",
+  // The desktop app's device key: it protects one person's data on one
+  // device and has no business in another person's run.
+  "DISPATCH_CANDIDATE_KEY",
   "CONSOLE_HOSTED_MODE_ENABLED",
   // Session mode overrides: a tenant always runs headless STORAGE_STATE.
   "SESSION_MODE_JOBRIGHT",

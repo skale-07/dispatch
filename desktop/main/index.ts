@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } from "electron";
 import { readAppConfig } from "./appConfig.js";
+import { loadOrCreateCandidateKey } from "./candidateKey.js";
 import { CloudSession, CloudSessionError } from "./cloudSession.js";
 import { findFreeLoopbackPort } from "./freePort.js";
 import { createMainLog } from "./mainLog.js";
@@ -65,6 +66,25 @@ async function boot(): Promise<void> {
   });
   for (const problem of settings.read().problems) log.write(`settings: ${problem}`);
 
+  const sealer = {
+    available: () => safeStorage.isEncryptionAvailable(),
+    seal: (plain: string) => safeStorage.encryptString(plain),
+    open: (sealed: Buffer) => safeStorage.decryptString(sealed),
+  };
+  // The key for the candidate's protected data. Opened here and nowhere
+  // else: an engine child runs as plain Node and has no secure storage.
+  const { dataRootEnv } = await import("../../src/config/paths.js");
+  const privateDir = dataRootEnv(dataRoot)["PRIVATE_DIR"] ?? path.join(dataRoot, "private");
+  const candidateKey = loadOrCreateCandidateKey({
+    privateDir,
+    sealer,
+    platform: process.platform,
+    random: (bytes) => randomBytes(bytes),
+  });
+  if (candidateKey.kind === "sealed") log.write(`candidate key: ${candidateKey.created ? "made and sealed" : "opened"}`);
+  else if (candidateKey.kind === "native") log.write(`candidate key: ${candidateKey.reason}`);
+  else log.write(`candidate key: unavailable — ${candidateKey.problem}`);
+
   const consolePort = await findFreeLoopbackPort();
   const consoleToken = randomBytes(32).toString("hex");
   const consoleUrl = `http://127.0.0.1:${consolePort}/`;
@@ -77,7 +97,11 @@ async function boot(): Promise<void> {
     const composed = desktopEnv.composeDesktopEnv(
       bootEnv,
       settings.read().settings,
-      appConfig.config.llmProxyUrl ? { llmProxyUrl: appConfig.config.llmProxyUrl } : {},
+      {
+        ...(appConfig.config.llmProxyUrl ? { llmProxyUrl: appConfig.config.llmProxyUrl } : {}),
+        ...(candidateKey.kind === "sealed" ? { candidateKeyHex: candidateKey.hex } : {}),
+        ...(candidateKey.kind === "unavailable" ? { candidateKeyUnavailable: true } : {}),
+      },
       {
         dataRoot,
         resourceRoot: appRoot,
@@ -118,11 +142,7 @@ async function boot(): Promise<void> {
 
   const cloud = new CloudSession({
     file: path.join(cfg.privateDir, "auth", "cloud-session.safestorage"),
-    sealer: {
-      available: () => safeStorage.isEncryptionAvailable(),
-      seal: (plain) => safeStorage.encryptString(plain),
-      open: (sealed) => safeStorage.decryptString(sealed),
-    },
+    sealer,
     supabaseUrl: appConfig.config.supabaseUrl,
     anonKey: appConfig.config.supabaseAnonKey,
     log: (line) => log.write(line),

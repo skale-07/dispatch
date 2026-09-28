@@ -140,6 +140,22 @@ describe("composeDesktopEnv", () => {
     expect(sealed["DISPATCH_CANDIDATE_KEY"]).toBe("ab".repeat(32));
   });
 
+  it("candidate key unavailable: the provider is named with no key, so it refuses instead of falling back", () => {
+    const closed = composeDesktopEnv(
+      { ...hostile(), DISPATCH_CANDIDATE_KEY: "cd".repeat(32), CANDIDATE_DATA_KEY: "x", ALLOW_INSECURE_CANDIDATE_KEY: "1" },
+      defaultDesktopSettings(),
+      { candidateKeyUnavailable: true },
+      roots,
+    );
+    expect(closed["CANDIDATE_KEY_PROVIDER"]).toBe("desktop");
+    expect(closed["DISPATCH_CANDIDATE_KEY"]).toBeUndefined();
+    expect(closed["CANDIDATE_DATA_KEY"]).toBeUndefined();
+    expect(closed["ALLOW_INSECURE_CANDIDATE_KEY"]).toBeUndefined();
+    // a key, when there is one, wins over the flag
+    const both = composeDesktopEnv({}, defaultDesktopSettings(), { candidateKeyHex: "ab".repeat(32), candidateKeyUnavailable: true }, roots);
+    expect(both["DISPATCH_CANDIDATE_KEY"]).toBe("ab".repeat(32));
+  });
+
   it("a child can only narrow the shell's ceiling", () => {
     const { settings } = parseDesktopSettings({ live_mode: true, flags: { FORM_FILL_ENABLED: true } });
     const shell = composeDesktopEnv(hostile(), settings, {}, roots);

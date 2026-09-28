@@ -30,17 +30,22 @@ export function candidateKeyPaths(privateDir = getConfig().privateDir): {
  *   tenant  a per-tenant key: HKDF of the DPAPI-wrapped master under
  *           TENANTS_ROOT with TENANT_USER_ID as the salt (src/tenants/keys.ts).
  *           Set only in a tenant child's env by the tenant runner.
+ *   desktop the desktop app's key: DISPATCH_CANDIDATE_KEY, 32 random bytes
+ *           the app's main process unsealed from the operating system's
+ *           store (desktop/main/candidateKey.ts) and put in its own and its
+ *           children's environment. Strict material only. No key ⇒ refused:
+ *           this provider never falls back to another.
  *
  * ABSENT ⇒ exactly the pre-M13 behaviour: env when the insecure switch is
  * on, otherwise dpapi. A later Fargate deployment swaps the master's
  * source (KMS) inside the tenant branch; nothing above this seam changes.
  */
-export type CandidateKeyProvider = "dpapi" | "env" | "tenant";
+export type CandidateKeyProvider = "dpapi" | "env" | "tenant" | "desktop";
 
 export function selectedKeyProvider(env: NodeJS.ProcessEnv = process.env): CandidateKeyProvider {
   const raw = env.CANDIDATE_KEY_PROVIDER?.trim().toLowerCase();
-  if (raw === "dpapi" || raw === "env" || raw === "tenant") return raw;
-  if (raw) throw new Error(`CANDIDATE_KEY_PROVIDER must be dpapi|env|tenant (got "${raw}")`);
+  if (raw === "dpapi" || raw === "env" || raw === "tenant" || raw === "desktop") return raw;
+  if (raw) throw new Error(`CANDIDATE_KEY_PROVIDER must be dpapi|env|tenant|desktop (got "${raw}")`);
   return env.ALLOW_INSECURE_CANDIDATE_KEY === "1" ? "env" : "dpapi";
 }
 
@@ -51,9 +56,21 @@ export function resolveCandidateDataKey(): Buffer {
       return insecureEnvKey();
     case "tenant":
       return resolveTenantKey();
+    case "desktop":
+      return desktopKey();
     case "dpapi":
       return operatorDpapiKey();
   }
+}
+
+function desktopKey(): Buffer {
+  const raw = process.env.DISPATCH_CANDIDATE_KEY;
+  if (raw === undefined || raw.trim() === "") {
+    throw new Error(
+      "CANDIDATE_KEY_PROVIDER=desktop requires DISPATCH_CANDIDATE_KEY, which the desktop app provides — this device has no usable key, so protected data is not read or written",
+    );
+  }
+  return parseMasterKeyMaterial(raw, "DISPATCH_CANDIDATE_KEY");
 }
 
 function insecureEnvKey(): Buffer {
@@ -118,13 +135,18 @@ export function resolveTenantMasterKey(tenantsRoot = getConfig().tenantsRoot): B
 
 /** 64 hex chars or base64 of exactly 32 bytes; anything else is refused by name (the value itself is never echoed). */
 export function parseTenantMasterKey(raw: string): Buffer {
+  return parseMasterKeyMaterial(raw, "TENANT_MASTER_KEY", " (generate: openssl rand -hex 32)");
+}
+
+/** Strict key material under the name it arrived by. A passphrase is refused, never hashed into a key. */
+export function parseMasterKeyMaterial(raw: string, name: string, hint = ""): Buffer {
   const t = raw.trim();
   if (/^[0-9a-fA-F]{64}$/.test(t)) return Buffer.from(t, "hex");
   if (/^[A-Za-z0-9+/]{43}=$/.test(t)) {
     const b = Buffer.from(t, "base64");
     if (b.length === 32) return b;
   }
-  throw new Error("TENANT_MASTER_KEY must be 32 random bytes as 64 hex chars or 44-char base64 (generate: openssl rand -hex 32)");
+  throw new Error(`${name} must be 32 random bytes as 64 hex chars or 44-char base64${hint}`);
 }
 
 function normalizeKeyMaterial(raw: string): Buffer {

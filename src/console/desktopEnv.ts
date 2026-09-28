@@ -154,6 +154,8 @@ export type DesktopSecrets = {
   anthropicApiKey?: string;
   /** 64 hex chars, unsealed by the shell. Absent ⇒ the OS-native provider. */
   candidateKeyHex?: string;
+  /** The shell has a key file it cannot open, or no OS store to seal one. */
+  candidateKeyUnavailable?: boolean;
   portalLoginPassword?: string;
 };
 
@@ -218,6 +220,11 @@ export function composeDesktopEnv(
   if (secrets.candidateKeyHex) {
     env["CANDIDATE_KEY_PROVIDER"] = "desktop";
     env["DISPATCH_CANDIDATE_KEY"] = secrets.candidateKeyHex;
+  } else if (secrets.candidateKeyUnavailable) {
+    // Fail closed: the provider is named and has no key, so every read or
+    // write of protected data refuses. Never a fallback to another key,
+    // which would seal new data where the old key cannot follow.
+    env["CANDIDATE_KEY_PROVIDER"] = "desktop";
   } else {
     env["CANDIDATE_KEY_PROVIDER"] = "dpapi";
   }

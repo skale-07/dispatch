@@ -551,6 +551,7 @@
           "resolveCandidateDataKey",
           "selectedKeyProvider",
           "resolveTenantMasterKey",
+          "parseMasterKeyMaterial",
           "encryptJson",
           "decryptJson",
           "writeEncryptedFile",

@@ -104,8 +104,19 @@ Everything the user owns is under Electron's `userData` folder
   - never a downgrade, never a pre-release.
   An unsigned build can update itself, but Windows warns on every new
   installer until the build is signed — sign before publishing to testers.
-- **Candidate profile key** uses Windows DPAPI. macOS needs the safeStorage
-  key provider first.
+- **The device key** (`main/candidateKey.ts`, `UNIT_CONFIRMED` — the real
+  operating-system store has not been exercised by a test). 32 random
+  bytes, made on first launch, sealed by the operating system
+  (`private/candidate/master.key.safestorage`), opened only by the main
+  process and handed to the engine as `DISPATCH_CANDIDATE_KEY` with
+  `CANDIDATE_KEY_PROVIDER=desktop`. Works the same on Windows and macOS.
+  - A device that already has the older Windows key
+    (`master.key.dpapi`) keeps using it, so what it sealed stays readable.
+  - A key file that cannot be opened is never replaced, and a device with
+    no secure storage gets no key. In both cases protected data is not
+    read or written, and `logs/main.log` says why.
+  - Deleting the key file strands everything it sealed. There is no
+    recovery; the data has to be entered again.
 - **Self-identification is not pulled.** "Bring your profile" copies
   details, resume, about-me, answers and the outreach profile. The
   self-identification answers stay in the cloud until the device key
