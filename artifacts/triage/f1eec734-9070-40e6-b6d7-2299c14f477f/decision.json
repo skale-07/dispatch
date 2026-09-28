@@ -1,0 +1,137 @@
+{
+  "decision_id": "f1eec734-9070-40e6-b6d7-2299c14f477f",
+  "application_id": "778adb34-5c3c-42ac-af65-c3663c30f7bf",
+  "signature": "UNSUPPORTED_ATS|-|unknown|jobs.workable.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "778adb34-5c3c-42ac-af65-c3663c30f7bf",
+    "company": "PIMCO",
+    "role": "2027 Summer Intern - Technology Analyst, Software Engineering",
+    "state": "UNSUPPORTED_ATS",
+    "attempt": 1,
+    "failure_signature": "UNSUPPORTED_ATS|-|unknown|jobs.workable.com",
+    "end_host": "jobs.workable.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "UNSUPPORTED_ATS",
+        "reason": "pipeline: employer URL not a supported ATS (no ATS matched — greenhouse: Non-Greenhouse host rejected: jobs.workable.com; lever: Non-Lever host rejected: jobs.workable.com; ashby: Non-Ashby host rejected: jobs.workable.com; workable: Workable host not allowlisted for application URLs: jobs.workable.…",
+        "at": "2026-09-28T09:49:05.019Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T09:47:57.474Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-28T09:47:57.466Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T09:47:57.439Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T09:01:39.693Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T09:01:39.671Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T09:01:39.669Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T09:01:39.667Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "agent",
+      "notes": [
+        "phase A: anchor reads as \"workable\" (URL names \"workable\" (host), which shares nothing with company \"PIMCO\") — not preferred, deferring to the Apply click",
+        "phase A: 8 external host(s) seen: www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.theglobeandmail.com, www.brecorder.com, www.dealstreetasia.com, jobs.workable.com",
+        "phase A: workable-host anchor failed strict validation: jobs.workable.com/view/bg2NR6Rtsxn9tDKyzTR6kw/2027-summer-intern---technology-analyst%2C-software-engineering-in-austin-at-pimco — Workable host not allowlisted for application URLs: jobs.workable.com",
+        "no standard Apply control found (exact and broad name tiers both empty)",
+        "anchor adjudication: model abstained",
+        "board hop: no public greenhouse/lever/ashby board found for \"PIMCO\" (pimco; 3 requests)",
+        "agent allowed_domains widened with job-page hosts: www.theglobeandmail.com, www.brecorder.com, www.dealstreetasia.com, jobs.workable.com",
+        "agent goal seeded with 4 candidate link(s) from the job page",
+        "agent[1]: elapsed 57s, steps 3",
+        "agent[1]: URL reads as \"workable\" (URL names \"workable\" (host), which shares nothing with company \"PIMCO\") — kept",
+        "congruence: URL names \"workable\", not \"PIMCO\" (URL names \"workable\" (host), which shares nothing with company \"PIMCO\") — recorded, not refused"
+      ],
+      "congruence": {
+        "verdict": "mismatch",
+        "slug": "workable",
+        "detail": "URL names \"workable\" (host), which shares nothing with company \"PIMCO\"",
+        "expected_company": "PIMCO",
+        "url": "https://jobs.workable.com/view/bg2NR6Rtsxn9tDKyzTR6kw/2027-summer-intern---technology-analyst%2C-software-engineering-in-austin-at-pimco?jr_id=6aba27405ee32e740e3a4cf4"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "no congruent apply href (11 external links)",
+          "evidence": "www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.theglobeandmail.com, www.brecorder.com"
+        },
+        {
+          "phase": "B_apply_click",
+          "outcome": "unresolved by deterministic phases"
+        },
+        {
+          "phase": "B_board_hop",
+          "outcome": "no employer board route (3 request(s))"
+        },
+        {
+          "phase": "C_agent",
+          "outcome": "resolved (turn 1, employer unverified)",
+          "evidence": "jobs.workable.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [
+      {
+        "kind": "UNSUPPORTED_ATS",
+        "title": "Employer ATS unsupported in V1"
+      }
+    ],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"park_for_operator\", \"rationale\": \"Agent leg already ran and landed on jobs.workable.com, a host not allowlisted for applications — no ATS supported in V1. Deterministic tiers, board hop, and agent all exhausted; no transient signal, materials are fine, and no alternate URL to re-resolve. A human must decide whether to allowlist/handle this Workable posting.\", \"confidence\": \"high\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: 8d60776b-4fe0-4882-a0f3-6a879a3e6b2e",
+  "rationale_unverified": "Agent leg already ran and landed on jobs.workable.com, a host not allowlisted for applications — no ATS supported in V1. Deterministic tiers, board hop, and agent all exhausted; no transient signal, materials are fine, and no alternate URL to re-resolve. A human must decide whether to allowlist/handle this Workable posting."
+}

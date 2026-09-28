@@ -1,0 +1,10 @@
+{"kind":"nav_agent_trace","version":1,"run_id":"nav-5e9e35a3-2ca8-4656-9694-05cc05db2fa2","application_id":"778adb34-5c3c-42ac-af65-c3663c30f7bf","code_version":"665c09fc03de","session":"cdp","outcome":{"wall":"none","method":"agent","resolved":true,"congruence":"mismatch"}}
+{"jaa_progress":1,"event":"sidecar_spawned","t":1790588884.966,"start_host":"jobright.ai","at":"2026-09-28T09:48:04.966Z"}
+{"jaa_progress":1,"event":"imports_ready","t":1790588885.836,"at":"2026-09-28T09:48:05.836Z"}
+{"jaa_progress":1,"event":"llm_provider","t":1790588886.317,"provider":"anthropic","at":"2026-09-28T09:48:06.317Z"}
+{"jaa_progress":1,"event":"browser_attaching","t":1790588886.317,"cdp_host":"127.0.0.1","at":"2026-09-28T09:48:06.318Z"}
+{"jaa_progress":1,"event":"own_tab_unavailable","t":1790588886.768,"at":"2026-09-28T09:48:06.768Z"}
+{"jaa_progress":1,"event":"agent_running","t":1790588887.205,"max_steps":25,"at":"2026-09-28T09:48:07.204Z"}
+{"jaa_progress":1,"event":"step","t":1790588902.069,"i":1,"actions":["navigate"],"host":"jobright.ai","elapsed_ms":15296,"at":"2026-09-28T09:48:22.068Z"}
+{"jaa_progress":1,"event":"step","t":1790588909.851,"i":2,"actions":["click"],"host":"jobs.workable.com","elapsed_ms":23078,"at":"2026-09-28T09:48:29.851Z"}
+{"jaa_progress":1,"event":"step","t":1790588924.625,"i":3,"actions":["done"],"host":"jobs.workable.com","elapsed_ms":37858,"at":"2026-09-28T09:48:44.625Z"}
