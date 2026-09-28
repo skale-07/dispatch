@@ -20,7 +20,8 @@ const MIGRATION = path.join(
 );
 
 function sql(): string {
-  return fs.readFileSync(MIGRATION, "utf8");
+  // line endings differ between checkouts; the assertions are written for LF
+  return fs.readFileSync(MIGRATION, "utf8").replace(/\r\n/g, "\n");
 }
 
 describe("open signup migration (UNIT_CONFIRMED)", () => {
