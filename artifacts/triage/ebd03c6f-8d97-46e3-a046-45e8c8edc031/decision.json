@@ -1,0 +1,140 @@
+{
+  "decision_id": "ebd03c6f-8d97-46e3-a046-45e8c8edc031",
+  "application_id": "a18fe7c6-7b7c-4a88-a287-a391b58ad52d",
+  "signature": "AMBIGUOUS_FIELD|-|verify_mismatch|jobs.bostonscientific.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "a18fe7c6-7b7c-4a88-a287-a391b58ad52d",
+    "company": "Boston Scientific",
+    "role": "R&D Research Data Science Intern",
+    "state": "AMBIGUOUS_FIELD",
+    "attempt": 1,
+    "failure_signature": "AMBIGUOUS_FIELD|-|verify_mismatch|jobs.bostonscientific.com",
+    "end_host": "jobs.bostonscientific.com",
+    "recent_events": [
+      {
+        "from": "FIELD_VERIFICATION",
+        "to": "AMBIGUOUS_FIELD",
+        "reason": "pipeline: read-back verification failed",
+        "at": "2026-09-28T09:23:02.461Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "FIELD_VERIFICATION",
+        "reason": "pipeline: fill executed (generic live fill: 3 filled (held for submit))",
+        "at": "2026-09-28T09:23:02.459Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-28T09:22:47.125Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T09:22:46.375Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T09:22:46.367Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T09:22:44.771Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 d5f6e2353444)",
+        "at": "2026-09-28T09:22:44.763Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T09:22:44.741Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T08:30:10.648Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T08:30:10.624Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T08:30:10.623Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T08:30:10.619Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "bostonscientific",
+        "detail": "token \"boston\" ~ slug \"bostonscientific\" (from URL host)",
+        "expected_company": "Boston Scientific",
+        "url": "https://jobs.bostonscientific.com/job/St_-Paul-R&D-Research-Data-Science-Intern-MN-55101/1434207100/?jr_id=6ab9f4833a2ec87116e2964e"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (10 candidates, employer match)",
+          "evidence": "jobs.bostonscientific.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": {
+      "failure_code": null,
+      "page_class": "form",
+      "verify_passed": false
+    },
+    "open_review_items": [
+      {
+        "kind": "AMBIGUOUS_FIELD",
+        "title": "Fill verification failed"
+      }
+    ],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"park_for_operator\", \"rationale\": \"Read-back verification failed on a portal requiring sign-in; fields filled but held for submit with mismatch. No transient signal, nav congruent, materials verified, no duplicate or wall. A review item is already open — a human should inspect the ambiguous fields rather than blind-retry.\", \"confidence\": \"medium\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: 14554411-5710-47a1-baa7-0e129304c645",
+  "rationale_unverified": "Read-back verification failed on a portal requiring sign-in; fields filled but held for submit with mismatch. No transient signal, nav congruent, materials verified, no duplicate or wall. A review item is already open — a human should inspect the ambiguous fields rather than blind-retry."
+}

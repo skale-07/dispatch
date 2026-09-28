@@ -1,0 +1,2 @@
+{"event":"native_fill","at":"2026-09-28T09:23:02.426Z","filled":["address.country","screener:custom:role_category","screener:remote_or_onsite"],"errors":[]}
+{"event":"verify","at":"2026-09-28T09:23:02.426Z","passed":false,"fields":[{"canonical_field":"address.country","match":true},{"canonical_field":"screener:custom:role_category","match":true},{"canonical_field":"screener:remote_or_onsite","match":true},{"canonical_field":"email","match":false}]}

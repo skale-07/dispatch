@@ -1,0 +1,226 @@
+{
+  "ats": "generic",
+  "url": "https://jobs.bostonscientific.com/job/St_-Paul-R&D-Research-Data-Science-Intern-MN-55101/1434207100/",
+  "requested_url": "https://jobs.bostonscientific.com/job/St_-Paul-R&D-Research-Data-Science-Intern-MN-55101/1434207100/",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://jobs.bostonscientific.com/job/St_-Paul-R&D-Research-Data-Science-Intern-MN-55101/1434207100/",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 4,
+    "skipped_count": 5,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "q",
+      "label": "Search by Keyword",
+      "type": "text",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "q",
+      "label": "Search by Keyword",
+      "type": "text",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (q) — answered once"
+    },
+    {
+      "field_id": "optionsFacetsDD_country",
+      "label": "Country/Region",
+      "type": "select",
+      "canonical_field": "address.country",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "optionsFacetsDD_department",
+      "label": "Category",
+      "type": "select",
+      "canonical_field": "screener:custom:role_category",
+      "action": "FILL",
+      "reason": "Screener bank answer (llm_option)"
+    },
+    {
+      "field_id": "optionsFacetsDD_customfield1",
+      "label": "Remote Eligible",
+      "type": "select",
+      "canonical_field": "screener:remote_or_onsite",
+      "action": "FILL",
+      "reason": "Screener bank answer (synonym_option)"
+    },
+    {
+      "field_id": "email",
+      "label": "Enter email to start application process",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "email",
+      "label": "Enter email to start application process",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "SKIP",
+      "reason": "duplicate of the same control (email) — answered once"
+    },
+    {
+      "field_id": "req-cookies-switch-1",
+      "label": "Required Cookies",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "req-cookies-switch-2",
+      "label": "Cookies from provider SAPasserviceprovider are required and cannot be turned off",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\generic-live\\form-snapshot-1790587375961.html",
+  "fill": {
+    "filled": [
+      "address.country",
+      "screener:custom:role_category",
+      "screener:remote_or_onsite"
+    ],
+    "skipped": [
+      "email — control is not visible (collapsed section or unopened editor)"
+    ],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "optionsFacetsDD_country",
+        "canonical_field": "address.country",
+        "control_kind": "native_select",
+        "selected_option": "United States",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "optionsFacetsDD_department",
+        "canonical_field": "screener:custom:role_category",
+        "control_kind": "native_select",
+        "selected_option": "Information Systems",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "optionsFacetsDD_customfield1",
+        "canonical_field": "screener:remote_or_onsite",
+        "control_kind": "native_select",
+        "selected_option": "Onsite",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text",
+        "notes": [
+          "hidden control — skipped fast, not filled",
+          "resolved by name=email (planned text), 1 match(es): <input type=email> display=block visibility=visible"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": false,
+    "fields": [
+      {
+        "canonical_field": "address.country",
+        "expected": "United States",
+        "observed": {
+          "value": "US",
+          "label": "United States"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:role_category",
+        "expected": "Information Systems",
+        "observed": {
+          "value": "Information Systems",
+          "label": "Information Systems"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:remote_or_onsite",
+        "expected": "Onsite",
+        "observed": {
+          "value": "Onsite",
+          "label": "Onsite"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "",
+        "match": false
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 126181,
+      "verified": true,
+      "evidence": "input files: [{\"name\":\"resume-d5f6e235.pdf\",\"size\":126181}]; stillAttached=true; chip=false"
+    }
+  ],
+  "validation_level": "UNVERIFIED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: form (6 fillable field(s))",
+    "section-expand: expanded 5 collapsed section(s)",
+    "section-expand: expanded \"Show More Options\"",
+    "section-expand: expanded \"Careers\"",
+    "timing: base page (9 planned) — plan 4s, fill 2s, verify 0s",
+    "page error scan: no visible validation errors on the page",
+    "verify-failed snapshot: verify-failed-snapshot-1790587377807.html",
+    "page-complete waiver (#240): the page requires nothing further and shows no error; 1 planned value(s) left empty — email (left empty)",
+    "resume parse changed 1 planned field(s) after upload (email) — re-committing once (#262c)",
+    "submit not attempted — live fill never submits"
+  ],
+  "harvested_options": [],
+  "operator_brief": {
+    "title": "Live fill — generic https://jobs.bostonscientific.com/job/St_-Paul-R&D-Research-Data-Science-Intern-MN-55101/1434207100/",
+    "summary": "1 item(s) need attention (verify failed — submit click blocked)",
+    "items": [
+      {
+        "id": "verify:email",
+        "question": "Enter email to start application process",
+        "field_id": "email",
+        "canonical_field": "email",
+        "kind": "verify_mismatch",
+        "problem": "Expected \"skale072007@gmail.com\"; page shows \"(empty)\"",
+        "expected": "s***@gmail.com",
+        "observed": "",
+        "how_to_answer": [
+          "System expected \"skale072007@gmail.com\" but the page is empty after fill. Fix fill path, control type, or map; or enter the value manually and re-verify.",
+          "Profile source: private/candidate/public-profile.json → email",
+          "Alias check: private/candidate/answer-aliases.json phrases for \"email\" should match the on-form question text."
+        ]
+      }
+    ],
+    "ok_count": 3,
+    "fail_count": 1
+  },
+  "written_at": "2026-09-28T09:23:02.437Z"
+}

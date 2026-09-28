@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-9779a9c2-a324-4b23-a700-09bdcd103049",
+  "application_id": "a18fe7c6-7b7c-4a88-a287-a391b58ad52d",
+  "jobright_job_id": "6ab9f4833a2ec87116e2964e",
+  "method": "anchor_href",
+  "resolved_url": "https://jobs.bostonscientific.com/job/St_-Paul-R&D-Research-Data-Science-Intern-MN-55101/1434207100/",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (10 candidates, employer match)",
+      "evidence": "jobs.bostonscientific.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "bostonscientific",
+    "detail": "token \"boston\" ~ slug \"bostonscientific\" (from URL host)",
+    "expected_company": "Boston Scientific",
+    "url": "https://jobs.bostonscientific.com/job/St_-Paul-R&D-Research-Data-Science-Intern-MN-55101/1434207100/?jr_id=6ab9f4833a2ec87116e2964e"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T09:22:46.317Z"
+}
