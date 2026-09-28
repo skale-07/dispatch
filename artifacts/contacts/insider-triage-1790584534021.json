@@ -1,0 +1,94 @@
+{
+  "application_id": "30294a89-ac34-4bd4-b08e-738484a4f3c3",
+  "people_checked": 8,
+  "found": 7,
+  "not_found": 1,
+  "skipped_reason": null,
+  "emails_redacted": [
+    "l***@figma.com",
+    "j***@figma.com",
+    "b***@figma.com",
+    "s***@figma.com",
+    "s***@figma.com",
+    "d***@figma.com",
+    "y***@capitalone.com"
+  ],
+  "contacts_redacted": [
+    {
+      "name": "Linmiao X.",
+      "email": "l***@figma.com"
+    },
+    {
+      "name": "Jenny X.",
+      "email": "j***@figma.com"
+    },
+    {
+      "name": "Bruno M.",
+      "email": "b***@figma.com"
+    },
+    {
+      "name": "Sagnik R.",
+      "email": "s***@figma.com"
+    },
+    {
+      "name": "Svetha S.",
+      "email": "s***@figma.com"
+    },
+    {
+      "name": "Dharam L.",
+      "email": "d***@figma.com"
+    },
+    {
+      "name": "Yaakov B.",
+      "email": "y***@capitalone.com"
+    }
+  ],
+  "per_person": [
+    {
+      "category": "school",
+      "index": 0,
+      "outcome": "not_found"
+    },
+    {
+      "category": "school",
+      "index": 1,
+      "outcome": "email_found"
+    },
+    {
+      "category": "school",
+      "index": 2,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 0,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 1,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 2,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 3,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 4,
+      "outcome": "email_found"
+    }
+  ],
+  "notes": [
+    "school: 3 people to check",
+    "beyond: 5 people to check",
+    "insider triage ran in the dedicated outreach Chrome (http://127.0.0.1:9223)"
+  ],
+  "registry": "insider-v1"
+}
