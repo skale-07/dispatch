@@ -133,13 +133,28 @@ by either client role is `permission denied`; no table in `public` is
 without row-level security. The security advisor's "callable without
 signing in" finding no longer lists anything.
 
+Later the same day, each its own migration:
+
+- `migrations/20260928000200_field_signals_threshold_and_client_grants.sql` — `field_signals` shows a question only once
+  three users have met it (the number the web app already applied, in the
+  browser only), and the client roles lose `TRUNCATE`, `REFERENCES` and
+  `TRIGGER` on every table and every write on the views they only read.
+  The default for future tables is changed too. `TRUNCATE` is not subject
+  to row-level security, so it is not granted at all.
+- `migrations/20260928000300_complete_my_onboarding_missing_list.sql` — `complete_my_onboarding()` named what was
+  missing by `missing || 'resume'`, which Postgres reads as joining two
+  arrays and refuses. It answered only when nothing was missing; anyone
+  else got a database error at the last step of signing up. Pinned by
+  `tests/unit/cloud-onboarding-missing-list.test.ts`, which refuses the
+  pattern in the newest definition of any function.
+
 What the advisor still lists, and why it is left:
 
 | Finding | Why it stands |
 | --- | --- |
 | Signed-in users can call 14 `SECURITY DEFINER` functions | These are the app's own doors (`ensure_member`, `redeem_invite`, the sensitive-profile RPCs, …). Each checks `auth.uid()` before touching a row; being callable is their purpose. |
 | 4 tables have row-level security and no policy | Deliberate: `llm_proxy_limits`, `tenant_field_signals`, `user_sensitive_profiles` and `gmail_oauth_requests` are reached by the service role or through RPCs only. No policy means no client access. |
-| `field_signals` is a `SECURITY DEFINER` view | Unreviewed here. It exposes an aggregate over rows the reader cannot select directly; whether the aggregate can single out one user is worth its own look. |
+| `field_signals` is a `SECURITY DEFINER` view | Reviewed 2026-09-28. Owner rights are the design: the table beneath has no client policy and the view is its one door. What it lacked was a minimum group size, which it now has (three users). The advisor reports the property, not the behaviour, so it still lists the view. |
 | 9 functions have no fixed `search_path` | Checked 2026-09-28: none of the nine is `SECURITY DEFINER`, so each runs with the caller's own rights and a redirected path gains the caller nothing. Seven are immutable SQL constants or predicates. Worth pinning for tidiness, not urgent. |
 | Leaked-password protection is off | The app signs in by emailed code; there are no passwords to check. |
 

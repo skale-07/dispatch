@@ -1,4 +1,11 @@
--- PROPOSAL (2026-09-28) — UNAPPLIED. Deliberately outside supabase/migrations/.
+-- APPLIED 2026-09-28 (operator: "apply both") as migration
+-- `field_signals_threshold_and_client_grants`. Read back the same day, in a
+-- block that rolled itself back: a question one user met gave 0 rows and
+-- the same question met by three gave 1; across `public` the client roles
+-- held truncate=0, trigger=0, references=0 and no write on any view, with
+-- the 13 table writes kept; a signed-in user's TRUNCATE was `permission
+-- denied`; and a table created afterwards started with none of the three
+-- privileges and with row-level security on.
 --
 -- Two changes that came out of reviewing the security advisor's one ERROR,
 -- "View public.field_signals is defined with the SECURITY DEFINER property".
@@ -79,7 +86,6 @@
 -- not start with them. That statement needs the role that owns the default;
 -- where it may not be changed, a notice says so and the rest still applies.
 --
--- Apply: move into supabase/migrations/, `npm run cloud:schema -- apply`.
 -- Undo: `create or replace view` without the HAVING line; grant back.
 -- Idempotent.
 

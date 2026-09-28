@@ -1,4 +1,7 @@
--- PROPOSAL (2026-09-28) — UNAPPLIED. Deliberately outside supabase/migrations/.
+-- APPLIED 2026-09-28 (operator: "apply both") as migration
+-- `complete_my_onboarding_missing_list`. Read back the same day: a profile
+-- with no resume and a short about-me answered {"complete": false,
+-- "missing": ["resume","about_me"]} where it had raised 22P02.
 --
 -- Purpose: complete_my_onboarding() fails with a database error whenever a
 -- profile is missing anything. It is the last step of signing up, and the
@@ -41,9 +44,7 @@
 -- tests read the SQL as text. tests/unit/cloud-onboarding-missing-list.test.ts
 -- now refuses the pattern in the newest definition of any function.
 --
--- Apply: move into supabase/migrations/, `npm run cloud:schema -- apply`.
--- Read back as a signed-in test user with an unfinished profile: the RPC
--- answers 200 with a `missing` list. Idempotent.
+-- Idempotent.
 
 create or replace function public.complete_my_onboarding()
 returns json
