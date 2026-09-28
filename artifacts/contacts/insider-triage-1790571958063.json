@@ -1,0 +1,74 @@
+{
+  "application_id": "a0c30a0f-4a4c-4ed0-b122-96a71025c359",
+  "people_checked": 6,
+  "found": 5,
+  "not_found": 1,
+  "skipped_reason": null,
+  "emails_redacted": [
+    "a***@neuralink.com",
+    "p***@neuralink.com",
+    "t***@neuralink.com",
+    "y***@neuralink.com",
+    "g***@neuralink.com"
+  ],
+  "contacts_redacted": [
+    {
+      "name": "Andrew W.",
+      "email": "a***@neuralink.com"
+    },
+    {
+      "name": "Peter K.",
+      "email": "p***@neuralink.com"
+    },
+    {
+      "name": "Tomas V.",
+      "email": "t***@neuralink.com"
+    },
+    {
+      "name": "Yi L.",
+      "email": "y***@neuralink.com"
+    },
+    {
+      "name": "Gautham A.",
+      "email": "g***@neuralink.com"
+    }
+  ],
+  "per_person": [
+    {
+      "category": "school",
+      "index": 0,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 0,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 1,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 2,
+      "outcome": "not_found"
+    },
+    {
+      "category": "beyond",
+      "index": 3,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 4,
+      "outcome": "email_found"
+    }
+  ],
+  "notes": [
+    "school: 1 people to check",
+    "beyond: 5 people to check",
+    "insider triage ran in the dedicated outreach Chrome (http://127.0.0.1:9223)"
+  ],
+  "registry": "insider-v1"
+}
