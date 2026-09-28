@@ -1520,6 +1520,22 @@ npm run cli -- outreach:worker --headed --since 6                               
   duplicated. Transient failures retry on a later pass up to 3 attempts;
   a row with no JobRight job (board-discovered) is terminal at once with
   that reason. `--loop` is bounded by `--duration` minutes.
+- **Failures of the browser or the model provider are counted separately
+  (2026-09-28)** — the Gmail browser not accepting a session, a refused
+  connection, the provider overloaded (529/503). They add to
+  `gmail_tail.infra_failures`, not to `attempts`, and have their own cap
+  of 20 (about half an hour at the 90-second interval). On the night of
+  2026-09-28 one 529 and a wedged browser used up the three attempts of a
+  submission that had five validated emails ready; its drafts were only
+  saved by hand afterwards. If a tail does stop on this cap its
+  `terminal_reason` says the submission was not at fault: restart the
+  Gmail browser (`npm run chrome:debug:gmail`), then save the drafts with
+  `gmail:draft --application <id> --contact <id> --headed` for each
+  contact whose email is `VALIDATED` — idempotent per recipient.
+- **"pending 0" is not "drafted".** Read `generated` against `drafted` on
+  the worker's line for each submission. The Gmail browser's port can
+  answer while no session can attach to it; the loop's watchdog checks
+  the port only.
 - The two processes never touch the same application row: the apply loop
   picks non-terminal rows, the outreach worker rows with a verified
   submission. Both need `GMAIL_DRAFTS_ENABLED`; drafts open in the debug

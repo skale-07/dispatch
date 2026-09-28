@@ -26,6 +26,17 @@ import { runPostSubmitGmail, type OutreachPipelineJobResult } from "./outreachPi
  */
 
 export const GMAIL_TAIL_MAX_ATTEMPTS = 3;
+/**
+ * Failures of the things the tail stands on — the Gmail browser not
+ * accepting a session, the model provider overloaded — are counted here and
+ * NOT against the attempts above. Live 2026-09-28: the first submit of the
+ * night (Neuralink) had five validated emails and lost its drafts because
+ * one provider 529 and a wedged browser used up the three attempts; nothing
+ * about that submission was wrong. Capped like every retry: at the worker's
+ * 90-second interval this is half an hour of waiting for the browser to be
+ * restarted, after which the tail stops and says why.
+ */
+export const GMAIL_TAIL_MAX_INFRA_FAILURES = 20;
 /** Default lookback: submissions older than this are never picked up unasked. */
 export const GMAIL_TAIL_DEFAULT_SINCE_HOURS = 12;
 
@@ -39,6 +50,8 @@ export type GmailTailRecord = {
   error: string | null;
   /** Why a not-ok tail is nevertheless finished (never retried). */
   terminal_reason: string | null;
+  /** Failures of the browser or the provider; not counted in `attempts`. */
+  infra_failures: number;
 };
 
 export type PendingGmailTail = {
@@ -69,6 +82,19 @@ export type OutreachWorkerPassReport = {
 
 const TERMINAL_ERROR = /has no JobRight job id|Malformed jobright job id|no jobright session/i;
 
+/**
+ * The browser or the provider, not the submission. Each alternative is text
+ * this codebase or the provider actually produces: the session seam's
+ * "is unresponsive" / "unreachable" messages, Playwright's attach timeout,
+ * a refused connection, and the provider's overloaded / unavailable replies.
+ */
+const INFRA_ERROR =
+  /Debug Chrome at \S+ is (unresponsive|unreachable)|connectOverCDP|ECONNREFUSED|overloaded_error|\b(529|503)\b|LlmProxyUnavailable/i;
+
+export function isInfraFailure(error: string | null): boolean {
+  return error !== null && INFRA_ERROR.test(error);
+}
+
 function readVersions(db: Db, applicationId: string): Record<string, unknown> {
   const row = db
     .prepare(`SELECT versions_json FROM applications WHERE id = ?`)
@@ -97,6 +123,7 @@ export function readGmailTailRecord(db: Db, applicationId: string): GmailTailRec
     drafted: typeof r.drafted === "number" ? r.drafted : 0,
     error: typeof r.error === "string" ? r.error : null,
     terminal_reason: typeof r.terminal_reason === "string" ? r.terminal_reason : null,
+    infra_failures: typeof r.infra_failures === "number" ? r.infra_failures : 0,
   };
 }
 
@@ -112,13 +139,18 @@ export function recordGmailTailOutcome(
   now: Date = new Date(),
 ): GmailTailRecord {
   const prev = readGmailTailRecord(db, applicationId);
-  const attempts = (prev?.attempts ?? 0) + 1;
   const terminal = !result.ok && result.error !== null && TERMINAL_ERROR.test(result.error);
+  // A terminal failure is terminal whatever else the message says.
+  const infra = !result.ok && !terminal && isInfraFailure(result.error);
+  const attempts = (prev?.attempts ?? 0) + (infra ? 0 : 1);
+  const infraFailures = (prev?.infra_failures ?? 0) + (infra ? 1 : 0);
+  const attemptsSpent = !infra && attempts >= GMAIL_TAIL_MAX_ATTEMPTS;
+  const infraSpent = infra && infraFailures >= GMAIL_TAIL_MAX_INFRA_FAILURES;
   const record: GmailTailRecord = {
     attempts,
     last_at: now.toISOString(),
     ok: result.ok,
-    done: result.ok || terminal || attempts >= GMAIL_TAIL_MAX_ATTEMPTS,
+    done: result.ok || terminal || attemptsSpent || infraSpent,
     generated: result.generated,
     drafted: result.drafted,
     error: result.error ? result.error.slice(0, 300) : null,
@@ -126,9 +158,12 @@ export function recordGmailTailOutcome(
       ? null
       : terminal
         ? "no JobRight job to read insider contacts from"
-        : attempts >= GMAIL_TAIL_MAX_ATTEMPTS
+        : attemptsSpent
           ? `attempt cap ${GMAIL_TAIL_MAX_ATTEMPTS} reached`
-          : null,
+          : infraSpent
+            ? `the browser or the model provider failed ${GMAIL_TAIL_MAX_INFRA_FAILURES} times — nothing was wrong with the submission; restart the Gmail browser and re-run the tail`
+            : null,
+    infra_failures: infraFailures,
   };
   const versions = readVersions(db, applicationId);
   versions["gmail_tail"] = record;

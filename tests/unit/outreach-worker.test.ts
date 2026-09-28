@@ -8,6 +8,8 @@ import { enqueueJobRightJobs } from "../../src/jobright/enqueueJobs.js";
 import { persistJobIdentityFromSnapshot } from "../../src/outreach/outreachPipeline.js";
 import {
   GMAIL_TAIL_MAX_ATTEMPTS,
+  GMAIL_TAIL_MAX_INFRA_FAILURES,
+  isInfraFailure,
   listPendingGmailTail,
   readGmailTailRecord,
   recordGmailTailOutcome,
@@ -114,6 +116,88 @@ describe("outreach worker (UNIT_CONFIRMED)", () => {
     const pending = listPendingGmailTail(db, { since });
     expect(pending.map((p) => p.application_id)).toEqual([transient]);
     expect(pending[0]?.attempts).toBe(1);
+  });
+
+  describe("failures of the browser or the provider", () => {
+    const fail = (id: string, error: string, generated = 0) => ({ input: id, application_id: id, ok: false, state: "COMPLETED", people_checked: 0, emails_found: 0, generated, drafted: 0, notes: [], error });
+    // The two messages from the night of 2026-09-28, as they were logged.
+    const OVERLOADED = '529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"},"request_id":"req_011CfVG7dXLuFJ4UxMUVBsiC"}';
+    const WEDGED =
+      "Debug Chrome at http://127.0.0.1:9223 is unresponsive (port answers but the CDP session won't attach). Restart that browser (chrome:debug:gmail for the outreach Chrome) and retry. [browserType.connectOverCDP: Timeout 15000ms exceeded.]";
+
+    it("do not use up the attempts: the night's exact sequence leaves the tail pending", async () => {
+      const appId = seedSubmitted("6a76229767a1ad0bc53c8e41", "2026-09-09T14:30:00Z");
+      const errors = [OVERLOADED, WEDGED, WEDGED, WEDGED, WEDGED];
+      for (const [i, error] of errors.entries()) {
+        await runOutreachWorkerPass({ db, since, now: () => now, runner: async ({ applicationId }) => fail(applicationId, error, 5) });
+        expect(readGmailTailRecord(db, appId), `pass ${i + 1}`).toMatchObject({
+          attempts: 0,
+          infra_failures: i + 1,
+          done: false,
+          terminal_reason: null,
+          generated: 5,
+        });
+      }
+      expect(listPendingGmailTail(db, { since }).map((p) => p.application_id)).toEqual([appId]);
+
+      // The browser comes back: the tail runs and is done, with the drafts it owed.
+      const ok = { ...fail(appId, ""), ok: true, generated: 5, drafted: 5, error: null };
+      await runOutreachWorkerPass({ db, since, now: () => now, runner: async () => ok });
+      expect(readGmailTailRecord(db, appId)).toMatchObject({ ok: true, done: true, drafted: 5, attempts: 1, infra_failures: 5 });
+      expect(listPendingGmailTail(db, { since })).toEqual([]);
+    });
+
+    it("are capped too, and the reason says the submission was not at fault", async () => {
+      const appId = seedSubmitted("6a76229767a1ad0bc53c8e42", "2026-09-09T14:30:00Z");
+      for (let i = 0; i < GMAIL_TAIL_MAX_INFRA_FAILURES; i++) {
+        expect(listPendingGmailTail(db, { since }).length, `before pass ${i + 1}`).toBe(1);
+        await runOutreachWorkerPass({ db, since, now: () => now, runner: async ({ applicationId }) => fail(applicationId, WEDGED) });
+      }
+      const record = readGmailTailRecord(db, appId)!;
+      expect(record).toMatchObject({ attempts: 0, infra_failures: GMAIL_TAIL_MAX_INFRA_FAILURES, done: true, ok: false });
+      expect(record.terminal_reason).toMatch(/nothing was wrong with the submission/);
+      expect(listPendingGmailTail(db, { since })).toEqual([]);
+    });
+
+    it("an ordinary failure still counts, and still stops at three", async () => {
+      const appId = seedSubmitted("6a76229767a1ad0bc53c8e43", "2026-09-09T14:30:00Z");
+      for (let i = 1; i <= GMAIL_TAIL_MAX_ATTEMPTS; i++) {
+        await runOutreachWorkerPass({ db, since, now: () => now, runner: async ({ applicationId }) => fail(applicationId, "insider triage: JobRight session lost") });
+        expect(readGmailTailRecord(db, appId)).toMatchObject({ attempts: i, infra_failures: 0, done: i === GMAIL_TAIL_MAX_ATTEMPTS });
+      }
+      expect(readGmailTailRecord(db, appId)?.terminal_reason).toMatch(/attempt cap 3 reached/);
+    });
+
+    it("a mix is counted separately, and a terminal failure is terminal whatever else it says", async () => {
+      const appId = seedSubmitted("6a76229767a1ad0bc53c8e44", "2026-09-09T14:30:00Z");
+      const sequence = [WEDGED, "validator rejected every draft", OVERLOADED, "validator rejected every draft"];
+      for (const error of sequence) {
+        await runOutreachWorkerPass({ db, since, now: () => now, runner: async ({ applicationId }) => fail(applicationId, error) });
+      }
+      expect(readGmailTailRecord(db, appId)).toMatchObject({ attempts: 2, infra_failures: 2, done: false });
+
+      const boardRow = seedSubmitted("6a76229767a1ad0bc53c8e45", "2026-09-09T14:40:00Z");
+      recordGmailTailOutcome(db, boardRow, fail(boardRow, `Application ${boardRow} has no JobRight job id (503 from the feed)`), now);
+      expect(readGmailTailRecord(db, boardRow)).toMatchObject({ attempts: 1, infra_failures: 0, done: true });
+    });
+
+    it("recognises exactly the failures it names", () => {
+      for (const yes of [OVERLOADED, WEDGED, "Debug Chrome at http://127.0.0.1:9223 is unreachable", "connect ECONNREFUSED 127.0.0.1:9223", "LlmProxyUnavailableError: the proxy answered 503"]) {
+        expect(isInfraFailure(yes), yes).toBe(true);
+      }
+      for (const no of [null, "", "insider triage: JobRight session lost", "validator rejected every draft", "no contacts with an email", "quota exhausted", "application 5290 not found"]) {
+        expect(isInfraFailure(no), String(no)).toBe(false);
+      }
+    });
+
+    it("a record written before this counter existed reads as zero failures", () => {
+      const appId = seedSubmitted("6a76229767a1ad0bc53c8e46", "2026-09-09T14:30:00Z");
+      db.prepare("UPDATE applications SET versions_json = ? WHERE id = ?").run(
+        JSON.stringify({ gmail_tail: { attempts: 2, last_at: "2026-09-09T14:31:00Z", ok: false, done: false, generated: 0, drafted: 0, error: "x", terminal_reason: null } }),
+        appId,
+      );
+      expect(readGmailTailRecord(db, appId)).toMatchObject({ attempts: 2, infra_failures: 0 });
+    });
   });
 
   it("is a no-op without GMAIL_DRAFTS_ENABLED when no runner seam is supplied", async () => {
