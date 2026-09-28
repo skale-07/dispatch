@@ -1,0 +1,27 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "form_ready",
+  "steps": [
+    {
+      "observation": "5213ae400e53a29e",
+      "action": "wait",
+      "reason": "Apply CTA reportedly present but not yet in the control list (page still rendering / session dialog); wait for it to appear before acting.",
+      "result": "waited for rendering",
+      "model": "claude-opus-5"
+    },
+    {
+      "observation": "009652d858d6931d",
+      "action": "click",
+      "reason": "one unambiguous Apply control",
+      "result": "clicked observed control; next observation checks progress",
+      "target": "control-0"
+    }
+  ],
+  "notes": [
+    "model calls: 1 of 2 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-73638275-62f5-4163-af89-9289bf61e590\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-73638275-62f5-4163-af89-9289bf61e590\\page.png"
+  ]
+}

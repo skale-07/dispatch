@@ -1,0 +1,50 @@
+{
+  "run_id": "nav-c54a4d4b-3632-4a2e-911a-14a8decf443c",
+  "application_id": "147639f4-f6cd-4524-b78a-82766407d9cb",
+  "jobright_job_id": "6a5e3065050c423c792ed9c0",
+  "method": "anchor_llm",
+  "resolved_url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334345",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "no congruent apply href (12 external links)",
+      "evidence": "eeho.fa.us2.oraclecloud.com, www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.oracle.com"
+    },
+    {
+      "phase": "B_apply_click",
+      "outcome": "unresolved by deterministic phases"
+    },
+    {
+      "phase": "A_anchor_llm",
+      "outcome": "candidate promoted by adjudication",
+      "evidence": "eeho.fa.us2.oraclecloud.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [
+    "phase A: 9 external host(s) seen: eeho.fa.us2.oraclecloud.com, www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.oracle.com, www.businessinsider.es, www.investing.com, www.fiercehealthcare.com",
+    "no standard Apply control found (exact and broad name tiers both empty)",
+    "anchor adjudication: promoted eeho.fa.us2.oraclecloud.com",
+    "anchor adjudication rationale (UNVERIFIED): Oracle Cloud HCM candidate experience job posting with specific job ID — employer's own ATS application link.",
+    "employer congruence unverifiable (URL carries no employer name specific enough to verify against \"Oracle\") — recorded"
+  ],
+  "congruence": {
+    "verdict": "unknown",
+    "slug": "eeho",
+    "detail": "URL carries no employer name specific enough to verify against \"Oracle\"",
+    "expected_company": "Oracle",
+    "url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334345?jr_id=6a5e3065050c423c792ed9c0"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T05:51:03.433Z"
+}

@@ -1,0 +1,155 @@
+{
+  "decision_id": "c87b552d-b3e5-4c42-a366-d1e2df02ce9e",
+  "application_id": "147639f4-f6cd-4524-b78a-82766407d9cb",
+  "signature": "AMBIGUOUS_FIELD|-|verify_mismatch|eeho.fa.us2.oraclecloud.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "147639f4-f6cd-4524-b78a-82766407d9cb",
+    "company": "Oracle",
+    "role": "ONA AI Agent Intern (Logistics Focus) - OVIP",
+    "state": "AMBIGUOUS_FIELD",
+    "attempt": 1,
+    "failure_signature": "AMBIGUOUS_FIELD|-|verify_mismatch|eeho.fa.us2.oraclecloud.com",
+    "end_host": "eeho.fa.us2.oraclecloud.com",
+    "recent_events": [
+      {
+        "from": "FIELD_VERIFICATION",
+        "to": "AMBIGUOUS_FIELD",
+        "reason": "pipeline: read-back verification failed",
+        "at": "2026-09-28T05:51:36.415Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "FIELD_VERIFICATION",
+        "reason": "pipeline: fill executed (generic live fill: 2 filled (held for submit))",
+        "at": "2026-09-28T05:51:36.412Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: inspection route ready_for_fill_later (NATIVE_ONLY: JOBRIGHT_AUTOFILL_ENABLED is off — native fill)",
+        "at": "2026-09-28T05:51:04.351Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T05:51:03.466Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T05:51:03.461Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T05:50:58.007Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 d5f6e2353444)",
+        "at": "2026-09-28T05:50:57.999Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T05:50:57.975Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T04:15:31.095Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T04:15:31.080Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T04:15:31.079Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T04:15:31.077Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_llm",
+      "notes": [
+        "phase A: 9 external host(s) seen: eeho.fa.us2.oraclecloud.com, www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.oracle.com, www.businessinsider.es, www.investing.com, www.fiercehealthcare.com",
+        "no standard Apply control found (exact and broad name tiers both empty)",
+        "anchor adjudication: promoted eeho.fa.us2.oraclecloud.com",
+        "anchor adjudication rationale (UNVERIFIED): Oracle Cloud HCM candidate experience job posting with specific job ID — employer's own ATS application link.",
+        "employer congruence unverifiable (URL carries no employer name specific enough to verify against \"Oracle\") — recorded"
+      ],
+      "congruence": {
+        "verdict": "unknown",
+        "slug": "eeho",
+        "detail": "URL carries no employer name specific enough to verify against \"Oracle\"",
+        "expected_company": "Oracle",
+        "url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334345?jr_id=6a5e3065050c423c792ed9c0"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "no congruent apply href (12 external links)",
+          "evidence": "eeho.fa.us2.oraclecloud.com, www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.oracle.com"
+        },
+        {
+          "phase": "B_apply_click",
+          "outcome": "unresolved by deterministic phases"
+        },
+        {
+          "phase": "A_anchor_llm",
+          "outcome": "candidate promoted by adjudication",
+          "evidence": "eeho.fa.us2.oraclecloud.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": {
+      "failure_code": null,
+      "page_class": "form",
+      "verify_passed": false
+    },
+    "open_review_items": [
+      {
+        "kind": "AMBIGUOUS_FIELD",
+        "title": "Fill verification failed"
+      }
+    ],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"engage_agent_leg\", \"rationale\": \"Deterministic tiers found no Apply control (exact/broad empty; resolved only via LLM anchor) and the native fill's read-back verification failed on an Oracle Cloud HCM form. No wall, no duplicate, materials verified. A single bounded agent attempt is the cheapest path that could plausibly complete the form correctly; no prior agent leg was granted.\", \"confidence\": \"medium\"}",
+  "parsed_action": "engage_agent_leg",
+  "validation_note": null,
+  "precondition": {
+    "ok": false,
+    "reason": "no navigation wall in evidence — agent leg only helps nav-walled apps"
+  },
+  "mode": "act",
+  "executed": false,
+  "execution_detail": "precondition failed: no navigation wall in evidence — agent leg only helps nav-walled apps",
+  "rationale_unverified": "Deterministic tiers found no Apply control (exact/broad empty; resolved only via LLM anchor) and the native fill's read-back verification failed on an Oracle Cloud HCM form. No wall, no duplicate, materials verified. A single bounded agent attempt is the cheapest path that could plausibly complete the form correctly; no prior agent leg was granted."
+}
