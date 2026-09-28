@@ -1,0 +1,121 @@
+{
+  "decision_id": "bd134451-d491-4682-8bb0-5c8e54cab322",
+  "application_id": "bda747a2-95ee-4a77-9e15-014b7c1e9ca8",
+  "signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|delta.avature.net",
+  "forbidden_actions": [
+    "requeue_same"
+  ],
+  "bundle": {
+    "application_id": "bda747a2-95ee-4a77-9e15-014b7c1e9ca8",
+    "company": "Delta Air Lines",
+    "role": "Graduate Intern, Innovation - AI Engineering (Spring 2027)",
+    "state": "NATIVE_AUTOFILL_RUNNING",
+    "attempt": 1,
+    "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|login_wall|delta.avature.net",
+    "end_host": "delta.avature.net",
+    "recent_events": [
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-28T10:45:02.171Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T10:45:00.572Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T10:45:00.564Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T10:44:58.900Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 d5f6e2353444)",
+        "at": "2026-09-28T10:44:58.893Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T10:44:58.874Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T10:36:55.369Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T10:36:55.348Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T10:36:55.346Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T10:36:55.343Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "delta",
+        "detail": "token \"delta\" ~ slug \"delta\" (from URL host)",
+        "expected_company": "Delta Air Lines",
+        "url": "https://delta.avature.net/careers/JobDetail?jobId=33706&src=jobright&jr_id=6a90e1bf8ffa38557e6cf351"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (12 candidates, employer match)",
+          "evidence": "delta.avature.net"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"engage_agent_leg\",\"rationale\":\"First attempt hit a portal sign-in wall at delta.avature.net during native autofill; navigation resolved correctly and materials are fresh, so URL/material requeues won't help. No prior agent leg and no repeated host blocks, so one bounded agent attempt is the cheapest plausible path through the login step.\",\"confidence\":\"medium\"}",
+  "parsed_action": "engage_agent_leg",
+  "validation_note": null,
+  "precondition": {
+    "ok": false,
+    "reason": "no navigation wall in evidence — agent leg only helps nav-walled apps"
+  },
+  "mode": "act",
+  "executed": false,
+  "execution_detail": "precondition failed: no navigation wall in evidence — agent leg only helps nav-walled apps",
+  "rationale_unverified": "First attempt hit a portal sign-in wall at delta.avature.net during native autofill; navigation resolved correctly and materials are fresh, so URL/material requeues won't help. No prior agent leg and no repeated host blocks, so one bounded agent attempt is the cheapest plausible path through the login step."
+}
