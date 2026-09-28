@@ -216,3 +216,13 @@ the drift test gives `UNIT_CONFIRMED` for the pinned shape only.
 Read-only facts observed on 2026-09-27: all templates pass
 `cloudformation validate-template`, and `cert-status` in external mode
 reads a certificate that is `ISSUED` for the three names.
+
+**Dev stage, external DNS, 2026-09-27 — `LIVE_MUTATION_CONFIRMED` for
+three stacks.** `foundation`, `site-stack` and `updates-stack` each
+created their stack. The `app` and `updates` CNAMEs were added at the
+registrar; the zone listing before and after differs by exactly those two
+lines, and the mail exchanger still answers. Read back from outside:
+both names resolve to their distribution, serve a certificate that
+verifies, and answer 403 (the buckets are empty); `app.` carries the
+security headers. Still `UNVERIFIED`: `site-push`, `updates-push`, the
+whole proxy stack, observability, and Route 53 mode.

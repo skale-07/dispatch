@@ -94,6 +94,21 @@ Everything the user owns is under Electron's `userData` folder
 - **Pull your profile** from the web app is not wired; materials are added
   in the app.
 
+## Release gate
+
+`tests/unit/desktop-packaged-runner.test.ts` compiles the engine the way
+this build does and starts the compiled runner as its own process, in
+packaged mode, with the environment a first launch composes. It must pass
+before a build is tagged:
+
+```
+npm run test:gate -- --heavy always desktop/
+```
+
+It proves the compiled tree loads, that every capability is off, that
+state lands under the user's data folder and that the repo's own database
+is untouched. It runs plain Node, so it proves nothing about Electron.
+
 ## Validation level
 
 `UNIT_CONFIRMED` for the modules under `desktop/main` that have no Electron
