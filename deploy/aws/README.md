@@ -224,5 +224,41 @@ registrar; the zone listing before and after differs by exactly those two
 lines, and the mail exchanger still answers. Read back from outside:
 both names resolve to their distribution, serve a certificate that
 verifies, and answer 403 (the buckets are empty); `app.` carries the
-security headers. Still `UNVERIFIED`: `site-push`, `updates-push`, the
-whole proxy stack, observability, and Route 53 mode.
+security headers.
+
+**Dev stage, 2026-09-28 — the rest of the plane,
+`LIVE_MUTATION_CONFIRMED`.**
+
+| Piece | What was done | Read back |
+| --- | --- | --- |
+| Site | a fresh public build pushed with `site-push` | `https://app.dispatch-co.com/` 200, deep links serve the app, no console surface, `font-src 'self' data:` after the policy fix |
+| Database | both 20260924 proposals applied as ONE migration | 3 tables with RLS, limits row at 25 USD/day global and 5 USD/day per user, the two proxy RPCs service-role only, 12 new policies, no delete policy |
+| Proxy | secret, bundle, stack, `api` CNAME | see the matrix below |
+| Observability | stack with two alarms | both alarms exist (`INSUFFICIENT_DATA` until traffic); the subscription mail must be confirmed once |
+
+The proxy, called through its distribution as `api.dispatch-co.com`:
+
+| Request | Answer |
+| --- | --- |
+| no token | 401 `missing bearer token` |
+| a token that is not one | 401 `invalid or expired token` |
+| another path | 404 |
+| GET | 405 |
+| the function URL directly, without the origin header | 403 |
+| a signed-in user, a body that is not the engine's | 422 |
+| a signed-in user, the engine's own request | **200 in 1.9 s**, routed to the cheaper model for a pick-from-options surface, `x-dispatch-remaining: 5` |
+| the same user with the quota used up | **402 `quota_exhausted` in 0.5 s** — no model call |
+
+The admitted call was metered: one row in each ledger, 90 input and 13
+output tokens, 465 micro-dollars. The test user was disposable
+(`dispatch-test+…@example.com`) and was deleted afterwards; its ledger and
+mirror rows went with it.
+
+Two things the first deploy found and fixed: the template's default
+handler did not name the bundle's export, and a fresh Windows checkout
+turned the deploy scripts' line endings into syntax errors.
+
+Still `UNVERIFIED`: `updates-push`, an alarm actually firing, the Bedrock
+upstream, the proxy under concurrent load, and Route 53 mode. The registrar
+token used here can manage DNS records only; the apex forward is changed by
+hand.

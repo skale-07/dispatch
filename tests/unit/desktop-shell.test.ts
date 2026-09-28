@@ -69,7 +69,7 @@ describe("what the window may do", () => {
       "Content-Security-Policy"
     ]!;
     const split = (v: string): string[] => v.split(";").map((s) => s.trim());
-    const differs = (s: string): boolean => /^(connect-src|img-src|form-action|font-src) /.test(s);
+    const differs = (s: string): boolean => /^(connect-src|img-src|form-action) /.test(s);
     expect(split(contentSecurityPolicy([])).filter((s) => !differs(s))).toEqual(split(site).filter((s) => !differs(s)));
   });
 });
@@ -298,6 +298,50 @@ describe("packaging, as written", () => {
     expect(copy).toContain('"preload.cjs"');
     // and the shell names that tree as where entries live
     expect(read("desktop/main/index.ts")).toContain('const ENGINE_DIR = path.resolve(HERE, "..", "..", "src");');
+  });
+
+  it("carries its own icon, rendered from one source", () => {
+    expect(builder).toMatch(/^ {2}icon: desktop\/build\/icon\.ico$/m);
+    expect(builder).toMatch(/^ {2}icon: desktop\/build\/icon\.png$/m);
+    const ico = fs.readFileSync(path.join(ROOT, "desktop", "build", "icon.ico"));
+    // ICONDIR: reserved 0, type 1 (icon), then the image count
+    expect([ico.readUInt16LE(0), ico.readUInt16LE(2)]).toEqual([0, 1]);
+    const count = ico.readUInt16LE(4);
+    expect(count).toBeGreaterThanOrEqual(5);
+    const sizes = Array.from({ length: count }, (_, i) => ico.readUInt8(6 + 16 * i) || 256);
+    for (const needed of [16, 32, 48, 256]) expect(sizes, String(needed)).toContain(needed);
+    // every entry points inside the file, at a PNG
+    for (let i = 0; i < count; i++) {
+      const length = ico.readUInt32LE(6 + 16 * i + 8);
+      const offset = ico.readUInt32LE(6 + 16 * i + 12);
+      expect(offset + length).toBeLessThanOrEqual(ico.length);
+      expect(ico.subarray(offset, offset + 4).toString("latin1")).toBe("\x89PNG");
+    }
+    const png = fs.readFileSync(path.join(ROOT, "desktop", "build", "icon.png"));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([512, 512]);
+    expect(read("desktop/build/icon.svg")).toContain("rendered from this file");
+  });
+
+  it("the release workflow builds on a clean machine, from public values, and publishes nothing", () => {
+    const workflow = read(".github/workflows/desktop-release.yml");
+    expect(workflow).toMatch(/^ {4}runs-on: windows-latest$/m);
+    expect(workflow).toMatch(/^permissions:\n {2}contents: read$/m);
+    expect(workflow).toContain("npm ci --no-audit --no-fund");
+    // the gate runs before packaging rewrites the native module
+    expect(workflow.indexOf("desktop-packaged-runner.test.ts")).toBeGreaterThan(-1);
+    expect(workflow.indexOf("desktop-packaged-runner.test.ts")).toBeLessThan(workflow.indexOf("npm run desktop:dist"));
+    // configuration comes from variables; no secret is read, no cloud credential is used
+    expect(workflow).not.toMatch(/\$\{\{\s*secrets\./);
+    expect([...workflow.matchAll(/\$\{\{\s*vars\.([A-Z_]+)/g)].map((m) => m[1]).sort()).toEqual([
+      "DESKTOP_LLM_PROXY_URL",
+      "DESKTOP_SUPABASE_ANON_KEY",
+      "DESKTOP_SUPABASE_URL",
+      "DESKTOP_UPDATES_URL",
+    ]);
+    // what it RUNS publishes nothing (its comments say who does, and how)
+    const commands = workflow.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
+    expect(commands).not.toMatch(/aws |updates-push|deploy\.sh|s3 (cp|sync)|--publish/);
+    expect(workflow).toContain("actions/upload-artifact@v4");
   });
 
   it("keeps the fuses that matter", () => {

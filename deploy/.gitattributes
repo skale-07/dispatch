@@ -1,0 +1,6 @@
+# Scripts that an interpreter reads by its first line must stay LF on every
+# checkout. With autocrlf, a fresh Windows checkout turned `#!/usr/bin/env
+# node` into a syntax error and would do the same to bash (seen 2026-09-28
+# in a new worktree; the original checkout was LF by history, not by rule).
+*.sh  text eol=lf
+*.mjs text eol=lf
