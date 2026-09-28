@@ -1,0 +1,21 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "form_ready",
+  "steps": [
+    {
+      "observation": "aa3891afc687c1a1",
+      "action": "click",
+      "reason": "Click Easy Apply on the correct Neuralink posting to open the application form.",
+      "result": "clicked observed control; next observation checks progress",
+      "model": "claude-opus-5",
+      "target": "control-21"
+    }
+  ],
+  "notes": [
+    "model calls: 1 of 1 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-46af575a-3854-4fff-ae8f-56623292629d\\observation.json",
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-46af575a-3854-4fff-ae8f-56623292629d\\page.png"
+  ]
+}

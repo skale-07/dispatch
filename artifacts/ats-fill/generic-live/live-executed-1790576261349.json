@@ -1,0 +1,241 @@
+{
+  "ats": "generic",
+  "url": "https://www.linkedin.com/jobs/view/4416715074",
+  "requested_url": "https://www.linkedin.com/jobs/view/4416715074",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://www.linkedin.com/jobs/view/4416715074/?companyName=Neuralink&trackingId=fUIE8gQhTl%2BGtXIdQ1y6Lw%3D%3D&applicantTrackingSystemName=Greenhouse",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 5,
+    "skipped_count": 3,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "«r8»",
+      "label": "First name",
+      "type": "text",
+      "canonical_field": "legal_name.first",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "«r9»",
+      "label": "Last name",
+      "type": "text",
+      "canonical_field": "legal_name.last",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "«ra»",
+      "label": "Phone country code",
+      "type": "select",
+      "canonical_field": "address.country",
+      "action": "FILL",
+      "reason": "Mapped from public profile; placed onto \"United States (+1)\""
+    },
+    {
+      "field_id": "«rc»",
+      "label": "Mobile phone number",
+      "type": "text",
+      "canonical_field": "phone",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "«rd»",
+      "label": "Email address",
+      "type": "select",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "«r3»",
+      "label": "I",
+      "type": "text",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "«r6»",
+      "label": "Set alert for similar jobs",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "«r4»",
+      "label": "Select language",
+      "type": "select",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "already answered on the form (\"English (English)\") — prediction not applied"
+    },
+    {
+      "field_id": "radio-group-«rf»",
+      "label": "radio-group-«rf»",
+      "type": "radio",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "Predict produced no usable answer"
+    },
+    {
+      "field_id": "«r3»",
+      "label": "I",
+      "type": "text",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "«r6»",
+      "label": "Set alert for similar jobs",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "«r4»",
+      "label": "Select language",
+      "type": "select",
+      "canonical_field": "screener:custom:language_preference",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\generic-live\\form-snapshot-1790576046732.html",
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "legal_name.last",
+      "address.country",
+      "phone",
+      "email",
+      "screener:custom:language_preference"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "«r8»",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text",
+        "notes": [
+          "already holds \"Shubham\" — verified in place, not retyped"
+        ]
+      },
+      {
+        "field_id": "«r9»",
+        "canonical_field": "legal_name.last",
+        "control_kind": "text",
+        "notes": [
+          "already holds \"Kale\" — verified in place, not retyped"
+        ]
+      },
+      {
+        "field_id": "«ra»",
+        "canonical_field": "address.country",
+        "control_kind": "native_select",
+        "selected_option": "United States (+1)",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "«rc»",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "«rd»",
+        "canonical_field": "email",
+        "control_kind": "native_select",
+        "selected_option": "skale072007@gmail.com",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "«r4»",
+        "canonical_field": "screener:custom:language_preference",
+        "control_kind": "native_select",
+        "selected_option": "English (English)",
+        "match_via": "exact"
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "screener:custom:language_preference",
+        "expected": "English (English)",
+        "observed": {
+          "value": "en_US",
+          "label": "English (English)"
+        },
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": null,
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: posting (Apply CTA present and none of the 2 field(s) ask who you are — page furniture, not an application)",
+    "posting page (Apply CTA present and none of the 2 field(s) ask who you are — page furniture, not an application) but no Apply control found — not filling the posting; no visible apply-ish controls",
+    "navigation supervisor after Apply miss: form_ready (1 steps)",
+    "option harvest: \"I\" is a combobox but offered no readable options",
+    "timing: base page (8 planned) — plan 3s, fill 1s, verify 0s",
+    "resume on disk but this page has no file input — not an upload miss",
+    "timing: revealed page (4 planned) — plan 4s, fill 0s, verify 0s",
+    "resolved advance: \"Next\"",
+    "form-advance: no Next/Continue advance control matched (account-setup tier: page marker did NOT match, 0 file input(s))",
+    "form-advance: visible CTAs: \"Skip to search\", \"Skip to main content\", \"Skip to primary content\", \"Skip to aside\", \"Skip to footer\", \"Close jump menu\", \"\", \"Home, 1 new notification\"",
+    "form-advance: no Next/Continue after page 2 — stopping",
+    "form-advance: filled 1 additional page(s) — posting:1/1",
+    "submit not attempted — live fill never submits"
+  ],
+  "navigation_supervisor": {
+    "run_id": "supervisor-46af575a-3854-4fff-ae8f-56623292629d",
+    "outcome": "form_ready",
+    "steps": [
+      {
+        "observation": "aa3891afc687c1a1",
+        "action": "click",
+        "reason": "Click Easy Apply on the correct Neuralink posting to open the application form.",
+        "result": "clicked observed control; next observation checks progress",
+        "model": "claude-opus-5",
+        "target": "control-21"
+      }
+    ],
+    "notes": [
+      "model calls: 1 of 1 steps"
+    ],
+    "evidence": [
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-46af575a-3854-4fff-ae8f-56623292629d\\observation.json",
+      "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-46af575a-3854-4fff-ae8f-56623292629d\\page.png"
+    ]
+  },
+  "harvested_options": [],
+  "wizard_pages": [
+    {
+      "page": 2,
+      "url": "https://www.linkedin.com/jobs/view/4416715074/?companyName=Neuralink&trackingId=fUIE8gQhTl%2BGtXIdQ1y6Lw%3D%3D&applicantTrackingSystemName=Greenhouse",
+      "kind": "posting",
+      "fillable": 1,
+      "filled": 1,
+      "verify_passed": true
+    }
+  ],
+  "written_at": "2026-09-28T06:17:41.372Z"
+}
