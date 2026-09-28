@@ -1,0 +1,152 @@
+{
+  "decision_id": "0b04ae37-c1d6-4f3c-a37a-738dece1e679",
+  "application_id": "f5e0eb23-8c75-476a-bfb9-2f62aef17d58",
+  "signature": "AMBIGUOUS_FIELD|-|verify_mismatch|apply.careers.microsoft.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "f5e0eb23-8c75-476a-bfb9-2f62aef17d58",
+    "company": "Unknown company (manual enqueue)",
+    "role": "Unknown role (manual enqueue)",
+    "state": "AMBIGUOUS_FIELD",
+    "attempt": 1,
+    "failure_signature": "AMBIGUOUS_FIELD|-|verify_mismatch|apply.careers.microsoft.com",
+    "end_host": "apply.careers.microsoft.com",
+    "recent_events": [
+      {
+        "from": "FIELD_VERIFICATION",
+        "to": "AMBIGUOUS_FIELD",
+        "reason": "pipeline: read-back verification failed",
+        "at": "2026-09-28T06:23:49.042Z"
+      },
+      {
+        "from": "NATIVE_AUTOFILL_RUNNING",
+        "to": "FIELD_VERIFICATION",
+        "reason": "pipeline: fill executed (generic live fill: 8 filled (held for submit))",
+        "at": "2026-09-28T06:23:49.040Z"
+      },
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: needs_login — fill owns portal sign-in",
+        "at": "2026-09-23T18:39:28.436Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-23T18:39:21.015Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-23T18:39:20.973Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-23T18:38:50.714Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-23T18:38:50.702Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-23T18:38:50.661Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "manual enqueue: ready for materials/pipeline",
+        "at": "2026-09-23T18:38:29.913Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "manual enqueue: operator-selected job",
+        "at": "2026-09-23T18:38:29.912Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "manual enqueue: dedupe pass",
+        "at": "2026-09-23T18:38:29.910Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-23T18:38:29.907Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "apply_click_popup",
+      "notes": [
+        "phase A: 6 external host(s) seen: www.google.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.bgr.com",
+        "Apply control: autofill CTA (tier 0)",
+        "jobright interstitial: clicked \"Apply Without Customizing\"",
+        "popup settled off about:blank after the interstitial",
+        "popup captured on attempt 1",
+        "employer congruence unverifiable (company name is a placeholder — identity not checkable) — recorded"
+      ],
+      "congruence": {
+        "verdict": "unknown",
+        "slug": "microsoft",
+        "detail": "company name is a placeholder — identity not checkable",
+        "expected_company": "Unknown company (manual enqueue)",
+        "url": "https://apply.careers.microsoft.com/careers/job/1970393557004819/?jr_id=6ab4169264816213f2d972f7"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "no congruent apply href (11 external links)",
+          "evidence": "www.google.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.bgr.com"
+        },
+        {
+          "phase": "B_apply_click",
+          "outcome": "resolved via popup",
+          "evidence": "apply.careers.microsoft.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": {
+      "failure_code": null,
+      "page_class": "form",
+      "verify_passed": false
+    },
+    "open_review_items": [
+      {
+        "kind": "AMBIGUOUS_FIELD",
+        "title": "Fill verification failed"
+      }
+    ],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\": \"park_for_operator\", \"rationale\": \"Read-back verification failed on a live Microsoft portal form with 8 fields filled and held for submit; company/role are placeholders so employer congruence is unverifiable. A blind rerun would refill the same ambiguous fields. A human should confirm identity and field values. Review item already open.\", \"confidence\": \"medium\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: d353b199-90c2-498a-8de3-1f710dc9cc88",
+  "rationale_unverified": "Read-back verification failed on a live Microsoft portal form with 8 fields filled and held for submit; company/role are placeholders so employer congruence is unverifiable. A blind rerun would refill the same ambiguous fields. A human should confirm identity and field values. Review item already open."
+}
