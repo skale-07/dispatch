@@ -20,12 +20,25 @@ export type CloudConfig = { supabase_url: string; supabase_anon_key: string };
 
 export type SessionHandover = { access_token: string; refresh_token: string; expires_at: number };
 
+export type UpdateState =
+  | { phase: "off"; reason: string }
+  | { phase: "idle"; checked_at: string | null }
+  | { phase: "checking" }
+  | { phase: "downloading"; version: string; percent: number }
+  | { phase: "ready"; version: string; waiting_for: string | null }
+  | { phase: "failed"; message: string; checked_at: string };
+
 export type DesktopBridge = {
   consoleToken: string | null;
   version: string;
   platform: string;
   devMode: boolean;
   openExternal: (url: string) => Promise<boolean>;
+  update: {
+    status: () => Promise<UpdateState>;
+    check: () => Promise<UpdateState>;
+    install: () => Promise<{ ok: true } | { ok: false; reason: string }>;
+  };
   cloud: {
     config: () => Promise<CloudConfig>;
     status: () => Promise<CloudStatus>;

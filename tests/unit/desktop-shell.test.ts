@@ -237,6 +237,9 @@ describe("the boot sequence and the window, as written", () => {
       "dispatch:cloud:sign-out",
       "dispatch:cloud:status",
       "dispatch:open-external",
+      "dispatch:update:check",
+      "dispatch:update:install",
+      "dispatch:update:status",
     ]);
     for (const h of handlers) expect(h[2], h[1]).toContain("fromConsole(event)");
   });
@@ -251,6 +254,9 @@ describe("the boot sequence and the window, as written", () => {
       "dispatch:cloud:sign-out",
       "dispatch:cloud:status",
       "dispatch:open-external",
+      "dispatch:update:check",
+      "dispatch:update:install",
+      "dispatch:update:status",
     ]);
     expect(preload).not.toMatch(/ipcRenderer\.(on|send|sendSync)\b/);
     expect(preload).not.toMatch(/require\("(fs|node:fs|child_process|node:child_process|path)"\)/);

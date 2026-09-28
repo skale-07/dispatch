@@ -2783,6 +2783,23 @@ of the outreach worker over verified submissions of the last
 `params.since_hours` (default 12, at most 72). The `automation` kind takes
 two more parameters, `defer_gmail` and `app_deadline_seconds`.
 
+### Updates — `desktop/main/updater.ts`
+
+`UNIT_CONFIRMED` only: no build has yet downloaded or installed an update.
+
+- **Where from:** the build's `updatesUrl` (`desktop/app-config.json`), a
+  plain https path. A checkout or an unpackaged run never updates.
+- **When:** 30 seconds after start, then every 6 hours, or "Check now" in
+  Settings. One check at a time.
+- **Installing:** when the app is closed. The app never restarts by
+  itself. "Restart and install" is refused while a run, the Gmail step or
+  the loop is active, and says which.
+- **Publishing** is a separate, deliberate act:
+  `deploy/aws/deploy.sh updates-push <release dir> stable` uploads
+  installers first and the manifest (`latest.yml`) last. Every installed
+  app on that channel takes what is published within 6 hours, so publish
+  only a build that was installed and tried by hand.
+
 ### The model proxy
 
 The desktop app holds no provider key. It sends the same request a

@@ -6,6 +6,7 @@ import { JsonView } from "../components/JsonView";
 import { Skeleton } from "../components/Skeleton";
 import { Icon } from "../components/Icon";
 import { DesktopFlagsCard } from "../components/desktop/DesktopFlagsCard";
+import { UpdateCard } from "../components/desktop/UpdateCard";
 import { DESKTOP } from "../lib/appConfig";
 import { desktopBridge } from "../lib/desktop";
 
@@ -56,6 +57,7 @@ export function SettingsPage(): JSX.Element {
       <DefaultResumeCard />
       {DESKTOP ? null : <ExtensionCard />}
       <MaterialsCard />
+      {DESKTOP ? <UpdateCard /> : null}
     </>
   );
 }

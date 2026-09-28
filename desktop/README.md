@@ -90,8 +90,20 @@ Everything the user owns is under Electron's `userData` folder
   `.github/workflows/desktop-release.yml` builds the installer on a clean
   machine (tag `desktop-v<version>`) and keeps it as a workflow artifact;
   it does not publish to the update feed.
-- **No auto-update yet.** The feed URL is configured; the updater is not
-  wired.
+- **Auto-update is wired, not yet proven** (`UNIT_CONFIRMED`; no real
+  build has downloaded or installed an update, and nothing has been
+  published to the feed). `main/updatePolicy.ts` decides, `main/updater.ts`
+  connects it to `electron-updater`:
+  - packaged builds only, from `updatesUrl`, which must be a plain https
+    path; anything else turns updates off and says why in Settings;
+  - one check 30 seconds after start and one every 6 hours; the download
+    is in the background and the library checks the published sha512;
+  - installed when the app is closed. The app never restarts by itself.
+    "Restart and install" in Settings is refused while an application, the
+    Gmail step or the loop is running;
+  - never a downgrade, never a pre-release.
+  An unsigned build can update itself, but Windows warns on every new
+  installer until the build is signed — sign before publishing to testers.
 - **Candidate profile key** uses Windows DPAPI. macOS needs the safeStorage
   key provider first.
 - **Self-identification is not pulled.** "Bring your profile" copies

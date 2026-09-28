@@ -22,6 +22,12 @@ contextBridge.exposeInMainWorld(
     devMode: argument("dev-mode") === "1",
     /** https links only; the shell refuses anything else. */
     openExternal: (url) => ipcRenderer.invoke("dispatch:open-external", String(url)),
+    update: Object.freeze({
+      status: () => ipcRenderer.invoke("dispatch:update:status"),
+      check: () => ipcRenderer.invoke("dispatch:update:check"),
+      /** Restart to install. Refused while an application is being worked on. */
+      install: () => ipcRenderer.invoke("dispatch:update:install"),
+    }),
     cloud: Object.freeze({
       /** The identity service's URL and publishable key — public values. */
       config: () => ipcRenderer.invoke("dispatch:cloud:config"),

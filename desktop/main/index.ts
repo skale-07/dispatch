@@ -8,6 +8,7 @@ import { CloudSession, CloudSessionError } from "./cloudSession.js";
 import { findFreeLoopbackPort } from "./freePort.js";
 import { createMainLog } from "./mainLog.js";
 import { createSettingsStore } from "./settingsStore.js";
+import { startUpdater } from "./updater.js";
 import { isExternalLinkAllowed, sameOrigin } from "./policy.js";
 import { createMainWindow } from "./window.js";
 
@@ -212,6 +213,18 @@ async function boot(): Promise<void> {
   });
   log.write(`console: listening on loopback port ${consolePort}`);
 
+  // Updates never interrupt work: what counts as work is asked for each time.
+  const updater = startUpdater({
+    updatesUrl: appConfig.config.updatesUrl,
+    packaged: app.isPackaged,
+    busy: () => ({
+      runActive: runManager.activeRun !== null,
+      tailActive: tailManager.activeRun !== null,
+      supervisor: supervisor.status().state,
+    }),
+    log: (line) => log.write(line),
+  });
+
   // The page may only talk to the shell from the console's own origin.
   const fromConsole = (event: Electron.IpcMainInvokeEvent): boolean =>
     event.senderFrame !== null && sameOrigin(event.senderFrame.url, consoleUrl);
@@ -225,6 +238,12 @@ async function boot(): Promise<void> {
     void shell.openExternal(url);
     return true;
   });
+  ipcMain.handle("dispatch:update:status", (event) => (fromConsole(event) ? updater.state() : refuse()));
+
+  ipcMain.handle("dispatch:update:check", (event) => (fromConsole(event) ? updater.check() : refuse()));
+
+  ipcMain.handle("dispatch:update:install", (event) => (fromConsole(event) ? updater.install() : refuse()));
+
   ipcMain.handle("dispatch:cloud:config", (event) => {
     if (!fromConsole(event)) return refuse();
     return { supabase_url: appConfig.config.supabaseUrl, supabase_anon_key: appConfig.config.supabaseAnonKey };
@@ -273,6 +292,7 @@ async function boot(): Promise<void> {
 
   shutdown = () => {
     log.write("shutdown");
+    updater.stop();
     // Closing the app ends the session: nothing keeps applying with no window open.
     void supervisor.stop();
     tailManager.shutdown();
