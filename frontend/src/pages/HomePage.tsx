@@ -13,6 +13,8 @@ import {
 import { Icon } from "../components/Icon";
 import { EmptyState } from "../components/EmptyState";
 import { artifactUrl } from "../components/Evidence";
+import { SupervisorCard } from "../components/desktop/SupervisorCard";
+import { DESKTOP } from "../lib/appConfig";
 
 /**
  * Home — the non-technical front door. One question per section:
@@ -99,7 +101,11 @@ export function HomePage(): JSX.Element {
     <>
       {error ? <div className="banner danger">{error}</div> : null}
 
-      <div className="card hero-card">
+      {/* In the desktop app the loop is the app's own: limits chosen here,
+          started and stopped here. The one-click session below is the
+          operator console's. */}
+      {DESKTOP ? <SupervisorCard /> : null}
+      <div className="card hero-card" hidden={DESKTOP}>
         {armed && arm ? (
           <>
             <h1 className="hero-title">Dispatch is applying for you</h1>

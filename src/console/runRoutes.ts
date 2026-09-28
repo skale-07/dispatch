@@ -49,6 +49,16 @@ const KIND_MINIMUMS: Record<RunKind, { flags: GatedFlagKey[]; live_mode: boolean
   // Reads a session the user created by signing in themselves; fills
   // nothing and submits nothing, so it needs no capability flag.
   login_verify: { flags: [], live_mode: false },
+  // The same three the outreach kind needs: it reads contacts, writes
+  // emails and saves drafts. Drafts only — nothing is ever sent.
+  outreach_tail: {
+    flags: [
+      "LINKEDIN_ENRICHMENT_ENABLED",
+      "EMAIL_GENERATION_ENABLED",
+      "GMAIL_DRAFTS_ENABLED",
+    ],
+    live_mode: false,
+  },
 };
 
 /** Every kind the console can start; the runner accepts the same list. */

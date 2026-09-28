@@ -768,7 +768,9 @@
         "src/console/runner.ts": "child entry: kind -> domain function (pipeline, nav, submit, discover, automation, contacts, email, gmail_draft, outreach)",
         "src/console/runTimeline.ts": "self-contained HTML run timeline artifact",
         "src/console/desktopEnv.ts": "the desktop shell's environment: user settings become the same flag ceiling an operator .env provides; forced-off flags, never-present keys, two-root relocation",
-        "src/console/desktopRoutes.ts": "routes mounted only by the desktop shell: settings, the two browser windows (status/open/verify), and the session token the engine children fetch (bearer-checked on GET too)"
+        "src/console/desktopRoutes.ts": "routes mounted only by the desktop shell: settings, the two browser windows (status/open/verify), and the session token the engine children fetch (bearer-checked on GET too)",
+        "src/console/supervisor.ts": "the desktop app's own loop: one armed session and one automation run per cycle, started only by a person, bounded by hours, submits, cycles and consecutive failures; never arms over an existing session",
+        "src/console/supervisorRoutes.ts": "status, start, pause, resume, stop for the supervisor; mounted only by the desktop shell"
       },
       "key_exports": {
         "src/console/flagCeiling.ts": [
@@ -795,6 +797,14 @@
         ],
         "src/console/desktopRoutes.ts": [
           "buildDesktopRoutes"
+        ],
+        "src/console/supervisor.ts": [
+          "EngineSupervisor",
+          "supervisorProfileSchema",
+          "SupervisorRefusal"
+        ],
+        "src/console/supervisorRoutes.ts": [
+          "buildSupervisorRoutes"
         ]
       },
       "gates": [

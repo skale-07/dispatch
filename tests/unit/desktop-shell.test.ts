@@ -275,6 +275,20 @@ describe("the boot sequence and the window, as written", () => {
     expect(wiring).toMatch(/log\.write\(\s*`profile pull: ready=/);
   });
 
+  it("the loop is wired but never started by the shell, and closing the app stops it", () => {
+    expect(index).toContain("new EngineSupervisor({");
+    expect(index).toContain("...buildSupervisorRoutes({ supervisor }),");
+    // its Gmail step has a run manager of its own
+    const tail = index.slice(index.indexOf("const tailManager = new RunManager({"), index.indexOf("const supervisor = new EngineSupervisor({"));
+    expect(tail).toContain('"tail-runs"');
+    expect(index).toContain("tailRuns: tailManager,");
+    // nothing in the shell starts, resumes or arms: only a person does, through the routes
+    for (const call of ["supervisor.start(", "supervisor.resume(", "armSession("]) expect(index, call).not.toContain(call);
+    const shutdown = index.slice(index.indexOf("shutdown = () => {"));
+    expect(shutdown.indexOf("void supervisor.stop();")).toBeGreaterThan(-1);
+    expect(shutdown.indexOf("void supervisor.stop();")).toBeLessThan(shutdown.indexOf("runManager.shutdown();"));
+  });
+
   it("children are told where to ask for the session, and are never given it", () => {
     expect(index).toContain("DISPATCH_CONSOLE_URL: consoleUrl");
     expect(index).toContain("DISPATCH_CONSOLE_TOKEN: consoleToken");

@@ -227,6 +227,7 @@ describe("checking a sign-in", () => {
       "gmail_draft",
       "outreach",
       "login_verify",
+      "outreach_tail",
     ]);
     for (const no of ["login", "verify", "", "__proto__", undefined, 1]) expect(isRunKind(no)).toBe(false);
   });

@@ -109,6 +109,8 @@ async function boot(): Promise<void> {
       import("../../src/console/desktopRoutes.js"),
       import("../../src/cloud/materializeLocal.js"),
     ]);
+  const { EngineSupervisor } = await import("../../src/console/supervisor.js");
+  const { buildSupervisorRoutes } = await import("../../src/console/supervisorRoutes.js");
   resetConfig = resetConfigCache;
   resetConfigCache();
   const cfg = getConfig();
@@ -132,6 +134,21 @@ async function boot(): Promise<void> {
     runsDir: path.join(cfg.artifactsDir, "console", "runs"),
     childEnv,
     cwd: dataRoot,
+  });
+
+  // The loop the user may start. Its Gmail step runs on a manager of its own,
+  // so drafting never waits behind the next application.
+  const tailManager = new RunManager({
+    runsDir: path.join(cfg.artifactsDir, "console", "tail-runs"),
+    childEnv,
+    cwd: dataRoot,
+  });
+  const supervisor = new EngineSupervisor({
+    db,
+    runs: runManager,
+    tailRuns: tailManager,
+    env: () => process.env,
+    log: (line) => log.write(line),
   });
 
   // The user's own profile: read with their own session, written where the engine reads.
@@ -182,13 +199,16 @@ async function boot(): Promise<void> {
     distDir: fs.existsSync(desktopDist) ? desktopDist : path.join(appRoot, "frontend", "dist"),
     runManager,
     token: consoleToken,
-    extraRoutes: buildDesktopRoutes({
-      token: consoleToken,
-      runManager,
-      settings,
-      session: { current: () => cloud.current(), refresh: () => cloud.refresh() },
-      ...(profile ? { profile } : {}),
-    }),
+    extraRoutes: [
+      ...buildSupervisorRoutes({ supervisor }),
+      ...buildDesktopRoutes({
+        token: consoleToken,
+        runManager,
+        settings,
+        session: { current: () => cloud.current(), refresh: () => cloud.refresh() },
+        ...(profile ? { profile } : {}),
+      }),
+    ],
   });
   log.write(`console: listening on loopback port ${consolePort}`);
 
@@ -253,6 +273,9 @@ async function boot(): Promise<void> {
 
   shutdown = () => {
     log.write("shutdown");
+    // Closing the app ends the session: nothing keeps applying with no window open.
+    void supervisor.stop();
+    tailManager.shutdown();
     runManager.shutdown();
     started.server.close();
     try {

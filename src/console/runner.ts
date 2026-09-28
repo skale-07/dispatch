@@ -22,6 +22,7 @@ import {
 import { makeLlmClient } from "../contacts/emailLlm.js";
 import { createGmailDraft } from "../outreach/gmailDrafts.js";
 import { runOutreachPipeline } from "../outreach/outreachPipeline.js";
+import { runOutreachWorkerPass } from "../outreach/outreachWorker.js";
 import { debugChromeProfile, parseDebugChromeKind } from "../automation/debugChromeManager.js";
 import { runCdpLoginFlow } from "../auth/loginFlow.js";
 import { isRunKind, RUN_KINDS } from "./runRoutes.js";
@@ -54,6 +55,12 @@ type RunnerArgs = {
   arm_run_id?: string;
   discover_max?: number;
   rediscover_every?: number;
+  /** automation: leave the Gmail step to a separate outreach_tail run. */
+  defer_gmail?: boolean;
+  /** automation: wall-clock budget per application, in seconds. */
+  app_deadline_seconds?: number;
+  /** outreach_tail: how far back to look for verified submissions. */
+  since_hours?: number;
   /** login_verify: which debug Chrome to check (jobright | gmail). */
   service?: string;
   report_path: string;
@@ -126,6 +133,10 @@ async function main(): Promise<void> {
         ...(args.discover_max !== undefined ? { discoverMax: args.discover_max } : {}),
         ...(args.rediscover_every !== undefined
           ? { rediscoverEvery: args.rediscover_every }
+          : {}),
+        ...(args.defer_gmail === true ? { deferGmail: true } : {}),
+        ...(typeof args.app_deadline_seconds === "number" && args.app_deadline_seconds > 0
+          ? { appDeadlineMs: Math.round(Math.min(args.app_deadline_seconds, 1800) * 1000) }
           : {}),
         // Offline e2e seam (same as the pipeline kind): every app inspects
         // this fixture instead of the live employer page.
@@ -241,6 +252,14 @@ async function main(): Promise<void> {
         drafted: results.filter((r) => r.status === "DRAFTED").length,
         results,
       };
+    } else if (kind === "outreach_tail") {
+      // One bounded pass; the worker's own attempt caps decide what is retried.
+      const hours = typeof args.since_hours === "number" && args.since_hours > 0 ? Math.min(args.since_hours, 72) : 12;
+      report = await runOutreachWorkerPass({
+        db,
+        since: new Date(Date.now() - hours * 36e5),
+        headless: !args.headed,
+      });
     } else if (kind === "login_verify") {
       // The user signed in themselves, in the debug Chrome, and then asked for
       // this check — so there is nothing to wait for. JobRight keeps a copy

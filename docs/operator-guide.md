@@ -2743,6 +2743,46 @@ pages behind developer mode. `npm run frontend:build` is unchanged.
 `startConsole` accepts a `token` so the shell can mint the per-boot token
 before the server exists; without it the token is minted as before.
 
+### The app's own loop — `src/console/supervisor.ts`
+
+A checkout repeats `auto:cycle` from a scheduler or a shell loop. A
+desktop user has neither, so the app does it, one cycle at a time. It
+adds no capability: each cycle is an ordinary armed session followed by
+an ordinary `automation` run, exactly what the Arm card and Start do by
+hand, and the arm row is still the authority on unattended submits.
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/supervisor/status` | state, limits, what each recent cycle did |
+| `POST /api/supervisor/start` | `{ hours, max_submits }` and optional `apps_per_cycle`, `discover_per_cycle`, `interval_seconds`, `app_deadline_seconds`, `tail` |
+| `POST /api/supervisor/pause` | finish the cycle that is running; start no other |
+| `POST /api/supervisor/resume` | continue, with the failure count cleared |
+| `POST /api/supervisor/stop` | cancel what is running, disarm, end |
+
+- **Nothing starts it but a person.** Not boot, not a schedule. Closing
+  the app stops it.
+- **Start is refused** (403, naming what is off) unless
+  `AUTOMATION_ENABLED`, `NAVIGATION_ENABLED`, `FORM_FILL_ENABLED` and
+  `SUBMIT_ENABLED` are on and practice mode is off. It opts in to the
+  flags the user turned on and no others. Turning one of the four off
+  while it runs pauses it.
+- **Bounds:** at most 12 hours and 50 submits per start; at most 5
+  applications per cycle; five failed cycles in a row pause it with the
+  last failure as the reason.
+- **It never arms over a session that is already armed**, and never
+  starts a run while another is active. Those cycles are recorded as
+  skipped, with the reason.
+- **The Gmail step** runs after a cycle that submitted, as an
+  `outreach_tail` run on a run manager of its own, so drafting never
+  waits behind the next application. Its failure does not fail the
+  cycle. With outreach off in Settings it is not started, and the cycle
+  does not defer to it.
+
+`outreach_tail` is also a run kind of its own (`POST /api/runs`): one pass
+of the outreach worker over verified submissions of the last
+`params.since_hours` (default 12, at most 72). The `automation` kind takes
+two more parameters, `defer_gmail` and `app_deadline_seconds`.
+
 ### The model proxy
 
 The desktop app holds no provider key. It sends the same request a

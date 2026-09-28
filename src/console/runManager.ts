@@ -57,7 +57,11 @@ export type RunKind =
   // Desktop sign-in check: attach to the debug Chrome the user signed into
   // and confirm the session. A child run so Playwright stays out of the
   // process that hosts the console, and SSE carries the progress.
-  | "login_verify";
+  | "login_verify"
+  // One pass of the Gmail step for verified submissions that have no
+  // drafts yet. The desktop supervisor starts it after a cycle that
+  // submitted; it never fills or submits anything.
+  | "outreach_tail";
 export type RunStatus =
   | "pending"
   | "running"
