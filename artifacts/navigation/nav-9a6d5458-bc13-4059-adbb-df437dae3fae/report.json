@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-9a6d5458-bc13-4059-adbb-df437dae3fae",
+  "application_id": "4f459c22-c36e-43f8-a132-ec229bb9320c",
+  "jobright_job_id": "6a9e4e73dacf777321a91764",
+  "method": "anchor_href",
+  "resolved_url": "https://nxp.wd3.myworkdayjobs.com/careers/job/Austin-Ed-Bluestein-Office/Data-Science---Structured-Problem-Solving-Intern---Summer-2027_R-10065037",
+  "resolved_ats": "workday",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (11 candidates, employer match)",
+      "evidence": "nxp.wd3.myworkdayjobs.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "nxp",
+    "detail": "token \"nxp\" ~ slug \"nxp\"",
+    "expected_company": "NXP Semiconductors",
+    "url": "https://nxp.wd3.myworkdayjobs.com/careers/job/Austin-Ed-Bluestein-Office/Data-Science---Structured-Problem-Solving-Intern---Summer-2027_R-10065037?jr_id=6a9e4e73dacf777321a91764"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T10:37:02.449Z"
+}
