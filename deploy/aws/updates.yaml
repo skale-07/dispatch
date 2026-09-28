@@ -20,7 +20,11 @@ Parameters:
   HostedZoneId:
     Type: String
     MinLength: 1
-    Description: Route 53 hosted zone the updates. alias records are written into (foundation stack output)
+    Description: Route 53 hosted zone the updates. alias records are written into (foundation stack output); "external" = write none
+
+Conditions:
+  # DNS at the registrar: the updates CNAME is added there, pointing at DistributionDomainName.
+  ManageDns: !Not [!Equals [!Ref HostedZoneId, external]]
 
 Resources:
   # Versioned: a bad release is rolled back by restoring the previous
@@ -174,6 +178,7 @@ Resources:
   # Z2FDTNDATAQYW2 is CloudFront's own fixed hosted zone id for alias targets.
   DispatchUpdatesAliasRecord:
     Type: AWS::Route53::RecordSet
+    Condition: ManageDns
     Properties:
       HostedZoneId: !Ref HostedZoneId
       Name: !Sub updates.${DomainName}
@@ -185,6 +190,7 @@ Resources:
 
   DispatchUpdatesAliasRecordIpv6:
     Type: AWS::Route53::RecordSet
+    Condition: ManageDns
     Properties:
       HostedZoneId: !Ref HostedZoneId
       Name: !Sub updates.${DomainName}
@@ -205,6 +211,9 @@ Outputs:
     Value: !Ref DispatchUpdatesDistribution
     Export:
       Name: !Sub dispatch-${Stage}-updates-distribution-id
+  DistributionDomainName:
+    Description: What updates.<domain> points at (CNAME target when DNS stays at the registrar)
+    Value: !GetAtt DispatchUpdatesDistribution.DomainName
   UpdatesUrl:
     Description: The desktop updater's generic feed is <UpdatesUrl>/<channel>
     Value: !Sub https://updates.${DomainName}

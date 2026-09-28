@@ -8,6 +8,7 @@
 #   deploy/aws/deploy.sh bootstrap [--update]      # the dispatch/llm-proxy-env secret, from deploy/aws/.env.proxy
 #   deploy/aws/deploy.sh foundation                # hosted zone + certificate + artifacts bucket
 #   deploy/aws/deploy.sh cert-status               # nameservers to set at the registrar + certificate validation state
+#   deploy/aws/deploy.sh dns-targets               # external DNS: what app., api. and updates. must point at (read-only)
 #   deploy/aws/deploy.sh site-stack                # bucket + CloudFront for app.<domain>
 #   deploy/aws/deploy.sh site-push <dist-dir> [--prune]          # sync the built SPA + CloudFront invalidation
 #   deploy/aws/deploy.sh updates-stack             # versioned bucket + CloudFront for updates.<domain>
@@ -24,6 +25,7 @@
 #   DISPATCH_DOMAIN              the apex, e.g. example.com      (required by every stack)
 #   DISPATCH_HOSTED_ZONE_ID      reuse an existing Route 53 zone (default: the foundation stack's)
 #   DISPATCH_CREATE_CERT         true | false, foundation only   (default true)
+#   DISPATCH_CERTIFICATE_ARN     EXTERNAL DNS: an ISSUED us-east-1 certificate; no zone, no Route 53 record
 #   DISPATCH_ALARM_EMAIL         observability only
 #   DISPATCH_MONTHLY_BUDGET_USD  observability only              (default 50)
 #   DISPATCH_EXPECT_IDENTITY     refuse unless the caller ARN contains this text
@@ -48,6 +50,17 @@ SECRET_NAME="dispatch/llm-proxy-env"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 HERE="$ROOT/deploy/aws"
 ENV_FILE="$HERE/.env.proxy"
+DEPLOY_ENV_FILE="$HERE/.env.deploy"
+
+# One NAME= line of the gitignored deploy settings file; empty when absent.
+# Only the two names below are read from it, neither is a secret, and the
+# environment wins.
+deploy_setting() {
+  [ -f "$DEPLOY_ENV_FILE" ] || return 0
+  { grep -E "^$1=" "$DEPLOY_ENV_FILE" || true; } | tail -n 1 | cut -d= -f2- | tr -d '\r'
+}
+[ -n "$DOMAIN" ] || DOMAIN="$(deploy_setting DISPATCH_DOMAIN)"
+CERT_ARN="${DISPATCH_CERTIFICATE_ARN:-$(deploy_setting ACM_CERTIFICATE_ARN)}"
 
 STACK_FOUNDATION="dispatch-foundation-$STAGE"
 STACK_SITE="dispatch-site-$STAGE"
@@ -160,21 +173,33 @@ cmd_foundation() {
   require_identity
   local create_cert="${DISPATCH_CREATE_CERT:-true}"
   case "$create_cert" in true|false) ;; *) die "DISPATCH_CREATE_CERT must be true or false" ;; esac
-  say "foundation: hosted zone (${DISPATCH_HOSTED_ZONE_ID:-created here}), certificate for app./api./updates.$DOMAIN (create: $create_cert), artifacts bucket"
-  if [ "$create_cert" = "true" ]; then
+  if [ -n "$CERT_ARN" ]; then
+    say "foundation: EXTERNAL DNS - no hosted zone and no certificate resource; the certificate is the one named in the settings; artifacts bucket"
+  else
+    say "foundation: hosted zone (${DISPATCH_HOSTED_ZONE_ID:-created here}), certificate for app./api./updates.$DOMAIN (create: $create_cert), artifacts bucket"
+  fi
+  if [ -z "$CERT_ARN" ] && [ "$create_cert" = "true" ]; then
     say "note: this waits until the certificate is ISSUED, which needs the registrar's nameservers to point at Route 53."
     say "      From a second shell, 'cert-status' shows the nameservers and the validation state."
   fi
   deploy_stack "$STACK_FOUNDATION" foundation.yaml \
     --parameter-overrides "Stage=$STAGE" "DomainName=$DOMAIN" \
-      "HostedZoneId=${DISPATCH_HOSTED_ZONE_ID:-}" "CreateCertificate=$create_cert"
+      "HostedZoneId=${DISPATCH_HOSTED_ZONE_ID:-}" "CreateCertificate=$create_cert" \
+      "ExternalCertificateArn=$CERT_ARN"
   cmd_cert_status
 }
 
 cmd_cert_status() {
   require_identity
-  say "reading the hosted zone and certificate of $STACK_FOUNDATION (read-only)"
   local zone cert
+  if [ -n "$CERT_ARN" ]; then
+    say "external DNS: the zone stays at the registrar; reading the certificate (read-only)"
+    aws acm describe-certificate --certificate-arn "$CERT_ARN" \
+      --query 'Certificate.{Status: Status, Names: DomainValidationOptions[].{Name: DomainName, Validation: ValidationStatus}}' \
+      --output table
+    return 0
+  fi
+  say "reading the hosted zone and certificate of $STACK_FOUNDATION (read-only)"
   zone="${DISPATCH_HOSTED_ZONE_ID:-}"
   if [ -z "$zone" ]; then
     zone="$(aws cloudformation describe-stack-resources --stack-name "$STACK_FOUNDATION" \
@@ -196,6 +221,22 @@ cmd_cert_status() {
       ;;
     *) say "no certificate yet - run 'foundation' with DISPATCH_CREATE_CERT=true once the nameservers are set" ;;
   esac
+}
+
+# External DNS: one "<name> <target>" line per deployed distribution, on
+# stdout, for the registrar (deploy/aws/dns-godaddy.mjs upsert CNAME ...).
+cmd_dns_targets() {
+  require_identity
+  local pair name stack target
+  for pair in "app:$STACK_SITE" "updates:$STACK_UPDATES" "api:$STACK_PROXY"; do
+    name="${pair%%:*}"; stack="${pair#*:}"
+    if stack_exists "$stack"; then
+      target="$(required_output "$stack" DistributionDomainName)"
+      printf '%s %s\n' "$name" "$target"
+    else
+      say "$name: $stack is not deployed"
+    fi
+  done
 }
 
 cmd_site_stack() {
@@ -352,6 +393,7 @@ case "${1:-}" in
   bootstrap) cmd_bootstrap "${2:-}" ;;
   foundation) cmd_foundation ;;
   cert-status) cmd_cert_status ;;
+  dns-targets) cmd_dns_targets ;;
   site-stack) cmd_site_stack ;;
   site-push) cmd_site_push "${2:-}" "${3:-}" ;;
   updates-stack) cmd_updates_stack ;;
@@ -361,5 +403,5 @@ case "${1:-}" in
   observability) cmd_observability ;;
   status) cmd_status ;;
   logs) cmd_logs ;;
-  *) sed -n '2,33p' "$0" >&2; exit 2 ;;
+  *) sed -n '2,35p' "$0" >&2; exit 2 ;;
 esac

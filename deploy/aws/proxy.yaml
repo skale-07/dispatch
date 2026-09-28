@@ -29,7 +29,7 @@ Parameters:
   HostedZoneId:
     Type: String
     MinLength: 1
-    Description: Route 53 hosted zone the api. alias records are written into (foundation stack output)
+    Description: Route 53 hosted zone the api. alias records are written into (foundation stack output); "external" = write none
   CodeS3Key:
     Type: String
     MinLength: 1
@@ -48,6 +48,10 @@ Parameters:
     MinLength: 32
     AllowedPattern: "^[A-Za-z0-9_-]+$"
     Description: Value CloudFront sends in x-origin-verify; must equal ORIGIN_VERIFY_SECRET inside the proxy secret. Never echoed.
+
+Conditions:
+  # DNS at the registrar: the api CNAME is added there, pointing at DistributionDomainName.
+  ManageDns: !Not [!Equals [!Ref HostedZoneId, external]]
 
 Resources:
   DispatchProxyLogGroup:
@@ -183,6 +187,7 @@ Resources:
   # Z2FDTNDATAQYW2 is CloudFront's own fixed hosted zone id for alias targets.
   DispatchProxyAliasRecord:
     Type: AWS::Route53::RecordSet
+    Condition: ManageDns
     Properties:
       HostedZoneId: !Ref HostedZoneId
       Name: !Sub api.${DomainName}
@@ -194,6 +199,7 @@ Resources:
 
   DispatchProxyAliasRecordIpv6:
     Type: AWS::Route53::RecordSet
+    Condition: ManageDns
     Properties:
       HostedZoneId: !Ref HostedZoneId
       Name: !Sub api.${DomainName}
@@ -215,6 +221,9 @@ Outputs:
       Name: !Sub dispatch-${Stage}-proxy-log-group
   ProxyDistributionId:
     Value: !Ref DispatchProxyDistribution
+  DistributionDomainName:
+    Description: What api.<domain> points at (CNAME target when DNS stays at the registrar)
+    Value: !GetAtt DispatchProxyDistribution.DomainName
   ProxyUrl:
     Description: What the desktop app is configured with
     Value: !Sub https://api.${DomainName}

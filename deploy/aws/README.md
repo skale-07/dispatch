@@ -114,6 +114,44 @@ Moving nameservers moves **all** DNS for the domain. Copy any records
 the registrar was serving (mail, verification records) into the Route 53
 zone before switching.
 
+## DNS stays at the registrar (external DNS)
+
+Use this when the domain already serves something that must not break —
+live mail, above all. Moving nameservers would move every record to a
+new zone, and one missed record breaks mail silently. In this mode AWS
+creates **no hosted zone and no DNS record**; the control plane adds
+three new names at the registrar and touches nothing that exists.
+
+Settings live in the gitignored `deploy/aws/.env.deploy`:
+
+```
+DISPATCH_DOMAIN=<your domain>
+ACM_CERTIFICATE_ARN=<arn of the ISSUED us-east-1 certificate>
+GODADDY_PAT=<registrar API token>     # read only by dns-godaddy.mjs
+```
+
+1. **Certificate, once.** Request one in `us-east-1` for `app.`, `api.`
+   and `updates.` with DNS validation, then
+   `node deploy/aws/dns-godaddy.mjs cert-records <arn>` adds the
+   validation CNAMEs. `deploy.sh cert-status` shows it reach `ISSUED`.
+2. **Stacks.** With `ACM_CERTIFICATE_ARN` set (or
+   `DISPATCH_CERTIFICATE_ARN` in the environment), run `foundation`,
+   `site-stack`, `updates-stack`, `proxy-push`, `proxy-stack` as above.
+   The foundation exports the zone id as the word `external`, and the
+   other stacks then write no Route 53 record. Skip the nameserver step.
+3. **Names.** `deploy.sh dns-targets` prints one `<name> <target>` line
+   per distribution. For each:
+   `node deploy/aws/dns-godaddy.mjs upsert CNAME <name> <target>`.
+
+`dns-godaddy.mjs` refuses by construction to call either bulk-replace
+endpoint, and refuses any name other than `app`, `api`, `updates` and
+their certificate-validation records. Take a copy of the zone first
+(`list`), and compare after.
+
+A stack deployed in one mode is not switched to the other in place:
+CloudFormation would delete the alias records or the zone reference.
+Decide per stage.
+
 ## Everyday commands
 
 | Change | Command |
@@ -175,3 +213,6 @@ usage rather than staying silent until the credits run out.
 This folder is authored text. The templates and script are
 `UNVERIFIED` against a live account until the first dev-stage deploy;
 the drift test gives `UNIT_CONFIRMED` for the pinned shape only.
+Read-only facts observed on 2026-09-27: all templates pass
+`cloudformation validate-template`, and `cert-status` in external mode
+reads a certificate that is `ISSUED` for the three names.

@@ -12,6 +12,13 @@ Description: >
 #   2. point the registrar's nameservers at Route 53 (the one manual step)
 #   3. deploy with CreateCertificate=true   -> DNS validation can now succeed
 # With a zone that is already delegated, step 3 alone is enough.
+#
+# EXTERNAL DNS (the zone stays at the registrar, e.g. because it carries
+# live mail): pass ExternalCertificateArn, an ISSUED us-east-1 certificate
+# for the three names. This stack then creates no zone and no certificate,
+# exports the zone id as the word "external", and the other stacks write no
+# Route 53 record. The three CNAMEs are added at the registrar instead
+# (deploy/aws/dns-godaddy.mjs).
 
 Parameters:
   Stage:
@@ -32,9 +39,17 @@ Parameters:
     Default: "true"
     Description: false on the very first deploy of a new zone, until the registrar's nameservers point at Route 53
 
+  ExternalCertificateArn:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^arn:aws:acm:us-east-1:[0-9]{12}:certificate/[0-9a-f-]{36}$"
+    Description: External DNS only. ARN of an ISSUED us-east-1 certificate for app., api. and updates. Empty = Route 53 mode.
+
 Conditions:
-  CreateZone: !Equals [!Ref HostedZoneId, ""]
-  WithCertificate: !Equals [!Ref CreateCertificate, "true"]
+  ExternalDns: !Not [!Equals [!Ref ExternalCertificateArn, ""]]
+  CreateZone: !And [!Equals [!Ref HostedZoneId, ""], !Not [!Condition ExternalDns]]
+  WithCertificate: !And [!Equals [!Ref CreateCertificate, "true"], !Not [!Condition ExternalDns]]
+  HasCertificate: !Or [!Condition WithCertificate, !Condition ExternalDns]
 
 Resources:
   # Kept when the stack is deleted: deleting a delegated zone takes the
@@ -128,8 +143,8 @@ Outputs:
     Export:
       Name: !Sub dispatch-${Stage}-domain-name
   HostedZoneId:
-    Description: The zone the alias records go into
-    Value: !If [CreateZone, !Ref DispatchHostedZone, !Ref HostedZoneId]
+    Description: The zone the alias records go into; the word "external" when DNS stays at the registrar
+    Value: !If [ExternalDns, external, !If [CreateZone, !Ref DispatchHostedZone, !Ref HostedZoneId]]
     Export:
       Name: !Sub dispatch-${Stage}-hosted-zone-id
   NameServers:
@@ -137,9 +152,9 @@ Outputs:
     Description: Set these four at the registrar (the one manual step)
     Value: !Join [", ", !GetAtt DispatchHostedZone.NameServers]
   CertificateArn:
-    Condition: WithCertificate
+    Condition: HasCertificate
     Description: ACM certificate for app., api. and updates.
-    Value: !Ref DispatchCertificate
+    Value: !If [ExternalDns, !Ref ExternalCertificateArn, !Ref DispatchCertificate]
     Export:
       Name: !Sub dispatch-${Stage}-certificate-arn
   ArtifactsBucketName:

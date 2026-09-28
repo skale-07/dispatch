@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /**
@@ -158,8 +159,74 @@ describe("AWS control plane templates (UNIT_CONFIRMED)", () => {
     expect(cert.length).toBe(1);
     expect(cert[0]!.body).toContain("ValidationMethod: DNS");
     for (const host of ["app", "api", "updates"]) expect(cert[0]!.body).toContain(`!Sub ${host}.\${DomainName}`);
-    expect(templates.foundation).toMatch(/^ {2}CreateZone: !Equals \[!Ref HostedZoneId, ""\]$/m);
+    expect(templates.foundation).toMatch(/^ {2}CreateZone: !And \[!Equals \[!Ref HostedZoneId, ""\], !Not \[!Condition ExternalDns\]\]$/m);
     expect(templates.foundation).toContain("Name: !Sub dispatch-${Stage}-certificate-arn");
+  });
+});
+
+/**
+ * DNS may stay at the registrar (the operator's zone carries live mail).
+ * Then nothing in AWS may create a zone or write a record, and the
+ * certificate is one that already exists.
+ */
+describe("external DNS mode (UNIT_CONFIRMED)", () => {
+  it("a certificate ARN switches the foundation to external: no zone, no certificate resource, the same exports", () => {
+    const t = templates.foundation;
+    expect(t).toMatch(/^ {2}ExternalCertificateArn:\n {4}Type: String\n {4}Default: ""$/m);
+    expect(t).toContain('AllowedPattern: "^$|^arn:aws:acm:us-east-1:[0-9]{12}:certificate/[0-9a-f-]{36}$"');
+    expect(t).toMatch(/^ {2}ExternalDns: !Not \[!Equals \[!Ref ExternalCertificateArn, ""\]\]$/m);
+    expect(t).toMatch(/^ {2}WithCertificate: !And \[.*!Not \[!Condition ExternalDns\]\]$/m);
+    const blocks = resourceBlocks(t);
+    expect(blocks.find((b) => b.type === "AWS::Route53::HostedZone")!.body).toMatch(/^ {4}Condition: CreateZone$/m);
+    expect(blocks.find((b) => b.type === "AWS::CertificateManager::Certificate")!.body).toMatch(/^ {4}Condition: WithCertificate$/m);
+    expect(t).toContain("Value: !If [ExternalDns, !Ref ExternalCertificateArn, !Ref DispatchCertificate]");
+    expect(t).toContain("Value: !If [ExternalDns, external, !If [CreateZone, !Ref DispatchHostedZone, !Ref HostedZoneId]]");
+  });
+
+  it("every Route 53 record in every stack is conditional, and each distribution says what to point at", () => {
+    const records = blocksOf("AWS::Route53::RecordSet");
+    expect(records.length).toBe(6);
+    for (const r of records) expect(r.body, `${r.template}.${r.name}`).toMatch(/^ {4}Condition: ManageDns$/m);
+    for (const n of ["site", "updates", "proxy"] as const) {
+      expect(templates[n], n).toMatch(/^ {2}ManageDns: !Not \[!Equals \[!Ref HostedZoneId, external\]\]$/m);
+      expect(templates[n], n).toMatch(/^ {2}DistributionDomainName:\n.*\n {4}Value: !GetAtt \w+Distribution\.DomainName$/m);
+    }
+  });
+
+  it("the script passes the certificate through and prints targets without changing anything", () => {
+    const script = read("deploy/aws/deploy.sh");
+    expect(script).toContain('"ExternalCertificateArn=$CERT_ARN"');
+    expect(script).toContain('CERT_ARN="${DISPATCH_CERTIFICATE_ARN:-$(deploy_setting ACM_CERTIFICATE_ARN)}"');
+    expect(script).toMatch(/^ {2}dns-targets\) cmd_dns_targets ;;$/m);
+    const targets = script.slice(script.indexOf("cmd_dns_targets()"), script.indexOf("cmd_site_stack()"));
+    expect(targets).not.toMatch(/\b(deploy|create|put|update|delete)-/);
+    // the settings file also holds the registrar token: it is never read by name, sourced or printed
+    expect(script).not.toMatch(/GODADDY/);
+    expect(script).not.toMatch(/(source|^\s*\.)\s+"?\$DEPLOY_ENV_FILE/m);
+    const settingsRead = [...script.matchAll(/deploy_setting ([A-Z_]+)/g)].map((m) => m[1]).sort();
+    expect(settingsRead).toEqual(["ACM_CERTIFICATE_ARN", "DISPATCH_DOMAIN"]);
+  });
+
+  it("the registrar tool can only add: bulk replace is refused and only three names are managed", async () => {
+    const source = read("deploy/aws/dns-godaddy.mjs");
+    expect(source).toContain('export const MANAGED_NAMES = ["app", "api", "updates"];');
+    expect(source).toMatch(/const bulk = method === "PUT" && /);
+    expect(source).toMatch(/if \(bulk\) die\(/);
+    // every write in the file is one of: append, or one exact type and name
+    const writes = [...source.matchAll(/call\("(PUT|PATCH|DELETE|POST)", `([^`]+)`/g)].map((m) => `${m[1]} ${m[2]}`);
+    expect(writes.sort()).toEqual([
+      "DELETE /domains/${DOMAIN}/records/${type}/${encodeURIComponent(name)}",
+      "PATCH /domains/${DOMAIN}/records",
+      "PUT /domains/${DOMAIN}/records/${type}/${encodeURIComponent(name)}",
+    ]);
+    expect(source).not.toMatch(/console\.(log|error)\([^)]*TOKEN/);
+    // a plain script with no declarations: loaded by URL, typed here
+    const url = pathToFileURL(path.join(ROOT, "deploy/aws/dns-godaddy.mjs")).href;
+    const mod = (await import(/* @vite-ignore */ url)) as { isManagedName: (n: string) => boolean };
+    for (const ok of ["app", "api", "updates", "_0123456789abcdef0123456789abcdef.api"]) expect(mod.isManagedName(ok), ok).toBe(true);
+    for (const no of ["@", "www", "mail", "autodiscover", "_dmarc", "selector1._domainkey", "_x.app", "app.evil"]) {
+      expect(mod.isManagedName(no), no).toBe(false);
+    }
   });
 });
 
@@ -342,6 +409,7 @@ describe("deploy script, deployer policy and runbook (UNIT_CONFIRMED)", () => {
       "bootstrap",
       "foundation",
       "cert-status",
+      "dns-targets",
       "site-stack",
       "site-push",
       "updates-stack",

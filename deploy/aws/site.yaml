@@ -19,7 +19,11 @@ Parameters:
   HostedZoneId:
     Type: String
     MinLength: 1
-    Description: Route 53 hosted zone the app. alias records are written into (foundation stack output)
+    Description: Route 53 hosted zone the app. alias records are written into (foundation stack output); "external" = write none
+
+Conditions:
+  # DNS at the registrar: the app CNAME is added there, pointing at DistributionDomainName.
+  ManageDns: !Not [!Equals [!Ref HostedZoneId, external]]
 
 Resources:
   DispatchSiteBucket:
@@ -166,6 +170,7 @@ Resources:
   # Z2FDTNDATAQYW2 is CloudFront's own fixed hosted zone id for alias targets.
   DispatchSiteAliasRecord:
     Type: AWS::Route53::RecordSet
+    Condition: ManageDns
     Properties:
       HostedZoneId: !Ref HostedZoneId
       Name: !Sub app.${DomainName}
@@ -177,6 +182,7 @@ Resources:
 
   DispatchSiteAliasRecordIpv6:
     Type: AWS::Route53::RecordSet
+    Condition: ManageDns
     Properties:
       HostedZoneId: !Ref HostedZoneId
       Name: !Sub app.${DomainName}
@@ -197,5 +203,8 @@ Outputs:
     Value: !Ref DispatchSiteDistribution
     Export:
       Name: !Sub dispatch-${Stage}-site-distribution-id
+  DistributionDomainName:
+    Description: What app.<domain> points at (CNAME target when DNS stays at the registrar)
+    Value: !GetAtt DispatchSiteDistribution.DomainName
   SiteUrl:
     Value: !Sub https://app.${DomainName}
