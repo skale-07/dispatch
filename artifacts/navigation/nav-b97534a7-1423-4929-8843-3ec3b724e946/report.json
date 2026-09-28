@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-b97534a7-1423-4929-8843-3ec3b724e946",
+  "application_id": "250b0014-fe46-4116-9e02-682edd417f39",
+  "jobright_job_id": "6aba3ba0b0d245dc61412f55",
+  "method": "anchor_href",
+  "resolved_url": "https://jobs.lever.co/kickmaker/e48ab85c-327b-4f54-af35-292a4395c421/apply",
+  "resolved_ats": "lever",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (12 candidates, employer match)",
+      "evidence": "jobs.lever.co"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "kickmaker",
+    "detail": "token \"kickmaker\" ~ slug \"kickmaker\"",
+    "expected_company": "Kickmaker",
+    "url": "https://jobs.lever.co/kickmaker/e48ab85c-327b-4f54-af35-292a4395c421/apply?jr_id=6aba3ba0b0d245dc61412f55"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T12:13:24.729Z"
+}

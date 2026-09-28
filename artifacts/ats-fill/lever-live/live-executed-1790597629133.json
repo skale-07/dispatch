@@ -1,0 +1,303 @@
+{
+  "ats": "lever",
+  "url": "https://jobs.lever.co/kickmaker/e48ab85c-327b-4f54-af35-292a4395c421/apply",
+  "requested_url": "https://jobs.lever.co/kickmaker/e48ab85c-327b-4f54-af35-292a4395c421/apply",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://jobs.lever.co/kickmaker/e48ab85c-327b-4f54-af35-292a4395c421/apply",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 10,
+    "skipped_count": 5,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "resume-upload-input",
+      "label": "resume",
+      "type": "file",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+    },
+    {
+      "field_id": "name",
+      "label": "Full name",
+      "type": "text",
+      "canonical_field": "legal_name.first",
+      "action": "FILL",
+      "reason": "Single full-name field: composed legal_name.first + legal_name.last (both safe factual canonicals)"
+    },
+    {
+      "field_id": "email",
+      "label": "Email",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "phone",
+      "label": "Phone",
+      "type": "text",
+      "canonical_field": "phone",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "location-input",
+      "label": "location",
+      "type": "text",
+      "canonical_field": "address.city",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "org",
+      "label": "Current company",
+      "type": "text",
+      "canonical_field": "current_company",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "urls[LinkedIn]",
+      "label": "LinkedIn URL",
+      "type": "text",
+      "canonical_field": "linkedin_url",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "urls[Twitter]",
+      "label": "Twitter URL",
+      "type": "text",
+      "canonical_field": "screener:twitter_url",
+      "action": "SKIP",
+      "reason": "twitter_url empty in bank — optional, skipped"
+    },
+    {
+      "field_id": "urls[GitHub]",
+      "label": "GitHub URL",
+      "type": "text",
+      "canonical_field": "github_url",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "urls[Portfolio]",
+      "label": "Portfolio URL",
+      "type": "text",
+      "canonical_field": "personal_website",
+      "action": "SKIP",
+      "reason": "Profile value empty for personal_website"
+    },
+    {
+      "field_id": "urls[Other]",
+      "label": "Other website",
+      "type": "text",
+      "canonical_field": "personal_website",
+      "action": "SKIP",
+      "reason": "Profile value empty for personal_website"
+    },
+    {
+      "field_id": "cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field0]",
+      "label": "Are you legally autorize to work in the US ?",
+      "type": "textarea",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "Essay generation produced no answer"
+    },
+    {
+      "field_id": "cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field1]",
+      "label": "Are you currently living in the Bay Area ?",
+      "type": "textarea",
+      "canonical_field": "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field1]",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field2]",
+      "label": "When would you be available to start the internship ?",
+      "type": "textarea",
+      "canonical_field": "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field2]",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field3]",
+      "label": "What are your salary expectations ?",
+      "type": "textarea",
+      "canonical_field": "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field3]",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\lever-live\\form-snapshot-1790597620092.html",
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "email",
+      "phone",
+      "address.city",
+      "current_company",
+      "linkedin_url",
+      "github_url",
+      "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field1]",
+      "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field2]",
+      "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field3]"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "phone",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "location-input",
+        "canonical_field": "address.city",
+        "control_kind": "text",
+        "notes": [
+          "suggestions visible: 1",
+          "matched suggestion index 0: baltimore, md, usa",
+          "no city-token match — clicking first suggestion",
+          "clicked suggestion index 0",
+          "location committed (blur-stable): Baltimore, MD, USA"
+        ]
+      },
+      {
+        "field_id": "org",
+        "canonical_field": "current_company",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "urls[LinkedIn]",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "urls[GitHub]",
+        "canonical_field": "github_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field1]",
+        "canonical_field": "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field1]",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field2]",
+        "canonical_field": "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field2]",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field3]",
+        "canonical_field": "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field3]",
+        "control_kind": "text"
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham Kale",
+        "observed": "Shubham Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": "***-***-7636",
+        "match": true
+      },
+      {
+        "canonical_field": "address.city",
+        "expected": "Baltimore, Maryland, USA",
+        "observed": "Baltimore, MD, USA",
+        "match": true
+      },
+      {
+        "canonical_field": "current_company",
+        "expected": "Summer Atlantic Capital",
+        "observed": "Summer Atlantic Capital",
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "github_url",
+        "expected": "https://github.com/skale-07",
+        "observed": "https://github.com/skale-07",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field1]",
+        "expected": "No, I am not currently in the Bay Area. I am an undergraduate at Johns Hopkins University studying Applied Mathematics and Statistics and Economics, so I am based in Baltimore during the school year. I am willing to relocate to the Bay Area for the internship.",
+        "observed": "No, I am not currently in the Bay Area. I am an undergraduate at Johns Hopkins University studying Applied Mathematics and Statistics and Economics, so I am based in Baltimore during the school year. I am willing to relocate to the Bay Area for the internship.",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field2]",
+        "expected": "I can start in early June 2026, once my spring semester at Johns Hopkins ends.",
+        "observed": "I can start in early June 2026, once my spring semester at Johns Hopkins ends.",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:cards[70c98e5b-84a7-4dae-bade-e78e3164c918][field3]",
+        "expected": "I am looking for the standard intern rate Kickmaker pays for this role and location, and I am flexible on the exact number. What matters more to me is owning real work rather than isolated tasks. If relocation to the Bay Area is expected, I would want housing or relocation support factored in, since that is the main cost difference for me coming from Baltimore.",
+        "observed": "I am looking for the standard intern rate Kickmaker pays for this role and location, and I am flexible on the exact number. What matters more to me is owning real work rather than isolated tasks. If relocation to the Bay Area is expected, I would want housing or relocation support factored in, since that is the main cost difference for me coming from Baltimore.",
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": true,
+      "evidence": "input files: [{\"name\":\"resume-71415792.pdf\",\"size\":115393}]; stillAttached=true; chip=false; resolved via primary"
+    }
+  ],
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: form (15 fillable field(s))",
+    "timing: base page (15 planned) — plan 13s, fill 6s, verify 0s",
+    "submit not attempted — live fill never submits"
+  ],
+  "harvested_options": [],
+  "written_at": "2026-09-28T12:13:49.159Z"
+}
