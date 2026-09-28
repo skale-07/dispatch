@@ -36,5 +36,8 @@ describe("job detail description regions (#186, FIXTURE_CONFIRMED)", () => {
       const snap = await readJobDetailSnapshot(page);
       expect(snap.description_text).toBeNull();
     });
-  }, 30_000);
+    // Finding nothing means waiting out every region's own timeout: about
+    // 25 s on a quiet machine, which 30 s did not survive a loaded one
+    // (gate, 2026-09-28).
+  }, 60_000);
 });
