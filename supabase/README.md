@@ -59,17 +59,18 @@ The **service-role key** stays in the engine machine's `.env` only — it is
 what `npm run cloud:sync` and invite loading use, and it must never appear
 in frontend config or this repo.
 
-## Proposals
+## Desktop architecture (applied 2026-09-28)
 
-`proposals/` holds SQL that is written and text-pinned but UNAPPLIED.
-`cloud:schema -- apply` reads `migrations/` only, so nothing here reaches
-a database until the operator reviews it and moves it. Both files below
-belong to the desktop architecture (operator decision 2026-09-23) and are
-pinned by `tests/unit/cloud-desktop-proposals.test.ts`.
+Two files, written as proposals on 2026-09-24 and applied together on
+2026-09-28. They were sent as ONE migration,
+`desktop_user_writes_and_llm_proxy_metering`, so the project's migration
+list shows that name with an apply-time version rather than the two file
+names. Both are idempotent. Pinned by
+`tests/unit/cloud-desktop-proposals.test.ts`.
 
-- `proposals/20260924000100_desktop_user_writes.sql` — UNAPPLIED. Lets a
-  signed-in user's desktop app write ONLY its own rows with its own JWT
-  (no service-role key ships in the app): own-row insert + update, never
+- `migrations/20260924000100_desktop_user_writes.sql` — lets a signed-in
+  user's desktop app write ONLY its own rows with its own JWT (no
+  service-role key ships in the app): own-row insert + update, never
   delete, on `application_status_mirror`, `application_receipts`,
   `engine_status` and `outreach_drafts`, column-limited to what the
   engine's mappers build; own-prefix upload to the `receipts` bucket;
@@ -78,26 +79,36 @@ pinned by `tests/unit/cloud-desktop-proposals.test.ts`.
   `auth.uid()`. No client write on `tenant_field_signals` (that push is
   dropped for v1). `engine_jobs`, `handoff_tasks`, `jobright_feed_samples`
   and their RPCs are comment-marked obsolete; nothing is dropped.
-- `proposals/20260924000200_llm_proxy_metering.sql` — UNAPPLIED.
-  Server-side metering and quota for the LLM proxy: `llm_usage_daily`,
+- `migrations/20260924000200_llm_proxy_metering.sql` — server-side
+  metering and quota for the LLM proxy: `llm_usage_daily`,
   `llm_application_usage` (own-row read, no client write),
   `llm_proxy_limits` (one row, service role only), `proxy_admit()` and
   `proxy_record_usage()` (service role only), the `my_llm_usage` view, and
   referral activation re-keyed from client-written COMPLETED mirror rows
   onto proxy-observed applications (at least 3 calls each).
-  `llm_proxy_limits.global_daily_microusd` is seeded null (no global
-  ceiling; 0 is the kill switch) — set it before opening signup.
+  `llm_proxy_limits.global_daily_microusd` is seeded at 25000000 (25 USD a
+  day across all users); 0 is the kill switch. Raise it deliberately as
+  paying users arrive.
 
-Apply procedure (both files together, never the first one alone — it
-makes mirror rows client-written, and the second is what stops that from
-being turned into quota or referral bonuses):
+They go together, never the first one alone: it makes mirror rows
+client-written, and the second is what stops that from being turned into
+quota or referral bonuses. Anyone re-creating the schema elsewhere applies
+both in one run.
 
-1. Review both files (author is not the verifier).
-2. Move them, unchanged, from `proposals/` into `migrations/`, and move
-   the path constants in `tests/unit/cloud-desktop-proposals.test.ts` in
-   the same commit.
-3. `npm run cloud:schema -- apply`
-4. Read back: `npm run cloud:schema -- verify`, then the signed-in
-   test-user checks listed in each file's header (own upsert ⇒ 1 row,
-   another user's row ⇒ refused, `proxy_admit` as `authenticated` ⇒
-   permission denied). Until that read-back both are UNVERIFIED.
+Read back on 2026-09-28 (the full table is in `deploy/aws/README.md`):
+three tables with row-level security, the limits row, the two proxy RPCs
+callable by the service role only, twelve new policies and no delete
+policy; then, through the deployed proxy, one admitted and metered call
+and one `quota_exhausted` refusal. `npm run cloud:schema -- verify` probes
+the new objects as well.
+
+Still open, by design and stated in the files: the application id is a
+header the client sends; admission checks and the ledger counts
+afterwards, so concurrent calls can overshoot a ceiling by the number in
+flight.
+
+## Proposals
+
+`proposals/` holds SQL that is written but UNAPPLIED. `cloud:schema --
+apply` reads `migrations/` only, so nothing there reaches a database until
+the operator reviews it and moves it.

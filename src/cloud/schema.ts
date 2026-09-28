@@ -56,6 +56,10 @@ export const EXPECTED_TABLES = [
   "signal_targets",
   // per-user Gmail, drafts only (20260914000100); RPC-insert only, engine-read only
   "gmail_oauth_requests",
+  // LLM proxy metering (20260924000200); ledgers are own-row read, limits are service-role only
+  "llm_usage_daily",
+  "llm_application_usage",
+  "llm_proxy_limits",
 ] as const;
 export const EXPECTED_VIEWS = [
   "user_quota_status",
@@ -65,6 +69,8 @@ export const EXPECTED_VIEWS = [
   "my_engine_jobs",
   "my_handoff_tasks",
   "field_signals",
+  // LLM proxy metering (20260924000200)
+  "my_llm_usage",
 ] as const;
 export const EXPECTED_RPCS = [
   "redeem_invite",
@@ -101,6 +107,10 @@ export const EXPECTED_RPCS = [
   "field_suggestion_inputs",
   // per-user Gmail (20260914000100)
   "submit_gmail_oauth_code",
+  // desktop architecture (20260924000100, 20260924000200)
+  "upsert_my_field_events",
+  "proxy_admit",
+  "proxy_record_usage",
 ] as const;
 /**
  * Read-only probe arguments per RPC. Called with the service role
@@ -156,6 +166,21 @@ export const RPC_PROBE_ARGS: Record<(typeof EXPECTED_RPCS)[number], Record<strin
   field_suggestion_inputs: {},
   // Per-user Gmail (20260914000100): checks auth.uid() before anything else.
   submit_gmail_oauth_code: { p_code: "", p_code_verifier: "", p_redirect_uri: "" },
+  // desktop architecture: the user RPC checks auth first; proxy_admit only reads and answers
+  // no_account for a nil uuid; proxy_record_usage refuses an unknown user BEFORE any write.
+  upsert_my_field_events: { p_rows: [] },
+  proxy_admit: { p_user: NIL_UUID, p_application: "", p_surface: "probe" },
+  proxy_record_usage: {
+    p_user: NIL_UUID,
+    p_application: "",
+    p_surface: "probe",
+    p_model: "probe",
+    p_input: 0,
+    p_output: 0,
+    p_cache_read: 0,
+    p_cache_write: 0,
+    p_est_microusd: 0,
+  },
 };
 export const EXPECTED_BUCKETS = ["resumes", "receipts", "transcripts"] as const;
 

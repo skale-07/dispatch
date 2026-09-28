@@ -1,5 +1,10 @@
--- PROPOSAL (2026-09-24) — deliberately OUTSIDE supabase/migrations/ so
--- `cloud:schema apply` cannot pick it up. NOT APPLIED to any database.
+-- APPLIED 2026-09-28 (written as a proposal 2026-09-24; operator
+-- authorization 2026-09-28). Both 20260924 files went in as ONE migration,
+-- `desktop_user_writes_and_llm_proxy_metering`, so the first never existed
+-- without the second. The project's migration list therefore shows that
+-- name and an apply-time version, not this file's. Read back the same day:
+-- deploy/aws/README.md. Idempotent, so a later `cloud:schema apply` re-runs
+-- it harmlessly.
 --
 -- Purpose: server-side metering and quota for the AWS LLM proxy (operator
 -- decision 2026-09-23, plan valiant-orbiting-torvalds.md, Part B-A). The

@@ -4,18 +4,20 @@ import { describe, expect, it } from "vitest";
 import { ENGINE_STATUS_COLUMNS, MIRROR_COLUMNS } from "../../src/cloud/syncMapping.js";
 
 /**
- * The two desktop-architecture Supabase PROPOSALS (2026-09-24):
- *   supabase/proposals/20260924000100_desktop_user_writes.sql
- *   supabase/proposals/20260924000200_llm_proxy_metering.sql
+ * The two desktop-architecture Supabase migrations (written 2026-09-24 as
+ * proposals, applied together 2026-09-28):
+ *   supabase/migrations/20260924000100_desktop_user_writes.sql
+ *   supabase/migrations/20260924000200_llm_proxy_metering.sql
  *
  * UNIT_CONFIRMED — static contract only. There is no Postgres in the unit
- * gate and neither file is applied anywhere; behaviour is proven by the
- * read-back each file's header describes, after operator review.
+ * gate. What the database actually holds was read back on 2026-09-28 and
+ * is recorded in deploy/aws/README.md; this file keeps the SQL from
+ * drifting away from what was applied.
  *
  * What must never rot:
- *   1. they stay proposals until reviewed (nothing under migrations/ is
- *      safe from the apply tooling) — when the operator moves them, this
- *      test moves with them in the same commit;
+ *   1. the two files stay together, in order, under migrations/ — the
+ *      first makes mirror rows client-written and the second is what
+ *      stops that from buying quota or referral bonuses;
  *   2. a user's JWT can write ONLY its own rows, only the columns the
  *      engine's mappers build, and can never remove a row;
  *   3. metering and admission are the proxy's alone: no client role may
@@ -25,6 +27,8 @@ import { ENGINE_STATUS_COLUMNS, MIRROR_COLUMNS } from "../../src/cloud/syncMappi
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const PROPOSALS = path.join(ROOT, "supabase", "proposals");
+/** Where the two files live now that they are applied. */
+const APPLIED_DIR = path.join(ROOT, "supabase", "migrations");
 const MIGRATIONS = path.join(ROOT, "supabase", "migrations");
 
 const WRITES_FILE = "20260924000100_desktop_user_writes.sql";
@@ -32,7 +36,7 @@ const METERING_FILE = "20260924000200_llm_proxy_metering.sql";
 
 function readProposal(name: string): string {
   // Checkouts with core.autocrlf hand back CRLF; the markers below assume LF.
-  return fs.readFileSync(path.join(PROPOSALS, name), "utf8").replace(/\r\n/g, "\n");
+  return fs.readFileSync(path.join(APPLIED_DIR, name), "utf8").replace(/\r\n/g, "\n");
 }
 
 /** The statements only: every full-line `--` comment removed. */
@@ -113,22 +117,25 @@ const REFUSALS = [
   "global_spend",
 ] as const;
 
-describe("desktop proposals — they are proposals (UNIT_CONFIRMED)", () => {
-  it("both files live under supabase/proposals and not under supabase/migrations", () => {
-    const applied = fs.readdirSync(MIGRATIONS);
+describe("desktop migrations — applied together (UNIT_CONFIRMED)", () => {
+  it("both files live under supabase/migrations, in order, and no copy is left among the proposals", () => {
+    const applied = fs.readdirSync(MIGRATIONS).sort();
     for (const name of [WRITES_FILE, METERING_FILE]) {
-      expect(fs.existsSync(path.join(PROPOSALS, name)), name).toBe(true);
-      expect(applied, name).not.toContain(name);
+      expect(applied, name).toContain(name);
+      expect(fs.existsSync(path.join(PROPOSALS, name)), name).toBe(false);
     }
-    expect(applied.filter((f) => /desktop_user_writes|llm_proxy_metering/.test(f))).toEqual([]);
+    expect(applied.filter((f) => /desktop_user_writes|llm_proxy_metering/.test(f))).toEqual([WRITES_FILE, METERING_FILE]);
+    // the writes file sorts first and nothing sorts between the two
+    expect(applied.indexOf(METERING_FILE) - applied.indexOf(WRITES_FILE)).toBe(1);
   });
 
-  it("each header says it is an unapplied proposal and how it gets applied", () => {
+  it("each header says when and how it was applied, and keeps the read-back procedure", () => {
     for (const raw of [WRITES_RAW, METERING_RAW]) {
       const header = raw.slice(0, raw.indexOf("\n\n"));
-      expect(header).toMatch(/^-- PROPOSAL \(2026-09-24\)/);
-      expect(header).toContain("OUTSIDE supabase/migrations/");
-      expect(header).toContain("NOT APPLIED");
+      expect(header).toMatch(/^-- APPLIED 2026-09-28 /);
+      expect(header).toContain("as ONE migration");
+      expect(header).toContain("desktop_user_writes_and_llm_proxy_metering");
+      expect(header).not.toContain("NOT APPLIED");
       expect(header).toContain("Review / apply procedure");
       expect(header).toContain("npm run cloud:schema -- apply");
       expect(header).toContain("npm run cloud:schema -- verify");
@@ -491,19 +498,25 @@ describe("llm_proxy_metering — the proxy's ledger, not the client's (UNIT_CONF
   });
 });
 
-describe("supabase/README.md — the proposals are listed as unapplied (UNIT_CONFIRMED)", () => {
+describe("supabase/README.md — the two files are listed as applied (UNIT_CONFIRMED)", () => {
   const readme = fs
     .readFileSync(path.join(ROOT, "supabase", "README.md"), "utf8")
     .replace(/\r\n/g, "\n");
 
-  it("names both files, says they are unapplied, and gives the apply procedure", () => {
-    const at = readme.indexOf("## Proposals");
+  it("names both files under migrations, says when they were applied, and keeps the rule that they go together", () => {
+    const at = readme.indexOf("## Desktop architecture (applied 2026-09-28)");
     expect(at).toBeGreaterThan(-1);
-    const section = readme.slice(at);
-    expect(section).toContain(`proposals/${WRITES_FILE}`);
-    expect(section).toContain(`proposals/${METERING_FILE}`);
-    expect(section).toMatch(/UNAPPLIED/);
-    expect(section).toContain("npm run cloud:schema -- apply");
+    // this section only: the one after it is about files that are NOT applied
+    const section = readme.slice(at, readme.indexOf("## Proposals", at));
+    expect(section.length).toBeGreaterThan(500);
+    expect(section).toContain(`migrations/${WRITES_FILE}`);
+    expect(section).toContain(`migrations/${METERING_FILE}`);
+    expect(section).not.toMatch(/UNAPPLIED/);
+    expect(section).toMatch(/never the first one alone/);
+    expect(section).toContain("desktop_user_writes_and_llm_proxy_metering");
     expect(section).toContain("npm run cloud:schema -- verify");
+    // the seeded ceiling is what the SQL seeds, not what an earlier draft said
+    expect(section).toContain("25000000");
+    expect(section).not.toMatch(/seeded null/);
   });
 });

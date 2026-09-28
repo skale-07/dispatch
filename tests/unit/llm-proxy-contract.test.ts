@@ -29,7 +29,7 @@ function sqlParams(sql: string, name: string): string[] {
 }
 
 describe("adapter ↔ SQL: the RPC arguments are the function's own parameters", () => {
-  const sql = read("supabase/proposals/20260924000200_llm_proxy_metering.sql");
+  const sql = read("supabase/migrations/20260924000200_llm_proxy_metering.sql");
   const config = loadProxyConfig({
     ANTHROPIC_API_KEY: randomBytes(24).toString("hex"),
     SUPABASE_URL: "https://project.example.test",
