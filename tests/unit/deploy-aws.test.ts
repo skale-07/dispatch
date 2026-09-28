@@ -360,6 +360,9 @@ describe("site security headers (UNIT_CONFIRMED)", () => {
     expect(csp).not.toContain("browserbase");
     expect(csp).not.toContain("browser-use");
     expect(csp).toContain("object-src 'none'");
+    // the bundle inlines one face as a data: URI; a data: font cannot run code or reach the network
+    expect(directive("font-src")).toBe("font-src 'self' data:");
+    expect(directive("script-src")).toBe("script-src 'self'");
   });
 
   it("differs from the previous host's CSP only in connect-src and frame-src", () => {

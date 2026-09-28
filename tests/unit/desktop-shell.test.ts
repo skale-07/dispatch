@@ -69,7 +69,7 @@ describe("what the window may do", () => {
       "Content-Security-Policy"
     ]!;
     const split = (v: string): string[] => v.split(";").map((s) => s.trim());
-    const differs = (s: string): boolean => /^(connect-src|img-src|form-action|font-src) /.test(s);
+    const differs = (s: string): boolean => /^(connect-src|img-src|form-action) /.test(s);
     expect(split(contentSecurityPolicy([])).filter((s) => !differs(s))).toEqual(split(site).filter((s) => !differs(s)));
   });
 });
