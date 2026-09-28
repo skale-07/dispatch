@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-f77e9653-586d-4257-853d-3c69cb920649",
+  "application_id": "3879c237-9dac-4d9c-8bc8-cfb0bed78409",
+  "jobright_job_id": "6a7f3e56927c79391ad074ed",
+  "method": "anchor_href",
+  "resolved_url": "https://jobs.ashbyhq.com/vendelux/ec44a794-9622-444e-a789-491fa12726dd/application",
+  "resolved_ats": "ashby",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (11 candidates, employer match)",
+      "evidence": "jobs.ashbyhq.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "vendelux",
+    "detail": "token \"vendelux\" ~ slug \"vendelux\"",
+    "expected_company": "Vendelux",
+    "url": "https://jobs.ashbyhq.com/vendelux/ec44a794-9622-444e-a789-491fa12726dd/application?jr_id=6a7f3e56927c79391ad074ed"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T08:30:16.980Z"
+}

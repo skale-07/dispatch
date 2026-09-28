@@ -1,0 +1,10 @@
+{
+  "outcome": "FAILED_BEFORE_CLICK",
+  "application_id": "3879c237-9dac-4d9c-8bc8-cfb0bed78409",
+  "submission_id": "7475301b-2c41-49d7-8da0-d4ef4b213f9e",
+  "attempt": 1,
+  "receipt": null,
+  "review_item_id": "94adfcc7-6391-4ab8-b2ea-efb252bf9c18",
+  "reason": "Refusing to click submit: 1 required question(s) unanswered — If yes, what kind of sponsorship will you require? [radio_group]",
+  "artifact_path": null
+}

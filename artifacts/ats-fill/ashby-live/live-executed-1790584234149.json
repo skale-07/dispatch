@@ -1,0 +1,873 @@
+{
+  "ats": "ashby",
+  "url": "https://jobs.ashbyhq.com/vendelux/ec44a794-9622-444e-a789-491fa12726dd/application",
+  "requested_url": "https://jobs.ashbyhq.com/vendelux/ec44a794-9622-444e-a789-491fa12726dd/application",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://jobs.ashbyhq.com/vendelux/ec44a794-9622-444e-a789-491fa12726dd/application",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 15,
+    "skipped_count": 3,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "f_0",
+      "label": "Application",
+      "type": "file",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+    },
+    {
+      "field_id": "_systemfield_name",
+      "label": "Full Name",
+      "type": "text",
+      "canonical_field": "legal_name.first",
+      "action": "FILL",
+      "reason": "Single full-name field: composed legal_name.first + legal_name.last (both safe factual canonicals)"
+    },
+    {
+      "field_id": "_systemfield_email",
+      "label": "Email",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "_systemfield_resume",
+      "label": "Resume",
+      "type": "file",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+    },
+    {
+      "field_id": "93bf982c-08b5-4eb9-918f-a00b53203d37",
+      "label": "Phone Number",
+      "type": "text",
+      "canonical_field": "phone",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "1d821540-ad43-406c-b80b-ced7b5d1b00c",
+      "label": "Website or LinkedIn Profile",
+      "type": "text",
+      "canonical_field": "linkedin_url",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "415de771-b98a-4c22-80f1-96feeee8f9ce",
+      "label": "Where are you physically based?",
+      "type": "text",
+      "canonical_field": "screener:custom:predicted:415de771-b98a-4c22-80f1-96feeee8f9ce",
+      "action": "FILL",
+      "reason": "Predicted from operator context (llm_predict): Profile facts list the candidate's city and state as Baltimore, Maryland, United States."
+    },
+    {
+      "field_id": "7ccb341e-ac7f-4120-a1cc-39d9fa701b33",
+      "label": "Will you now, or in the future, require sponsorship for employment visa status (e.g. H-1B visa status)?",
+      "type": "select",
+      "canonical_field": "requires_sponsorship",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "88c037c2-958f-4fca-8649-aa5b750da536",
+      "label": "If yes, what kind of sponsorship will you require?",
+      "type": "select",
+      "canonical_field": "requires_sponsorship",
+      "action": "SKIP",
+      "reason": "conditional follow-up skipped — parent answer is No"
+    },
+    {
+      "field_id": "6fe9ebf5-0834-455e-83c4-324546b1a3cf",
+      "label": "Are you legally authorized to work in the United States for Vendelux?",
+      "type": "select",
+      "canonical_field": "work_authorization",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "f85e03ea-ec35-4691-867b-03a33555b05b",
+      "label": "How did you hear about this job?",
+      "type": "select",
+      "canonical_field": "how_heard",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "006c45f4-3054-4b74-ae10-35eac54a927c",
+      "label": "Does your current employer have any restrictions on your ability to work as a part time or full time employee at Vendelux?",
+      "type": "select",
+      "canonical_field": "screener:non_compete",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "a2f39c2e-33f1-44c7-8e5a-3ec3d6d37b8e",
+      "label": "Are you able to commit to our NYC HQ up to 4 times a week?",
+      "type": "select",
+      "canonical_field": "screener:willing_to_relocate",
+      "action": "FILL",
+      "reason": "Screener bank answer (synonym_option)"
+    },
+    {
+      "field_id": "a650600c-74be-460a-914e-1a1fa226e7ff",
+      "label": "I identify my gender as (check all that apply):",
+      "type": "select",
+      "canonical_field": "gender",
+      "action": "FILL",
+      "reason": "Mapped from sensitive profile (operator-supplied)"
+    },
+    {
+      "field_id": "ccde4126-84a6-4bb2-b6b4-5c252f07cb81",
+      "label": "I identify my race as (check all that apply):",
+      "type": "select",
+      "canonical_field": "race_ethnicity",
+      "action": "FILL",
+      "reason": "Mapped from sensitive profile (operator-supplied)"
+    },
+    {
+      "field_id": "339621d3-718e-44a2-a4a2-888c849ad997",
+      "label": "I identify my sexual orientation as (check all that apply):",
+      "type": "select",
+      "canonical_field": "sexual_orientation",
+      "action": "FILL",
+      "reason": "Mapped from sensitive profile (operator-supplied)"
+    },
+    {
+      "field_id": "03d239ca-89f5-4460-b9f1-4e175d587883",
+      "label": "Veteran Status (check only one)",
+      "type": "select",
+      "canonical_field": "veteran_status",
+      "action": "FILL",
+      "reason": "Mapped from sensitive profile (operator-supplied)"
+    },
+    {
+      "field_id": "fa6a223d-ae2a-4329-8392-cc6ca752ffff",
+      "label": "Disability Status (check only one)",
+      "type": "select",
+      "canonical_field": "disability_status",
+      "action": "FILL",
+      "reason": "Mapped from sensitive profile (operator-supplied)"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\ashby-live\\form-snapshot-1790584226954.html",
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "email",
+      "phone",
+      "linkedin_url",
+      "screener:custom:predicted:415de771-b98a-4c22-80f1-96feeee8f9ce",
+      "requires_sponsorship",
+      "work_authorization",
+      "how_heard",
+      "screener:non_compete",
+      "screener:willing_to_relocate",
+      "gender",
+      "race_ethnicity",
+      "sexual_orientation",
+      "veteran_status",
+      "disability_status"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "_systemfield_name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "_systemfield_email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "93bf982c-08b5-4eb9-918f-a00b53203d37",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "1d821540-ad43-406c-b80b-ced7b5d1b00c",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "415de771-b98a-4c22-80f1-96feeee8f9ce",
+        "canonical_field": "screener:custom:predicted:415de771-b98a-4c22-80f1-96feeee8f9ce",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "7ccb341e-ac7f-4120-a1cc-39d9fa701b33",
+        "canonical_field": "requires_sponsorship",
+        "control_kind": "native_radio_group",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "picked \"No\" (exact)"
+        ]
+      },
+      {
+        "field_id": "6fe9ebf5-0834-455e-83c4-324546b1a3cf",
+        "canonical_field": "work_authorization",
+        "control_kind": "native_radio_group",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "picked \"Yes\" (exact)"
+        ]
+      },
+      {
+        "field_id": "f85e03ea-ec35-4691-867b-03a33555b05b",
+        "canonical_field": "how_heard",
+        "control_kind": "native_radio_group",
+        "selected_option": "LinkedIn",
+        "match_via": "exact",
+        "notes": [
+          "picked \"LinkedIn\" (exact)"
+        ]
+      },
+      {
+        "field_id": "006c45f4-3054-4b74-ae10-35eac54a927c",
+        "canonical_field": "screener:non_compete",
+        "control_kind": "native_radio_group",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "picked \"No\" (exact)"
+        ]
+      },
+      {
+        "field_id": "a2f39c2e-33f1-44c7-8e5a-3ec3d6d37b8e",
+        "canonical_field": "screener:willing_to_relocate",
+        "control_kind": "native_radio_group",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "picked \"Yes\" (exact)"
+        ]
+      },
+      {
+        "field_id": "a650600c-74be-460a-914e-1a1fa226e7ff",
+        "canonical_field": "gender",
+        "control_kind": "native_checkbox_group",
+        "selected_option": "Male",
+        "match_via": "exact",
+        "notes": [
+          "picked \"Male\" (exact)"
+        ]
+      },
+      {
+        "field_id": "ccde4126-84a6-4bb2-b6b4-5c252f07cb81",
+        "canonical_field": "race_ethnicity",
+        "control_kind": "native_checkbox_group",
+        "selected_option": "South Asian",
+        "match_via": "exact",
+        "notes": [
+          "picked \"South Asian\" (exact)"
+        ]
+      },
+      {
+        "field_id": "339621d3-718e-44a2-a4a2-888c849ad997",
+        "canonical_field": "sexual_orientation",
+        "control_kind": "native_checkbox_group",
+        "selected_option": "Heterosexual/straight",
+        "match_via": "unique_substring",
+        "notes": [
+          "picked \"Heterosexual/straight\" (unique_substring)"
+        ]
+      },
+      {
+        "field_id": "03d239ca-89f5-4460-b9f1-4e175d587883",
+        "canonical_field": "veteran_status",
+        "control_kind": "native_radio_group",
+        "selected_option": "I am not a protected veteran",
+        "match_via": "synonym",
+        "notes": [
+          "picked \"I am not a protected veteran\" (synonym)"
+        ]
+      },
+      {
+        "field_id": "fa6a223d-ae2a-4329-8392-cc6ca752ffff",
+        "canonical_field": "disability_status",
+        "control_kind": "native_checkbox_group",
+        "selected_option": "No, I do not have a disability",
+        "match_via": "synonym",
+        "notes": [
+          "picked \"No, I do not have a disability\" (synonym)"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham Kale",
+        "observed": "Shubham Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": "***-***-7636",
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:415de771-b98a-4c22-80f1-96feeee8f9ce",
+        "expected": "Baltimore, Maryland, United States",
+        "observed": "Baltimore, Maryland, United States",
+        "match": true
+      },
+      {
+        "canonical_field": "requires_sponsorship",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "work_authorization",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "how_heard",
+        "expected": "LinkedIn",
+        "observed": "LinkedIn",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:non_compete",
+        "expected": "No",
+        "observed": "No",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:willing_to_relocate",
+        "expected": "Yes",
+        "observed": "Yes",
+        "match": true
+      },
+      {
+        "canonical_field": "gender",
+        "expected": "Male",
+        "observed": "Male",
+        "match": true
+      },
+      {
+        "canonical_field": "race_ethnicity",
+        "expected": "South Asian",
+        "observed": "South Asian",
+        "match": true
+      },
+      {
+        "canonical_field": "sexual_orientation",
+        "expected": "Heterosexual",
+        "observed": "Heterosexual/straight",
+        "match": true
+      },
+      {
+        "canonical_field": "veteran_status",
+        "expected": "I am not a veteran",
+        "observed": "I am not a protected veteran",
+        "match": true
+      },
+      {
+        "canonical_field": "disability_status",
+        "expected": "No",
+        "observed": "No, I do not have a disability",
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": true,
+      "evidence": "input files: [{\"name\":\"resume-71415792.pdf\",\"size\":115393}]; stillAttached=true; chip=true; resolved via primary"
+    }
+  ],
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: form (43 fillable field(s))",
+    "option harvest: 34 select-like controls, capped at 30",
+    "option harvest: scraped real options for 24/30 control(s) before planning",
+    "timing: base page (18 planned) — plan 8s, fill 4s, verify 0s",
+    "submit not attempted — live fill never submits"
+  ],
+  "harvested_options": [
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_a650600c-74be-460a-914e-1a1fa226e7ff-labeled-checkbox-0",
+      "label": "Female",
+      "answer_space": "closed",
+      "option_count": 6,
+      "options": [
+        "Female",
+        "Male",
+        "Non Binary",
+        "Transgender Female",
+        "Transgender Male",
+        "Prefer to not identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_a650600c-74be-460a-914e-1a1fa226e7ff-labeled-checkbox-1",
+      "label": "Male",
+      "answer_space": "closed",
+      "option_count": 6,
+      "options": [
+        "Female",
+        "Male",
+        "Non Binary",
+        "Transgender Female",
+        "Transgender Male",
+        "Prefer to not identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_a650600c-74be-460a-914e-1a1fa226e7ff-labeled-checkbox-2",
+      "label": "Non Binary",
+      "answer_space": "closed",
+      "option_count": 6,
+      "options": [
+        "Female",
+        "Male",
+        "Non Binary",
+        "Transgender Female",
+        "Transgender Male",
+        "Prefer to not identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_a650600c-74be-460a-914e-1a1fa226e7ff-labeled-checkbox-3",
+      "label": "Transgender Female",
+      "answer_space": "closed",
+      "option_count": 6,
+      "options": [
+        "Female",
+        "Male",
+        "Non Binary",
+        "Transgender Female",
+        "Transgender Male",
+        "Prefer to not identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_a650600c-74be-460a-914e-1a1fa226e7ff-labeled-checkbox-4",
+      "label": "Transgender Male",
+      "answer_space": "closed",
+      "option_count": 6,
+      "options": [
+        "Female",
+        "Male",
+        "Non Binary",
+        "Transgender Female",
+        "Transgender Male",
+        "Prefer to not identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_a650600c-74be-460a-914e-1a1fa226e7ff-labeled-checkbox-5",
+      "label": "Prefer to not identify",
+      "answer_space": "closed",
+      "option_count": 6,
+      "options": [
+        "Female",
+        "Male",
+        "Non Binary",
+        "Transgender Female",
+        "Transgender Male",
+        "Prefer to not identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-0",
+      "label": "Native American or Alaska Native",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-1",
+      "label": "East Asian",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-2",
+      "label": "Southeast Asian",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-3",
+      "label": "South Asian",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-4",
+      "label": "Black or African American",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-5",
+      "label": "Hispanic",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-6",
+      "label": "Native Hawaiian or other Pacific Islander",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-7",
+      "label": "White",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-8",
+      "label": "Two or more races",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-9",
+      "label": "Prefer to not self-identify",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_ccde4126-84a6-4bb2-b6b4-5c252f07cb81-labeled-checkbox-10",
+      "label": "Not listed",
+      "answer_space": "closed",
+      "option_count": 12,
+      "options": [
+        "Native American or Alaska Native",
+        "East Asian",
+        "Southeast Asian",
+        "South Asian",
+        "Black or African American",
+        "Hispanic",
+        "Native Hawaiian or other Pacific Islander",
+        "White",
+        "Two or more races",
+        "Prefer to not self-identify",
+        "Not listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_339621d3-718e-44a2-a4a2-888c849ad997-labeled-checkbox-0",
+      "label": "Bisexual",
+      "answer_space": "closed",
+      "option_count": 8,
+      "options": [
+        "Bisexual",
+        "Gay",
+        "Heterosexual/straight",
+        "Lesbian",
+        "Queer",
+        "Prefer not to self-identify",
+        "Not Listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not Listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_339621d3-718e-44a2-a4a2-888c849ad997-labeled-checkbox-1",
+      "label": "Gay",
+      "answer_space": "closed",
+      "option_count": 8,
+      "options": [
+        "Bisexual",
+        "Gay",
+        "Heterosexual/straight",
+        "Lesbian",
+        "Queer",
+        "Prefer not to self-identify",
+        "Not Listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not Listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_339621d3-718e-44a2-a4a2-888c849ad997-labeled-checkbox-2",
+      "label": "Heterosexual/straight",
+      "answer_space": "closed",
+      "option_count": 8,
+      "options": [
+        "Bisexual",
+        "Gay",
+        "Heterosexual/straight",
+        "Lesbian",
+        "Queer",
+        "Prefer not to self-identify",
+        "Not Listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not Listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_339621d3-718e-44a2-a4a2-888c849ad997-labeled-checkbox-3",
+      "label": "Lesbian",
+      "answer_space": "closed",
+      "option_count": 8,
+      "options": [
+        "Bisexual",
+        "Gay",
+        "Heterosexual/straight",
+        "Lesbian",
+        "Queer",
+        "Prefer not to self-identify",
+        "Not Listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not Listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_339621d3-718e-44a2-a4a2-888c849ad997-labeled-checkbox-4",
+      "label": "Queer",
+      "answer_space": "closed",
+      "option_count": 8,
+      "options": [
+        "Bisexual",
+        "Gay",
+        "Heterosexual/straight",
+        "Lesbian",
+        "Queer",
+        "Prefer not to self-identify",
+        "Not Listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not Listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_339621d3-718e-44a2-a4a2-888c849ad997-labeled-checkbox-5",
+      "label": "Prefer not to self-identify",
+      "answer_space": "closed",
+      "option_count": 8,
+      "options": [
+        "Bisexual",
+        "Gay",
+        "Heterosexual/straight",
+        "Lesbian",
+        "Queer",
+        "Prefer not to self-identify",
+        "Not Listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not Listed"
+    },
+    {
+      "field_id": "58c2d164-ed69-431e-8300-96b55f274bc6_339621d3-718e-44a2-a4a2-888c849ad997-labeled-checkbox-6",
+      "label": "Not Listed",
+      "answer_space": "closed",
+      "option_count": 8,
+      "options": [
+        "Bisexual",
+        "Gay",
+        "Heterosexual/straight",
+        "Lesbian",
+        "Queer",
+        "Prefer not to self-identify",
+        "Not Listed",
+        "I do not wish to answer"
+      ],
+      "other_option": "Not Listed"
+    }
+  ],
+  "written_at": "2026-09-28T08:30:34.178Z"
+}
