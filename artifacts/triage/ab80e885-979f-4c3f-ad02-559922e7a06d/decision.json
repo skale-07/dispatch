@@ -1,0 +1,95 @@
+{
+  "decision_id": "ab80e885-979f-4c3f-ad02-559922e7a06d",
+  "application_id": "ff7b9776-0988-429d-8943-57b6d36a11b7",
+  "signature": "NATIVE_AUTOFILL_RUNNING|-|unknown|eeho.fa.us2.oraclecloud.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "ff7b9776-0988-429d-8943-57b6d36a11b7",
+    "company": "Oracle",
+    "role": "OCI Software Engineer Intern - OVIP",
+    "state": "NATIVE_AUTOFILL_RUNNING",
+    "attempt": 1,
+    "failure_signature": "NATIVE_AUTOFILL_RUNNING|-|unknown|eeho.fa.us2.oraclecloud.com",
+    "end_host": "eeho.fa.us2.oraclecloud.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_INSPECTION",
+        "to": "NATIVE_AUTOFILL_RUNNING",
+        "reason": "pipeline: inspection route ready_for_fill_later (NATIVE_ONLY: JOBRIGHT_AUTOFILL_ENABLED is off — native fill)",
+        "at": "2026-09-28T05:08:20.572Z"
+      },
+      {
+        "from": "ATS_DETECTION",
+        "to": "APPLICATION_INSPECTION",
+        "reason": "pipeline: inspect employer form",
+        "at": "2026-09-28T05:08:19.046Z"
+      },
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "ATS_DETECTION",
+        "reason": "pipeline: generic URL validated",
+        "at": "2026-09-28T05:08:19.038Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-09-28T05:08:19.028Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-09-28T05:08:19.019Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-09-28T05:08:19.002Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-09-28T04:15:30.998Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-09-28T04:15:30.982Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-09-28T04:15:30.981Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-09-28T04:15:30.979Z"
+      }
+    ],
+    "nav": null,
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"requeue_same\",\"rationale\":\"Run stalled mid-flight in NATIVE_AUTOFILL_RUNNING on attempt 1 with no nav/submit/fill-gate errors, no prior failures for this host, and verified resume present. Looks transient/interrupted; cheapest plausible fix is rerunning the same pipeline.\",\"confidence\":\"medium\"}",
+  "parsed_action": "requeue_same",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "requeued at attempt 2",
+  "rationale_unverified": "Run stalled mid-flight in NATIVE_AUTOFILL_RUNNING on attempt 1 with no nav/submit/fill-gate errors, no prior failures for this host, and verified resume present. Looks transient/interrupted; cheapest plausible fix is rerunning the same pipeline."
+}

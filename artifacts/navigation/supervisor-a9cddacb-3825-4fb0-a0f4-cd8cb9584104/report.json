@@ -1,0 +1,21 @@
+{
+  "run_id": "[REDACTED]",
+  "outcome": "budget",
+  "steps": [
+    {
+      "observation": "31906370543320e1",
+      "action": "click",
+      "reason": "one unambiguous Apply control",
+      "result": "action failed: page.waitForTimeout: Target page, context or browser has been closed",
+      "target": "control-0"
+    }
+  ],
+  "notes": [
+    "supervisor failed: page.content: Target page, context or browser has been closed",
+    "screenshot unavailable",
+    "model calls: 0 of 1 steps"
+  ],
+  "evidence": [
+    "C:\\dev\\jobright-application-agent\\artifacts\\navigation\\supervisor-a9cddacb-3825-4fb0-a0f4-cd8cb9584104\\observation.json"
+  ]
+}

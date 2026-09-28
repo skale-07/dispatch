@@ -1,0 +1,375 @@
+{
+  "url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334333",
+  "classification": {
+    "page_class": "posting",
+    "field_count": 2,
+    "evidence": "Apply CTA present and none of the 2 field(s) ask who you are — page furniture, not an application"
+  },
+  "frames": [
+    {
+      "id": "frame-0",
+      "url": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/job/334333",
+      "text": "Skip to main content. sitemap Profile Sign Out View More Jobs OCI Software Engineer Intern - OVIP Austin, TX, United StatesNashville, TN, United StatesUnited States Trending Job Identification 334333 Job Category All Roles Posting Date 05/22/2026, 06:23 PM Role Individual Contributor Job Type Student/Intern Does this position require a security clearance? No Years 3 to 5+ years Additional Info Visa / work permit sponsorship is not available for this position Applicants are required to read, write, and speak the following languages English Job Description Veterans and Military Spouses belong at Oracle This is a place where your military experience and talent will help you thrive. Our culture of inclusion values the skills that veterans bring to our workforce and empowers you to use them to transform the world for the better. Get a head start on your civilian career today. About the Oracle Veteran Internship Program (OVIP): Oracle is proud to sponsor an internship and integration program that exposes transitioning military veterans and active-duty Military Spouses new to the corporate culture, provides hands-on job-skill training and experience, and offers enhanced professional and personal development. At Oracle, we are committed to the development and professional growth of our veterans and military spouses. Our paid internship program is specifically designed to aid military veterans, transitioning servicemembers and active-duty military spouses new to the corporate sector in their transition to a career in the private or public sector. Veterans and Military Spouses accepted into our program will work closely with corporate leadership, military veteran coaches and HR professionals to help prepare for a successful transition. Interns will engage in on-the-job training and professional development in fields such as information technology, technical/systems consulting, technical support, facilities, finance, human resources, logistics, marketing, sales or developmental training in sales or for customer support (as available). US Veteran transitioning from active service or Military Spouse new to corporate experience preferred About the Company: For more than four decades, Oracle has delivered innovations that have helped build entire industries. We remain the gold standard as the world’s first autonomous database and industry’s broadest and deepest suite of AI-powered cloud applications. The following facts and figures highlight some of the many ways we continue to deliver innovations for our customers, partners, and communities. With annual revenue of US$57 billion in FY2025, Oracle is the world’s largest EHR implementation, serving more than 9.5 million beneficiaries spanning the United States, Europe, and the Asia Pacific region; has 5 million registered members of Oracle’s customer and developer communities; and 469 independent user communities in 97 countries representing more than 1 million members. Additional Information: Hourly wage is $30 per hour. This is a 40 hour per week position Responsibilities The Oracle Cloud Infrastructure (OCI) team can provide you the opportunity to build and operate a suite of massive scale, integrated cloud services in a broadly distributed, multi-tenant cloud environment. OCI is committed to providing the best in cloud products that meet the needs of our customers who are tackling some of the world’s biggest challenges.We offer unique opportunities for smart, hands-on engineers with the expertise and passion to solve difficult problems in a distributed, highly available, and virtualized service infrastructure. At every level, our engineers have a significant technical and business impact designing and building innovative new systems to power our customer’s business critical applications.OCI is building a state-of-the-art elastic cloud with data centers in regions around the world. For OCI, networking is one of the critical and foundational pieces. Being empowered with the flexibility, reliability, and scalability of Virtual Networking, Cloud Applications and Cloud Platform enables Oracle’s Enterprise customers to run their mission critical workload seamlessly on OCI. Within OCI, the Virtual Networking team is responsible for delivering innovative networks with high performance characteristics that exceed those of our competitors. As a member of the Network Load Balancer team, you will take an active role in the implementation and operation of highly available, massive scale, integrated cloud services in a distributed, multi-tenant cloud environment. ResponsibilitiesAt Oracle Cloud Infrastructure (OCI), we build the future of the cloud for Enterprises as a diverse team of fellow creators and inventors. We act with the speed and attitude of a start-up, with the scale and customer-focus of the leading enterprise software company in the world. Values are OCI’s foundation and how we deliver excellence. We strive for equity, inclusion, and respect for all. We are committed to the greater good in our products and our actions. We are constantly learning and taking opportunities to grow our careers and ourselves. We challenge each other to stretch beyond our past to build our future.You are the builder here. You will be part of a team of really smart, motivated, and diverse people and given the autonomy and support to do your best work. It is a dynamic and flexible workplace where you’ll belong and be encouraged. We are looking for engineers that are eager to take requirements and turn those into high quality solutions. You should value simplicity and scale, work comfortably in a collaborative, agile environment, and be excited to learn. RequirementsExperience with application developmentKnowledge of programming in any major language such as: Java, JavaScript, C/C++, Python, GoLangUnderstanding of data structures, algorithms, and distributed systemsWorking familiarity with networking protocols (TCP/IP, HTTP) and standard network architecturesUnderstanding of databases, NoSQL systems, storage, and distributed persistence technologiesExcellent communication skills in written and verbal forms, and an ability to communicate complex technical issues to a range of technical and non-technical audiences (management, peers)Understanding of agile development methodologies Qualifications Disclaimer:Certain U.S. based or U.S. customer or client-facing roles may be required to comply with applicable requirements, such as immunization/occupational health mandates, and/or drug testing requirements.Range and benefit information provided in this posting are specific to the stated locations onlyUS: Hiring Range in USD from $19.09 to $36.35 per hour; from: $39,700 to $75,600 per annum. Oracle maintains broad salary ranges for its roles in order to account for variations in knowledge, skills, experience, market conditions and locations, as well as reflect Oracle's differing products, industries and lines of business.Candidates are typically placed into the ra",
+      "page_class": "posting"
+    },
+    {
+      "id": "frame-2",
+      "url": "https://www.youtube.com/embed/BV0GMCITXg4",
+      "text": "Tap to unmuteOracle Careers l Create the Future With UsOracle CareersOracle Careers5.05K subscribersWatch on",
+      "page_class": "unknown"
+    }
+  ],
+  "controls": [
+    {
+      "id": "control-0",
+      "frame": "frame-0",
+      "text": "APPLY NOW",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": true
+    },
+    {
+      "id": "control-1",
+      "frame": "frame-0",
+      "text": "Skip to main content.",
+      "href": "#main",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-2",
+      "frame": "frame-0",
+      "text": "Go to Home Page",
+      "href": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-3",
+      "frame": "frame-0",
+      "text": "Manage profile",
+      "href": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/my-profile/sign-in",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-4",
+      "frame": "frame-0",
+      "text": "",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-5",
+      "frame": "frame-0",
+      "text": "",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-6",
+      "frame": "frame-0",
+      "text": "Open menu",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-7",
+      "frame": "frame-0",
+      "text": "Add Job to My Job Selections",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-8",
+      "frame": "frame-0",
+      "text": "View More Jobs",
+      "href": "https://eeho.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/jobsearch/jobs",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-9",
+      "frame": "frame-0",
+      "text": "accommodation-request_mb@oracle.com",
+      "href": "mailto:accommodation-request_mb@oracle.com",
+      "tag": "a",
+      "type": "",
+      "allowed": false
+    },
+    {
+      "id": "control-10",
+      "frame": "frame-0",
+      "text": "",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-11",
+      "frame": "frame-0",
+      "text": "",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-12",
+      "frame": "frame-0",
+      "text": "accommodation-request_mb@oracle.com",
+      "href": "mailto:accommodation-request_mb@oracle.com",
+      "tag": "a",
+      "type": "",
+      "allowed": false
+    },
+    {
+      "id": "control-13",
+      "frame": "frame-0",
+      "text": "Contact us",
+      "href": "https://hrhelp.custhelp.com/app/hiring",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-14",
+      "frame": "frame-0",
+      "text": "Oracle's Pre-employment Screening Process",
+      "href": "https://www.oracle.com/corporate/careers/background-check.html",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-15",
+      "frame": "frame-0",
+      "text": "Oracle's Equal Employment Opportunity and Pay Transparency",
+      "href": "https://www.oracle.com/legal/eeo-pay-transparency/",
+      "tag": "a",
+      "type": "",
+      "allowed": false
+    },
+    {
+      "id": "control-16",
+      "frame": "frame-0",
+      "text": "© 2026 Oracle",
+      "href": "https://www.oracle.com/legal/copyright.html",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-17",
+      "frame": "frame-0",
+      "text": "Privacy",
+      "href": "https://www.oracle.com/legal/privacy/",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-18",
+      "frame": "frame-0",
+      "text": "Do Not Sell My Info",
+      "href": "https://www.oracle.com/legal/privacy/privacy-choices.html",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-19",
+      "frame": "frame-0",
+      "text": "Ad Choices",
+      "href": "https://www.oracle.com/legal/privacy/marketing-cloud-data-cloud-privacy-policy.html#adchoices",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-20",
+      "frame": "frame-0",
+      "text": "Careers",
+      "href": "https://www.oracle.com/corporate/careers/",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-21",
+      "frame": "frame-0",
+      "text": "Policy",
+      "href": "https://www.oracle.com/corporate/careers/terms-conditions/",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-22",
+      "frame": "frame-0",
+      "text": "",
+      "href": "https://www.facebook.com/Oracle/",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-23",
+      "frame": "frame-0",
+      "text": "",
+      "href": "https://twitter.com/oracle",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-24",
+      "frame": "frame-0",
+      "text": "",
+      "href": "https://www.linkedin.com/company/oracle/",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-25",
+      "frame": "frame-0",
+      "text": "",
+      "href": "http://www.youtube.com/oracle/",
+      "tag": "a",
+      "type": "",
+      "allowed": false
+    },
+    {
+      "id": "control-26",
+      "frame": "frame-0",
+      "text": "Change Site Language American English",
+      "href": null,
+      "tag": "button",
+      "type": "button",
+      "allowed": true
+    },
+    {
+      "id": "control-27",
+      "frame": "frame-0",
+      "text": "Close menu",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-28",
+      "frame": "frame-0",
+      "text": "I am an employee",
+      "href": "https://eeho.fa.us2.oraclecloud.com:443/fscmUI/faces/deeplink?objType=IRC_RECRUITING&action=ICE_JOB_DETAILS_RESP&objKey=pRequisitionNo=334333;pCalledFrom=FUSESHELL",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-29",
+      "frame": "frame-0",
+      "text": "",
+      "href": null,
+      "tag": "button",
+      "type": "button",
+      "allowed": true
+    },
+    {
+      "id": "control-30",
+      "frame": "frame-2",
+      "text": "Play video",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-31",
+      "frame": "frame-2",
+      "text": "Hide player controls",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-32",
+      "frame": "frame-2",
+      "text": "Oracle Careers l Create the Future With Us",
+      "href": "https://www.youtube.com/watch?v=BV0GMCITXg4",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-33",
+      "frame": "frame-2",
+      "text": "Oracle Careers",
+      "href": "/channel/UCPe0ulfPgXtndUKPs5WNyEA",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    },
+    {
+      "id": "control-34",
+      "frame": "frame-2",
+      "text": "",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-35",
+      "frame": "frame-2",
+      "text": "Close",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-36",
+      "frame": "frame-2",
+      "text": "Share",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-37",
+      "frame": "frame-2",
+      "text": "Watch later",
+      "href": null,
+      "tag": "button",
+      "type": "submit",
+      "allowed": false
+    },
+    {
+      "id": "control-38",
+      "frame": "frame-2",
+      "text": "Watch on YouTube",
+      "href": "https://www.youtube.com/watch?v=BV0GMCITXg4",
+      "tag": "a",
+      "type": "",
+      "allowed": true
+    }
+  ]
+}
