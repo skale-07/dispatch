@@ -1,0 +1,229 @@
+{
+  "ats": "generic",
+  "url": "https://www.tesla.com/careers/search/job/284776",
+  "requested_url": "https://www.tesla.com/careers/search/job/284776",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://www.tesla.com/careers/search/job/apply/284776",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 7,
+    "skipped_count": 2,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "9ad1f931-7212-4d1c-a4c4-77a42ccef4da",
+      "label": "Legal First Name",
+      "type": "text",
+      "canonical_field": "legal_name.first",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "e89ab741-4520-420f-a3a4-085518c70502",
+      "label": "Legal Last Name",
+      "type": "text",
+      "canonical_field": "legal_name.last",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "a587fc88-6800-47f2-b7b0-2dde8fd8f145",
+      "label": "Middle Name (Optional)",
+      "type": "text",
+      "canonical_field": "legal_name.middle",
+      "action": "SKIP",
+      "reason": "Profile value empty for legal_name.middle"
+    },
+    {
+      "field_id": "753aeb38-1445-4410-b19e-2962271bbb93",
+      "label": "Preferred Name (Optional)",
+      "type": "text",
+      "canonical_field": "screener:custom:has_preferred_name",
+      "action": "FILL",
+      "reason": "Screener bank answer (free_text)"
+    },
+    {
+      "field_id": "006e9859-cc27-480c-b197-5836858cebe5",
+      "label": "Phone Number",
+      "type": "text",
+      "canonical_field": "phone",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "2896a4af-93e1-4591-b914-4673e418a650",
+      "label": "Contact Phone Type",
+      "type": "select",
+      "canonical_field": "screener:custom:contact_phone_type",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "0938f8b9-7686-4f18-b53b-eb8f9a5c0468",
+      "label": "Email",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "928b3868-b3bc-46da-8808-c678c2ea6f7f",
+      "label": "Country/Region of Residence",
+      "type": "select",
+      "canonical_field": "address.country",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "750a8160-bfda-4912-8637-9b7d719b3086",
+      "label": "Select File",
+      "type": "file",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+    },
+    {
+      "field_id": "ccaca74c-f067-4bfc-9eaa-eb3591786fa1",
+      "label": "When are you available to start an internship?",
+      "type": "text",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "employment row 1 — the profile holds one entry; not answered from the bank"
+    },
+    {
+      "field_id": "87db44d7-8bff-44f5-996f-5f07b4815216",
+      "label": "How many months are you available for an internship? Internships must be at least three months long.",
+      "type": "select",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "employment row 16 already holds \"- Select -\" (resume parse) — kept"
+    },
+    {
+      "field_id": "4b28849c-0c95-446e-87a1-767c694dc500",
+      "label": "Are you available for a full-time internship? Only full-time positions are offered.",
+      "type": "select",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "employment row 0 already holds \"- Select -\" (resume parse) — kept"
+    },
+    {
+      "field_id": "job.jobInternshipThesis",
+      "label": "Yes",
+      "type": "radio",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\generic-live\\form-snapshot-1790584598913.html",
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "legal_name.last",
+      "screener:custom:has_preferred_name",
+      "phone",
+      "screener:custom:contact_phone_type",
+      "email",
+      "address.country"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "9ad1f931-7212-4d1c-a4c4-77a42ccef4da",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "e89ab741-4520-420f-a3a4-085518c70502",
+        "canonical_field": "legal_name.last",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "753aeb38-1445-4410-b19e-2962271bbb93",
+        "canonical_field": "screener:custom:has_preferred_name",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "006e9859-cc27-480c-b197-5836858cebe5",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "2896a4af-93e1-4591-b914-4673e418a650",
+        "canonical_field": "screener:custom:contact_phone_type",
+        "control_kind": "native_select",
+        "selected_option": "Mobile",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "0938f8b9-7686-4f18-b53b-eb8f9a5c0468",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "928b3868-b3bc-46da-8808-c678c2ea6f7f",
+        "canonical_field": "address.country",
+        "control_kind": "native_select",
+        "selected_option": "United States",
+        "match_via": "exact"
+      }
+    ]
+  },
+  "verify": {
+    "passed": false,
+    "fields": [],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": true,
+      "evidence": "input files: [{\"name\":\"resume-71415792.pdf\",\"size\":115393}]; stillAttached=true; chip=true"
+    }
+  ],
+  "validation_level": "UNVERIFIED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: posting (no fields, Apply CTA present)",
+    "landed on a posting (no fields, Apply CTA present); clicking Apply via role=link accessible name is Apply",
+    "Apply landed on: unknown (no signals matched)",
+    "Apply opened a new tab — the flow continues there",
+    "timing: base page (9 planned) — plan 0s, fill 2s, verify 0s",
+    "timing: revealed page (4 planned) — plan 2s, fill 0s, verify 0s",
+    "resolved advance: \"Next\"",
+    "form-advance: verify failed on page 2 — not advancing further",
+    "form-advance: filled 1 additional page(s) — form:0/0",
+    "submit not attempted — live fill never submits"
+  ],
+  "harvested_options": [],
+  "wizard_pages": [
+    {
+      "page": 2,
+      "url": "https://www.tesla.com/careers/search/job/apply/284776",
+      "kind": "form",
+      "fillable": 0,
+      "filled": 0,
+      "verify_passed": false
+    }
+  ],
+  "operator_brief": {
+    "title": "Live fill — generic https://www.tesla.com/careers/search/job/apply/284776",
+    "summary": "No open field issues in this report.",
+    "items": [],
+    "ok_count": 0,
+    "fail_count": 0
+  },
+  "written_at": "2026-09-28T08:36:38.928Z"
+}
