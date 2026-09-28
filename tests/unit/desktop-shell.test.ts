@@ -261,6 +261,20 @@ describe("the boot sequence and the window, as written", () => {
     expect(index).toContain("return { supabase_url: appConfig.config.supabaseUrl, supabase_anon_key: appConfig.config.supabaseAnonKey };");
   });
 
+  it("the profile is pulled with the user's own session, into the folder the engine reads", () => {
+    const wiring = index.slice(index.indexOf("const candidateDir ="), index.indexOf("const desktopDist ="));
+    expect(wiring).toContain('path.join(cfg.privateDir, "candidate")');
+    expect(wiring).toContain("getAccessToken: async () => {");
+    expect(wiring).toContain("await cloud.current()");
+    expect(wiring).toContain("anonKey: appConfig.config.supabaseAnonKey");
+    // no server-side key exists here to be used
+    expect(index).not.toMatch(/service_role|SERVICE_ROLE|serviceRoleKey/);
+    // nobody signed in: no request is made
+    expect(wiring).toContain("if (!who.signed_in || !who.user_id || !who.email) return null;");
+    // the log line carries counts, never what was written
+    expect(wiring).toMatch(/log\.write\(\s*`profile pull: ready=/);
+  });
+
   it("children are told where to ask for the session, and are never given it", () => {
     expect(index).toContain("DISPATCH_CONSOLE_URL: consoleUrl");
     expect(index).toContain("DISPATCH_CONSOLE_TOKEN: consoleToken");
@@ -283,7 +297,11 @@ describe("packaging, as written", () => {
     expect(files).toContain("- desktop/dist/**");
     expect(files).toContain("- frontend/dist-desktop/**");
     expect(files).toContain("- prompts/**");
-    expect(files).not.toMatch(/- (src|private|data|artifacts|tests|deploy|supabase)\b/);
+    expect(files).not.toMatch(/- (src|data|artifacts|tests|deploy|supabase)\b/);
+    // exactly one file under private/ ships: an example phrase book, tracked, with no user data
+    const privateLines = files.split("\n").filter((l) => /^\s*- private\//.test(l)).map((l) => l.trim());
+    expect(privateLines).toEqual(["- private/candidate/answer-aliases.example.json"]);
+    expect(fs.existsSync(path.join(ROOT, "private", "candidate", "answer-aliases.example.json"))).toBe(true);
     expect(files).not.toMatch(/\.env/);
   });
 

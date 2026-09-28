@@ -944,7 +944,8 @@
         "src/cloud/llmProxy/handler.ts": "createProxyHandler(deps): (ProxyRequest) => Promise<ProxyResponse>; origin-verify -> bearer -> shape -> surface -> client version -> admit -> upstream (55 s) -> verbatim response + x-dispatch-model/x-dispatch-remaining -> recordUsage; one structured log entry per call (hashed user id, never prompt or response text)",
         "src/cloud/llmProxy/lambdaAdapter.ts": "AWS Lambda Function URL (payload 2.0) adapter; lazy cold start reads the PROXY_SECRET_NAME env-file secret via the runtime-provided AWS SDK v3; real deps: JWKS verification, proxy_admit / proxy_record_usage RPCs (service role), api.anthropic.com upstream with no client-supplied beta header",
         "src/cloud/llmProxy/localServer.ts": "node:http adapter on 127.0.0.1 only for local testing; config from process env, same handler",
-        "src/cloud/session.ts": "the signed-in user's session for the engine: the desktop shell's (single refresher) or a session file in a checkout"
+        "src/cloud/session.ts": "the signed-in user's session for the engine: the desktop shell's (single refresher) or a session file in a checkout",
+        "src/cloud/materializeLocal.ts": "the signed-in user's own profile onto their own device: own-row reads with the user's token only, the pure materializer, bytes under <private>/candidate; self-identification is not pulled and a learned screener bank is kept"
       },
       "key_exports": {
         "src/cloud/invites.ts": [
@@ -1017,6 +1018,12 @@
           "consoleSessionProvider",
           "fileSessionProvider",
           "SessionUnavailableError"
+        ],
+        "src/cloud/materializeLocal.ts": [
+          "pullOwnProfile",
+          "loadOwnUser",
+          "ownRowsClient",
+          "ProfilePullError"
         ]
       },
       "gates": [

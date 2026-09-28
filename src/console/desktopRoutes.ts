@@ -9,6 +9,7 @@ import {
   type DebugChromeReport,
 } from "../automation/debugChromeManager.js";
 import { findAnyBrowser, NO_BROWSER_MESSAGE, type LocatedBrowser } from "../browser/chromeLocator.js";
+import type { ProfilePullReport } from "../cloud/materializeLocal.js";
 import { readJsonBody } from "./body.js";
 import {
   desktopFlagReport,
@@ -50,6 +51,16 @@ export type DesktopRouteDeps = {
     current: () => Promise<DesktopSessionToken | null>;
     refresh: () => Promise<DesktopSessionToken | null>;
   };
+  /**
+   * The user's own profile, from the cloud onto this device. Absent when
+   * the build has no identity service: both profile routes answer 409.
+   */
+  profile?: {
+    /** What is on the device now. Reads the disk only. */
+    status: () => ProfileOnDevice;
+    /** Null when nobody is signed in. */
+    pull: (options: { force: boolean }) => Promise<ProfilePullReport | null>;
+  };
   /** Test seams; the defaults are the real manager and locator. */
   chrome?: {
     probe?: (kind: DebugChromeKind) => Promise<boolean>;
@@ -57,6 +68,16 @@ export type DesktopRouteDeps = {
     locate?: () => LocatedBrowser | null;
     profileExists?: (dir: string) => boolean;
   };
+};
+
+export type ProfileOnDevice = {
+  profile: boolean;
+  about_me: boolean;
+  persona: boolean;
+  default_resume: boolean;
+  screener_bank: boolean;
+  /** When the profile file was last written, or null. */
+  pulled_at: string | null;
 };
 
 function json(res: ServerResponse, status: number, body: unknown): void {
@@ -189,6 +210,44 @@ export function buildDesktopRoutes(deps: DesktopRouteDeps): Route[] {
             return;
           }
           throw err;
+        }
+      },
+    },
+    {
+      method: "GET",
+      pattern: "/api/desktop/profile/status",
+      handler: ({ res }) => {
+        if (!deps.profile) {
+          json(res, 409, { error: "this build has no account service configured" });
+          return;
+        }
+        json(res, 200, deps.profile.status());
+      },
+    },
+    {
+      method: "POST",
+      pattern: "/api/desktop/profile/pull",
+      handler: async ({ req, res }) => {
+        if (!deps.profile) {
+          json(res, 409, { error: "this build has no account service configured" });
+          return;
+        }
+        // A run reads these files while it works; do not change them under it.
+        if (deps.runManager.activeRun) {
+          json(res, 409, { error: "a run is in progress — pull your profile when it has finished" });
+          return;
+        }
+        const body = await readJsonBody(req);
+        try {
+          const report = await deps.profile.pull({ force: body["force"] === true });
+          if (!report) {
+            json(res, 401, { error: "not signed in" });
+            return;
+          }
+          json(res, report.ready ? 200 : 409, { ...report, on_device: deps.profile.status() });
+        } catch (err) {
+          // The message is this module's own; it never carries a token.
+          json(res, 502, { error: err instanceof Error ? err.message : "the profile could not be pulled" });
         }
       },
     },

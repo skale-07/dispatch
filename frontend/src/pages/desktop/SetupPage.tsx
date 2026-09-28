@@ -64,7 +64,7 @@ export function SetupPage(): JSX.Element {
   return (
     <Reveal as="section" className="mx-auto flex max-w-3xl flex-col gap-8 pb-16">
       <RevealItem as="div" className="flex flex-col gap-2 pt-6">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-text-faint">setup · four steps</p>
+        <p className="font-mono text-xs uppercase tracking-[0.3em] text-text-faint">setup · five steps</p>
         <h1 className="font-display text-5xl font-light leading-none tracking-tight text-text">
           Your machine, <span className="font-heavy text-accent-brand">your</span> accounts.
         </h1>
@@ -77,8 +77,11 @@ export function SetupPage(): JSX.Element {
         <SignInStep status={cloud} onStatus={setCloud} />
       </RevealItem>
       <RevealItem>
+        <ProfileStep signedIn={cloud?.signed_in === true} />
+      </RevealItem>
+      <RevealItem>
         <WindowStep
-          index={2}
+          index={3}
           kind="jobright"
           title="Connect JobRight"
           blurb="Dispatch reads your JobRight feed and applies from it. Open the window, sign in to JobRight, then check."
@@ -86,7 +89,7 @@ export function SetupPage(): JSX.Element {
       </RevealItem>
       <RevealItem>
         <WindowStep
-          index={3}
+          index={4}
           kind="gmail"
           title="Connect Gmail"
           optional
@@ -96,7 +99,7 @@ export function SetupPage(): JSX.Element {
       <RevealItem>
         <Card>
           <CardHeader>
-            <StepHeading index={4} title="Choose what Dispatch may do" />
+            <StepHeading index={5} title="Choose what Dispatch may do" />
             <CardDescription>
               Everything starts switched off, and nothing is submitted until you turn that on.
             </CardDescription>
@@ -266,6 +269,106 @@ function SignInStep(props: { status: CloudStatus | null; onStatus: (s: CloudStat
             </Button>
           </form>
         )}
+      </CardContent>
+    </Card>
+  );
+}
+
+type ProfileOnDevice = {
+  profile: boolean;
+  about_me: boolean;
+  persona: boolean;
+  default_resume: boolean;
+  screener_bank: boolean;
+  pulled_at: string | null;
+};
+
+type PullResult = {
+  ready: boolean;
+  reason: string | null;
+  written: string[];
+  downloaded: string[];
+  kept: string[];
+  notes: string[];
+  persona: "present" | "absent";
+  persona_reason: string | null;
+};
+
+function ProfileStep(props: { signedIn: boolean }): JSX.Element {
+  const status = usePoll<ProfileOnDevice>(() => apiGet<ProfileOnDevice>("/api/desktop/profile/status"), 0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<PullResult | null>(null);
+  const s = status.data;
+  const done = s?.profile === true && s.default_resume;
+
+  const pull = async (): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      setResult(await apiPost<PullResult>("/api/desktop/profile/pull", {}));
+    } catch (err) {
+      setResult(null);
+      setError(message(err));
+    } finally {
+      setBusy(false);
+      status.refresh();
+    }
+  };
+
+  const have = (ok: boolean | undefined, label: string): JSX.Element => (
+    <Badge variant={ok ? "default" : "outline"}>{ok ? label : `no ${label}`}</Badge>
+  );
+
+  return (
+    <Card>
+      <CardHeader>
+        <StepHeading index={2} title="Bring your profile" done={done} />
+        <CardDescription>
+          Your details, resume and answers from the web app, copied to this computer. Dispatch fills forms from these
+          and from nothing else.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
+        {result ? (
+          <Alert>
+            <AlertTitle>
+              Copied {result.written.length} {result.written.length === 1 ? "file" : "files"}
+              {result.downloaded.length > 0 ? `, downloaded ${result.downloaded.length}` : ""}
+              {result.kept.length > 0 ? `, kept ${result.kept.length} already here` : ""}
+            </AlertTitle>
+            <AlertDescription>
+              <ul className="flex list-disc flex-col gap-1 pl-5">
+                {result.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+                {result.persona === "absent" && result.persona_reason ? (
+                  <li>no outreach profile: {result.persona_reason}</li>
+                ) : null}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-3">
+          {have(s?.profile, "details")}
+          {have(s?.default_resume, "resume")}
+          {have(s?.about_me, "about me")}
+          {have(s?.screener_bank, "answers")}
+          {s?.pulled_at ? (
+            <span className="font-mono text-2xs text-text-faint">copied {new Date(s.pulled_at).toLocaleString()}</span>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button disabled={busy || !props.signedIn} onClick={() => void pull()}>
+            {busy ? "Copying…" : s?.profile ? "Copy again" : "Copy my profile"}
+          </Button>
+          {!props.signedIn ? <span className="text-sm text-text-dim">Sign in first.</span> : null}
+        </div>
       </CardContent>
     </Card>
   );

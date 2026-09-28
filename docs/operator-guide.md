@@ -2688,6 +2688,8 @@ Mounted only by the desktop shell; `npm run console` does not serve them.
 | `GET /api/desktop/chrome/:kind/status` | URL, whether it answers, which browser would be used |
 | `POST /api/desktop/chrome/:kind/open` | start that window on its sign-in page |
 | `POST /api/desktop/chrome/:kind/verify` | start a `login_verify` run; 409 when the window is not open |
+| `GET /api/desktop/profile/status` | which candidate files are on the device, and when the profile was last copied |
+| `POST /api/desktop/profile/pull` | copy the signed-in user's own profile from the web app; 409 while a run is active or the profile is unfinished, 401 when nobody is signed in |
 | `GET /api/desktop/session/token` | the signed-in user's access token, for the engine's children |
 | `POST /api/desktop/session/refresh` | renew it (the shell is the only refresher) |
 
@@ -2695,6 +2697,17 @@ The console's other GET routes need no bearer token. The two session
 routes check it themselves, on GET as well, and return exactly
 `access_token` and `expires_at` — the refresh token never leaves the
 shell.
+
+**The profile pull** (`src/cloud/materializeLocal.ts`) uses the user's own
+session and nothing else — there is no service-role key on a user's
+machine. It reads six relations a user may read, each filtered to their
+own id, and stops before writing anything if a row comes back that is not
+theirs. Files land in `private/candidate/`, where the engine already
+reads. Three things it deliberately does not do: it does not pull
+self-identification (those fields stay blank and are skipped on forms); it
+does not overwrite a `screeners.json` that is already on the device,
+because the engine adds learned answers to that file; and it does not
+fetch a document that is outside the user's own folder or is not a PDF.
 
 `login_verify` is a run kind like the others (`POST /api/runs` with
 `params.service` = `jobright` or `gmail`). It attaches to the window,

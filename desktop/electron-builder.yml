@@ -16,6 +16,9 @@ files:
   - desktop/app-config.json
   - frontend/dist-desktop/**
   - prompts/**
+  # The phrase book the engine matches option wording with. An example file:
+  # tracked in the repo, no user data. Nothing else under private/ ships.
+  - private/candidate/answer-aliases.example.json
   - "!**/*.map"
   - "!**/*.test.*"
 

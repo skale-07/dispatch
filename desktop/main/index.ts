@@ -100,13 +100,14 @@ async function boot(): Promise<void> {
   process.chdir(dataRoot);
 
   // From here on the engine may load.
-  const [{ resetConfigCache, getConfig }, { openDatabase, migrate }, { RunManager }, { startConsole }, { buildDesktopRoutes }] =
+  const [{ resetConfigCache, getConfig }, { openDatabase, migrate }, { RunManager }, { startConsole }, { buildDesktopRoutes }, profilePull] =
     await Promise.all([
       import("../../src/config/index.js"),
       import("../../src/storage/db/client.js"),
       import("../../src/console/runManager.js"),
       import("../../src/console/server.js"),
       import("../../src/console/desktopRoutes.js"),
+      import("../../src/cloud/materializeLocal.js"),
     ]);
   resetConfig = resetConfigCache;
   resetConfigCache();
@@ -133,6 +134,48 @@ async function boot(): Promise<void> {
     cwd: dataRoot,
   });
 
+  // The user's own profile: read with their own session, written where the engine reads.
+  const candidateDir = path.join(cfg.privateDir, "candidate");
+  const onDevice = (name: string): boolean => fs.existsSync(path.join(candidateDir, name));
+  const profile =
+    appConfig.config.supabaseUrl && appConfig.config.supabaseAnonKey
+      ? {
+          status: () => ({
+            profile: onDevice("public-profile.json"),
+            about_me: onDevice("about-me.md"),
+            persona: onDevice(path.join("personas", "default.json")),
+            default_resume: onDevice(path.join("resumes", "default.pdf")),
+            screener_bank: onDevice("screeners.json"),
+            pulled_at: onDevice("public-profile.json")
+              ? fs.statSync(path.join(candidateDir, "public-profile.json")).mtime.toISOString()
+              : null,
+          }),
+          pull: async (options: { force: boolean }) => {
+            const who = cloud.status();
+            if (!who.signed_in || !who.user_id || !who.email) return null;
+            const report = await profilePull.pullOwnProfile({
+              client: profilePull.ownRowsClient({
+                supabaseUrl: appConfig.config.supabaseUrl,
+                anonKey: appConfig.config.supabaseAnonKey,
+                getAccessToken: async () => {
+                  const token = await cloud.current();
+                  if (!token) throw new profilePull.ProfilePullError("not signed in");
+                  return token.access_token;
+                },
+              }),
+              identity: { userId: who.user_id, email: who.email },
+              candidateDir,
+              answerAliasesSource: path.join(appRoot, "private", "candidate", "answer-aliases.example.json"),
+              force: options.force,
+            });
+            log.write(
+              `profile pull: ready=${report.ready} written=${report.written.length} downloaded=${report.downloaded.length} kept=${report.kept.length}`,
+            );
+            return report;
+          },
+        }
+      : undefined;
+
   const desktopDist = path.join(appRoot, "frontend", "dist-desktop");
   const started = await startConsole({
     db,
@@ -144,6 +187,7 @@ async function boot(): Promise<void> {
       runManager,
       settings,
       session: { current: () => cloud.current(), refresh: () => cloud.refresh() },
+      ...(profile ? { profile } : {}),
     }),
   });
   log.write(`console: listening on loopback port ${consolePort}`);
