@@ -1,0 +1,17 @@
+{
+  "outcome": "SUBMITTED_VERIFIED",
+  "application_id": "a0c30a0f-4a4c-4ed0-b122-96a71025c359",
+  "submission_id": "b9441615-8641-46da-a3f1-cf7513d111ad",
+  "attempt": 1,
+  "receipt": {
+    "submitted": true,
+    "submitted_at": "2026-09-28T05:04:03.129Z",
+    "confirmation_url": "https://job-boards.greenhouse.io/neuralink/jobs/6083322003/confirmation",
+    "confirmation_text": "Thank you for applying",
+    "application_identifier": null,
+    "screenshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\applications\\a0c30a0f-4a4c-4ed0-b122-96a71025c359\\submission\\receipt-attempt-1.png"
+  },
+  "review_item_id": null,
+  "reason": "Thank you for applying",
+  "artifact_path": null
+}

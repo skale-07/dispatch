@@ -1,0 +1,49 @@
+{
+  "run_id": "nav-463c7dee-939b-4058-8893-8851d629a229",
+  "application_id": "a0c30a0f-4a4c-4ed0-b122-96a71025c359",
+  "jobright_job_id": "6ab14d88d2a93d5a97eb9b0f",
+  "method": "employer_board",
+  "resolved_url": "https://boards.greenhouse.io/neuralink/jobs/6083322003",
+  "resolved_ats": "greenhouse",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "no congruent apply href (10 external links)",
+      "evidence": "www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.neuralink.com, www.iphoneincanada.ca"
+    },
+    {
+      "phase": "B_apply_click",
+      "outcome": "unresolved by deterministic phases"
+    },
+    {
+      "phase": "B_board_hop",
+      "outcome": "resolved on the employer's greenhouse board (exact title)",
+      "evidence": "boards.greenhouse.io"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [
+    "phase A: 8 external host(s) seen: www.linkedin.com, x.com, www.crunchbase.com, www.glassdoor.com, www.neuralink.com, www.iphoneincanada.ca, timesofindia.indiatimes.com, www.analyticsinsight.net",
+    "no standard Apply control found (exact and broad name tiers both empty)",
+    "anchor adjudication llm failed: 529 {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"Overloaded\"},\"request_id\":\"req_011CfVFXe7NJBguGbZ1QmZN",
+    "board hop: greenhouse:neuralink lists \"Software Engineer Intern, Internal Apps\" (Austin, Texas, United States; South San Francisco, California, United States; exact title) — employer's own route taken over the aggregator"
+  ],
+  "congruence": {
+    "verdict": "match",
+    "slug": "neuralink",
+    "detail": "token \"neuralink\" ~ slug \"neuralink\"",
+    "expected_company": "Neuralink",
+    "url": "https://boards.greenhouse.io/neuralink/jobs/6083322003?gh_jid=6083322003"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-09-28T05:02:44.147Z"
+}

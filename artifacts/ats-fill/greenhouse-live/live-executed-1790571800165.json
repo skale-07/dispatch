@@ -1,0 +1,1122 @@
+{
+  "mode": "executed",
+  "ats": "greenhouse",
+  "url": "https://boards.greenhouse.io/neuralink/jobs/6083322003",
+  "plan": {
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "email": "s***@gmail.com",
+      "address.country": "United States",
+      "phone": "***-***-7636",
+      "screener:custom:prior_internship_experience": "Yes",
+      "screener:custom:graduation_year": "2029",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "pronouns": "He/Him",
+      "work_authorization": "[REDACTED_SPONSORSHIP]",
+      "requires_sponsorship": "[REDACTED_SPONSORSHIP]",
+      "screener:custom:onsite_requirement_acknowledged": "Yes",
+      "screener:willing_to_relocate": "Yes",
+      "screener:custom:onsite_location_preference": "No preference",
+      "screener:custom:internship_season": "Winter 2027 (January - April)",
+      "screener:start_availability": "Flexible — aligned to the posted term",
+      "how_heard": "LinkedIn",
+      "screener:custom:prior_experience_details": "I currently work on applied machine learning at Summer Atlantic Capital / SAC Nexus, where I build the ML core of an anomaly-detection and alert-prioritization system, including the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, and a retrieval-augmented explanation layer. Before that I worked with Intelehealth on AI and data systems for rural telemedicine, including a resource-availability scoring pipeline across 32 villages and an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard.",
+      "gender": "Male",
+      "hispanic_latino": "No",
+      "veteran_status": "I am not a veteran"
+    },
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "fill",
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "fill",
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "fill",
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "fill",
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "fill",
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "question_17316489003",
+        "label": "We look for evidence of exceptional ability. Please provide us with 3-4 examples highlighting your exceptional ability, using quantitative metrics to display the impact on a product/project related to the requirements of the position you are applying for. Each bullet should be very concise— no longer than 3-4 sentences each and should capture the problem, solution, and result. We recommend starting with an action word (designed, led, built, promoted, launched, created, etc.) and be sure to include technical detail. This is your moment to WOW us! NOTE: Answering this question fully is the most important part of our interview process. First example:",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_17316489003",
+        "action": "fill",
+        "value": "Built and shipped ClarityAtlas, an iOS health product, end to end in Swift and SwiftUI with a Supabase backend, into a live Johns Hopkins pilot with 30+ users. The hard part was estimating sleep without a wearable, so I built a passive estimation system on HealthKit and Core Motion signals such as step count, gait speed, and movement patterns, plus backend services for behavioral comparison including a \"Sleep Twins\" matcher using standardized features and weighted distance. The work is close to what an internal data platform needs: ingesting heterogeneous sensor streams, turning them into features people can actually reason about, and surfacing relationships rather than isolated metrics. The project was selected for the Johns Hopkins Pava Spark Accelerator and NSF I-Corps, drew a non-binding investment indication of roughly $75,000 for about 7 to 8 percent, and we presented it to Hopkins President Ron Daniels and leadership from the Data Science and AI Institute.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "question_17316490003",
+        "label": "Second example:",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_17316490003",
+        "action": "fill",
+        "value": "Built the machine-learning core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, including the repository and CI scaffold, the event-ingestion pipeline, a versioned FastAPI microservice, and the public detection API. I did temporal sequence modeling over event streams with RNN and Transformer-style approaches, anomaly scoring, and a learning-to-rank layer, because an anomaly system that fires too often just creates a second problem for whoever reads the alerts. I also added a retrieval-augmented LLM explanation layer so a human analyst gets a traceable reason for a flagged event instead of a bare score. That mix of ingestion, modeling, service APIs, and analyst-facing output is the same shape as building a centralized platform that neuroscientists and engineers actually query, and I own it rather than picking up isolated tickets.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "question_17316491003",
+        "label": "Third example:",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_17316491003",
+        "action": "fill",
+        "value": "Served as lead model developer on a Gates Foundation-funded Johns Hopkins and South African Medical Research Council health-equity project, training XGBoost models on a national survey dataset of roughly 10 million records to identify drivers of multimorbidity, with SHAP-based feature selection to interpret which variables actually carried the predictions, and G-formula causal simulations to estimate counterfactual intervention outcomes. Separately at Intelehealth, I designed an evaluation framework for AI-generated clinical outputs against a 4,169-case clinical standard, using stratified and statistical sampling to surface systematic failure modes rather than a single accuracy number. Both required working directly with domain experts, in one case the principal investigator on variable selection and model specification, to turn messy scientific data into something a non-engineer could trust and act on. That translation between modeling and the people who own the science is the part of the internal apps role I would want to work on.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "question_17316492003",
+        "label": "Do you have prior internship or co-op experience?",
+        "type": "text",
+        "canonical_field": "screener:custom:prior_internship_experience",
+        "action": "fill",
+        "value": "Yes",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316493003",
+        "label": "What year will you graduate?",
+        "type": "text",
+        "canonical_field": "screener:custom:graduation_year",
+        "action": "fill",
+        "value": "2029",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316494003",
+        "label": "LinkedIn Profile",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "fill",
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_17316495003",
+        "label": "Additional Link",
+        "type": "text",
+        "canonical_field": "screener:portfolio_url",
+        "action": "skip_empty",
+        "value": null,
+        "reason": "portfolio_url empty in bank — optional, skipped"
+      },
+      {
+        "field_id": "question_17316496003",
+        "label": "Preferred Pronouns",
+        "type": "text",
+        "canonical_field": "pronouns",
+        "action": "fill",
+        "value": "He/Him",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "question_17316497003[]",
+        "label": "Are you currently authorized to work in the United States?",
+        "type": "checkbox",
+        "canonical_field": "work_authorization",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_17316498003",
+        "label": "Will you, at any point, require employer sponsorship to work in the United States?",
+        "type": "text",
+        "canonical_field": "requires_sponsorship",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_17316499003[]",
+        "label": "I understand that this position requires me to work on-site.",
+        "type": "checkbox",
+        "canonical_field": "screener:custom:onsite_requirement_acknowledged",
+        "action": "fill",
+        "value": "Yes",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316500003",
+        "label": "At this time we do not offer relocation assistance to interns. If hired, are you able to relocate on your own if you are not based locally?",
+        "type": "text",
+        "canonical_field": "screener:willing_to_relocate",
+        "action": "fill",
+        "value": "Yes",
+        "reason": "Screener bank answer (synonym_option)"
+      },
+      {
+        "field_id": "question_21872126003",
+        "label": "Which onsite location would you like to apply to?",
+        "type": "text",
+        "canonical_field": "screener:custom:onsite_location_preference",
+        "action": "fill",
+        "value": "No preference",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316501003",
+        "label": "What intern season are you interested in?",
+        "type": "text",
+        "canonical_field": "screener:custom:internship_season",
+        "action": "fill",
+        "value": "Winter 2027 (January - April)",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316502003",
+        "label": "Ideal start date in office",
+        "type": "text",
+        "canonical_field": "screener:start_availability",
+        "action": "fill",
+        "value": "Flexible — aligned to the posted term",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_17316503003[]",
+        "label": "How did you hear about us?",
+        "type": "checkbox",
+        "canonical_field": "how_heard",
+        "action": "fill",
+        "value": "LinkedIn",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_17316504003",
+        "label": "Please specify",
+        "type": "text",
+        "canonical_field": "screener:custom:prior_experience_details",
+        "action": "fill",
+        "value": "I currently work on applied machine learning at Summer Atlantic Capital / SAC Nexus, where I build the ML core of an anomaly-detection and alert-prioritization system, including the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, and a retrieval-augmented explanation layer. Before that I worked with Intelehealth on AI and data systems for rural telemedicine, including a resource-availability scoring pipeline across 32 villages and an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard.",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "gender",
+        "label": "Gender",
+        "type": "text",
+        "canonical_field": "gender",
+        "action": "fill",
+        "value": "Male",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "hispanic_ethnicity",
+        "label": "Are you Hispanic/Latino?",
+        "type": "text",
+        "canonical_field": "hispanic_latino",
+        "action": "fill",
+        "value": "No",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "veteran_status",
+        "label": "Veteran Status",
+        "type": "text",
+        "canonical_field": "veteran_status",
+        "action": "fill",
+        "value": "I am not a veteran",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      }
+    ],
+    "fillable_count": 24,
+    "skipped_count": 3,
+    "review_required_count": 0
+  },
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "schema diff: 21/23 declared question(s) matched onto 27 DOM field(s); 2 declared-only (1 required); 6 DOM-only",
+    "board API declared 23 question(s); matched complete option lists onto 9 field(s)",
+    "option harvest: scraped real options for 4/13 control(s) before planning",
+    "frozen after fill→verify→upload — no further field mutation; submit never called"
+  ],
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "final_url": "https://job-boards.greenhouse.io/neuralink/jobs/6083322003",
+  "identity_verification": {
+    "requestedUrl": "https://boards.greenhouse.io/neuralink/jobs/6083322003",
+    "finalUrl": "https://job-boards.greenhouse.io/neuralink/jobs/6083322003",
+    "requestedJobId": "6083322003",
+    "observedJobId": "6083322003",
+    "company": "neuralink",
+    "role": "Job Application for Software Engineer Intern, Internal Apps at Neuralink",
+    "formDetected": true,
+    "fieldCount": 27,
+    "warnings": [],
+    "passed": true,
+    "failureCode": null,
+    "failureReason": null
+  },
+  "captcha_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": [],
+    "dormantMarkers": []
+  },
+  "login_wall_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": []
+  },
+  "failure_code": null,
+  "mutation_attempted": true,
+  "schema_diff": {
+    "board": "neuralink",
+    "job_id": "6083322003",
+    "declared_count": 23,
+    "dom_count": 27,
+    "matched": 21,
+    "api_only": [
+      {
+        "label": "Resume/CV",
+        "required": true
+      },
+      {
+        "label": "Cover Letter",
+        "required": false
+      }
+    ],
+    "dom_only": [
+      "Country",
+      "Attach",
+      "Attach",
+      "Gender",
+      "Are you Hispanic/Latino?",
+      "Veteran Status"
+    ],
+    "option_mismatches": []
+  },
+  "harvested_options": [
+    {
+      "field_id": "country",
+      "label": "Country",
+      "answer_space": "closed",
+      "option_count": 244,
+      "options": [
+        "United States +1",
+        "Afghanistan +93",
+        "Åland Islands +358",
+        "Albania +355",
+        "Algeria +213",
+        "American Samoa +1",
+        "Andorra +376",
+        "Angola +244",
+        "Anguilla +1",
+        "Antigua & Barbuda +1",
+        "Argentina +54",
+        "Armenia +374",
+        "Aruba +297",
+        "Ascension Island +247",
+        "Australia +61",
+        "Austria +43",
+        "Azerbaijan +994",
+        "Bahamas +1",
+        "Bahrain +973",
+        "Bangladesh +880",
+        "Barbados +1",
+        "Belarus +375",
+        "Belgium +32",
+        "Belize +501",
+        "Benin +229"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "gender",
+      "label": "Gender",
+      "answer_space": "closed",
+      "option_count": 3,
+      "options": [
+        "Male",
+        "Female",
+        "Decline To Self Identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "hispanic_ethnicity",
+      "label": "Are you Hispanic/Latino?",
+      "answer_space": "closed",
+      "option_count": 3,
+      "options": [
+        "Yes",
+        "No",
+        "Decline To Self Identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "veteran_status",
+      "label": "Veteran Status",
+      "answer_space": "closed",
+      "option_count": 3,
+      "options": [
+        "I am not a protected veteran",
+        "I identify as one or more of the classifications of a protected veteran",
+        "I don't wish to answer"
+      ],
+      "other_option": null
+    }
+  ],
+  "approved_plan": {
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "FILL",
+        "approved": true,
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "FILL",
+        "approved": true,
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "FILL",
+        "approved": true,
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "FILL",
+        "approved": true,
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "FILL",
+        "approved": true,
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "question_17316489003",
+        "label": "We look for evidence of exceptional ability. Please provide us with 3-4 examples highlighting your exceptional ability, using quantitative metrics to display the impact on a product/project related to the requirements of the position you are applying for. Each bullet should be very concise— no longer than 3-4 sentences each and should capture the problem, solution, and result. We recommend starting with an action word (designed, led, built, promoted, launched, created, etc.) and be sure to include technical detail. This is your moment to WOW us! NOTE: Answering this question fully is the most important part of our interview process. First example:",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_17316489003",
+        "action": "FILL",
+        "approved": true,
+        "value": "Built and shipped ClarityAtlas, an iOS health product, end to end in Swift and SwiftUI with a Supabase backend, into a live Johns Hopkins pilot with 30+ users. The hard part was estimating sleep without a wearable, so I built a passive estimation system on HealthKit and Core Motion signals such as step count, gait speed, and movement patterns, plus backend services for behavioral comparison including a \"Sleep Twins\" matcher using standardized features and weighted distance. The work is close to what an internal data platform needs: ingesting heterogeneous sensor streams, turning them into features people can actually reason about, and surfacing relationships rather than isolated metrics. The project was selected for the Johns Hopkins Pava Spark Accelerator and NSF I-Corps, drew a non-binding investment indication of roughly $75,000 for about 7 to 8 percent, and we presented it to Hopkins President Ron Daniels and leadership from the Data Science and AI Institute.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "question_17316490003",
+        "label": "Second example:",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_17316490003",
+        "action": "FILL",
+        "approved": true,
+        "value": "Built the machine-learning core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, including the repository and CI scaffold, the event-ingestion pipeline, a versioned FastAPI microservice, and the public detection API. I did temporal sequence modeling over event streams with RNN and Transformer-style approaches, anomaly scoring, and a learning-to-rank layer, because an anomaly system that fires too often just creates a second problem for whoever reads the alerts. I also added a retrieval-augmented LLM explanation layer so a human analyst gets a traceable reason for a flagged event instead of a bare score. That mix of ingestion, modeling, service APIs, and analyst-facing output is the same shape as building a centralized platform that neuroscientists and engineers actually query, and I own it rather than picking up isolated tickets.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "question_17316491003",
+        "label": "Third example:",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_17316491003",
+        "action": "FILL",
+        "approved": true,
+        "value": "Served as lead model developer on a Gates Foundation-funded Johns Hopkins and South African Medical Research Council health-equity project, training XGBoost models on a national survey dataset of roughly 10 million records to identify drivers of multimorbidity, with SHAP-based feature selection to interpret which variables actually carried the predictions, and G-formula causal simulations to estimate counterfactual intervention outcomes. Separately at Intelehealth, I designed an evaluation framework for AI-generated clinical outputs against a 4,169-case clinical standard, using stratified and statistical sampling to surface systematic failure modes rather than a single accuracy number. Both required working directly with domain experts, in one case the principal investigator on variable selection and model specification, to turn messy scientific data into something a non-engineer could trust and act on. That translation between modeling and the people who own the science is the part of the internal apps role I would want to work on.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "question_17316492003",
+        "label": "Do you have prior internship or co-op experience?",
+        "type": "text",
+        "canonical_field": "screener:custom:prior_internship_experience",
+        "action": "FILL",
+        "approved": true,
+        "value": "Yes",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316493003",
+        "label": "What year will you graduate?",
+        "type": "text",
+        "canonical_field": "screener:custom:graduation_year",
+        "action": "FILL",
+        "approved": true,
+        "value": "2029",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316494003",
+        "label": "LinkedIn Profile",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "FILL",
+        "approved": true,
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_17316495003",
+        "label": "Additional Link",
+        "type": "text",
+        "canonical_field": "screener:portfolio_url",
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "portfolio_url empty in bank — optional, skipped"
+      },
+      {
+        "field_id": "question_17316496003",
+        "label": "Preferred Pronouns",
+        "type": "text",
+        "canonical_field": "pronouns",
+        "action": "FILL",
+        "approved": true,
+        "value": "He/Him",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "question_17316497003[]",
+        "label": "Are you currently authorized to work in the United States?",
+        "type": "checkbox",
+        "canonical_field": "work_authorization",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_17316498003",
+        "label": "Will you, at any point, require employer sponsorship to work in the United States?",
+        "type": "text",
+        "canonical_field": "requires_sponsorship",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_17316499003[]",
+        "label": "I understand that this position requires me to work on-site.",
+        "type": "checkbox",
+        "canonical_field": "screener:custom:onsite_requirement_acknowledged",
+        "action": "FILL",
+        "approved": true,
+        "value": "Yes",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316500003",
+        "label": "At this time we do not offer relocation assistance to interns. If hired, are you able to relocate on your own if you are not based locally?",
+        "type": "text",
+        "canonical_field": "screener:willing_to_relocate",
+        "action": "FILL",
+        "approved": true,
+        "value": "Yes",
+        "reason": "Screener bank answer (synonym_option)"
+      },
+      {
+        "field_id": "question_21872126003",
+        "label": "Which onsite location would you like to apply to?",
+        "type": "text",
+        "canonical_field": "screener:custom:onsite_location_preference",
+        "action": "FILL",
+        "approved": true,
+        "value": "No preference",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316501003",
+        "label": "What intern season are you interested in?",
+        "type": "text",
+        "canonical_field": "screener:custom:internship_season",
+        "action": "FILL",
+        "approved": true,
+        "value": "Winter 2027 (January - April)",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_17316502003",
+        "label": "Ideal start date in office",
+        "type": "text",
+        "canonical_field": "screener:start_availability",
+        "action": "FILL",
+        "approved": true,
+        "value": "Flexible — aligned to the posted term",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_17316503003[]",
+        "label": "How did you hear about us?",
+        "type": "checkbox",
+        "canonical_field": "how_heard",
+        "action": "FILL",
+        "approved": true,
+        "value": "LinkedIn",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_17316504003",
+        "label": "Please specify",
+        "type": "text",
+        "canonical_field": "screener:custom:prior_experience_details",
+        "action": "FILL",
+        "approved": true,
+        "value": "I currently work on applied machine learning at Summer Atlantic Capital / SAC Nexus, where I build the ML core of an anomaly-detection and alert-prioritization system, including the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, and a retrieval-augmented explanation layer. Before that I worked with Intelehealth on AI and data systems for rural telemedicine, including a resource-availability scoring pipeline across 32 villages and an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard.",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "gender",
+        "label": "Gender",
+        "type": "text",
+        "canonical_field": "gender",
+        "action": "FILL",
+        "approved": true,
+        "value": "Male",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "hispanic_ethnicity",
+        "label": "Are you Hispanic/Latino?",
+        "type": "text",
+        "canonical_field": "hispanic_latino",
+        "action": "FILL",
+        "approved": true,
+        "value": "No",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "veteran_status",
+        "label": "Veteran Status",
+        "type": "text",
+        "canonical_field": "veteran_status",
+        "action": "FILL",
+        "approved": true,
+        "value": "I am not a veteran",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      }
+    ],
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "email": "s***@gmail.com",
+      "address.country": "United States +1",
+      "phone": "***-***-7636",
+      "essay:generated:question_17316489003": "Built and shipped ClarityAtlas, an iOS health product, end to end in Swift and SwiftUI with a Supabase backend, into a live Johns Hopkins pilot with 30+ users. The hard part was estimating sleep without a wearable, so I built a passive estimation system on HealthKit and Core Motion signals such as step count, gait speed, and movement patterns, plus backend services for behavioral comparison including a \"Sleep Twins\" matcher using standardized features and weighted distance. The work is close to what an internal data platform needs: ingesting heterogeneous sensor streams, turning them into features people can actually reason about, and surfacing relationships rather than isolated metrics. The project was selected for the Johns Hopkins Pava Spark Accelerator and NSF I-Corps, drew a non-binding investment indication of roughly $75,000 for about 7 to 8 percent, and we presented it to Hopkins President Ron Daniels and leadership from the Data Science and AI Institute.",
+      "essay:generated:question_17316490003": "Built the machine-learning core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, including the repository and CI scaffold, the event-ingestion pipeline, a versioned FastAPI microservice, and the public detection API. I did temporal sequence modeling over event streams with RNN and Transformer-style approaches, anomaly scoring, and a learning-to-rank layer, because an anomaly system that fires too often just creates a second problem for whoever reads the alerts. I also added a retrieval-augmented LLM explanation layer so a human analyst gets a traceable reason for a flagged event instead of a bare score. That mix of ingestion, modeling, service APIs, and analyst-facing output is the same shape as building a centralized platform that neuroscientists and engineers actually query, and I own it rather than picking up isolated tickets.",
+      "essay:generated:question_17316491003": "Served as lead model developer on a Gates Foundation-funded Johns Hopkins and South African Medical Research Council health-equity project, training XGBoost models on a national survey dataset of roughly 10 million records to identify drivers of multimorbidity, with SHAP-based feature selection to interpret which variables actually carried the predictions, and G-formula causal simulations to estimate counterfactual intervention outcomes. Separately at Intelehealth, I designed an evaluation framework for AI-generated clinical outputs against a 4,169-case clinical standard, using stratified and statistical sampling to surface systematic failure modes rather than a single accuracy number. Both required working directly with domain experts, in one case the principal investigator on variable selection and model specification, to turn messy scientific data into something a non-engineer could trust and act on. That translation between modeling and the people who own the science is the part of the internal apps role I would want to work on.",
+      "screener:custom:prior_internship_experience": "Yes",
+      "screener:custom:graduation_year": "2029",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "pronouns": "He/Him",
+      "work_authorization": "[REDACTED_SPONSORSHIP]",
+      "requires_sponsorship": "[REDACTED_SPONSORSHIP]",
+      "screener:custom:onsite_requirement_acknowledged": "Yes",
+      "screener:willing_to_relocate": "Yes",
+      "screener:custom:onsite_location_preference": "No preference",
+      "screener:custom:internship_season": "Winter 2027 (January - April)",
+      "screener:start_availability": "Flexible — aligned to the posted term",
+      "how_heard": "LinkedIn",
+      "screener:custom:prior_experience_details": "I currently work on applied machine learning at Summer Atlantic Capital / SAC Nexus, where I build the ML core of an anomaly-detection and alert-prioritization system, including the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, and a retrieval-augmented explanation layer. Before that I worked with Intelehealth on AI and data systems for rural telemedicine, including a resource-availability scoring pipeline across 32 villages and an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard.",
+      "gender": "Male",
+      "hispanic_latino": "No",
+      "veteran_status": "I am not a veteran"
+    },
+    "fillable_count": 24,
+    "skipped_count": 3,
+    "review_required_count": 0
+  },
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "legal_name.last",
+      "email",
+      "address.country",
+      "phone",
+      "essay:generated:question_17316489003",
+      "essay:generated:question_17316490003",
+      "essay:generated:question_17316491003",
+      "screener:custom:prior_internship_experience",
+      "screener:custom:graduation_year",
+      "linkedin_url",
+      "pronouns",
+      "work_authorization",
+      "requires_sponsorship",
+      "screener:custom:onsite_requirement_acknowledged",
+      "screener:willing_to_relocate",
+      "screener:custom:onsite_location_preference",
+      "screener:custom:internship_season",
+      "screener:start_availability",
+      "how_heard",
+      "screener:custom:prior_experience_details",
+      "gender",
+      "hispanic_latino",
+      "veteran_status"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "first_name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "last_name",
+        "canonical_field": "legal_name.last",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "country",
+        "canonical_field": "address.country",
+        "control_kind": "combobox",
+        "selected_option": "+1",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"United States +1\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "phone",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_17316489003",
+        "canonical_field": "essay:generated:question_17316489003",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_17316490003",
+        "canonical_field": "essay:generated:question_17316490003",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_17316491003",
+        "canonical_field": "essay:generated:question_17316491003",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_17316492003",
+        "canonical_field": "screener:custom:prior_internship_experience",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_17316493003",
+        "canonical_field": "screener:custom:graduation_year",
+        "control_kind": "combobox",
+        "selected_option": "2029",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"2029\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_17316494003",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_17316496003",
+        "canonical_field": "pronouns",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_17316497003[]",
+        "canonical_field": "work_authorization",
+        "control_kind": "checkbox_group",
+        "selected_option": "Yes"
+      },
+      {
+        "field_id": "question_17316498003",
+        "canonical_field": "requires_sponsorship",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_17316499003[]",
+        "canonical_field": "screener:custom:onsite_requirement_acknowledged",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_17316500003",
+        "canonical_field": "screener:willing_to_relocate",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_21872126003",
+        "canonical_field": "screener:custom:onsite_location_preference",
+        "control_kind": "combobox",
+        "selected_option": "No preference",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No preference\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_17316501003",
+        "canonical_field": "screener:custom:internship_season",
+        "control_kind": "combobox",
+        "selected_option": "Winter 2027 (January - April)",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Winter 2027 (January - April)\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_17316502003",
+        "canonical_field": "screener:start_availability",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_17316503003[]",
+        "canonical_field": "how_heard",
+        "control_kind": "checkbox_group",
+        "selected_option": "LinkedIn"
+      },
+      {
+        "field_id": "question_17316504003",
+        "canonical_field": "screener:custom:prior_experience_details",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "gender",
+        "canonical_field": "gender",
+        "control_kind": "combobox",
+        "selected_option": "Male",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Male\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "hispanic_ethnicity",
+        "canonical_field": "hispanic_latino",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "veteran_status",
+        "canonical_field": "veteran_status",
+        "control_kind": "combobox",
+        "selected_option": "I am not a protected veteran",
+        "match_via": "synonym",
+        "notes": [
+          "opened via control click",
+          "picked \"I am not a protected veteran\" (synonym) from open list"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham",
+        "observed": "Shubham",
+        "match": true
+      },
+      {
+        "canonical_field": "legal_name.last",
+        "expected": "Kale",
+        "observed": "Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "address.country",
+        "expected": "United States +1",
+        "observed": {
+          "value": "+1",
+          "label": "+1"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": "***-***-7636",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:question_17316489003",
+        "expected": "Built and shipped ClarityAtlas, an iOS health product, end to end in Swift and SwiftUI with a Supabase backend, into a live Johns Hopkins pilot with 30+ users. The hard part was estimating sleep without a wearable, so I built a passive estimation system on HealthKit and Core Motion signals such as step count, gait speed, and movement patterns, plus backend services for behavioral comparison including a \"Sleep Twins\" matcher using standardized features and weighted distance. The work is close to what an internal data platform needs: ingesting heterogeneous sensor streams, turning them into features people can actually reason about, and surfacing relationships rather than isolated metrics. The project was selected for the Johns Hopkins Pava Spark Accelerator and NSF I-Corps, drew a non-binding investment indication of roughly $75,000 for about 7 to 8 percent, and we presented it to Hopkins President Ron Daniels and leadership from the Data Science and AI Institute.",
+        "observed": "Built and shipped ClarityAtlas, an iOS health product, end to end in Swift and SwiftUI with a Supabase backend, into a live Johns Hopkins pilot with 30+ users. The hard part was estimating sleep without a wearable, so I built a passive estimation system on HealthKit and Core Motion signals such as step count, gait speed, and movement patterns, plus backend services for behavioral comparison including a \"Sleep Twins\" matcher using standardized features and weighted distance. The work is close to what an internal data platform needs: ingesting heterogeneous sensor streams, turning them into features people can actually reason about, and surfacing relationships rather than isolated metrics. The project was selected for the Johns Hopkins Pava Spark Accelerator and NSF I-Corps, drew a non-binding investment indication of roughly $75,000 for about 7 to 8 percent, and we presented it to Hopkins President Ron Daniels and leadership from the Data Science and AI Institute.",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:question_17316490003",
+        "expected": "Built the machine-learning core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, including the repository and CI scaffold, the event-ingestion pipeline, a versioned FastAPI microservice, and the public detection API. I did temporal sequence modeling over event streams with RNN and Transformer-style approaches, anomaly scoring, and a learning-to-rank layer, because an anomaly system that fires too often just creates a second problem for whoever reads the alerts. I also added a retrieval-augmented LLM explanation layer so a human analyst gets a traceable reason for a flagged event instead of a bare score. That mix of ingestion, modeling, service APIs, and analyst-facing output is the same shape as building a centralized platform that neuroscientists and engineers actually query, and I own it rather than picking up isolated tickets.",
+        "observed": "Built the machine-learning core of an anomaly-detection and alert-prioritization system at Summer Atlantic Capital / SAC Nexus, including the repository and CI scaffold, the event-ingestion pipeline, a versioned FastAPI microservice, and the public detection API. I did temporal sequence modeling over event streams with RNN and Transformer-style approaches, anomaly scoring, and a learning-to-rank layer, because an anomaly system that fires too often just creates a second problem for whoever reads the alerts. I also added a retrieval-augmented LLM explanation layer so a human analyst gets a traceable reason for a flagged event instead of a bare score. That mix of ingestion, modeling, service APIs, and analyst-facing output is the same shape as building a centralized platform that neuroscientists and engineers actually query, and I own it rather than picking up isolated tickets.",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:question_17316491003",
+        "expected": "Served as lead model developer on a Gates Foundation-funded Johns Hopkins and South African Medical Research Council health-equity project, training XGBoost models on a national survey dataset of roughly 10 million records to identify drivers of multimorbidity, with SHAP-based feature selection to interpret which variables actually carried the predictions, and G-formula causal simulations to estimate counterfactual intervention outcomes. Separately at Intelehealth, I designed an evaluation framework for AI-generated clinical outputs against a 4,169-case clinical standard, using stratified and statistical sampling to surface systematic failure modes rather than a single accuracy number. Both required working directly with domain experts, in one case the principal investigator on variable selection and model specification, to turn messy scientific data into something a non-engineer could trust and act on. That translation between modeling and the people who own the science is the part of the internal apps role I would want to work on.",
+        "observed": "Served as lead model developer on a Gates Foundation-funded Johns Hopkins and South African Medical Research Council health-equity project, training XGBoost models on a national survey dataset of roughly 10 million records to identify drivers of multimorbidity, with SHAP-based feature selection to interpret which variables actually carried the predictions, and G-formula causal simulations to estimate counterfactual intervention outcomes. Separately at Intelehealth, I designed an evaluation framework for AI-generated clinical outputs against a 4,169-case clinical standard, using stratified and statistical sampling to surface systematic failure modes rather than a single accuracy number. Both required working directly with domain experts, in one case the principal investigator on variable selection and model specification, to turn messy scientific data into something a non-engineer could trust and act on. That translation between modeling and the people who own the science is the part of the internal apps role I would want to work on.",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:prior_internship_experience",
+        "expected": "Yes",
+        "observed": {
+          "value": "Yes",
+          "label": "Yes"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:graduation_year",
+        "expected": "2029",
+        "observed": {
+          "value": "2029",
+          "label": "2029"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "pronouns",
+        "expected": "He/Him",
+        "observed": "He/Him",
+        "match": true
+      },
+      {
+        "canonical_field": "work_authorization",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "requires_sponsorship",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:onsite_requirement_acknowledged",
+        "expected": "Yes",
+        "observed": true,
+        "match": true
+      },
+      {
+        "canonical_field": "screener:willing_to_relocate",
+        "expected": "Yes",
+        "observed": {
+          "value": "Yes",
+          "label": "Yes"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:onsite_location_preference",
+        "expected": "No preference",
+        "observed": {
+          "value": "No preference",
+          "label": "No preference"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:internship_season",
+        "expected": "Winter 2027 (January - April)",
+        "observed": {
+          "value": "Winter 2027 (January - April)",
+          "label": "Winter 2027 (January - April)"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:start_availability",
+        "expected": "Flexible — aligned to the posted term",
+        "observed": "Flexible — aligned to the posted term",
+        "match": true
+      },
+      {
+        "canonical_field": "how_heard",
+        "expected": "LinkedIn",
+        "observed": {
+          "value": "LinkedIn",
+          "label": "LinkedIn"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:prior_experience_details",
+        "expected": "I currently work on applied machine learning at Summer Atlantic Capital / SAC Nexus, where I build the ML core of an anomaly-detection and alert-prioritization system, including the event-ingestion pipeline, a versioned FastAPI detection service, temporal sequence models over event streams, and a retrieval-augmented explanation layer. Before that I worked with Intelehealth on AI and data systems for rural telemedicine, including a resource-availability scoring pipeline across 32 villages and an evaluation framework comparing LLM-generated clinical outputs against a 4,169-case clinical standard.",
+        "observed": "I currently work on applied machine learning at Summer Atlantic Capital / SAC Nexus, where I build the ML core of an anomaly-detection and alert-prioritization system, including the event-ingestion pipeline, a versioned FastAPI detection service, temporal",
+        "match": true
+      },
+      {
+        "canonical_field": "gender",
+        "expected": "Male",
+        "observed": {
+          "value": "Male",
+          "label": "Male"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "hispanic_latino",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "veteran_status",
+        "expected": "I am not a veteran",
+        "observed": {
+          "value": "I am not a protected veteran",
+          "label": "I am not a protected veteran"
+        },
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": true,
+      "evidence": "input files: []; stillAttached=false; chip=true"
+    }
+  ],
+  "written_at": "2026-09-28T05:03:20.204Z"
+}
