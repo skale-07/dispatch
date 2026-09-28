@@ -1,4 +1,5 @@
--- PROPOSAL (2026-09-28) — UNAPPLIED. Deliberately outside supabase/migrations/.
+-- APPLIED 2026-09-28 (operator: "apply it"), together with 20260928000050, as one
+-- migration named `rls_auto_enable_and_trigger_function_grants`.
 --
 -- Purpose: remove EXECUTE from PUBLIC, anon and authenticated on two trigger
 -- functions. Supabase's security advisor lists both as "SECURITY DEFINER
@@ -15,9 +16,9 @@
 --       "trigger functions can only be called as triggers"
 --
 --   rls_auto_enable()               returns event_trigger
---     NOT defined in this repo (created in the project itself; it is the
---     `ensure_rls` event trigger that turns row-level security on for every
---     new table in `public`).
+--     created in the project itself and recorded here in 20260928000050; it
+--     is the `ensure_rls` event trigger that turns row-level security on for
+--     every new table in `public`.
 --     * through the API, not signed in: HTTP 400 — no result can be returned
 --     * called directly as anon or authenticated: it RUNS, and does nothing:
 --       outside an event there are no DDL commands for it to act on. If it
@@ -36,9 +37,7 @@
 -- Risk of NOT applying: none known. This is hygiene, and it clears two
 -- advisor findings so that a real one is not lost among them.
 --
--- Apply: move into supabase/migrations/, `npm run cloud:schema -- apply`,
--- then re-run the security advisor. Undo: grant execute back to the three
--- roles.
+-- Undo: grant execute back to the three roles.
 --
 -- Idempotent. The second function is guarded because a database created
 -- from this repo's migrations alone does not have it.

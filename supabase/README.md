@@ -107,6 +107,42 @@ header the client sends; admission checks and the ledger counts
 afterwards, so concurrent calls can overshoot a ceiling by the number in
 flight.
 
+## Security defaults (applied 2026-09-28)
+
+Two files, applied together as one migration,
+`rls_auto_enable_and_trigger_function_grants`. Pinned by
+`tests/unit/cloud-trigger-grants.test.ts`.
+
+- `migrations/20260928000050_rls_auto_enable.sql` — the `ensure_rls` event
+  trigger: every table created in `public` gets row-level security turned
+  on. It existed only in the live project until this file; a database
+  rebuilt from this folder now has it too. It is a net, not the rule: every
+  table these migrations create still enables row-level security itself.
+  It can turn security on and do nothing else.
+- `migrations/20260928000100_trigger_function_grants.sql` — removes
+  `EXECUTE` from `PUBLIC`, `anon` and `authenticated` on
+  `referral_bonus_on_completed()` and `rls_auto_enable()`. Both are trigger
+  functions and neither could be used from outside before this (one is not
+  exposed by the API and Postgres refuses a direct call; the other runs and
+  does nothing). The grants were the default every new function gets.
+
+Read back after applying: only `postgres` and `service_role` hold execute
+on either; a signed-in user writing their own completed row still fires
+the row trigger; a new table still gets row-level security; a direct call
+by either client role is `permission denied`; no table in `public` is
+without row-level security. The security advisor's "callable without
+signing in" finding no longer lists anything.
+
+What the advisor still lists, and why it is left:
+
+| Finding | Why it stands |
+| --- | --- |
+| Signed-in users can call 14 `SECURITY DEFINER` functions | These are the app's own doors (`ensure_member`, `redeem_invite`, the sensitive-profile RPCs, …). Each checks `auth.uid()` before touching a row; being callable is their purpose. |
+| 4 tables have row-level security and no policy | Deliberate: `llm_proxy_limits`, `tenant_field_signals`, `user_sensitive_profiles` and `gmail_oauth_requests` are reached by the service role or through RPCs only. No policy means no client access. |
+| `field_signals` is a `SECURITY DEFINER` view | Unreviewed here. It exposes an aggregate over rows the reader cannot select directly; whether the aggregate can single out one user is worth its own look. |
+| 9 functions have no fixed `search_path` | Checked 2026-09-28: none of the nine is `SECURITY DEFINER`, so each runs with the caller's own rights and a redirected path gains the caller nothing. Seven are immutable SQL constants or predicates. Worth pinning for tidiness, not urgent. |
+| Leaked-password protection is off | The app signs in by emailed code; there are no passwords to check. |
+
 ## Proposals
 
 `proposals/` holds SQL that is written but UNAPPLIED. `cloud:schema --
