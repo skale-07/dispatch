@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { browserProcessEnv } from "../browser/launchOptions.js";
 import { getConfig } from "../config/index.js";
 import { cdpUserDataDir } from "../auth/loginFlow.js";
 import { getServiceAuthConfig } from "../auth/serviceRegistry.js";
@@ -244,7 +245,8 @@ async function startDebugChrome(
     if (seams.spawner) {
       seams.spawner(browser.path, args);
     } else {
-      const child = spawn(browser.path, args, { detached: true, stdio: "ignore" });
+      // The browser outlives this process and starts helpers of its own: it gets no secret.
+      const child = spawn(browser.path, args, { detached: true, stdio: "ignore", env: browserProcessEnv() });
       child.unref();
     }
     report.launched = true;

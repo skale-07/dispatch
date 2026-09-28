@@ -22,6 +22,23 @@ export function resolveBrowserChannel(
   return parseBrowserChannel(process.env.BROWSER_CHANNEL);
 }
 
+/** Names that carry a secret, whatever they belong to. */
+const SECRET_ENV_NAME = /KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL/i;
+
+/**
+ * The environment a browser is started with: this process's, minus
+ * anything named like a secret. A browser needs none of them, and it
+ * hands its environment on to every helper and extension host it starts.
+ */
+export function browserProcessEnv(env: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, value] of Object.entries(env)) {
+    if (value === undefined || SECRET_ENV_NAME.test(name)) continue;
+    out[name] = value;
+  }
+  return out;
+}
+
 export function browserLaunchOptions(overrides?: {
   headless?: boolean;
   slowMoMs?: number;
@@ -31,14 +48,16 @@ export function browserLaunchOptions(overrides?: {
   const headless = overrides?.headless ?? false;
   const slowMo = overrides?.slowMoMs ?? 50;
 
+  const env = browserProcessEnv();
   if (channel === "chromium") {
-    return { headless, slowMo };
+    return { headless, slowMo, env };
   }
 
   return {
     channel,
     headless,
     slowMo,
+    env,
   };
 }
 

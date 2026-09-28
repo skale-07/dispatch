@@ -221,10 +221,10 @@ export function composeDesktopEnv(
     env["CANDIDATE_KEY_PROVIDER"] = "desktop";
     env["DISPATCH_CANDIDATE_KEY"] = secrets.candidateKeyHex;
   } else if (secrets.candidateKeyUnavailable) {
-    // Fail closed: the provider is named and has no key, so every read or
-    // write of protected data refuses. Never a fallback to another key,
-    // which would seal new data where the old key cannot follow.
-    env["CANDIDATE_KEY_PROVIDER"] = "desktop";
+    // Fail closed: a provider that has no key and can be given none, so
+    // every read or write of protected data refuses. Never a fallback to
+    // another key, which would seal new data where the old key cannot follow.
+    env["CANDIDATE_KEY_PROVIDER"] = "none";
   } else {
     env["CANDIDATE_KEY_PROVIDER"] = "dpapi";
   }

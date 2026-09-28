@@ -125,7 +125,10 @@ Everything the user owns is under Electron's `userData` folder
     (`master.key.dpapi`) keeps using it, so what it sealed stays readable.
   - A key file that cannot be opened is never replaced, and a device with
     no secure storage gets no key. In both cases protected data is not
-    read or written, and `logs/main.log` says why.
+    read or written (`CANDIDATE_KEY_PROVIDER=none`, which no env file can
+    override), and `logs/main.log` says why.
+  - The key is in the environment of the app and its engine children. It
+    is not in the environment of any browser the engine starts.
   - Deleting the key file strands everything it sealed. There is no
     recovery; the data has to be entered again.
 - **Self-identification comes with the profile, sealed**

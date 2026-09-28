@@ -36,16 +36,21 @@ export function candidateKeyPaths(privateDir = getConfig().privateDir): {
  *           children's environment. Strict material only. No key ⇒ refused:
  *           this provider never falls back to another.
  *
+ *   none    the desktop app could not open or make a key. Every read and
+ *           write of protected data refuses. It is a provider of its own,
+ *           not `desktop` with the key missing, so that nothing read
+ *           later — an env file in the data folder — can fill the gap.
+ *
  * ABSENT ⇒ exactly the pre-M13 behaviour: env when the insecure switch is
  * on, otherwise dpapi. A later Fargate deployment swaps the master's
  * source (KMS) inside the tenant branch; nothing above this seam changes.
  */
-export type CandidateKeyProvider = "dpapi" | "env" | "tenant" | "desktop";
+export type CandidateKeyProvider = "dpapi" | "env" | "tenant" | "desktop" | "none";
 
 export function selectedKeyProvider(env: NodeJS.ProcessEnv = process.env): CandidateKeyProvider {
   const raw = env.CANDIDATE_KEY_PROVIDER?.trim().toLowerCase();
-  if (raw === "dpapi" || raw === "env" || raw === "tenant" || raw === "desktop") return raw;
-  if (raw) throw new Error(`CANDIDATE_KEY_PROVIDER must be dpapi|env|tenant|desktop (got "${raw}")`);
+  if (raw === "dpapi" || raw === "env" || raw === "tenant" || raw === "desktop" || raw === "none") return raw;
+  if (raw) throw new Error(`CANDIDATE_KEY_PROVIDER must be dpapi|env|tenant|desktop|none (got "${raw}")`);
   return env.ALLOW_INSECURE_CANDIDATE_KEY === "1" ? "env" : "dpapi";
 }
 
@@ -58,6 +63,8 @@ export function resolveCandidateDataKey(): Buffer {
       return resolveTenantKey();
     case "desktop":
       return desktopKey();
+    case "none":
+      throw new Error("this device has no usable key, so protected data is not read or written (CANDIDATE_KEY_PROVIDER=none)");
     case "dpapi":
       return operatorDpapiKey();
   }

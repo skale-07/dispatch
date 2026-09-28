@@ -2809,9 +2809,16 @@ desktop app. A checkout is unchanged (`dpapi`, or `env` in tests).
 - The app makes it once, seals it with the operating system's store
   (`private/candidate/master.key.safestorage`) and opens it in the main
   process only.
-- **No fallback.** `desktop` with no key refuses every read and write of
-  protected data. That is what a device with no secure storage, or with a
-  key file it cannot open, gets.
+- **No fallback.** A device with no secure storage, or with a key file
+  it cannot open, runs with `CANDIDATE_KEY_PROVIDER=none`: every read and
+  write of protected data refuses, and nothing in the environment or in
+  an env file can supply a key.
+- **Browsers get no secrets.** Any browser the engine starts — the debug
+  Chrome, or a Playwright launch — is given the environment minus every
+  variable whose name contains KEY, TOKEN, SECRET, PASSWORD or
+  CREDENTIAL (`browserProcessEnv`, `src/browser/launchOptions.ts`). This
+  applies to a checkout too. The rule goes by name: a secret under a name
+  that says nothing is not caught.
 - A Windows device that already has `master.key.dpapi` stays on `dpapi`.
 - `UNIT_CONFIRMED` for the rules; making and reopening the key is
   `LIVE_MUTATION_CONFIRMED` on Windows (2026-09-28, packaged build, scratch

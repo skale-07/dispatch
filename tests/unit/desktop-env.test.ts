@@ -140,14 +140,14 @@ describe("composeDesktopEnv", () => {
     expect(sealed["DISPATCH_CANDIDATE_KEY"]).toBe("ab".repeat(32));
   });
 
-  it("candidate key unavailable: the provider is named with no key, so it refuses instead of falling back", () => {
+  it("candidate key unavailable: a provider that can be given no key, so it refuses instead of falling back", () => {
     const closed = composeDesktopEnv(
       { ...hostile(), DISPATCH_CANDIDATE_KEY: "cd".repeat(32), CANDIDATE_DATA_KEY: "x", ALLOW_INSECURE_CANDIDATE_KEY: "1" },
       defaultDesktopSettings(),
       { candidateKeyUnavailable: true },
       roots,
     );
-    expect(closed["CANDIDATE_KEY_PROVIDER"]).toBe("desktop");
+    expect(closed["CANDIDATE_KEY_PROVIDER"]).toBe("none");
     expect(closed["DISPATCH_CANDIDATE_KEY"]).toBeUndefined();
     expect(closed["CANDIDATE_DATA_KEY"]).toBeUndefined();
     expect(closed["ALLOW_INSECURE_CANDIDATE_KEY"]).toBeUndefined();
