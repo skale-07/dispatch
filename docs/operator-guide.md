@@ -2646,6 +2646,51 @@ desktop app. A checkout is unchanged (`dpapi`, or `env` in tests).
   `LIVE_MUTATION_CONFIRMED` on Windows (2026-09-28, packaged build, scratch
   data folder). macOS is `UNVERIFIED`.
 
+### The mirror — `src/cloud/syncUser.ts`, `desktop/main/mirror.ts`
+
+`UNIT_CONFIRMED`; not yet run against the live service. The web app that
+would show these rows is not published (the public site is the waitlist),
+so today the mirror has no reader.
+
+The desktop app can send a person's application statuses to their own
+account. It is not `cloud:sync`: that is the operator's, needs the
+service-role key, and stays off in the desktop app
+(`SUPABASE_SYNC_ENABLED` is pinned false there).
+
+- **Off by default.** Settings → "Show my applications on the web"
+  (`share_status`). While it is off nothing is read and nothing is sent.
+- **What is sent:** per application, company, role, state, route, ATS and
+  dates; and a heartbeat (time, version, counts, last failure, running or
+  idle). **Never** an answer, a profile field, an email address, a
+  screenshot or a credential — and nothing about outreach drafts or
+  contacts: a draft's subject is generated text and a contact's name is
+  someone else's, so neither is sent. After the first pass, only
+  applications that changed since the last pass that went through.
+- **With what:** the signed-in person's own session. The database allows
+  own rows only, insert and update, never delete
+  (`20260924000100_desktop_user_writes.sql`).
+- **For whom:** the local database has no account in it, so the device
+  keeps a record of who has signed in
+  (`private/cloud/device-accounts.json`). The first account to sign in
+  is the device's. The moment a second account signs in, the device is
+  marked shared and mirrors for nobody, permanently: its database may
+  hold two people's applications and nothing can tell them apart.
+  Settings shows "Not available" and why. Deleting that file lets the
+  next sign-in claim the device — do it only when the device has changed
+  hands and its data was cleared.
+- **The switch belongs to the account that set it.** It is switched off
+  at sign-out and when a different account signs in.
+- **When:** every 5 minutes while Dispatch is applying, and after it
+  stops until one pass goes through. One pass at a time, no retry inside
+  a pass. Five failed passes in a row stop it until the setting is
+  switched, the account changes, or the app restarts. A refusal (not this
+  device's account) sends nothing and is not counted as a failure.
+- **A pass ends** if the account or the setting changes while it runs.
+- It runs in the app's main process. No engine child ever syncs.
+- Found in review before release (2026-09-29): the first version bound
+  the device to the first account to *mirror*, so an account that never
+  switched it on could have had its applications sent to the next one.
+
 ### Updates — `desktop/main/updater.ts`
 
 `UNIT_CONFIRMED` only: no build has yet downloaded or installed an update.

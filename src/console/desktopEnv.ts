@@ -64,8 +64,10 @@ export const DESKTOP_FORCED_SETTINGS: Readonly<Record<string, string>> = {
   REMOTE_BROWSER_ENABLED: "false",
   BROWSER_USE_ENABLED: "false",
   BROWSER_USE_AGENT_ENABLED: "false",
-  // Until the user-JWT sync lands (plan B5) the service-role path is the
-  // only sync there is, and its key never ships.
+  // This flag gates the OPERATOR's sync, which needs the service-role key,
+  // and that key never ships. The desktop app's own mirror uses the
+  // person's session and is switched by their setting (share_status),
+  // in the shell — no engine child ever syncs.
   SUPABASE_SYNC_ENABLED: "false",
   SUBMIT_REQUIRES_LOCAL_CONFIRMATION: "true",
   MAX_UNATTENDED_SUBMISSIONS_PER_RUN: "0",
@@ -116,6 +118,12 @@ export const desktopSettingsSchema = z.object({
   agent_cdp_port: port.default(9222),
   outreach_cdp_port: port.default(9223),
   developer_mode: z.boolean().default(false),
+  /**
+   * Mirror application statuses (company, role, state, dates; that a
+   * draft exists) to the person's own account, for the web app. Off
+   * unless they switch it on.
+   */
+  share_status: z.boolean().default(false),
 });
 
 export type DesktopSettings = z.infer<typeof desktopSettingsSchema>;

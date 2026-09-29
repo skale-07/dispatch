@@ -28,6 +28,16 @@ export type UpdateState =
   | { phase: "ready"; version: string; waiting_for: string | null }
   | { phase: "failed"; message: string; checked_at: string };
 
+export type MirrorStatus = {
+  last_at: string | null;
+  last_result: "sent" | "failed" | "refused" | null;
+  last_problem: string | null;
+  consecutive_failures: number;
+  held: boolean;
+  available: boolean;
+  unavailable_reason: string | null;
+};
+
 export type DesktopBridge = {
   consoleToken: string | null;
   version: string;
@@ -39,6 +49,7 @@ export type DesktopBridge = {
     check: () => Promise<UpdateState>;
     install: () => Promise<{ ok: true } | { ok: false; reason: string }>;
   };
+  mirror?: { status: () => Promise<MirrorStatus> };
   cloud: {
     config: () => Promise<CloudConfig>;
     status: () => Promise<CloudStatus>;

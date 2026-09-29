@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,7 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ApiError, apiGet, apiPost } from "../../api/client";
 import { usePoll } from "../../hooks/usePoll";
-import { FLAG_LABELS } from "../../lib/desktop";
+import { desktopBridge, FLAG_LABELS, type MirrorStatus } from "../../lib/desktop";
 
 /**
  * What Dispatch may do on this computer. In the desktop app these switches
@@ -23,7 +23,7 @@ type FlagRow = {
 };
 
 type SettingsView = {
-  settings: { live_mode: boolean; flags: Record<string, boolean> };
+  settings: { live_mode: boolean; share_status?: boolean; flags: Record<string, boolean> };
   problems: string[];
   flags: FlagRow[];
 };
@@ -33,6 +33,19 @@ export function DesktopFlagsCard(): JSX.Element {
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const data = view.data;
+  const [mirror, setMirror] = useState<MirrorStatus | null>(null);
+  const sharing = data?.settings.share_status === true;
+  useEffect(() => {
+    const bridge = desktopBridge();
+    if (!bridge?.mirror) return;
+    let alive = true;
+    void bridge.mirror.status().then((s) => {
+      if (alive) setMirror(s);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [sharing]);
 
   const save = async (key: string, body: Record<string, unknown>): Promise<void> => {
     setSaving(key);
@@ -118,6 +131,37 @@ export function DesktopFlagsCard(): JSX.Element {
                 );
               })}
             </ul>
+
+            <div className="flex items-start gap-3 border-t border-border-token pt-4">
+              <Checkbox
+                id="desktop-share-status"
+                className="mt-1"
+                checked={data.settings.share_status === true}
+                disabled={saving !== null || (mirror !== null && !mirror.available && !sharing)}
+                onCheckedChange={(next) => void save("share_status", { share_status: next === true })}
+              />
+              <div className="flex flex-col gap-0.5">
+                <Label htmlFor="desktop-share-status" className="font-heavy">
+                  Show my applications on the web
+                </Label>
+                <span className="text-sm text-text-dim">
+                  Sends the company, role and status of each application to your own account. Never your answers,
+                  your profile, anything about your emails or contacts, or a screenshot. Nothing is sent while this
+                  is off, and it switches off when you sign out.
+                </span>
+                {mirror !== null && !mirror.available ? (
+                  <span className="text-sm text-text-dim">Not available: {mirror.unavailable_reason}.</span>
+                ) : null}
+                {mirror !== null && mirror.available && sharing && mirror.last_result !== null ? (
+                  <span className="text-sm text-text-dim">
+                    {mirror.last_result === "sent"
+                      ? "Last sent " + new Date(mirror.last_at ?? "").toLocaleString() + "."
+                      : "Last attempt did not go through: " + (mirror.last_problem ?? "unknown") + "."}
+                    {mirror.held ? " Stopped after repeated failures — switch this off and on to try again." : ""}
+                  </span>
+                ) : null}
+              </div>
+            </div>
 
             {unavailable.length > 0 ? (
               <details className="text-sm text-text-dim">

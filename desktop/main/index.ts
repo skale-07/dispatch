@@ -8,6 +8,7 @@ import { loadOrCreateCandidateKey } from "./candidateKey.js";
 import { CloudSession, CloudSessionError } from "./cloudSession.js";
 import { findFreeLoopbackPort } from "./freePort.js";
 import { createMainLog } from "./mainLog.js";
+import { checkMirrorOwner, recordSignIn, startMirror } from "./mirror.js";
 import { createSettingsStore } from "./settingsStore.js";
 import { startUpdater } from "./updater.js";
 import { isExternalLinkAllowed, sameOrigin } from "./policy.js";
@@ -62,7 +63,10 @@ async function boot(): Promise<void> {
   const settings = createSettingsStore({
     file: path.join(dataRoot, "settings.json"),
     parse: desktopEnv.parseDesktopSettings,
-    onChange: () => applyEnvironment(),
+    onChange: (next) => {
+      applyEnvironment();
+      onSettingsChanged?.(next.share_status);
+    },
   });
   for (const problem of settings.read().problems) log.write(`settings: ${problem}`);
 
@@ -92,6 +96,8 @@ async function boot(): Promise<void> {
   const consoleToken = randomBytes(32).toString("hex");
   const consoleUrl = `http://127.0.0.1:${consolePort}/`;
 
+  /** Set once the mirror exists: switching ITS setting clears what held it back. */
+  let onSettingsChanged: ((shareStatus: boolean) => void) | null = null;
   /** What every engine child is started with. Mutated in place when settings change. */
   const childEnv: NodeJS.ProcessEnv = {};
   let resetConfig: (() => void) | null = null;
@@ -138,6 +144,7 @@ async function boot(): Promise<void> {
       import("../../src/cloud/materializeLocal.js"),
     ]);
   const { resolveCandidateDataKey } = await import("../../src/candidate/sensitiveCrypto.js");
+  const userSync = await import("../../src/cloud/syncUser.js");
   const { EngineSupervisor } = await import("../../src/console/supervisor.js");
   const { buildSupervisorRoutes } = await import("../../src/console/supervisorRoutes.js");
   resetConfig = resetConfigCache;
@@ -152,6 +159,13 @@ async function boot(): Promise<void> {
     log: (line) => log.write(line),
   });
   cloud.load();
+  // Which accounts have signed in on this device. A session kept from an
+  // earlier launch counts: it is noted here, before anything can mirror.
+  const deviceFile = path.join(cfg.privateDir, "cloud", "device-accounts.json");
+  {
+    const kept = cloud.status();
+    if (kept.signed_in && kept.user_id) recordSignIn(deviceFile, kept.user_id);
+  }
 
   const db = openDatabase();
   migrate(db);
@@ -239,6 +253,65 @@ async function boot(): Promise<void> {
   });
   log.write(`console: listening on loopback port ${consolePort}`);
 
+  // The person's own statuses, to their own account, with their own session —
+  // only when they switched it on. Runs here, never in an engine child.
+  const mirror = startMirror({
+    inputs: () => ({
+      enabled: settings.read().settings.share_status,
+      signedIn: cloud.status().signed_in,
+      supervisor: supervisor.status().state,
+    }),
+    pass: async (engineState, since) => {
+      const who = cloud.status();
+      if (!who.signed_in || !who.user_id) return { result: "refused", problem: "nobody is signed in" };
+      if (!appConfig.config.supabaseUrl || !appConfig.config.supabaseAnonKey) {
+        return { result: "refused", problem: "this build has no account service configured" };
+      }
+      const owner = checkMirrorOwner(deviceFile, who.user_id);
+      if (!owner.ok) return { result: "refused", problem: owner.problem };
+      // The account this pass is for. If it changes while the pass runs, the pass ends.
+      const passFor = who.user_id;
+      const report = await userSync.mirrorOwnStatus({
+        enabled: settings.read().settings.share_status,
+        db,
+        userId: passFor,
+        client: userSync.ownWriteClient({
+          supabaseUrl: appConfig.config.supabaseUrl,
+          anonKey: appConfig.config.supabaseAnonKey,
+          getAccessToken: async () => {
+            if (!settings.read().settings.share_status) throw new userSync.UserSyncError("switched off while sending");
+            if (cloud.status().user_id !== passFor) throw new userSync.UserSyncError("the account changed while sending");
+            const token = await cloud.current();
+            if (!token || cloud.status().user_id !== passFor) throw new userSync.UserSyncError("the account changed while sending");
+            return token.access_token;
+          },
+        }),
+        engineVersion: app.getVersion(),
+        engineState,
+        since,
+      });
+      if (report.truncated) log.write("mirror: more applications than one pass sends; the oldest were left out");
+      return report.ok ? { result: "sent" } : { result: "failed", problem: report.problem ?? "failed" };
+    },
+    log: (line) => log.write(line),
+  });
+  {
+    let shared = settings.read().settings.share_status;
+    onSettingsChanged = (next) => {
+      if (next !== shared) mirror.reset();
+      shared = next;
+    };
+  }
+  /** Sending was one account's choice. It does not pass to the next, or outlive a sign-out. */
+  const switchMirrorOff = (why: string): void => {
+    const current = settings.read().settings;
+    if (current.share_status) {
+      settings.write({ ...current, share_status: false });
+      log.write(`mirror: switched off — ${why}`);
+    }
+    mirror.reset();
+  };
+
   // Updates never interrupt work: what counts as work is asked for each time.
   const updater = startUpdater({
     updatesUrl: appConfig.config.updatesUrl,
@@ -270,6 +343,13 @@ async function boot(): Promise<void> {
 
   ipcMain.handle("dispatch:update:install", (event) => (fromConsole(event) ? updater.install() : refuse()));
 
+  ipcMain.handle("dispatch:mirror:status", (event) => {
+    if (!fromConsole(event)) return refuse();
+    const who = cloud.status();
+    const owner = who.signed_in && who.user_id ? checkMirrorOwner(deviceFile, who.user_id) : { ok: false as const, problem: "nobody is signed in" };
+    return { ...mirror.status(), available: owner.ok, unavailable_reason: owner.ok ? null : owner.problem };
+  });
+
   ipcMain.handle("dispatch:cloud:config", (event) => {
     if (!fromConsole(event)) return refuse();
     return { supabase_url: appConfig.config.supabaseUrl, supabase_anon_key: appConfig.config.supabaseAnonKey };
@@ -278,8 +358,18 @@ async function boot(): Promise<void> {
   ipcMain.handle("dispatch:cloud:set-session", async (event, session: unknown) => {
     if (!fromConsole(event)) return refuse();
     try {
+      const before = cloud.status().user_id;
       const status = await cloud.set(session);
       log.write("cloud session: signed in");
+      if (status.user_id) {
+        const device = recordSignIn(deviceFile, status.user_id);
+        if (device.otherAccount) {
+          switchMirrorOff("a different account signed in on this device");
+          log.write("cloud session: a second account has signed in — this device no longer mirrors for anyone");
+        } else if (before !== status.user_id) {
+          mirror.reset();
+        }
+      }
       // The device key opens for whoever is signed in: answers pulled for someone else go now.
       if (profilePull.removePulledSelfIdentification(candidateDir, { exceptUser: status.user_id }) === "removed") {
         log.write("cloud session: a different account signed in — the previous account's sealed answers were removed");
@@ -295,6 +385,7 @@ async function boot(): Promise<void> {
     if (!fromConsole(event)) return refuse();
     cloud.clear();
     log.write("cloud session: signed out");
+    switchMirrorOff("signed out");
     if (profilePull.removePulledSelfIdentification(candidateDir) === "removed") {
       log.write("cloud session: the sealed answers pulled for that account were removed");
     }
@@ -326,6 +417,7 @@ async function boot(): Promise<void> {
   shutdown = () => {
     log.write("shutdown");
     updater.stop();
+    mirror.stop();
     // Closing the app ends the session: nothing keeps applying with no window open.
     void supervisor.stop();
     tailManager.shutdown();

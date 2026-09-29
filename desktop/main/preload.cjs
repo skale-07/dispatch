@@ -28,6 +28,10 @@ contextBridge.exposeInMainWorld(
       /** Restart to install. Refused while an application is being worked on. */
       install: () => ipcRenderer.invoke("dispatch:update:install"),
     }),
+    mirror: Object.freeze({
+      /** Whether this device may send statuses for the signed-in account, and how the last pass went. */
+      status: () => ipcRenderer.invoke("dispatch:mirror:status"),
+    }),
     cloud: Object.freeze({
       /** The identity service's URL and publishable key — public values. */
       config: () => ipcRenderer.invoke("dispatch:cloud:config"),

@@ -93,6 +93,15 @@ Everything the user owns is under Electron's `userData` folder
   publish to the update feed. The macOS job is `UNVERIFIED`: it has never
   run, and no macOS build has been opened. Unsigned and not notarized,
   macOS refuses to open it unless the user overrides Gatekeeper.
+- **The mirror is built, off by default, and has no reader yet**
+  (`UNIT_CONFIRMED`; never run against the live service). Settings →
+  "Show my applications on the web" sends company, role and status per
+  application to the person's own account, with their own session
+  (`main/mirror.ts`, `src/cloud/syncUser.ts`). The web app that would
+  show them is not published. Nothing about drafts or contacts is sent.
+  A device mirrors only for the first account that ever signed in on it,
+  and for nobody once a second account has. Receipts (screenshots) and
+  the web app's pause / run-now controls are not built.
 - **Auto-update is wired, not yet proven** (`UNIT_CONFIRMED`; no real
   build has downloaded or installed an update, and nothing has been
   published to the feed). The check itself is `LIVE_READ_ONLY_CONFIRMED`:
