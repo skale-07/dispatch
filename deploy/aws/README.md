@@ -166,6 +166,29 @@ Decide per stage.
 `proxy-push` names the zip by the hash of its bytes, so the same build
 is never uploaded twice and a key always means the same code.
 
+### What the public build is
+
+`npm run frontend:build` with nothing set builds the **waitlist**: the
+story and one form. No sign-in, no account, and no sign-in code in the
+files that are published. Every path (`/signup`, an old invite link)
+shows it. It needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in
+`frontend/.env` and nothing else.
+
+The form adds one row to `public.waitlist`. Anyone may add; nothing on
+the web may read, change or remove a row. To read the list, use the
+Supabase dashboard (Table Editor → `waitlist`) or the SQL editor:
+
+```sql
+select email, created_at from public.waitlist order by created_at;
+```
+
+The full app (sign-in, onboarding, dashboard) is built only with
+`VITE_PUBLIC_APP_ENABLED=true`. Publishing it is a decision, not a
+default. Removing the pages from the web does not close the account
+service: Supabase sign-up stays open to anyone holding the public key
+until it is turned off in the Supabase dashboard (Authentication →
+Sign In / Providers → "Allow new users to sign up").
+
 ## Expected monthly cost
 
 From the approved plan (us-east-1, list prices), AWS only:

@@ -23,6 +23,15 @@ export const CONSOLE_ENABLED =
 export const DESKTOP =
   CONSOLE_ENABLED && import.meta.env.VITE_DESKTOP === "true";
 
+/**
+ * PUBLIC APP (VITE_PUBLIC_APP_ENABLED="true"): sign-in, onboarding and
+ * the dashboard. Off — the default, and what is on the web until the
+ * product opens — the public build is the waitlist and nothing else.
+ * The console flag wins when both are set.
+ */
+export const PUBLIC_APP_ENABLED =
+  !CONSOLE_ENABLED && import.meta.env.VITE_PUBLIC_APP_ENABLED === "true";
+
 export const SUPABASE_URL: string | undefined = import.meta.env
   .VITE_SUPABASE_URL as string | undefined;
 

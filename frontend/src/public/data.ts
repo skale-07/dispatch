@@ -606,25 +606,9 @@ export async function listMyApplications(): Promise<ApplicationRowPublic[]> {
   return (data as ApplicationRowPublic[]) ?? [];
 }
 
-/* ── waitlist (signed-out, anon insert) ─────────────────────────────── */
-
-export type WaitlistOutcome = "joined" | "already";
-
-/**
- * Join the waitlist. Anon may insert and nothing client-side may read
- * the table (RLS), so the only two honest outcomes are "row written" and
- * "that address is already there" (the unique constraint). Any other
- * error is thrown verbatim.
- */
-export async function joinWaitlist(email: string): Promise<WaitlistOutcome> {
-  const addr = email.trim().toLowerCase();
-  const { error } = await client()
-    .from(CONTRACT.waitlistTable)
-    .insert({ email: addr });
-  if (!error) return "joined";
-  if (error.code === PG_UNIQUE_VIOLATION) return "already";
-  throw new Error(error.message);
-}
+/* The waitlist is not here: it needs no account and no client, so it has
+   a module of its own (waitlist.ts) that the waitlist build can load
+   without any of this file. */
 
 /** Short-lived signed URL for a receipt screenshot (private bucket). */
 export async function receiptUrl(path: string): Promise<string> {
