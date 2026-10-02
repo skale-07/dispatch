@@ -8,7 +8,8 @@ it — this page is the index, not the evidence.
 
 **Read this first.** Nothing here says the desktop app has applied to a
 job. No person has signed in inside the installed app, the app's own loop
-has never run a cycle, and no macOS build exists. The engine underneath
+has never run a cycle, and the macOS build has never been opened on a
+Mac. The engine underneath
 is the one the operator's checkout runs every night; what is unproven is
 the shell around it.
 
@@ -34,7 +35,8 @@ the shell around it.
 | **Self-identification pulled and sealed** | `UNIT_CONFIRMED` | never pulled from the live service | `tests/unit/cloud-pull-self-identification.test.ts` |
 | **The mirror** | `UNIT_CONFIRMED` | never run against the live service; nothing reads what it would write | `tests/unit/cloud-sync-user.test.ts`, `desktop-mirror.test.ts` |
 | Browsers get no secrets | `FIXTURE_CONFIRMED` | real Chromium launches under the reduced environment | `tests/unit/browser-process-env.test.ts` |
-| **macOS** | `UNVERIFIED` | the build job is written and has never run | `.github/workflows/desktop-release.yml` |
+| The macOS build is produced | `LIVE_MUTATION_CONFIRMED` | GitHub's macOS runner, 2026-10-02, commit `b1eee3715`: the 8 release-gate test files passed there (compiled runner, browser locator, debug-browser manager, device key, session, routes, update policy), and the job produced a disk image and a zip for both Intel and Apple silicon, unsigned | [run 37051088798](https://github.com/skale-07/dispatch/actions/runs/37051088798) |
+| **The macOS app opens and runs** | `UNVERIFIED` | nobody has opened the build on a Mac. Unsigned and not notarized, macOS refuses it without a Gatekeeper override | — |
 
 ## The control plane (AWS, dev stage)
 

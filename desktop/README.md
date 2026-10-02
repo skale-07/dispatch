@@ -90,8 +90,10 @@ Everything the user owns is under Electron's `userData` folder
   `.github/workflows/desktop-release.yml` builds the Windows installer
   and the macOS disk image, each on a clean machine (tag
   `desktop-v<version>`), and keeps them as workflow artifacts; it does not
-  publish to the update feed. The macOS job is `UNVERIFIED`: it has never
-  run, and no macOS build has been opened. Unsigned and not notarized,
+  publish to the update feed. The macOS job ran for the first time on
+  2026-10-02 and passed: its tests are green on a Mac runner and it
+  produced a disk image and a zip for Intel and Apple silicon. Opening
+  the app on a Mac is still `UNVERIFIED`. Unsigned and not notarized,
   macOS refuses to open it unless the user overrides Gatekeeper.
 - **The mirror is built, off by default, and has no reader yet**
   (`UNIT_CONFIRMED`; never run against the live service). Settings →

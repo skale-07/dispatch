@@ -100,7 +100,8 @@ jobs:
             release/*.exe.blockmap
             release/latest.yml
 
-  # UNVERIFIED until its first run: no macOS build has been made or opened.
+  # First run 2026-10-02: tests green, images produced. Opening the app on
+  # a Mac is still unverified.
   # Unsigned and not notarized, so macOS will refuse to open it without the
   # user overriding Gatekeeper; signing needs an Apple Developer identity.
   macos:
