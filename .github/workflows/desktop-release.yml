@@ -182,11 +182,30 @@ jobs:
           if [ -n "${MAC_CSC_LINK:-}" ] && [ -n "${MAC_CSC_KEY_PASSWORD:-}" ] && [ -n "${MAC_API_KEY:-}" ] && [ -n "${MAC_API_KEY_ID:-}" ] && [ -n "${MAC_API_ISSUER:-}" ]; then
             umask 077
             key="$RUNNER_TEMP/notary-key.p8"
-            trap 'rm -f "$key"' EXIT
+            p12="$RUNNER_TEMP/signing.p12"
+            keychain="$RUNNER_TEMP/signing.keychain-db"
+            cleanup() {
+              rm -f "$key" "$p12"
+              security delete-keychain "$keychain" >/dev/null 2>&1 || true
+            }
+            trap cleanup EXIT
             printf '%s\n' "$MAC_API_KEY" > "$key"
-            export CSC_LINK="$MAC_CSC_LINK" CSC_KEY_PASSWORD="$MAC_CSC_KEY_PASSWORD"
+            printf '%s' "$MAC_CSC_LINK" | base64 --decode > "$p12"
+            # A keychain of our own for this one step. The builder's own
+            # temporary keychain failed to unlock on this runner (2026-10-02),
+            # so the certificate is put where it can be found, and the
+            # builder is told to look rather than to import.
+            keychain_password="$(openssl rand -hex 24)"
+            security create-keychain -p "$keychain_password" "$keychain"
+            security set-keychain-settings -lut 21600 "$keychain"
+            security unlock-keychain -p "$keychain_password" "$keychain"
+            security import "$p12" -P "$MAC_CSC_KEY_PASSWORD" -A -t cert -f pkcs12 -k "$keychain" >/dev/null
+            security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$keychain" >/dev/null
+            security list-keychains -d user -s "$keychain" login.keychain-db
+            rm -f "$p12"
+            security find-identity -v -p codesigning "$keychain" | sed -E 's/^ *[0-9]+\) [0-9A-F]+ /identity: /'
             export APPLE_API_KEY="$key" APPLE_API_KEY_ID="$MAC_API_KEY_ID" APPLE_API_ISSUER="$MAC_API_ISSUER"
-            export CSC_IDENTITY_AUTO_DISCOVERY=true
+            export CSC_IDENTITY_AUTO_DISCOVERY=true CSC_KEYCHAIN="$keychain"
             echo "signed=true" >> "$GITHUB_ENV"
             echo "packaging: signed and notarized"
             npm run desktop:dist

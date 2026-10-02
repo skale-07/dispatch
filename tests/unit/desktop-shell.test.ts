@@ -402,8 +402,15 @@ describe("packaging, as written", () => {
     expect(packaging).toContain("::warning::signing credentials are not all set");
     // the key file is private, removed however the step ends, and nothing echoes a credential
     expect(packaging).toContain("umask 077");
-    expect(packaging).toContain("trap 'rm -f \"$key\"' EXIT");
-    for (const line of packaging.split("\n").filter((l) => /^\s*echo /.test(l))) expect(line).not.toMatch(/\$\{?MAC_|\$key|CSC_KEY_PASSWORD|APPLE_API/);
+    expect(packaging).toContain("trap cleanup EXIT");
+    const cleanup = packaging.slice(packaging.indexOf("cleanup() {"), packaging.indexOf("trap cleanup EXIT"));
+    expect(cleanup).toContain('rm -f "$key" "$p12"');
+    expect(cleanup).toContain('security delete-keychain "$keychain"');
+    // the signing file is removed as soon as it is imported; the keychain is this step's own, with a password made here
+    expect(packaging.indexOf('security import "$p12"')).toBeLessThan(packaging.lastIndexOf('rm -f "$p12"'));
+    expect(packaging).toContain('keychain="$RUNNER_TEMP/signing.keychain-db"');
+    expect(packaging).toContain('keychain_password="$(openssl rand -hex 24)"');
+    for (const line of packaging.split("\n").filter((l) => /^\s*echo /.test(l))) expect(line).not.toMatch(/\$\{?MAC_|\$key|\$p12|keychain_password|CSC_KEY_PASSWORD|APPLE_API/);
     expect(packaging).not.toMatch(/set -[a-z]*x|cat "\$key"/);
     // a signed build is checked by Apple's own tools before it is kept
     const check = steps.find((s) => s.startsWith("name: Check the signature and the notarization\n")) ?? "";
