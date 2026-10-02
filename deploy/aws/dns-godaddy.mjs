@@ -38,9 +38,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const API = "https://api.godaddy.com/v1";
 
 /** The ONLY names this tool may create, change or remove. */
-export const MANAGED_NAMES = ["app", "api", "updates"];
+export const MANAGED_NAMES = ["app", "api", "updates", "beta"];
 /** ACM validation records look like `_<hex>.<managed name>`. */
-export const VALIDATION_NAME = /^_[0-9a-f]{20,}\.(app|api|updates)$/;
+export const VALIDATION_NAME = /^_[0-9a-f]{20,}\.(app|api|updates|beta)$/;
 /** A scratch name for proving write access, removed right after. */
 export const PROBE_NAME = "_dispatch-write-probe";
 

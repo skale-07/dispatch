@@ -1,6 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
-  Dispatch control plane - the public web app at app.<domain>. A private
+  Dispatch control plane - a web app at <subdomain>.<domain> (app by
+  default; a second stack serves beta from the same template). A private
   S3 bucket holds the built SPA; CloudFront is the only reader (Origin
   Access Control), rewrites extension-less paths to /index.html so deep
   links load the app, and attaches the security headers from
@@ -21,7 +22,26 @@ Parameters:
     MinLength: 1
     Description: Route 53 hosted zone the app. alias records are written into (foundation stack output); "external" = write none
 
+  # The three below let a SECOND site be deployed from this template (the
+  # tester build at beta.<domain>). Their defaults are the first site
+  # exactly: every name they produce is the name it had before they existed.
+  SiteName:
+    Type: String
+    Default: site
+    AllowedValues: [site, beta]
+    Description: Part of every resource name in this stack
+  Subdomain:
+    Type: String
+    Default: app
+    AllowedValues: [app, beta]
+    Description: The site is served at <Subdomain>.<DomainName>
+  CertificateArn:
+    Type: String
+    Default: ""
+    Description: An ISSUED us-east-1 certificate for <Subdomain>.<DomainName>; empty = the foundation stack's
+
 Conditions:
+  OwnCertificate: !Not [!Equals [!Ref CertificateArn, ""]]
   # DNS at the registrar: the app CNAME is added there, pointing at DistributionDomainName.
   ManageDns: !Not [!Equals [!Ref HostedZoneId, external]]
 
@@ -31,7 +51,7 @@ Resources:
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
-      BucketName: !Sub dispatch-site-${AWS::AccountId}-${Stage}
+      BucketName: !Sub dispatch-${SiteName}-${AWS::AccountId}-${Stage}
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -49,7 +69,7 @@ Resources:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
       OriginAccessControlConfig:
-        Name: !Sub dispatch-site-oac-${Stage}
+        Name: !Sub dispatch-${SiteName}-oac-${Stage}
         Description: CloudFront signs every read of the site bucket
         OriginAccessControlOriginType: s3
         SigningBehavior: always
@@ -61,7 +81,7 @@ Resources:
   DispatchSiteRewriteFunction:
     Type: AWS::CloudFront::Function
     Properties:
-      Name: !Sub dispatch-site-rewrite-${Stage}
+      Name: !Sub dispatch-${SiteName}-rewrite-${Stage}
       AutoPublish: true
       FunctionConfig:
         Comment: Rewrite extension-less URIs to /index.html
@@ -82,7 +102,7 @@ Resources:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Properties:
       ResponseHeadersPolicyConfig:
-        Name: !Sub dispatch-site-headers-${Stage}
+        Name: !Sub dispatch-${SiteName}-headers-${Stage}
         Comment: Security headers for the Dispatch web app
         SecurityHeadersConfig:
           ContentTypeOptions:
@@ -107,9 +127,9 @@ Resources:
     Properties:
       DistributionConfig:
         Enabled: true
-        Comment: !Sub dispatch-site-${Stage}
+        Comment: !Sub dispatch-${SiteName}-${Stage}
         Aliases:
-          - !Sub app.${DomainName}
+          - !Sub ${Subdomain}.${DomainName}
         DefaultRootObject: index.html
         HttpVersion: http2and3
         IPV6Enabled: true
@@ -134,8 +154,10 @@ Resources:
             - EventType: viewer-request
               FunctionARN: !GetAtt DispatchSiteRewriteFunction.FunctionARN
         ViewerCertificate:
-          AcmCertificateArn:
-            Fn::ImportValue: !Sub dispatch-${Stage}-certificate-arn
+          AcmCertificateArn: !If
+            - OwnCertificate
+            - !Ref CertificateArn
+            - Fn::ImportValue: !Sub dispatch-${Stage}-certificate-arn
           SslSupportMethod: sni-only
           MinimumProtocolVersion: TLSv1.2_2021
 
@@ -173,7 +195,7 @@ Resources:
     Condition: ManageDns
     Properties:
       HostedZoneId: !Ref HostedZoneId
-      Name: !Sub app.${DomainName}
+      Name: !Sub ${Subdomain}.${DomainName}
       Type: A
       AliasTarget:
         DNSName: !GetAtt DispatchSiteDistribution.DomainName
@@ -185,7 +207,7 @@ Resources:
     Condition: ManageDns
     Properties:
       HostedZoneId: !Ref HostedZoneId
-      Name: !Sub app.${DomainName}
+      Name: !Sub ${Subdomain}.${DomainName}
       Type: AAAA
       AliasTarget:
         DNSName: !GetAtt DispatchSiteDistribution.DomainName
@@ -197,14 +219,14 @@ Outputs:
     Description: site-push syncs the built SPA here
     Value: !Ref DispatchSiteBucket
     Export:
-      Name: !Sub dispatch-${Stage}-site-bucket
+      Name: !Sub dispatch-${Stage}-${SiteName}-bucket
   SiteDistributionId:
     Description: site-push invalidates this distribution
     Value: !Ref DispatchSiteDistribution
     Export:
-      Name: !Sub dispatch-${Stage}-site-distribution-id
+      Name: !Sub dispatch-${Stage}-${SiteName}-distribution-id
   DistributionDomainName:
     Description: What app.<domain> points at (CNAME target when DNS stays at the registrar)
     Value: !GetAtt DispatchSiteDistribution.DomainName
   SiteUrl:
-    Value: !Sub https://app.${DomainName}
+    Value: !Sub https://${Subdomain}.${DomainName}

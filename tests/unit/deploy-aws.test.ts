@@ -150,8 +150,43 @@ describe("AWS control plane templates (UNIT_CONFIRMED)", () => {
     expect(t).toContain("Type: AWS::CloudFront::Function");
     expect(t).toContain("request.uri = '/index.html';");
     expect(t).toContain("EventType: viewer-request");
-    expect(t).toContain("- !Sub app.${DomainName}");
+    expect(t).toContain("- !Sub ${Subdomain}.${DomainName}");
+    expect(t).toMatch(/^ {2}Subdomain:\n {4}Type: String\n {4}Default: app\n {4}AllowedValues: \[app, beta\]$/m);
     expect(t).toContain("ResponseHeadersPolicyId: !Ref DispatchSiteResponseHeadersPolicy");
+  });
+
+  it("a second site (the tester build) comes from the same template without renaming anything in the first", () => {
+    const t = templates.site;
+    expect(t).toMatch(/^ {2}SiteName:\n {4}Type: String\n {4}Default: site\n {4}AllowedValues: \[site, beta\]$/m);
+    expect(t).toMatch(/^ {2}CertificateArn:\n {4}Type: String\n {4}Default: ""$/m);
+    // with the defaults, every name is the one the live stack already has
+    const named = (name: string): string => name.split("${SiteName}").join("site").split("${Subdomain}").join("app");
+    for (const [now, before] of [
+      ["dispatch-${SiteName}-${AWS::AccountId}-${Stage}", "dispatch-site-${AWS::AccountId}-${Stage}"],
+      ["dispatch-${SiteName}-oac-${Stage}", "dispatch-site-oac-${Stage}"],
+      ["dispatch-${SiteName}-rewrite-${Stage}", "dispatch-site-rewrite-${Stage}"],
+      ["dispatch-${SiteName}-headers-${Stage}", "dispatch-site-headers-${Stage}"],
+      ["dispatch-${Stage}-${SiteName}-bucket", "dispatch-${Stage}-site-bucket"],
+      ["dispatch-${Stage}-${SiteName}-distribution-id", "dispatch-${Stage}-site-distribution-id"],
+      ["https://${Subdomain}.${DomainName}", "https://app.${DomainName}"],
+    ] as const) {
+      expect(t, now).toContain(now);
+      expect(named(now)).toBe(before);
+    }
+    // nothing in the template is still named for one site only
+    // (the origin's id is a label inside one distribution, not a name in the account)
+    expect(t.split("dispatch-site-bucket").join("")).not.toMatch(/dispatch-site-|!Sub app\./);
+    // its own certificate when given one, the foundation's otherwise
+    expect(t).toMatch(/AcmCertificateArn: !If\n\s+- OwnCertificate\n\s+- !Ref CertificateArn\n\s+- Fn::ImportValue: !Sub dispatch-\$\{Stage\}-certificate-arn/);
+
+    const script = read("deploy/aws/deploy.sh");
+    const beta = script.slice(script.indexOf("cmd_beta_stack() {"), script.indexOf("cmd_site_push() {"));
+    expect(beta).toContain('"SiteName=beta" "Subdomain=beta" "CertificateArn=$cert"');
+    expect(beta).toContain('"HostedZoneId=external"');
+    // it refuses without a certificate of its own, so it can never fall back to the public site's
+    expect(beta).toContain('*) die "beta-stack needs DISPATCH_BETA_CERTIFICATE_ARN');
+    expect(beta).toContain('STACK_SITE="$STACK_BETA" cmd_site_push "$@"');
+    expect(script).toContain('STACK_BETA="dispatch-beta-$STAGE"');
   });
 
   it("the certificate covers app, api and updates, validated over DNS", () => {
@@ -204,12 +239,12 @@ describe("external DNS mode (UNIT_CONFIRMED)", () => {
     expect(script).not.toMatch(/GODADDY/);
     expect(script).not.toMatch(/(source|^\s*\.)\s+"?\$DEPLOY_ENV_FILE/m);
     const settingsRead = [...script.matchAll(/deploy_setting ([A-Z_]+)/g)].map((m) => m[1]).sort();
-    expect(settingsRead).toEqual(["ACM_CERTIFICATE_ARN", "DISPATCH_DOMAIN"]);
+    expect(settingsRead).toEqual(["ACM_CERTIFICATE_ARN", "BETA_CERTIFICATE_ARN", "DISPATCH_DOMAIN"]);
   });
 
-  it("the registrar tool can only add: bulk replace is refused and only three names are managed", async () => {
+  it("the registrar tool can only add: bulk replace is refused and only four names are managed", async () => {
     const source = read("deploy/aws/dns-godaddy.mjs");
-    expect(source).toContain('export const MANAGED_NAMES = ["app", "api", "updates"];');
+    expect(source).toContain('export const MANAGED_NAMES = ["app", "api", "updates", "beta"];');
     expect(source).toMatch(/const bulk = method === "PUT" && /);
     expect(source).toMatch(/if \(bulk\) die\(/);
     // every write in the file is one of: append, or one exact type and name

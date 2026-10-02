@@ -11,6 +11,8 @@
 #   deploy/aws/deploy.sh dns-targets               # external DNS: what app., api. and updates. must point at (read-only)
 #   deploy/aws/deploy.sh site-stack                # bucket + CloudFront for app.<domain>
 #   deploy/aws/deploy.sh site-push <dist-dir> [--prune]          # sync the built SPA + CloudFront invalidation
+#   deploy/aws/deploy.sh beta-stack                # a second site at beta.<domain> (the tester build); needs DISPATCH_BETA_CERTIFICATE_ARN
+#   deploy/aws/deploy.sh beta-push <dist-dir> [--prune]          # the same sync, into the beta site
 #   deploy/aws/deploy.sh updates-stack             # versioned bucket + CloudFront for updates.<domain>
 #   deploy/aws/deploy.sh updates-push <dir> <channel>            # installers first, manifests last
 #   deploy/aws/deploy.sh proxy-push <zip>          # upload the Lambda zip under a content-hash key; prints the key
@@ -64,6 +66,7 @@ CERT_ARN="${DISPATCH_CERTIFICATE_ARN:-$(deploy_setting ACM_CERTIFICATE_ARN)}"
 
 STACK_FOUNDATION="dispatch-foundation-$STAGE"
 STACK_SITE="dispatch-site-$STAGE"
+STACK_BETA="dispatch-beta-$STAGE"
 STACK_UPDATES="dispatch-updates-$STAGE"
 STACK_PROXY="dispatch-proxy-$STAGE"
 STACK_OBSERVABILITY="dispatch-observability-$STAGE"
@@ -228,7 +231,7 @@ cmd_cert_status() {
 cmd_dns_targets() {
   require_identity
   local pair name stack target
-  for pair in "app:$STACK_SITE" "updates:$STACK_UPDATES" "api:$STACK_PROXY"; do
+  for pair in "app:$STACK_SITE" "beta:$STACK_BETA" "updates:$STACK_UPDATES" "api:$STACK_PROXY"; do
     name="${pair%%:*}"; stack="${pair#*:}"
     if stack_exists "$stack"; then
       target="$(required_output "$stack" DistributionDomainName)"
@@ -244,6 +247,24 @@ cmd_site_stack() {
   require_identity
   deploy_stack "$STACK_SITE" site.yaml \
     --parameter-overrides "Stage=$STAGE" "DomainName=$DOMAIN" "HostedZoneId=$(zone_id)"
+}
+
+# The tester build: the full web app, at beta.<domain>, beside the public
+# site and never instead of it. Same template, its own bucket,
+# distribution and certificate. DNS is at the registrar, so it writes no
+# record: add the beta CNAME from dns-targets.
+cmd_beta_stack() {
+  need_domain
+  require_identity
+  local cert="${DISPATCH_BETA_CERTIFICATE_ARN:-$(deploy_setting BETA_CERTIFICATE_ARN)}"
+  case "$cert" in arn:aws:acm:us-east-1:*:certificate/*) ;; *) die "beta-stack needs DISPATCH_BETA_CERTIFICATE_ARN: an ISSUED us-east-1 certificate for beta.$DOMAIN" ;; esac
+  deploy_stack "$STACK_BETA" site.yaml \
+    --parameter-overrides "Stage=$STAGE" "DomainName=$DOMAIN" "HostedZoneId=external" \
+      "SiteName=beta" "Subdomain=beta" "CertificateArn=$cert"
+}
+
+cmd_beta_push() {
+  STACK_SITE="$STACK_BETA" cmd_site_push "$@"
 }
 
 cmd_site_push() {
@@ -396,6 +417,8 @@ case "${1:-}" in
   dns-targets) cmd_dns_targets ;;
   site-stack) cmd_site_stack ;;
   site-push) cmd_site_push "${2:-}" "${3:-}" ;;
+  beta-stack) cmd_beta_stack ;;
+  beta-push) cmd_beta_push "${2:-}" "${3:-}" ;;
   updates-stack) cmd_updates_stack ;;
   updates-push) cmd_updates_push "${2:-}" "${3:-}" ;;
   proxy-push) cmd_proxy_push "${2:-}" ;;

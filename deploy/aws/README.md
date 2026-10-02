@@ -189,6 +189,39 @@ service: Supabase sign-up stays open to anyone holding the public key
 until it is turned off in the Supabase dashboard (Authentication →
 Sign In / Providers → "Allow new users to sign up").
 
+### The tester build at `beta.<domain>`
+
+The public site is the waitlist. The full web app (sign-in, onboarding,
+dashboard) is published beside it, never instead of it, for people who are
+testing the desktop app:
+
+```
+deploy/aws/deploy.sh beta-stack                 # once; needs BETA_CERTIFICATE_ARN in .env.deploy
+node deploy/aws/dns-godaddy.mjs upsert CNAME beta <DistributionDomainName>
+VITE_PUBLIC_APP_ENABLED=true VITE_PUBLIC_URL=https://beta.<domain> \
+  npm --prefix frontend run build -- --outDir <dir>
+deploy/aws/deploy.sh beta-push <dir>
+```
+
+It is the same template as the public site with three parameters
+(`SiteName=beta`, `Subdomain=beta`, its own `CertificateArn`), so it has
+its own bucket, distribution and certificate, and deploying it cannot
+change the public site: with the defaults, every name the template
+produces is the one the public stack already has.
+
+Created 2026-10-02 on the dev stage (`LIVE_MUTATION_CONFIRMED`): the
+stack, a certificate for the one name, and the `beta` CNAME; the page
+answers 200, deep links serve the app, a signed-out visit to
+`/dashboard` lands on sign-in, no console errors. It carries a
+`robots.txt` that asks not to be indexed. The address is not secret:
+anyone who has it can open it.
+
+**Sign-in from the beta site is not working yet** (`UNVERIFIED`). Two
+things outside this folder: the Supabase redirect allow-list has to
+include `https://beta.<domain>/**`, or the emailed link lands on the
+waitlist; and sign-in mail only reaches verified addresses while the
+mail service is in its sandbox.
+
 ## Expected monthly cost
 
 From the approved plan (us-east-1, list prices), AWS only:
