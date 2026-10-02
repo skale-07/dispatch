@@ -1,6 +1,6 @@
 # What has been proven — the desktop app and its control plane
 
-As of 2026-09-29, commit `55f8db002`. One row per capability, at exactly
+As of 2026-10-02, commit `f3eed606b`. One row per capability, at exactly
 one level from `docs/validation-levels.md`. A lower level never promotes
 a capability; where a capability has parts at different levels, each part
 has its own row. The detail behind each row is in the file named beside
@@ -8,8 +8,8 @@ it — this page is the index, not the evidence.
 
 **Read this first.** Nothing here says the desktop app has applied to a
 job. No person has signed in inside the installed app, the app's own loop
-has never run a cycle, and the macOS build has never been opened on a
-Mac. The engine underneath
+has never run a cycle, and the macOS build — now signed and notarized —
+has never been opened on a Mac. The engine underneath
 is the one the operator's checkout runs every night; what is unproven is
 the shell around it.
 
@@ -29,14 +29,14 @@ the shell around it.
 | The device key is made and reopened | `LIVE_MUTATION_CONFIRMED` | Windows, real OS store, scratch data folder: "made and sealed", then "opened", the file byte-identical | `desktop/README.md` |
 | **Sealing real data with the device key** | `UNIT_CONFIRMED` | the engine's own loader opens what the pull sealed, given the key; not in a running app | `tests/unit/cloud-pull-self-identification.test.ts` |
 | The update check | `LIVE_READ_ONLY_CONFIRMED` | the packaged app asked the live feed 30 s after start and recorded the answer, once | `desktop/README.md` |
-| **Downloading and installing an update** | `UNVERIFIED` | nothing has been published to the feed | — |
+| **Downloading and installing an update** | `UNVERIFIED` | the feed holds 0.1.0 (published 2026-10-02); no installed app has taken an update from it, and none can until a higher version is published | — |
 | The profile pull | `LIVE_MUTATION_CONFIRMED` for one path | a disposable user, its own token only, into a temp folder; the engine's loaders accepted the result | `desktop/README.md` |
 | **The profile pull from inside the app** | `UNVERIFIED` | route and wiring tested with seams | `tests/unit/desktop-profile-routes.test.ts` |
 | **Self-identification pulled and sealed** | `UNIT_CONFIRMED` | never pulled from the live service | `tests/unit/cloud-pull-self-identification.test.ts` |
 | **The mirror** | `UNIT_CONFIRMED` | never run against the live service; nothing reads what it would write | `tests/unit/cloud-sync-user.test.ts`, `desktop-mirror.test.ts` |
 | Browsers get no secrets | `FIXTURE_CONFIRMED` | real Chromium launches under the reduced environment | `tests/unit/browser-process-env.test.ts` |
-| The macOS build is produced | `LIVE_MUTATION_CONFIRMED` | GitHub's macOS runner, 2026-10-02, commit `b1eee3715`: the 8 release-gate test files passed there (compiled runner, browser locator, debug-browser manager, device key, session, routes, update policy), and the job produced a disk image and a zip for both Intel and Apple silicon, unsigned | [run 37051088798](https://github.com/skale-07/dispatch/actions/runs/37051088798) |
-| **The macOS app opens and runs** | `UNVERIFIED` | nobody has opened the build on a Mac. Unsigned and not notarized, macOS refuses it without a Gatekeeper override | — |
+| The macOS build is produced, signed and notarized | `LIVE_MUTATION_CONFIRMED` | GitHub's macOS runner, 2026-10-02, commit `3614801ee`: signed with the Developer ID certificate, "notarization successful" for Intel and Apple silicon, and Apple's own tools passed on both (`codesign --verify --deep --strict`, Gatekeeper's assessment, the stapled ticket). The 8 release-gate test files passed on the runner. The first signed attempt failed in the build tool's own keychain handling and was replaced with an explicit one | [run 37055178985](https://github.com/skale-07/dispatch/actions/runs/37055178985) |
+| **The macOS app opens and runs** | `UNVERIFIED` | nobody has opened it on a Mac. Gatekeeper's assessment passed on the build machine, which is strong evidence it opens without a warning, not a person having done it | — |
 
 ## The control plane (AWS, dev stage)
 
@@ -46,7 +46,7 @@ the shell around it.
 | DNS records at the registrar | `LIVE_MUTATION_CONFIRMED` | added by API; the zone before and after differs by exactly those lines; mail still answers | `deploy/aws/README.md` |
 | The model proxy admits, refuses and meters | `LIVE_MUTATION_CONFIRMED` | 401, 404, 405, 403, 422, 200 (metered), 402 when the quota is used | `deploy/aws/README.md` |
 | **An alarm fires** | `UNVERIFIED` | both exist; neither has fired | `deploy/aws/README.md` |
-| **Publishing to the update feed** | `UNVERIFIED` | `updates-push` has never run | — |
+| Publishing to the update feed | `LIVE_MUTATION_CONFIRMED` | 2026-10-02: `updates-push` put 0.1.0 for Windows and macOS on the `stable` channel; read back from outside, both manifests and the installers answer 200 with the published sizes, and listing the folder answers 403. The Windows installer there is unsigned | `deploy/aws/README.md` |
 | Sign-in email is configured to carry the code | `LIVE_MUTATION_CONFIRMED` | the project's own sender, both templates with the code, the redirect list; one sign-in mail went end to end to the mail service's simulator (2026-09-28) | recorded in the session's notes only — **not written down in this repository** |
 | **A sign-in email reaches a real inbox** | `UNVERIFIED` | the mail service was in its sandbox (verified recipients only) when last checked | — |
 
@@ -55,7 +55,10 @@ the shell around it.
 | Capability | Level | What was observed | Detail |
 | --- | --- | --- | --- |
 | The waitlist at `app.dispatch-co.com` | `LIVE_MUTATION_CONFIRMED` | a real browser added a test address to the live table through the published page; a bad address sent nothing; old paths show the waitlist; the old app's files answer 403 | commit `34831361d` |
-| **The bare domain shows the waitlist** | `UNVERIFIED` — and known false on 2026-09-29 | `dispatch-co.com` forwards to a separate "Coming Soon" page | — |
+| The full web app at `beta.dispatch-co.com` | `LIVE_MUTATION_CONFIRMED` | 2026-10-02, in a real browser: 200, deep links serve the app, a signed-out `/dashboard` lands on sign-in, no console errors | `deploy/aws/README.md` |
+| **Signing in from the beta site** | `UNVERIFIED` — and not expected to work | the redirect allow-list does not include it, and sign-in mail is sandboxed | `deploy/aws/README.md` |
+| The bare domain reaches the waitlist over http | `LIVE_READ_ONLY_CONFIRMED` | 2026-10-02: `http://dispatch-co.com` and `http://www.` answer 301 to `https://app.dispatch-co.com` |  — |
+| **`https://dispatch-co.com`** | `UNVERIFIED` — and known false | it times out: the registrar's forwarding does not answer on https, and a bare name cannot point at the site without moving DNS | — |
 
 ## The database
 
@@ -91,4 +94,6 @@ it is first.
 - `CLAUDE.md` and its mirror name five flags that no longer exist.
 - The web app's "Connect JobRight" and "Connect Gmail" enqueue work that
   nothing will do. They are not published.
-- The build is unsigned on both platforms.
+- The Windows build is unsigned. The macOS build is signed and notarized.
+- Production sending for sign-in mail was denied by the mail service
+  (2026-10-02); codes reach verified addresses only.
