@@ -102,8 +102,9 @@ jobs:
 
   # First run 2026-10-02: tests green, images produced. Opening the app on
   # a Mac is still unverified.
-  # Unsigned and not notarized, so macOS will refuse to open it without the
-  # user overriding Gatekeeper; signing needs an Apple Developer identity.
+  # Unsigned unless the repository holds the Apple credentials (see the
+  # Package step); an unsigned build is refused by macOS without the user
+  # overriding Gatekeeper.
   macos:
     runs-on: macos-latest
     timeout-minutes: 60
@@ -164,8 +165,51 @@ jobs:
           npm run frontend:build:desktop
           npm run desktop:build
 
+      # Signed and notarized only when the repository holds all five
+      # credentials; otherwise unsigned, as the job-level default says.
+      # The credentials reach this one step and no other. The notarization
+      # key exists on disk only while the step runs. Nothing here prints one.
       - name: Package
-        run: npm run desktop:dist
+        shell: bash
+        env:
+          MAC_CSC_LINK: ${{ secrets.CSC_LINK }}
+          MAC_CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          MAC_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          MAC_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          MAC_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          if [ -n "${MAC_CSC_LINK:-}" ] && [ -n "${MAC_CSC_KEY_PASSWORD:-}" ] && [ -n "${MAC_API_KEY:-}" ] && [ -n "${MAC_API_KEY_ID:-}" ] && [ -n "${MAC_API_ISSUER:-}" ]; then
+            umask 077
+            key="$RUNNER_TEMP/notary-key.p8"
+            trap 'rm -f "$key"' EXIT
+            printf '%s\n' "$MAC_API_KEY" > "$key"
+            export CSC_LINK="$MAC_CSC_LINK" CSC_KEY_PASSWORD="$MAC_CSC_KEY_PASSWORD"
+            export APPLE_API_KEY="$key" APPLE_API_KEY_ID="$MAC_API_KEY_ID" APPLE_API_ISSUER="$MAC_API_ISSUER"
+            export CSC_IDENTITY_AUTO_DISCOVERY=true
+            echo "signed=true" >> "$GITHUB_ENV"
+            echo "packaging: signed and notarized"
+            npm run desktop:dist
+          else
+            echo "::warning::signing credentials are not all set: this build is unsigned and macOS will refuse to open it"
+            echo "signed=false" >> "$GITHUB_ENV"
+            npm run desktop:dist
+          fi
+
+      # Apple's own verdict, not the builder's word for it: the signature is
+      # intact, Gatekeeper accepts the app, and the notarization ticket is
+      # attached so it opens without a network connection.
+      - name: Check the signature and the notarization
+        if: env.signed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for app in release/mac/Dispatch.app release/mac-arm64/Dispatch.app; do
+            echo "== $app"
+            codesign --verify --deep --strict --verbose=2 "$app"
+            spctl --assess --type execute --verbose=4 "$app"
+            xcrun stapler validate "$app"
+          done
 
       - name: Keep the disk image
         uses: actions/upload-artifact@v4

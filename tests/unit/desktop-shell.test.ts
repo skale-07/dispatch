@@ -380,8 +380,36 @@ describe("packaging, as written", () => {
       expect(job).toContain('PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"');
       expect(job).toContain("actions/upload-artifact@v4");
     }
-    // configuration comes from variables; no secret is read, no cloud credential is used
-    expect(workflow).not.toMatch(/\$\{\{\s*secrets\./);
+    // configuration comes from variables. The only secrets read are Apple's
+    // five, by the macOS job's packaging step and nothing else; no cloud
+    // credential is used anywhere.
+    const [windowsJob, macJob] = jobs;
+    expect(windowsJob).not.toMatch(/\$\{\{\s*secrets\./);
+    expect([...workflow.matchAll(/\$\{\{\s*secrets\.([A-Z_]+)/g)].map((m) => m[1]).sort()).toEqual([
+      "APPLE_API_ISSUER",
+      "APPLE_API_KEY",
+      "APPLE_API_KEY_ID",
+      "CSC_KEY_PASSWORD",
+      "CSC_LINK",
+    ]);
+    const steps = (macJob ?? "").split(/\n {6}- /);
+    const withSecrets = steps.filter((s) => /\$\{\{\s*secrets\./.test(s));
+    expect(withSecrets).toHaveLength(1);
+    const packaging = withSecrets[0] ?? "";
+    expect(packaging.startsWith("name: Package\n")).toBe(true);
+    // all five or none: a half-configured repository builds unsigned and says so
+    expect(packaging).toContain('[ -n "${MAC_CSC_LINK:-}" ] && [ -n "${MAC_CSC_KEY_PASSWORD:-}" ] && [ -n "${MAC_API_KEY:-}" ] && [ -n "${MAC_API_KEY_ID:-}" ] && [ -n "${MAC_API_ISSUER:-}" ]');
+    expect(packaging).toContain("::warning::signing credentials are not all set");
+    // the key file is private, removed however the step ends, and nothing echoes a credential
+    expect(packaging).toContain("umask 077");
+    expect(packaging).toContain("trap 'rm -f \"$key\"' EXIT");
+    for (const line of packaging.split("\n").filter((l) => /^\s*echo /.test(l))) expect(line).not.toMatch(/\$\{?MAC_|\$key|CSC_KEY_PASSWORD|APPLE_API/);
+    expect(packaging).not.toMatch(/set -[a-z]*x|cat "\$key"/);
+    // a signed build is checked by Apple's own tools before it is kept
+    const check = steps.find((s) => s.startsWith("name: Check the signature and the notarization\n")) ?? "";
+    expect(check).toContain("if: env.signed == 'true'");
+    for (const tool of ["codesign --verify --deep --strict", "spctl --assess --type execute", "xcrun stapler validate"]) expect(check).toContain(tool);
+    expect((macJob ?? "").indexOf("name: Check the signature")).toBeLessThan((macJob ?? "").indexOf("name: Keep the disk image"));
     expect([...new Set([...workflow.matchAll(/\$\{\{\s*vars\.([A-Z_]+)/g)].map((m) => m[1]))].sort()).toEqual([
       "DESKTOP_LLM_PROXY_URL",
       "DESKTOP_SUPABASE_ANON_KEY",
