@@ -2766,7 +2766,7 @@ then `proxy-push` and `proxy-stack`.
 | `LLM_PROVIDER=proxy` | use the proxy; never chosen by key presence |
 | `LLM_PROXY_URL` | the proxy's https base URL (http only for 127.0.0.1 / localhost) |
 | `SUPABASE_ANON_KEY` | the publishable key, used only to renew the user's own session |
-| `LLM_CACHE_TTL_APPLIER` | `1h` keeps the applier's about-me and answer-bank blocks cached across forms; unset = 5 minutes |
+| `LLM_CACHE_TTL_APPLIER` | `1h` keeps the applier's about-me and answer-bank blocks cached across forms; unset = 5 minutes. The desktop app sets `1h` itself (2026-10-03): on the 5-minute default, four cold essay and prediction calls in five had simply outlived the cache between forms |
 
 A refused call is one of two named errors, and every model surface parks
 its work on either — a form is never crashed by the proxy:

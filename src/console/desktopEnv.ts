@@ -217,6 +217,13 @@ export function composeDesktopEnv(
   if (settings.verification_mailbox) env["VERIFICATION_MAILBOX"] = settings.verification_mailbox;
   else delete env["VERIFICATION_MAILBOX"];
 
+  // The applier's stable blocks (about-me, answer bank: ~9,000 tokens) are the same form after form,
+  // and forms are 5-60 minutes apart. On the 5-minute default the cache had expired by the next form
+  // on four cold calls in five (ledger 2026-09-03..28: 268 of 341 cold essay and prediction calls came
+  // after a 5-60 minute gap); the one-hour lifetime costs more per write and pays for itself on the
+  // first form it survives to. Never inherited: this is the app's setting, not the shell's.
+  env["LLM_CACHE_TTL_APPLIER"] = "1h";
+
   // LLM: the proxy in production; a direct key only in developer mode.
   delete env["LLM_PROVIDER"];
   if (secrets.llmProxyUrl) {

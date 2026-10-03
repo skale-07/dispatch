@@ -119,6 +119,8 @@ describe("composeDesktopEnv", () => {
   it("the model goes through the proxy; a direct key needs developer mode", () => {
     const viaProxy = composeDesktopEnv(hostile(), defaultDesktopSettings(), { llmProxyUrl: "https://api.example.test", anthropicApiKey: "dev-key" }, roots);
     expect(viaProxy["LLM_PROVIDER"]).toBe("proxy");
+    // the applier's stable blocks stay cached from one form to the next, whatever the shell had set
+    expect(viaProxy["LLM_CACHE_TTL_APPLIER"]).toBe("1h");
     expect(viaProxy["LLM_PROXY_URL"]).toBe("https://api.example.test");
     expect(viaProxy["ANTHROPIC_API_KEY"]).toBeUndefined();
 

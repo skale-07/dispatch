@@ -1,6 +1,6 @@
 {
   "name": "dispatch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Deterministic Playwright job-application processor for JobRight → ATS → Outlook drafts",
   "type": "module",
   "private": true,
