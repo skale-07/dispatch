@@ -2742,16 +2742,24 @@ signed-in user's own session. The proxy meters the call, enforces the free
 quota and the spending ceilings, chooses the model, and passes the
 provider's answer back untouched.
 
-**Every proxied call runs on Sonnet (2026-10-03).** `SURFACE_MODEL_MAP`
-in `src/cloud/llmProxyPolicy.ts` names every surface, so the model a
-client asks for is ignored: nothing proxied can run on a dearer model.
-On the operator's own ledger a verified submission cost about $0.61-0.67
-in model calls on Opus; the same tokens at Sonnet's price are 40% less.
-Answer quality on Sonnet for the free-text surfaces (essay, outreach,
-screener prediction, navigation) is `UNVERIFIED`; the validators still
-gate what is used. A checkout with its own key is not affected
-(`ANTHROPIC_LLM_MODEL`). To move one surface back up, change its line in
-the map, then `proxy-push` and `proxy-stack`.
+**The proxy chooses the model, by surface (2026-10-03).**
+`SURFACE_MODEL_MAP` in `src/cloud/llmProxyPolicy.ts` names every surface,
+so the model a client asks for is ignored and nothing proxied can run on
+a dearer one.
+
+| Tier | Surfaces | Why |
+| --- | --- | --- |
+| Haiku | navigation, triage, screener mapping, the pick-from-a-list calls, the link chooser | they choose; the answer is checked against the page's own options or a closed list of actions before anything acts on it |
+| Sonnet | essays, outreach emails, screener prediction, the healer | they write in the candidate's name |
+
+Per verified submission in model calls, on the operator's own ledger
+(2026-09-03..28, 136 verified submissions): all Opus $0.61-0.67, all
+Sonnet $0.36-0.41, this routing $0.26-0.29. Answer quality on the
+cheaper models is `UNVERIFIED`: if Haiku chooses worse, fewer
+applications finish, and a failed attempt is paid for too — watch the
+success rate. A checkout with its own key is not affected
+(`ANTHROPIC_LLM_MODEL`). To move a surface, change its line in the map,
+then `proxy-push` and `proxy-stack`.
 
 | Setting | Meaning |
 | --- | --- |

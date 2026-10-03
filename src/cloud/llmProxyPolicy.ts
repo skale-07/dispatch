@@ -56,24 +56,33 @@ export function isAllowedModel(value: unknown): value is AllowedModel {
 export const DEFAULT_MODEL: AllowedModel = "claude-sonnet-5";
 
 /**
- * EVERY surface runs on Sonnet whatever the client asked for (operator,
- * 2026-10-03, for the first deployment). Measured on the operator's own
- * ledger, a verified submission cost about $0.61-0.67 in model calls with
- * everything on Opus; the same tokens priced as Sonnet are about 40% less.
- * Answer quality on Sonnet for the free-text surfaces (essay, outreach,
- * screener_predict, navigation) has not been measured: validateDraft and
- * validatePrediction still gate what is used, and a surface can be moved
- * back up by changing one line here.
+ * Which model each surface runs on, whatever the client asked for
+ * (operator, 2026-10-03). Two tiers, by what the call does:
  *
- * The four pick-from-list surfaces were on Sonnet already (they were ~3.5%
- * of spend on Opus for a constrained choice that is re-validated verbatim
- * anyway).
+ *   Haiku   the surfaces that CHOOSE — navigation, triage, the screener
+ *           mapping and the pick-from-a-list calls, the link chooser. What
+ *           they return is checked against the page's own options or a
+ *           closed list of actions before anything acts on it, so a worse
+ *           answer is refused, not used.
+ *   Sonnet  the surfaces that WRITE in the candidate's name — essays,
+ *           outreach emails, screener predictions — and the healer.
  *
- * Sonnet rather than Haiku, deliberately: Sonnet accepts
- * `output_config.effort` (these surfaces send "low"; Haiku 4.5 rejects the
- * field), and Sonnet caches a prefix from 1024 tokens where Haiku needs
- * 4096 — the short pick prompts would silently stop caching on Haiku and
- * bill their stable blocks in full on every call.
+ * Measured on the operator's own ledger (3,004 priced calls, 136 verified
+ * submissions, 2026-09-03..28), per verified submission in model calls:
+ * all Opus $0.61-0.67, all Sonnet $0.36-0.41, this routing $0.26-0.29.
+ *
+ * Haiku 4.5 differs in two ways, both accounted for:
+ *   - it rejects `output_config.effort`, which prepareUpstreamBody drops;
+ *   - it caches a prefix only from 4096 tokens (Sonnet: 1024). These
+ *     surfaces' prompts are shorter than that and were barely cached
+ *     anyway (navigation 8% of input tokens read from cache, triage 1%,
+ *     mapping 0-22%), and the figure above prices every one of their
+ *     prefix tokens as plain input.
+ *
+ * NOT measured: answer quality on either model. If Haiku chooses worse,
+ * the cost shows up as fewer applications finishing, and a failed attempt
+ * is paid for too — watch the success rate, and move a surface back up by
+ * changing its line here.
  *
  * A mapped surface never honours the requested model (the client's
  * ANTHROPIC_APPLIER_MODEL is advisory). The map is total, so no proxied
@@ -81,16 +90,18 @@ export const DEFAULT_MODEL: AllowedModel = "claude-sonnet-5";
  * out of it in future falls to the requested model, then the default.
  */
 export const SURFACE_MODEL_MAP: Readonly<Partial<Record<ProxySurface, AllowedModel>>> = {
-  screener_option_select: "claude-sonnet-5",
-  screener_llm_map: "claude-sonnet-5",
-  anchor_adjudicate: "claude-sonnet-5",
-  dup_adjudicate: "claude-sonnet-5",
-  screener_predict: "claude-sonnet-5",
+  // choose
+  navigation: "claude-haiku-4-5",
+  triage: "claude-haiku-4-5",
+  screener_option_select: "claude-haiku-4-5",
+  screener_llm_map: "claude-haiku-4-5",
+  anchor_adjudicate: "claude-haiku-4-5",
+  dup_adjudicate: "claude-haiku-4-5",
+  link_chooser: "claude-haiku-4-5",
+  // write
   essay: "claude-sonnet-5",
-  navigation: "claude-sonnet-5",
-  triage: "claude-sonnet-5",
   outreach: "claude-sonnet-5",
-  link_chooser: "claude-sonnet-5",
+  screener_predict: "claude-sonnet-5",
   healer: "claude-sonnet-5",
 };
 

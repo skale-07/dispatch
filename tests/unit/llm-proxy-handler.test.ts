@@ -354,7 +354,7 @@ describe("LLM proxy handler: the gates (UNIT_CONFIRMED)", () => {
 });
 
 describe("LLM proxy handler: a served call (UNIT_CONFIRMED)", () => {
-  it("passes the upstream body through byte-identical and routes the pick surface to sonnet", async () => {
+  it("passes the upstream body through byte-identical and routes the pick surface to haiku", async () => {
     const h = harness();
     const sent = clientBody();
     const res = await h.handle(request({ body: JSON.stringify(sent) }));
@@ -362,14 +362,16 @@ describe("LLM proxy handler: a served call (UNIT_CONFIRMED)", () => {
     expect(res.status).toBe(200);
     expect(res.body).toBe(UPSTREAM_BODY);
     // The client asked for opus; the surface routes down.
-    expect(res.headers["x-dispatch-model"]).toBe("claude-sonnet-5");
+    expect(res.headers["x-dispatch-model"]).toBe("claude-haiku-4-5");
     expect(res.headers["x-dispatch-remaining"]).toBe("4");
     expect(res.headers["request-id"]).toBe("req_abc");
 
     const up = only(h.upstream);
-    expect(up.model).toBe("claude-sonnet-5");
+    expect(up.model).toBe("claude-haiku-4-5");
     expect(up.max_tokens).toBe(4096);
-    expect(up.output_config).toEqual({ effort: "low" });
+    // Haiku refuses an effort setting, so the one the client sent is dropped rather than passed on.
+    expect(sent["output_config"]).toEqual({ effort: "low" });
+    expect("output_config" in up).toBe(false);
     expect(JSON.stringify(up.system)).toBe(JSON.stringify(sent["system"]));
     expect(JSON.stringify(up.messages)).toBe(JSON.stringify(sent["messages"]));
 
@@ -417,14 +419,14 @@ describe("LLM proxy handler: a served call (UNIT_CONFIRMED)", () => {
       userId: USER_ID,
       applicationId: APPLICATION_ID,
       surface: "screener_option_select",
-      model: "claude-sonnet-5",
+      model: "claude-haiku-4-5",
       inputTokens: 120,
       outputTokens: 30,
       cacheReadInputTokens: 4000,
       cacheCreationInputTokens: 500,
     });
-    // sonnet: 120×3 + 30×15 + 4000×0.3 + 500×3.75 = 360 + 450 + 1200 + 1875
-    expect(row.estimatedMicroUsd).toBe(3885);
+    // haiku: 120×1 + 30×5 + 4000×0.1 + 500×1.25 = 120 + 150 + 400 + 625
+    expect(row.estimatedMicroUsd).toBe(1295);
     expect(row.estimatedMicroUsd).toBeGreaterThan(0);
     expect(Number.isNaN(Date.parse(row.at))).toBe(false);
   });
@@ -512,12 +514,12 @@ describe("LLM proxy handler: the log (UNIT_CONFIRMED)", () => {
       surface: "screener_option_select",
       application_id: APPLICATION_ID,
       model_requested: "claude-opus-5",
-      model_used: "claude-sonnet-5",
+      model_used: "claude-haiku-4-5",
       input_tokens: 120,
       output_tokens: 30,
       cache_read_input_tokens: 4000,
       cache_creation_input_tokens: 500,
-      estimated_micro_usd: 3885,
+      estimated_micro_usd: 1295,
       status: 200,
       refusal: null,
       upstream_status: 200,
