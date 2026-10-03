@@ -12,6 +12,8 @@ import { dismissPageObstructions } from "../browser/obstructions.js";
 import { makeLlmClient, hasLlmKey, type EmailLlmClient } from "../contacts/emailLlm.js";
 import { isLlmProxyRefusal, type LlmGenerateOutput } from "../contacts/emailLlm.js";
 import { redactObject } from "../logging/redaction.js";
+import { jevNavigationClient, jevNavigationMode } from "../jev/config.js";
+import { refineNavigationObservation, shadowAgreement, type JevRanking, type RefinableObservation } from "../jev/navigationRefiner.js";
 import { supervisorSelectorsV1 as selectors } from "./supervisorSelectors.js";
 import type { SupervisorJobContext } from "./supervisorContext.js";
 
@@ -48,6 +50,8 @@ export type SupervisorReport = {
   run_id: string;
   outcome: "form_ready" | "stopped" | "budget" | "disabled";
   steps: Array<{ observation: string; action: string; target?: string; reason: string; result: string; model?: string }>;
+  /** What Jev said on each model step (claude → jev → claude scaffold): for measuring before trusting. */
+  jev?: Array<{ step: number; mode: string; note: string; kept?: number; dropped?: number; ms?: number; chosen?: string | null; rank?: number | null; in_kept?: boolean }>;
   notes: string[];
   evidence: string[];
 };
@@ -142,6 +146,7 @@ export async function superviseApplicationNavigation(input: {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), Math.max(1, deadline - Date.now()));
   let client = input.client;
+  let jevClient: ReturnType<typeof jevNavigationClient> | undefined;
   // Cost model (ledger 2026-09-08: 56 calls, 500K uncached input tokens,
   // 1 of 5 live runs reached a form, a third of the calls decided `wait`
   // or `back`). The model is consulted only at a genuine fork: one
@@ -201,6 +206,17 @@ export async function superviseApplicationNavigation(input: {
         } else {
           if (!client && !hasLlmKey(cfg)) { report.outcome = "stopped"; report.notes.push("navigation model unavailable: no configured key"); break; }
           client ??= makeLlmClient("navigation");
+          // claude → jev → refined context → claude: Jev ranks this page's controls and frames; in "refine" the
+          // model is shown what it kept (apply/sign-in-shaped controls always), in "shadow" nothing changes and
+          // the ranking is recorded against the model's eventual choice. Off, or any failure: the page as it was.
+          const jevMode = jevNavigationMode();
+          jevClient ??= jevMode === "off" ? null : jevNavigationClient();
+          const refined = await refineNavigationObservation(jevClient, lastObservation as unknown as RefinableObservation, { mode: jevMode, keepControls: cfg.jevKeepControls });
+          const shownObservation = refined.observation as unknown as Record<string, unknown>;
+          let jevRanking: JevRanking = refined.jev?.ranking ?? [];
+          if (jevMode !== "off") {
+            (report.jev ??= []).push({ step, mode: jevMode, note: refined.note, ...(refined.jev ? { kept: refined.jev.kept.length, dropped: refined.jev.dropped, ms: refined.jev.ms } : {}) });
+          }
           const screenshot = await page.screenshot({ type: "png", mask: page.frames().map(f => f.locator(selectors.privateValues)), timeout: 5000 }).catch(() => null);
           modelCalls++;
           // Through the metering proxy a call can be REFUSED (quota used up,
@@ -212,7 +228,7 @@ export async function superviseApplicationNavigation(input: {
             system: SYSTEM,
             // Identical on every step of a run — the cacheable prefix.
             context: [JSON.stringify({ job: input.job })],
-            user: JSON.stringify({ observation: lastObservation, history: report.steps.slice(-16), remaining_steps: cap - step, remaining_ms: deadline - Date.now(),
+            user: JSON.stringify({ observation: shownObservation, history: report.steps.slice(-16), remaining_steps: cap - step, remaining_ms: deadline - Date.now(),
               ...(prevWentNowhere ? { note: "the previous action produced no progress; prefer a different approach or stop" } : {}) }),
             // Pick-one-of-N re-validated below; deeper reasoning only after a dead step.
             effort: prevWentNowhere ? "medium" : "low",
@@ -226,6 +242,13 @@ export async function superviseApplicationNavigation(input: {
             break;
           }
           model = decision.model;
+          if (jevMode !== "off" && jevRanking.length > 0) {
+            // Where the model's choice sat in Jev's ranking, read from the raw reply (a bad reply just records null).
+            const chosenTarget = ((): string | null => { try { const c = JSON.parse(decision.text.replace(/^```(?:json)?\s*|\s*```$/g, "")) as { target?: unknown }; return typeof c.target === "string" ? c.target : null; } catch { return null; } })();
+            const last = report.jev?.[report.jev.length - 1];
+            if (last) Object.assign(last, { chosen: chosenTarget, ...shadowAgreement(jevRanking, chosenTarget, cfg.jevKeepControls) });
+            jevRanking = [];
+          }
           // A malformed / off-schema response costs ONE step (the cap still
           // bounds the run), never the whole navigation (#189).
           const parsedChoice = choiceSchema.safeParse(

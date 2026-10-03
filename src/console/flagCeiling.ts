@@ -35,6 +35,7 @@ export const GATED_FLAG_KEYS = [
   "TRIAGE_LLM_ENABLED",
   "TRIAGE_ACT_ENABLED",
   "NAV_LLM_ASSIST_ENABLED",
+  "JEV_ENABLED",
 ] as const;
 
 /**

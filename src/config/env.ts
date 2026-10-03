@@ -169,6 +169,21 @@ const envSchema = z.object({
    * evidence on duplicate parks. Fail closed.
    */
   NAV_LLM_ASSIST_ENABLED: boolFromEnv.default(false),
+  /**
+   * Jev (TypeSafe) context refinement for page navigation — scaffold,
+   * 2026-10-03: claude → jev → refined context → claude. Jev ranks the
+   * page's own controls and frames; the language model is shown fewer of
+   * them and still decides. Fail closed: the flag, a key AND a mode other
+   * than off are all needed; "shadow" asks and records without changing
+   * what the model sees. The desktop build cannot grant the flag.
+   */
+  JEV_ENABLED: boolFromEnv.default(false),
+  JEV_API_KEY: z.string().optional(),
+  JEV_API_URL: z.string().default(""),
+  JEV_MODEL: z.string().default(""),
+  JEV_NAVIGATION_MODE: z.enum(["off", "shadow", "refine"]).default("off"),
+  /** How many of Jev's top controls the model is shown (apply/sign-in-shaped ones are always added). */
+  JEV_KEEP_CONTROLS: z.coerce.number().int().min(1).max(60).default(12),
   NAV_AGENT_MODEL: z.string().optional(),
   NAV_SUPERVISOR_MAX_STEPS: z.coerce.number().int().min(1).max(50).default(20),
   NAV_SUPERVISOR_TIMEOUT_MS: z.coerce.number().int().min(1000).max(600_000).default(180_000),
@@ -353,6 +368,12 @@ export type AppConfig = {
   triageActEnabled: boolean;
   /** Navigation LLM assist: anchor promotion + dup adjudication evidence (fail closed). */
   navLlmAssistEnabled: boolean;
+  jevEnabled: boolean;
+  jevApiKey: string | undefined;
+  jevApiUrl: string;
+  jevModel: string;
+  jevNavigationMode: "off" | "shadow" | "refine";
+  jevKeepControls: number;
   navAgentModel?: string | undefined;
   navSupervisorMaxSteps: number;
   navSupervisorTimeoutMs: number;
@@ -488,6 +509,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     triageLlmEnabled: parsed.TRIAGE_LLM_ENABLED,
     triageActEnabled: parsed.TRIAGE_ACT_ENABLED,
     navLlmAssistEnabled: parsed.NAV_LLM_ASSIST_ENABLED,
+    jevEnabled: parsed.JEV_ENABLED,
+    jevApiKey: parsed.JEV_API_KEY?.trim() || undefined,
+    jevApiUrl: parsed.JEV_API_URL.trim(),
+    jevModel: parsed.JEV_MODEL.trim(),
+    jevNavigationMode: parsed.JEV_NAVIGATION_MODE,
+    jevKeepControls: parsed.JEV_KEEP_CONTROLS,
     navAgentModel: parsed.NAV_AGENT_MODEL,
     navSupervisorMaxSteps: parsed.NAV_SUPERVISOR_MAX_STEPS,
     navSupervisorTimeoutMs: parsed.NAV_SUPERVISOR_TIMEOUT_MS,

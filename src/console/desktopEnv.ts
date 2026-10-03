@@ -46,6 +46,7 @@ export type DesktopUserFlag = (typeof DESKTOP_USER_FLAGS)[number];
 
 /** Flags the desktop build never grants, each with the reason the UI shows. */
 export const DESKTOP_FORCED_OFF: Readonly<Partial<Record<GatedFlagKey, string>>> = {
+  JEV_ENABLED: "Jev context refinement needs a key the model proxy does not relay yet — a checkout with JEV_API_KEY only",
   ARTIFACT_AUTOPUSH_ENABLED: "pushes run artifacts to a git remote — there is no repository on a user's machine",
   AGENT_FALLBACK_ENABLED: "needs the Python browser-agent sidecar, which the desktop build does not ship",
   AGENT_AUTHORING_ENABLED: "needs the Python browser-agent sidecar, which the desktop build does not ship",
