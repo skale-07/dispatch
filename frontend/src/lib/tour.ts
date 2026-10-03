@@ -208,3 +208,26 @@ export function advanceLabel(p: TourProgress): string {
   if (p.step.optional && !p.complete) return "Skip this one";
   return "Next";
 }
+
+/** The card's size, for deciding where it fits. Its real height varies with the step; this is the tallest. */
+export const TOUR_CARD = { width: 320, height: 340, gap: 20, margin: 16 } as const;
+
+export type Box = { left: number; right: number; top: number; bottom: number };
+export type CardPlacement = "right" | "left" | "below" | "corner";
+
+/**
+ * Where the card goes relative to the control it is about: beside it when
+ * there is room, under it when the control is wide and short, and
+ * otherwise in the window's corner. Never somewhere it would be cut off —
+ * a card pushed against a full-width control lost its left half off the
+ * window's edge (live run, 2026-10-03).
+ */
+export function cardPlacement(target: Box, viewport: { width: number; height: number }): CardPlacement {
+  const need = TOUR_CARD.width + TOUR_CARD.gap + TOUR_CARD.margin;
+  if (viewport.width - target.right >= need) return "right";
+  if (target.left >= need) return "left";
+  // Under it only when the control and the card fit in the window together (it is scrolled to the middle).
+  const height = target.bottom - target.top;
+  if (height + TOUR_CARD.gap + TOUR_CARD.height + 2 * TOUR_CARD.margin <= viewport.height) return "below";
+  return "corner";
+}

@@ -23,7 +23,7 @@ the shell around it.
 | The loop refuses to start without its four flags | `LIVE_READ_ONLY_CONFIRMED` | 403 naming what is off | `docs/operator-guide.md` §29 |
 | **The loop runs a cycle** | `UNVERIFIED` | tested with seams only | `tests/unit/console-supervisor.test.ts` |
 | Sign-in inside the app | `LIVE_MUTATION_CONFIRMED`, the emailed code excepted | Windows 11, 2026-10-03, the built app, the real account service: six disposable accounts each signed in on the app's own sign-in screen with a one-time code; the session was sealed on disk, survived closing and reopening the app, and a forged session was refused. The code was issued by the admin API, not read from an inbox: **the email carrying the code is not part of this proof** | `scripts/desktop-smoke.ts` (20 checks), `scripts/desktop-onboarding-e2e.ts`, `desktop/README.md` |
-| **Opening the browser windows from the app** | `UNVERIFIED` | routes tested with seams | `tests/unit/desktop-routes.test.ts` |
+| Opening the browser windows from the app, and checking a sign-in | `LIVE_MUTATION_CONFIRMED` | Windows 11, 2026-10-03, the built app, the operator's own JobRight and Gmail accounts, signed in by the operator: "Open the window" started a browser on its own profile for each; the app's own check (`login_verify`) found each sign-in; the tour ticked each task only when it was true and moved on by itself; the two permissions were switched on in the app and nothing else came on; Real applications stayed off and nothing was started. 28 of 29 checks; the one failure and a card cut off at the window's edge were faults in where the tour's card was placed, since fixed and re-checked at two window sizes without the accounts | `scripts/desktop-tour-live.ts`, `desktop/README.md` |
 | The installer is produced | `LIVE_MUTATION_CONFIRMED` | `Dispatch-Setup-0.1.0.exe`, 96 MB, unsigned | `desktop/README.md` |
 | **The installer installs** | `UNVERIFIED` | never run | — |
 | The device key is made and reopened | `LIVE_MUTATION_CONFIRMED` | Windows, real OS store, scratch data folder: "made and sealed", then "opened", the file byte-identical | `desktop/README.md` |
@@ -92,6 +92,15 @@ it is first.
 
 ## Open, and not a matter of proof
 
+- **Ended by force within about ten seconds of its first launch, the app
+  loses its sealed data.** The OS store's key is written to disk by the
+  browser engine about ten seconds after it is first made. An app killed
+  or crashed before that reopens with a new key: the stored sign-in
+  cannot be opened (signed out, which is recoverable) and the device key
+  file cannot be opened and is "left as it is", so self-identification
+  cannot be sealed on that device until the file is removed by hand.
+  Found 2026-10-03 by a test that force-killed the app. Closing the
+  window normally saves the key. Not yet fixed.
 - A device's profile, resume and learned answers stay when a different
   account signs in. One device is assumed to be one person's.
 - `CLAUDE.md` and its mirror name five flags that no longer exist.

@@ -232,6 +232,7 @@ talk to the real account service.
 npx tsx scripts/desktop-smoke.ts                  # is the app connected to the account service?
 npx tsx scripts/desktop-onboarding-e2e.ts         # six invented people, first launch to a profile on the device
 npx tsx scripts/desktop-onboarding-e2e.ts zoe sam # only some of them
+npx tsx scripts/desktop-tour-live.ts --hold 120   # attended: the tour's JobRight, Gmail, permissions and start steps
 ```
 
 **Sign-in is not switched off for these.** Each person is a real,
@@ -260,6 +261,25 @@ then the files on disk, judged by the engine's own loaders
 (`parsePublicProfile`, `parseScreenerBank`), the resume byte for byte,
 self-identification sealed and unreadable (or absent when withdrawn), and
 no error in the window's console.
+
+**The attended run** (`scripts/desktop-tour-live.ts`) covers the steps that
+need a person's own accounts. It does the app's side; the person signs in
+to JobRight and to Gmail in the two browser windows the app opens. The
+script never types into those windows and never reads a page in them —
+only the addresses of their tabs, to see when sign-in has finished. With
+`--tick-permissions` it ticks "Open application pages" and "Fill forms"
+itself; without, it waits for the person to. It never presses Start, and
+Real applications stays off. At the end both windows are closed and the
+throwaway data folder, browser sign-ins included, is deleted.
+
+The scripts close the app the way a person does (the window's own close),
+and use force only if that fails.
+
+**Where the card sits** (`cardPlacement` in `lib/tour.ts`): beside the
+control when there is room, under it when the control is wide and short
+(the Start card), in the window's corner when the control fills the page
+(the permissions card). While a new step's page is arriving the card is
+not shown at all, rather than shown in the wrong place.
 
 ## Release gate
 

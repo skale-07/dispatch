@@ -54,9 +54,25 @@ export async function startApp(options: { exe?: string; dataDir: string; width?:
     }
     if (page === null) await sleep(500);
   }
+  let exited = false;
+  app.once("exit", () => {
+    exited = true;
+  });
   const stop = async (): Promise<void> => {
-    await browser?.close().catch(() => undefined);
-    if (app.pid) {
+    // First the way a person closes it, so the app saves what it saves on the way out. (Ended by force
+    // within about ten seconds of a first launch, the OS store's key is not on disk yet and everything
+    // sealed with it — the sign-in, the device key — cannot be opened again: found 2026-10-03.)
+    try {
+      const session = await browser?.newBrowserCDPSession();
+      // Not awaited: the answer never comes when the app closes first.
+      void session?.send("Browser.close").catch(() => undefined);
+    } catch {
+      // not attached, or already closing
+    }
+    for (let i = 0; i < 16 && !exited; i += 1) await sleep(500);
+    // The connection may already be gone with the app; do not wait on it for ever.
+    await Promise.race([browser?.close().catch(() => undefined), sleep(2000)]);
+    if (app.pid && !exited) {
       // The window, the GPU process and the helpers are children: end the whole tree.
       try {
         if (process.platform === "win32") execFileSync("taskkill", ["/pid", String(app.pid), "/T", "/F"], { stdio: "ignore" });

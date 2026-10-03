@@ -4,7 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { apiGet, apiPost } from "../../api/client";
 import { useDesktopSession } from "../../lib/desktopSession";
-import { NO_FACTS, TOUR_STEPS, advanceLabel, firstUnfinishedStep, tourProgress, type TourFacts, type TourProgress } from "../../lib/tour";
+import {
+  NO_FACTS,
+  TOUR_STEPS,
+  advanceLabel,
+  cardPlacement,
+  firstUnfinishedStep,
+  tourProgress,
+  type TourFacts,
+  type TourProgress,
+} from "../../lib/tour";
 import { arrive, m } from "../Animated";
 import { Icon } from "../Icon";
 
@@ -42,6 +51,8 @@ const POLL_MS = 4000;
 const BEAT_MS = 1100;
 const ANCHOR_TRIES = 20;
 const ANCHOR_EVERY_MS = 150;
+/** A step that has just changed shows no card for this many looks, rather than one in the wrong place. */
+const SETTLE_TRIES = 4;
 
 export function TourProvider({ children }: { children: ReactNode }): JSX.Element {
   const session = useDesktopSession();
@@ -52,6 +63,10 @@ export function TourProvider({ children }: { children: ReactNode }): JSX.Element
   const [reported, setReported] = useState<Partial<TourFacts>>({});
   const [seen, setSeen] = useState<Partial<TourFacts>>({});
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  /** The step has just changed and its control is still being looked for: show nothing yet. */
+  const [settling, setSettling] = useState(false);
+  const lastTarget = useRef<string | null>(null);
+  const [, setResized] = useState(0);
   const completeOnArrival = useRef(false);
 
   const signedIn = session.status?.signed_in === true;
@@ -147,25 +162,48 @@ export function TourProvider({ children }: { children: ReactNode }): JSX.Element
   // Find the control the step is about (it may render a moment after the route does).
   const target = progress.step.target;
   useEffect(() => {
-    setAnchor(null);
-    if (!active || target === null) return;
+    const stepChanged = lastTarget.current !== target;
+    lastTarget.current = target;
+    if (!active || target === null) {
+      setAnchor(null);
+      setSettling(false);
+      return;
+    }
     let tries = 0;
     let found: HTMLElement | null = null;
+    const look = (): boolean => {
+      found = document.querySelector<HTMLElement>(`[data-tour="${target}"]`);
+      if (!found) return false;
+      found.setAttribute("data-tour-active", "true");
+      found.scrollIntoView({ block: "center", behavior: "smooth" });
+      setAnchor(found);
+      setSettling(false);
+      return true;
+    };
+    // Already on the page: straight to it, with no card anywhere else in between.
+    if (look()) return () => found?.removeAttribute("data-tour-active");
+    setAnchor(null);
+    // A new step's page may still be arriving. Somewhere the person went by themselves is not waited for.
+    setSettling(stepChanged);
     const timer = setInterval(() => {
       tries += 1;
-      found = document.querySelector<HTMLElement>(`[data-tour="${target}"]`);
-      if (found) {
-        found.setAttribute("data-tour-active", "true");
-        found.scrollIntoView({ block: "center", behavior: "smooth" });
-        setAnchor(found);
-      }
-      if (found || tries >= ANCHOR_TRIES) clearInterval(timer);
+      const done = look();
+      if (!done && tries >= SETTLE_TRIES) setSettling(false);
+      if (done || tries >= ANCHOR_TRIES) clearInterval(timer);
     }, ANCHOR_EVERY_MS);
     return () => {
       clearInterval(timer);
       found?.removeAttribute("data-tour-active");
     };
   }, [active, target, location.pathname]);
+
+  // Where the card fits depends on the window's size.
+  useEffect(() => {
+    if (!active) return;
+    const onResize = (): void => setResized((n) => n + 1);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [active]);
 
   const finish = useCallback(() => {
     setActive(false);
@@ -199,16 +237,24 @@ export function TourProvider({ children }: { children: ReactNode }): JSX.Element
   const api = useMemo(() => ({ report, replay, active }), [report, replay, active]);
   const card = active ? <TourCard progress={progress} onAdvance={advance} onSkip={finish} /> : null;
   const centred = progress.step.target === null;
+  const placement =
+    anchor === null ? null : cardPlacement(anchor.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight });
 
   return (
     <Ctx.Provider value={api}>
       {children}
-      {card === null ? null : anchor !== null ? (
+      {card === null || settling ? null : placement === "corner" ? (
+        // The control fills the page: beside it there is no room, so the card takes the window's corner.
+        <div className="pointer-events-none fixed bottom-6 right-6 z-50 w-80" data-tour-placement="corner">
+          <div className="pointer-events-auto">{card}</div>
+        </div>
+      ) : anchor !== null && placement !== null ? (
         <Popover open>
           <PopoverAnchor virtualRef={{ current: anchor }} />
           <PopoverContent
-            side="right"
+            side={placement === "below" ? "bottom" : placement}
             align="start"
+            data-tour-placement={placement}
             sideOffset={20}
             collisionPadding={16}
             className="w-80 border-0 bg-transparent p-0 shadow-none"

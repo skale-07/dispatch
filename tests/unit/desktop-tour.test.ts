@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import {
   NO_FACTS,
   TOUR_STEPS,
+  TOUR_CARD,
   advanceLabel,
+  cardPlacement,
   firstUnfinishedStep,
   tourProgress,
   type TourFacts,
@@ -107,6 +109,26 @@ describe("the first-run tour: its rules (UNIT_CONFIRMED)", () => {
     expect(firstUnfinishedStep(facts(EVERYTHING_NEEDED))).toBe(TOUR_STEPS.length - 1);
   });
 
+  it("puts the card where all of it can be seen", () => {
+    const view = { width: 1360, height: 900 };
+    // Room on the right: beside it.
+    expect(cardPlacement({ left: 240, right: 900, top: 100, bottom: 300 }, view)).toBe("right");
+    // A centred column, as on Setup: no room on the right, room on the left.
+    expect(cardPlacement({ left: 397, right: 1165, top: 320, bottom: 520 }, view)).toBe("left");
+    // Full width and short, as the Start card on Home: under it.
+    expect(cardPlacement({ left: 248, right: 1328, top: 24, bottom: 216 }, view)).toBe("below");
+    // Full width and tall, as the permissions card on Settings: the window's corner. Beside it, the card
+    // lost its left half off the edge of the window (live run, 2026-10-03).
+    expect(cardPlacement({ left: 248, right: 1314, top: 76, bottom: 1900 }, view)).toBe("corner");
+    // The smallest window the app allows still gets a whole card.
+    expect(cardPlacement({ left: 232, right: 944, top: 24, bottom: 216 }, { width: 960, height: 640 })).toBe("below");
+    expect(cardPlacement({ left: 232, right: 944, top: 24, bottom: 400 }, { width: 960, height: 640 })).toBe("corner");
+    // One pixel short of fitting beside is not beside.
+    const need = TOUR_CARD.width + TOUR_CARD.gap + TOUR_CARD.margin;
+    expect(cardPlacement({ left: 0, right: view.width - need, top: 0, bottom: 100 }, view)).toBe("right");
+    expect(cardPlacement({ left: 0, right: view.width - need + 1, top: 0, bottom: 100 }, view)).not.toBe("right");
+  });
+
   it("keeps a nonsense step number inside the tour", () => {
     expect(tourProgress(-5, NO_FACTS).index).toBe(0);
     expect(tourProgress(99, NO_FACTS).index).toBe(TOUR_STEPS.length - 1);
@@ -153,7 +175,6 @@ describe("the first-run tour: how it is wired (UNIT_CONFIRMED)", () => {
     expect(tour).toContain("onInteractOutside={(e) => e.preventDefault()}");
     // Away from its control it waits small in the sidebar, never over the page's own buttons.
     expect(tour).toContain('className="pointer-events-none fixed bottom-4 left-3 z-50 w-48"');
-    expect(tour).not.toContain("bottom-6 right-6");
     expect(tour).toContain("Skip the tour");
     expect(app).toContain("replay the tour");
     // Arriving at a step never pulls a person out of the profile wizard.
@@ -271,6 +292,22 @@ describe("the live onboarding run (UNIT_CONFIRMED for its shape)", () => {
     expect(run).toContain('auth.admin.generateLink({ type: "magiclink", email })');
     expect(run).toContain('page.getByRole("button", { name: "I already have a code" }).click()');
     expect(run).toContain('page.locator("#setup-code").fill(');
+  });
+
+  it("leaves the sign-ins to the person in the attended run, and starts nothing", () => {
+    const live = read("scripts/desktop-tour-live.ts");
+    // It never opens, types into, or reads a page of the windows that hold a person's own accounts:
+    // only the addresses of their tabs.
+    expect(live).not.toMatch(/contexts\(\)|\.pages\(\)|newPage\(/);
+    expect(live).toContain("/json/list");
+    // Permissions are the person's unless they said otherwise on the command line, and only these two.
+    expect(live).toContain('const TICK = process.argv.includes("--tick-permissions");');
+    expect([...live.matchAll(/#desktop-flag-([A-Z_]+)/g)].map((m) => m[1]).sort()).toEqual(["FORM_FILL_ENABLED", "NAVIGATION_ENABLED"]);
+    expect(live).not.toMatch(/SUBMIT_ENABLED|AUTOMATION_ENABLED|live_mode: true/);
+    // It reads the Start card and never presses it.
+    expect(live).not.toMatch(/supervisor\/start|name: "Start"/);
+    expect(live).not.toContain("signInWithOtp");
+    expect(live).toContain("removeUser(userId)");
   });
 
   it("removes every account it made, whatever happened", () => {

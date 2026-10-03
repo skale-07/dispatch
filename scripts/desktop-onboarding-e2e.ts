@@ -22,6 +22,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import type { Page } from "playwright";
 import { parsePublicProfile } from "../src/candidate/publicProfile.js";
 import { parseScreenerBank } from "../src/candidate/screeners.js";
@@ -66,7 +67,7 @@ function makePdf(text: string): Buffer {
 const field = (page: Page, name: string) => page.locator(`[name="${name}"]`);
 const byId = (page: Page, id: string) => page.locator(`[id="${id}"]`);
 const idPart = (s: string): string => s.replace(/[^a-zA-Z0-9]+/g, "-");
-const card = (page: Page) => page.locator("[data-tour-card]");
+export const card = (page: Page) => page.locator("[data-tour-card]");
 const slugOf = (page: Page): string => new URL(page.url()).pathname.replace(/^\/onboarding\/?/, "");
 
 async function fill(page: Page, name: string, value: string | undefined): Promise<void> {
@@ -85,7 +86,7 @@ async function next(page: Page, expect: string): Promise<void> {
   await page.locator("h1").first().waitFor({ timeout: 10_000 });
 }
 
-async function signInOnTheAppsOwnScreen(page: Page, email: string): Promise<void> {
+export async function signInOnTheAppsOwnScreen(page: Page, email: string): Promise<void> {
   // The code a person would read from their inbox, issued here instead. Nothing is mailed.
   const { data, error } = await adminClient().auth.admin.generateLink({ type: "magiclink", email });
   if (error || !data.properties?.email_otp) throw new Error(`could not issue a sign-in code: ${error?.message ?? "no code"}`);
@@ -240,7 +241,7 @@ async function stepPreferences(page: Page, p: Synthetic): Promise<void> {
 }
 
 /** The wizard, from whichever step it is on, to the last one. */
-async function walkWizard(page: Page, p: Synthetic, uploaded: Map<string, Buffer>, from: string, preferred?: string): Promise<void> {
+export async function walkWizard(page: Page, p: Synthetic, uploaded: Map<string, Buffer>, from: string, preferred?: string): Promise<void> {
   const order = ["identity", "contact", "education", "experience", "documents", "eligibility", "compensation", "about", "self-id", "persona", "integrations", "preferences", "review"];
   for (let i = order.indexOf(from); i < order.length - 1; i += 1) {
     const slug = order[i] as string;
@@ -270,7 +271,7 @@ function selfIdAnswers(p: Synthetic): string[] {
 }
 
 /** What is running now, so an interrupted run still cleans up after itself. */
-const inFlight: { app: RunningApp | null; userId: string | null; dataDir: string | null } = { app: null, userId: null, dataDir: null };
+export const inFlight: { app: RunningApp | null; userId: string | null; dataDir: string | null } = { app: null, userId: null, dataDir: null };
 let interrupted = false;
 process.on("SIGINT", () => {
   if (interrupted) return;
@@ -284,7 +285,7 @@ process.on("SIGINT", () => {
   })();
 });
 
-async function removeUser(userId: string): Promise<string> {
+export async function removeUser(userId: string): Promise<string> {
   const admin = adminClient();
   let files = 0;
   const problems: string[] = [];
@@ -484,7 +485,10 @@ async function main(): Promise<void> {
   if (failed.length > 0) process.exitCode = 1;
 }
 
-main().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : String(err));
-  process.exitCode = 1;
-});
+// Run only when started directly: desktop-tour-live.ts borrows the steps above.
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  main().catch((err: unknown) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exitCode = 1;
+  });
+}
