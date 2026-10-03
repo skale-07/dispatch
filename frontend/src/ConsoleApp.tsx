@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { HomePage } from "./pages/HomePage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
@@ -30,6 +30,10 @@ import { CommandBar } from "./components/CommandBar";
 import { DESKTOP } from "./lib/appConfig";
 import { desktopBridge } from "./lib/desktop";
 import { SetupPage } from "./pages/desktop/SetupPage";
+import { ProfileWizardPage } from "./pages/desktop/ProfileWizardPage";
+import { DesktopSessionProvider } from "./lib/desktopSession";
+import { TourProvider, useTour } from "./components/desktop/Tour";
+import { Button } from "@/components/ui/button";
 
 /**
  * The INTERNAL operator console — the whole app this frontend used to be.
@@ -73,6 +77,27 @@ const ADVANCED_NAV = [
 ];
 
 export function ConsoleApp(): JSX.Element {
+  // Inside the desktop app the pages share who is signed in, and the first-run tour sits over all of them.
+  if (!DESKTOP) return <ConsoleShell />;
+  return (
+    <DesktopSessionProvider>
+      <TourProvider>
+        <ConsoleShell />
+      </TourProvider>
+    </DesktopSessionProvider>
+  );
+}
+
+function ReplayTour(): JSX.Element {
+  const tour = useTour();
+  return (
+    <Button variant="ghost" size="sm" className="justify-start" disabled={tour.active} onClick={tour.replay}>
+      replay the tour
+    </Button>
+  );
+}
+
+function ConsoleShell(): JSX.Element {
   const { theme, cycle } = useTheme();
   const { status: arm } = useArmStatus();
   const [advancedOpen, setAdvancedOpen] = useState(
@@ -153,6 +178,7 @@ export function ConsoleApp(): JSX.Element {
             : null}
         </nav>
         <div className="spacer" />
+        {DESKTOP ? <ReplayTour /> : null}
         <button
           className="ghost"
           onClick={cycle}
@@ -209,7 +235,16 @@ export function ConsoleApp(): JSX.Element {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/welcome" element={<WelcomePage />} />
           {DESKTOP ? <Route path="/setup" element={<SetupPage />} /> : null}
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          {DESKTOP ? (
+            // The profile wizard, with the session the app already holds.
+            <Route path="/onboarding/:step?" element={<ProfileWizardPage />} />
+          ) : (
+            <Route path="/onboarding" element={<OnboardingPage />} />
+          )}
+          {DESKTOP ? (
+            // Where the wizard sends a finished profile on the web; here the next stop is Setup.
+            <Route path="/dashboard" element={<Navigate to="/setup" replace state={{ profileSaved: true }} />} />
+          ) : null}
           <Route
             path="*"
             element={<div className="banner warn">No such page.</div>}

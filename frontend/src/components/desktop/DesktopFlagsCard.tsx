@@ -67,7 +67,7 @@ export function DesktopFlagsCard(): JSX.Element {
   const unavailable = data?.flags.filter((f) => !f.user_settable) ?? [];
 
   return (
-    <Card>
+    <Card data-tour="permissions" className="data-[tour-active=true]:ring-2 data-[tour-active=true]:ring-accent-brand">
       <CardHeader>
         <CardTitle className="font-display text-2xl font-light">What Dispatch may do</CardTitle>
         <CardDescription>

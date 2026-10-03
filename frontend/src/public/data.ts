@@ -1,4 +1,4 @@
-import { supabase } from "../lib/supabaseClient";
+import { dataClient, hostUserId } from "../lib/supabaseClient";
 import {
   CONTRACT,
   type ApplicationRowPublic,
@@ -21,6 +21,7 @@ import {
   PG_UNIQUE_VIOLATION,
 } from "./contract";
 import { parseSuggestionInputs, type SuggestionInputs } from "./fieldSuggestions";
+import { storageObjectName } from "./storageName";
 
 /**
  * Every Supabase read/write in the public app, in one place, against the
@@ -34,6 +35,7 @@ import { parseSuggestionInputs, type SuggestionInputs } from "./fieldSuggestions
  */
 
 function client() {
+  const supabase = dataClient();
   if (!supabase) {
     throw new Error(
       "account service not configured in this build — nothing was saved",
@@ -50,6 +52,9 @@ function client() {
  * only builds paths and filters.
  */
 async function currentUserId(): Promise<string | null> {
+  // Inside the desktop app the shell holds the session and says who it is.
+  const fromHost = hostUserId();
+  if (fromHost) return fromHost;
   const { data } = await client().auth.getSession();
   return data.session?.user.id ?? null;
 }
@@ -241,7 +246,8 @@ export async function uploadDocument(input: {
   const uid = await currentUserId();
   if (!uid) throw new Error("not signed in — nothing was uploaded");
   const bucket = input.kind === "transcript" ? CONTRACT.transcriptsBucket : CONTRACT.resumesBucket;
-  const path = `${uid}/${input.kind}/${variant}/${input.file.name}`;
+  // The key is a plain rendering of the name (storageName.ts); the row keeps the name as written.
+  const path = `${uid}/${input.kind}/${variant}/${storageObjectName(input.file.name)}`;
   const { error } = await client()
     .storage.from(bucket)
     .upload(path, input.file, { upsert: true, contentType: "application/pdf" });

@@ -32,6 +32,39 @@ export function createTransientClient(url: string, anonKey: string): SupabaseCli
   });
 }
 
+/**
+ * The desktop app's data client. There the page never holds a session:
+ * the shell does, and hands out a short-lived access token on request.
+ * `accessToken` is asked for on every call, so a renewed token is used
+ * without the page ever seeing the refresh token. (With this option the
+ * client's own `.auth` is unavailable by design — see `dataClient`.)
+ */
+export function createTokenClient(url: string, anonKey: string, accessToken: () => Promise<string>): SupabaseClient {
+  return createClient(url, anonKey, { accessToken });
+}
+
+type HostSession = { client: SupabaseClient; userId: string };
+let host: HostSession | null = null;
+
+/** Set by the desktop app once somebody is signed in; null signs the page's data layer out. */
+export function setHostSession(next: HostSession | null): void {
+  host = next;
+}
+
+/** The id of whoever the host says is signed in, or null when the page holds its own session. */
+export function hostUserId(): string | null {
+  return host?.userId ?? null;
+}
+
+/**
+ * The client every read and write goes through: the host's when there is
+ * one (desktop), otherwise the page's own (web). Resolved at call time,
+ * because the host's arrives after sign-in.
+ */
+export function dataClient(): SupabaseClient | null {
+  return host?.client ?? supabase;
+}
+
 export const supabase: SupabaseClient | null = SUPABASE_CONFIGURED
   ? createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
       auth: {

@@ -185,6 +185,82 @@ Everything the user owns is under Electron's `userData` folder
   Not yet run live: a pull from inside the running app (the route and the
   shell's wiring are tested with seams), a transcript, a second resume
   variant, an outreach profile, and a replaced document.
+## First run: the tour, and the profile built inside the app
+
+A first launch opens on a tour (`frontend/src/lib/tour.ts` holds the eight
+steps and their rules, `frontend/src/components/desktop/Tour.tsx` shows
+them): welcome, sign in, profile, JobRight, Gmail (optional), what
+Dispatch may do, where it runs, wrap-up. One card sits beside the control
+it is about, says one thing to do, and ticks it off when the app can
+**see** it was done — the same state the pages show (the shell's sign-in
+status, the files on the device, the browser windows, the settings). A
+step that is needed has no Next button until its ticks are in; a finished
+step moves on by itself.
+
+- It never blocks: no dialog, no stolen focus. Away from its control (in
+  the profile wizard, say) the card waits, small, at the foot of the
+  sidebar — not over the page's own Back and Next.
+- "Skip the tour" is always there; "replay the tour" is in the sidebar.
+  Whether it has been seen is `tour_done` in the settings file on this
+  computer.
+- The tour only **observes** capability flags. The person turns them on.
+
+**The profile wizard runs inside the app.** The thirteen steps of the web
+onboarding are mounted at `/onboarding` in the desktop build
+(`pages/desktop/ProfileWizardPage.tsx`), so a new person never has to
+open a browser to become usable. The window gets no session of its own:
+`lib/desktopSession.tsx` asks the shell for the short-lived access token
+(`GET /api/desktop/session/token`, behind the per-boot bearer), builds a
+client around it, and hands it to the same data layer the web app uses
+(`setHostSession` in `lib/supabaseClient.ts`). The refresh token stays in
+the main process; nothing is written to the page's storage. Finishing the
+wizard returns to Setup, which copies the profile to the device without
+being asked. The wizard's Integrations step is replaced by a note (the
+browser windows are connected on Setup).
+
+Sign-in has an "I already have a code" button: a code asked for a moment
+ago is still good, and no second email is sent.
+
+## Checking a build live: two scripts
+
+Both start the **built** app (`release/win-unpacked/Dispatch.exe` in the
+build worktree) on a throwaway data folder and drive its window over the
+debug port. Both need the repo-root `.env` (service-role key) and both
+talk to the real account service.
+
+```
+npx tsx scripts/desktop-smoke.ts                  # is the app connected to the account service?
+npx tsx scripts/desktop-onboarding-e2e.ts         # six invented people, first launch to a profile on the device
+npx tsx scripts/desktop-onboarding-e2e.ts zoe sam # only some of them
+```
+
+**Sign-in is not switched off for these.** Each person is a real,
+confirmed account at a reserved address that cannot receive mail
+(`scripts/test-users.ts`). The one-time code a person would read from
+their inbox is issued to the script by the admin API and typed into the
+app's own field. No mail is sent, so nothing bounces. Every account, and
+every file it uploaded, is deleted at the end, pass or fail. Switching
+sign-in off would have tested a different app: every row the wizard
+writes is guarded by who is signed in.
+
+The six people (`scripts/desktop-onboarding-profiles.ts`): an ordinary
+undergraduate; a transfer student with two schools, two jobs, a
+transcript, two resumes and an outreach profile; a master's student on a
+visa who answers self-identification; someone who answers only what is
+required; someone whose name, address, answers and file name are not
+plain ASCII and who declines every self-identification question; and
+someone who closes the app half way, comes back, changes an answer,
+changes the default resume, and gives self-identification consent then
+withdraws it.
+
+For each, the run checks: the tour appears; sign-in through the app's own
+screen; the tour ticking and moving on by itself; all thirteen wizard
+steps through the real controls; finishing; the copy to the device; and
+then the files on disk, judged by the engine's own loaders
+(`parsePublicProfile`, `parseScreenerBank`), the resume byte for byte,
+self-identification sealed and unreadable (or absent when withdrawn), and
+no error in the window's console.
+
 ## Release gate
 
 `tests/unit/desktop-packaged-runner.test.ts` compiles the engine the way

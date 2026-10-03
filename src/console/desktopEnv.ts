@@ -124,6 +124,8 @@ export const desktopSettingsSchema = z.object({
    * unless they switch it on.
    */
   share_status: z.boolean().default(false),
+  /** The first-run tour was finished or skipped on this computer. */
+  tour_done: z.boolean().default(false),
 });
 
 export type DesktopSettings = z.infer<typeof desktopSettingsSchema>;

@@ -17,6 +17,8 @@ import {
 } from "../data";
 import { rowToDraft } from "../profileMapping";
 import { usePageTitle } from "../usePageTitle";
+import { DESKTOP } from "../../lib/appConfig";
+import { DesktopAccountsStep } from "./DesktopAccountsStep";
 import { DocumentsStep } from "./DocumentsStep";
 import { IntegrationsStep } from "./IntegrationsStep";
 import { PersonaStep } from "./PersonaStep";
@@ -324,6 +326,7 @@ function StepBody(props: StepProps): JSX.Element {
     case "persona":
       return <PersonaStep {...props} />;
     case "integrations":
-      return <IntegrationsStep {...props} />;
+      // In the desktop app those accounts are signed in to on the Setup page, in the person's own browser.
+      return DESKTOP ? <DesktopAccountsStep {...props} /> : <IntegrationsStep {...props} />;
   }
 }

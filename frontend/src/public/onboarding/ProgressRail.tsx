@@ -3,6 +3,7 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { Icon } from "../../components/Icon";
 import { Eyebrow } from "../../components/public/Eyebrow";
+import { DESKTOP } from "../../lib/appConfig";
 import {
   PHASES,
   phaseOf,
@@ -199,7 +200,9 @@ export function StepNeeds({
         <span className="font-mono text-xs uppercase tracking-widest text-text-faint">
           optional
         </span>
-        <span>Skip it and nothing breaks — you can come back from your dashboard.</span>
+        <span>
+          Skip it and nothing breaks — you can come back from {DESKTOP ? "the Setup page" : "your dashboard"}.
+        </span>
         {skipTo ? (
           <SkipLink to={skipTo} onGo={onGo} />
         ) : null}

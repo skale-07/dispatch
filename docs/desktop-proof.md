@@ -22,7 +22,7 @@ the shell around it.
 | The page cannot reach the machine | `LIVE_READ_ONLY_CONFIRMED` | no `require`, no `process`; the bridge frozen; a foreign `Host` answers 403; a POST without the token answers 401 | `desktop/README.md` |
 | The loop refuses to start without its four flags | `LIVE_READ_ONLY_CONFIRMED` | 403 naming what is off | `docs/operator-guide.md` §29 |
 | **The loop runs a cycle** | `UNVERIFIED` | tested with seams only | `tests/unit/console-supervisor.test.ts` |
-| **Sign-in inside the app** | `UNVERIFIED` | the session store is tested with a stand-in for the OS store and for the identity service | `tests/unit/desktop-cloud-session.test.ts` |
+| Sign-in inside the app | `LIVE_MUTATION_CONFIRMED`, the emailed code excepted | Windows 11, 2026-10-03, the built app, the real account service: six disposable accounts each signed in on the app's own sign-in screen with a one-time code; the session was sealed on disk, survived closing and reopening the app, and a forged session was refused. The code was issued by the admin API, not read from an inbox: **the email carrying the code is not part of this proof** | `scripts/desktop-smoke.ts` (20 checks), `scripts/desktop-onboarding-e2e.ts`, `desktop/README.md` |
 | **Opening the browser windows from the app** | `UNVERIFIED` | routes tested with seams | `tests/unit/desktop-routes.test.ts` |
 | The installer is produced | `LIVE_MUTATION_CONFIRMED` | `Dispatch-Setup-0.1.0.exe`, 96 MB, unsigned | `desktop/README.md` |
 | **The installer installs** | `UNVERIFIED` | never run | — |
@@ -31,9 +31,10 @@ the shell around it.
 | The update check | `LIVE_READ_ONLY_CONFIRMED` | the packaged app asked the live feed 30 s after start and recorded the answer, once | `desktop/README.md` |
 | **Downloading and installing an update** | `UNVERIFIED` | the feed holds 0.1.0 (published 2026-10-02); no installed app has taken an update from it, and none can until a higher version is published | — |
 | The profile pull | `LIVE_MUTATION_CONFIRMED` for one path | a disposable user, its own token only, into a temp folder; the engine's loaders accepted the result | `desktop/README.md` |
-| **The profile pull from inside the app** | `UNVERIFIED` | route and wiring tested with seams | `tests/unit/desktop-profile-routes.test.ts` |
-| **Self-identification pulled and sealed** | `UNIT_CONFIRMED` | never pulled from the live service | `tests/unit/cloud-pull-self-identification.test.ts` |
+| The profile pull from inside the app | `LIVE_MUTATION_CONFIRMED` | same run: for each of six people the app copied the finished profile to the device without being asked; the engine's own loaders accepted the profile and the answer bank, the default resume was byte-identical to the upload, extra resume variants, a transcript and an outreach profile arrived when there were any | `scripts/desktop-onboarding-e2e.ts`, `desktop/README.md` |
+| Self-identification pulled and sealed | `LIVE_MUTATION_CONFIRMED` for the pull and the seal | same run: one person who answered and one who declined every question each ended with a sealed file on the device in which neither a question's name nor an answer is readable, and with nothing of it in any plain file; a person who gave consent and withdrew it ended with no file. The engine opening that file during a fill is still `UNIT_CONFIRMED` | `scripts/desktop-onboarding-e2e.ts`, `desktop/README.md`, `tests/unit/cloud-pull-self-identification.test.ts` |
 | **The mirror** | `UNIT_CONFIRMED` | never run against the live service; nothing reads what it would write | `tests/unit/cloud-sync-user.test.ts`, `desktop-mirror.test.ts` |
+| The first-run tour and the profile wizard inside the app | `LIVE_MUTATION_CONFIRMED` for sign-in and profile; `UNIT_CONFIRMED` for the rest | same run, 129 of 129 checks across six invented people (three ordinary; one answering only what is required; one with accents, a UK address and a file name storage used to refuse; one who quits half way, returns, and changes their mind): the tour opens on a first launch, ticks sign-in and moves on by itself, the thirteen wizard steps take every answer through the real controls, finishing returns to Setup, and no error reaches the window's console. The tour's JobRight, Gmail, permissions and start steps were not driven live (they need a person's own accounts); their rules are unit-tested | `scripts/desktop-onboarding-e2e.ts`, `desktop/README.md`, `tests/unit/desktop-tour.test.ts` |
 | Browsers get no secrets | `FIXTURE_CONFIRMED` | real Chromium launches under the reduced environment | `tests/unit/browser-process-env.test.ts` |
 | The macOS build is produced, signed and notarized | `LIVE_MUTATION_CONFIRMED` | GitHub's macOS runner, 2026-10-02, commit `3614801ee`: signed with the Developer ID certificate, "notarization successful" for Intel and Apple silicon, and Apple's own tools passed on both (`codesign --verify --deep --strict`, Gatekeeper's assessment, the stapled ticket). The 8 release-gate test files passed on the runner. The first signed attempt failed in the build tool's own keychain handling and was replaced with an explicit one | [run 37055178985](https://github.com/skale-07/dispatch/actions/runs/37055178985) |
 | **The macOS app opens and runs** | `UNVERIFIED` | nobody has opened it on a Mac. Gatekeeper's assessment passed on the build machine, which is strong evidence it opens without a warning, not a person having done it | — |
@@ -73,7 +74,7 @@ the shell around it.
 
 ## What review has changed
 
-Three changes in this period were reviewed by an independent read-only
+Four changes in this period were reviewed by an independent read-only
 pass before they were committed, and each review found a fault the
 author's own tests had passed over — in two cases a test had pinned the
 fault as intended behaviour.
@@ -83,6 +84,7 @@ fault as intended behaviour.
 | Self-identification pull | sealed answers stayed on the device for the next account to use |
 | Removing the hosted engine | the check that keeps the two copies of the house rules identical was deleted with the tests it lived in |
 | The mirror | an account that never switched it on could have had its applications sent to the next account |
+| The first-run tour and in-app wizard | a reply for the previous account could reinstall its data client after a sign-out; the tour ticked "profile" from files that may be another account's; a failed first connection was permanent until restart. The live run itself found what no unit test could: storage refused a resume whose name had an accent, and the tour card sat on the wizard's own buttons |
 
 The pattern in the first and third: the device's data has no account in
 it. Anything that acts on "whoever is signed in" has to ask whose data

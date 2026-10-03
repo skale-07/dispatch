@@ -77,7 +77,7 @@ export function SupervisorCard(): JSX.Element {
   const validSubmits = Number.isInteger(Number(submits)) && Number(submits) >= 1 && Number(submits) <= 50;
 
   return (
-    <Card>
+    <Card data-tour="start" className="data-[tour-active=true]:ring-2 data-[tour-active=true]:ring-accent-brand">
       <CardHeader>
         <CardTitle className="flex flex-wrap items-baseline gap-3 font-display text-2xl font-light">
           Apply for me

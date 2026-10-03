@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { ApiError, apiGet, apiPost } from "../../api/client";
 import { usePoll } from "../../hooks/usePoll";
 import { useRunEvents } from "../../hooks/useRunEvents";
 import { desktopBridge, type CloudStatus } from "../../lib/desktop";
+import { useDesktopSession } from "../../lib/desktopSession";
+import { useTour } from "../../components/desktop/Tour";
 import { createTransientClient } from "../../lib/supabaseClient";
 
 /**
@@ -39,18 +41,8 @@ const message = (err: unknown): string =>
 
 export function SetupPage(): JSX.Element {
   const bridge = desktopBridge();
-  const [cloud, setCloud] = useState<CloudStatus | null>(null);
-
-  useEffect(() => {
-    if (!bridge) return;
-    let alive = true;
-    void bridge.cloud.status().then((s) => {
-      if (alive) setCloud(s);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [bridge]);
+  // Shared with the profile wizard and the tour: one answer to "who is signed in".
+  const { status: cloud, setStatus: setCloud } = useDesktopSession();
 
   if (!bridge) {
     return (
@@ -118,6 +110,9 @@ export function SetupPage(): JSX.Element {
   );
 }
 
+/** The tour rings the card it is talking about. */
+const TOUR_RING = "data-[tour-active=true]:ring-2 data-[tour-active=true]:ring-accent-brand";
+
 function StepHeading(props: { index: number; title: string; optional?: boolean; done?: boolean }): JSX.Element {
   return (
     <CardTitle className="flex items-baseline gap-3 font-display text-2xl font-light">
@@ -137,6 +132,12 @@ function SignInStep(props: { status: CloudStatus | null; onStatus: (s: CloudStat
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const status = props.status;
+  const tour = useTour();
+  const asked = stage === "code";
+  const { report } = tour;
+  useEffect(() => {
+    report({ codeRequested: asked });
+  }, [asked, report]);
 
   if (!bridge) return <></>;
 
@@ -187,7 +188,7 @@ function SignInStep(props: { status: CloudStatus | null; onStatus: (s: CloudStat
     });
 
   return (
-    <Card>
+    <Card data-tour="sign-in" className={TOUR_RING}>
       <CardHeader>
         <StepHeading index={1} title="Sign in" done={status?.signed_in === true} />
         <CardDescription>
@@ -239,6 +240,10 @@ function SignInStep(props: { status: CloudStatus | null; onStatus: (s: CloudStat
             </div>
             <Button type="submit" disabled={busy || email.trim() === ""}>
               {busy ? "Sending…" : "Email me a code"}
+            </Button>
+            {/* A code asked for a moment ago is still good for an hour: no need to send another. */}
+            <Button type="button" variant="ghost" disabled={busy || email.trim() === ""} onClick={() => setStage("code")}>
+              I already have a code
             </Button>
           </form>
         ) : (
@@ -296,11 +301,25 @@ type PullResult = {
 
 function ProfileStep(props: { signedIn: boolean }): JSX.Element {
   const status = usePoll<ProfileOnDevice>(() => apiGet<ProfileOnDevice>("/api/desktop/profile/status"), 0);
+  const session = useDesktopSession();
+  const location = useLocation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PullResult | null>(null);
+  const [finished, setFinished] = useState<boolean | null>(null);
   const s = status.data;
   const done = s?.profile === true && s.default_resume;
+
+  const { profileFinished, ready } = session;
+  useEffect(() => {
+    let alive = true;
+    void profileFinished().then((answer) => {
+      if (alive) setFinished(answer);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [profileFinished, ready]);
 
   const pull = async (): Promise<void> => {
     setBusy(true);
@@ -316,17 +335,27 @@ function ProfileStep(props: { signedIn: boolean }): JSX.Element {
     }
   };
 
+  // Arriving straight from a finished profile: copy it without being asked. Once.
+  const arrivedFinished = (location.state as { profileSaved?: boolean } | null)?.profileSaved === true;
+  const copied = useRef(false);
+  useEffect(() => {
+    if (!arrivedFinished || copied.current || !props.signedIn) return;
+    copied.current = true;
+    void pull();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrivedFinished, props.signedIn]);
+
   const have = (ok: boolean | undefined, label: string): JSX.Element => (
     <Badge variant={ok ? "default" : "outline"}>{ok ? label : `no ${label}`}</Badge>
   );
 
   return (
-    <Card>
+    <Card data-tour="profile" className={TOUR_RING}>
       <CardHeader>
-        <StepHeading index={2} title="Bring your profile" done={done} />
+        <StepHeading index={2} title="Your profile" done={done} />
         <CardDescription>
-          Your details, resume and answers from the web app, copied to this computer. Dispatch fills forms from these
-          and from nothing else.
+          Who you are, your resume, and how you answer the questions forms ask. Dispatch fills forms from this and from
+          nothing else. You write it once, here; it is then copied to this computer.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -335,7 +364,12 @@ function ProfileStep(props: { signedIn: boolean }): JSX.Element {
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        {result ? (
+        {result && !result.ready && result.reason ? (
+          <Alert>
+            <AlertDescription>{result.reason}</AlertDescription>
+          </Alert>
+        ) : null}
+        {result && result.ready ? (
           <Alert>
             <AlertTitle>
               Copied {result.written.length} {result.written.length === 1 ? "file" : "files"}
@@ -355,6 +389,9 @@ function ProfileStep(props: { signedIn: boolean }): JSX.Element {
           </Alert>
         ) : null}
         <div className="flex flex-wrap items-center gap-3">
+          <Badge variant={finished ? "default" : "outline"}>
+            {finished === null ? "profile: not checked" : finished ? "profile finished" : "profile not finished"}
+          </Badge>
           {have(s?.profile, "details")}
           {have(s?.default_resume, "resume")}
           {have(s?.about_me, "about me")}
@@ -364,8 +401,20 @@ function ProfileStep(props: { signedIn: boolean }): JSX.Element {
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button disabled={busy || !props.signedIn} onClick={() => void pull()}>
-            {busy ? "Copying…" : s?.profile ? "Copy again" : "Copy my profile"}
+          {props.signedIn ? (
+            <Button asChild variant={finished ? "outline" : "default"}>
+              <Link to="/onboarding">{finished ? "Edit my profile" : "Build my profile"}</Link>
+            </Button>
+          ) : (
+            // A link cannot be disabled; signed out, this is a button that is.
+            <Button disabled>Build my profile</Button>
+          )}
+          <Button
+            variant={finished && !done ? "default" : "outline"}
+            disabled={busy || !props.signedIn || finished === false}
+            onClick={() => void pull()}
+          >
+            {busy ? "Copying…" : s?.profile ? "Copy again" : "Copy it to this computer"}
           </Button>
           {!props.signedIn ? <span className="text-sm text-text-dim">Sign in first.</span> : null}
         </div>
@@ -393,6 +442,11 @@ function WindowStep(props: {
   const checking = run !== null && ["pending", "running", "awaiting_confirmation"].includes(run.status);
   const verified = run?.status === "succeeded";
   const s = status.data;
+  const { report } = useTour();
+  const kind = props.kind;
+  useEffect(() => {
+    report(kind === "jobright" ? { jobrightVerified: verified } : { gmailVerified: verified });
+  }, [kind, verified, report]);
 
   const attempt = async (work: () => Promise<void>): Promise<void> => {
     setBusy(true);
@@ -408,7 +462,7 @@ function WindowStep(props: {
   };
 
   return (
-    <Card>
+    <Card data-tour={props.kind} className={TOUR_RING}>
       <CardHeader>
         <StepHeading
           index={props.index}

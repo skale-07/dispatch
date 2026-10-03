@@ -2577,6 +2577,26 @@ output `frontend/dist-desktop`): a Setup page in place of the operator
 setup guide, a settings card in place of the token card, and the operator
 pages behind developer mode. `npm run frontend:build` is unchanged.
 
+**First run (2026-10-03).** A first launch opens on a setup tour: eight
+steps, one card beside the control it is about, each task ticked when the
+app can see it was done. It observes capability flags and never sets one.
+"Skip the tour" ends it; "replay the tour" in the sidebar brings it back;
+`tour_done` in the desktop settings file records that it was seen. The
+profile wizard (the web onboarding's thirteen steps) now runs inside the
+app at `/onboarding`, on a short-lived access token the shell hands the
+window; finishing it returns to Setup, which copies the profile to the
+device. Sign-in gained "I already have a code" (no second email). Detail,
+and the two live scripts that check a build
+(`scripts/desktop-smoke.ts`, `scripts/desktop-onboarding-e2e.ts`):
+`desktop/README.md`.
+
+**Uploaded files are stored under a plain key (2026-10-03).** A resume
+named with an accent, a long dash or a `#` was refused by storage or
+stored under a cut-short key. The key is now a plain rendering of the
+name (`frontend/src/public/storageName.ts`); the document's row keeps the
+name as the person wrote it, and everything downstream reads the row's
+`object_path`.
+
 `startConsole` accepts a `token` so the shell can mint the per-boot token
 before the server exists; without it the token is minted as before.
 

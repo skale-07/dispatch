@@ -1,4 +1,4 @@
-import { supabase } from "../lib/supabaseClient";
+import { dataClient } from "../lib/supabaseClient";
 import {
   CONTRACT,
   EMPTY_SENSITIVE,
@@ -27,6 +27,7 @@ import {
  */
 
 function client() {
+  const supabase = dataClient();
   if (!supabase) {
     throw new Error("account service not configured in this build — nothing was saved");
   }
