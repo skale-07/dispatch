@@ -228,6 +228,18 @@ browser windows are connected on Setup).
 Sign-in has an "I already have a code" button: a code asked for a moment
 ago is still good, and no second email is sent.
 
+## The browser windows stay out of the way
+
+While the loop works, the JobRight and Gmail windows sit minimised on the
+taskbar: before each cycle the supervisor asks each window, over its own
+debugging port, to minimise (`Browser.setWindowBounds`; nothing else).
+Setup's "Show the window" brings one to the front for a sign-in, a
+CAPTCHA or a code; Settings → "Keep the browser windows out of the way"
+switches the behaviour off. Not headless, on purpose: the sites see an
+ordinary browser, the sign-ins stay where they are, and forms keep
+running their scripts. `UNIT_CONFIRMED`; a real window is `UNVERIFIED`
+until the next attended run.
+
 ## Checking a build live: two scripts
 
 Both start the **built** app (`release/win-unpacked/Dispatch.exe` in the

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseAtsAllowlist, type AtsFamily } from "../ats/shared/atsAllowlist.js";
 import dotenv from "dotenv";
 import { dotenvPath, resolveDataPath } from "./paths.js";
 import {
@@ -283,6 +284,13 @@ const envSchema = z.object({
    */
   ATS_FOCUS: z.string().default(""),
   /**
+   * Which ATS families this build applies through at all (comma list of
+   * greenhouse | lever | ashby | workable | workday | generic). Unset = every
+   * family. The desktop build sets its own list (src/ats/shared/atsAllowlist.ts);
+   * a posting on any other ATS is marked UNSUPPORTED_ATS before a page is opened.
+   */
+  ATS_ALLOWLIST: z.string().default(""),
+  /**
    * Per-user Gmail (plan v0.5 M19): Dispatch's own Google WEB OAuth client.
    * The SPA runs the PKCE consent with the client id; only the ENGINE holds
    * the secret and exchanges the code (tenant job gmail_exchange). Plain
@@ -353,6 +361,8 @@ export type AppConfig = {
   automationEnabled: boolean;
   /** Pick this ATS first (preference, never a filter). Empty = standard order. */
   atsFocus: string | undefined;
+  /** Unset = every family. See src/ats/shared/atsAllowlist.ts. */
+  atsAllowlist: ReadonlySet<AtsFamily> | undefined;
   agentCdpUrl: string;
   /** #233: CDP endpoint for the Gmail tail; empty ⇒ same browser as agentCdpUrl. */
   outreachCdpUrl: string;
@@ -484,6 +494,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     atsDiscoveryEnabled: parsed.ATS_DISCOVERY_ENABLED,
     automationEnabled: parsed.AUTOMATION_ENABLED,
     atsFocus: parsed.ATS_FOCUS.trim().toLowerCase() || undefined,
+    atsAllowlist: parseAtsAllowlist(parsed.ATS_ALLOWLIST),
     agentCdpUrl: parsed.AGENT_CDP_URL,
     outreachCdpUrl: parsed.OUTREACH_CDP_URL.trim(),
     agentEngine: parsed.AGENT_ENGINE,

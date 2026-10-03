@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DESKTOP_ATS_ALLOWLIST } from "../ats/shared/atsAllowlist.js";
 import { dataRootEnv } from "../config/paths.js";
 import { GATED_FLAG_KEYS, type GatedFlagKey } from "./flagCeiling.js";
 
@@ -126,6 +127,12 @@ export const desktopSettingsSchema = z.object({
   share_status: z.boolean().default(false),
   /** The first-run tour was finished or skipped on this computer. */
   tour_done: z.boolean().default(false),
+  /**
+   * Minimise the JobRight and Gmail windows while the loop works, and bring
+   * one back only when the person asks (operator, 2026-10-03). Never
+   * headless: the sites see an ordinary browser and the sign-ins stay put.
+   */
+  windows_out_of_the_way: z.boolean().default(true),
 });
 
 export type DesktopSettings = z.infer<typeof desktopSettingsSchema>;
@@ -212,6 +219,8 @@ export function composeDesktopEnv(
     settings.outreach_cdp_port === settings.agent_cdp_port ? "" : `http://127.0.0.1:${settings.outreach_cdp_port}`;
   env["BROWSER_CHANNEL"] = settings.browser_channel;
   env["ATS_FOCUS"] = settings.ats_focus;
+  // First release: only the families it fills comfortably (operator, 2026-10-03). Never inherited.
+  env["ATS_ALLOWLIST"] = DESKTOP_ATS_ALLOWLIST.join(",");
   if (settings.portal_login_email.trim() !== "") env["PORTAL_LOGIN_EMAIL"] = settings.portal_login_email.trim();
   else delete env["PORTAL_LOGIN_EMAIL"];
   if (settings.verification_mailbox) env["VERIFICATION_MAILBOX"] = settings.verification_mailbox;

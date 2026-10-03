@@ -60,7 +60,9 @@ built, what changed for them.** Concretely:
   Detection System", write "I built the SAC Nexus system…", never "At
   Summer Atlantic Capital I built the Summer Atlantic Capital / SAC
   Nexus…" — the second wastes eight words saying the same thing twice.
-  (The full project name must still appear once in the body.)
+  (The project must still be named in the body: its full name, or its
+  first words as in that example — "SAC Nexus". That is what the check
+  looks for.)
 
 These three are the right length — 22, 27 and 24 words of prose. Match
 them:
@@ -90,7 +92,9 @@ If a bullet runs long, cut the setup, not the outcome.
 - Write one bullet per real project, up to three. If the persona has
   fewer than three, write fewer — never invent a third.
 - `persona_projects_used` lists the exact persona project names you used,
-  and each must appear in the body verbatim.
+  and each must be named in the body: in full, or by its first words
+  ("SAC Nexus" for "Summer Atlantic Capital / SAC Nexus Anomaly Detection
+  System").
 
 ## Subject rule
 

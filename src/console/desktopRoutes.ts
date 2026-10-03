@@ -9,6 +9,7 @@ import {
   type DebugChromeReport,
 } from "../automation/debugChromeManager.js";
 import { findAnyBrowser, NO_BROWSER_MESSAGE, type LocatedBrowser } from "../browser/chromeLocator.js";
+import { setCdpWindowState, type WindowState } from "../browser/cdpWindowState.js";
 import type { ProfilePullReport } from "../cloud/materializeLocal.js";
 import { readJsonBody } from "./body.js";
 import {
@@ -65,6 +66,8 @@ export type DesktopRouteDeps = {
   chrome?: {
     probe?: (kind: DebugChromeKind) => Promise<boolean>;
     launch?: (kind: DebugChromeKind) => Promise<DebugChromeReport>;
+    /** Minimise or restore the window (default: over its own debugging port). */
+    setWindowState?: (kind: DebugChromeKind, state: WindowState) => Promise<{ ok: true } | { ok: false; reason: string }>;
     locate?: () => LocatedBrowser | null;
     profileExists?: (dir: string) => boolean;
   };
@@ -91,6 +94,22 @@ function json(res: ServerResponse, status: number, body: unknown): void {
 export function buildDesktopRoutes(deps: DesktopRouteDeps): Route[] {
   const probe = deps.chrome?.probe ?? ((kind: DebugChromeKind) => probeDebugChrome(kind));
   const launch = deps.chrome?.launch ?? ((kind: DebugChromeKind) => launchDebugChrome(kind));
+  const setWindowState =
+    deps.chrome?.setWindowState ?? ((kind: DebugChromeKind, state: WindowState) => setCdpWindowState(debugChromeProfile(kind).cdpUrl, state));
+  const windowStateRoute = (state: WindowState): Route => ({
+    method: "POST",
+    pattern: `/api/desktop/chrome/:kind/${state === "normal" ? "show" : "hide"}`,
+    handler: async ({ res, params }) => {
+      const kind = kindOf(res, params["kind"]);
+      if (!kind) return;
+      if (!(await probe(kind))) {
+        json(res, 409, { error: `the ${kind} window is not open` });
+        return;
+      }
+      const result = await setWindowState(kind, state);
+      json(res, result.ok ? 200 : 502, { kind, state, ...result });
+    },
+  });
   const profileExists = deps.chrome?.profileExists ?? ((dir: string) => fs.existsSync(dir));
   const locate = (): LocatedBrowser | null => {
     if (deps.chrome?.locate) return deps.chrome.locate();
@@ -191,6 +210,8 @@ export function buildDesktopRoutes(deps: DesktopRouteDeps): Route[] {
         json(res, report.reachable ? 200 : 502, { ...report, status: await chromeStatus(kind) });
       },
     },
+    windowStateRoute("normal"),
+    windowStateRoute("minimized"),
     {
       method: "POST",
       pattern: "/api/desktop/chrome/:kind/verify",

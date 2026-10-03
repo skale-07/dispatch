@@ -1483,6 +1483,15 @@ Standing behavior (operator directive 2026-09-01):
   Every unproven-board attempt is a chance to generalize the platform;
   there is no time-of-day gating.
 
+**Project names in drafts (2026-10-03).** The template's own example tells
+the writer "I built the SAC Nexus system…", while the check behind it wanted
+the whole segment "SAC Nexus Anomaly Detection System" verbatim; a model
+that follows examples lost every draft (first live desktop run: 5 of 5
+rejected on Sonnet, 0 drafts, 5 "Needs you" items). The check now also
+accepts a segment's first two words ("SAC Nexus", "Summer Atlantic"), the
+template says the same, and single words still do not count. Re-run
+offline on Sonnet: 2 of 2 valid.
+
 ### Post-submit Gmail tail in parallel (`--defer-gmail` + `outreach:worker`)
 
 Operator directive 2026-09-09: the Gmail tail (insider triage → generate →
@@ -1612,6 +1621,19 @@ they have been filled once. A miss falls through to the normal order, so
 the loop never idles on an empty focus. Eligibility, the 24h policy and
 the review gates are untouched. Leave it empty (`ATS_FOCUS=`) to apply to
 anything.
+
+**Applying through some ATS families only — `ATS_ALLOWLIST`** (2026-10-03,
+a setting, not a capability flag). A comma list of `greenhouse | lever |
+ashby | workable | workday | generic`. A posting whose employer URL is any
+other family is marked `UNSUPPORTED_ATS` the moment the URL is recognised,
+before a page is opened or a model call is paid for, and raises no review
+item. Unset = every family (a checkout). The desktop app sets
+`greenhouse,lever,ashby,workday` for its first release (operator: only the
+families it fills comfortably); the list lives in
+`src/ats/shared/atsAllowlist.ts`. A name that is not a family refuses to
+start. In the first live desktop run a Citadel posting went to the generic
+filler, which found the posting's "Start Application" control and declined
+to fill the listing page; with the allowlist it is never attempted.
 
 ### Debug Chrome starts itself
 
@@ -2510,6 +2532,8 @@ Mounted only by the desktop shell; `npm run console` does not serve them.
 | `GET /api/desktop/chrome/:kind/status` | URL, whether it answers, which browser would be used |
 | `POST /api/desktop/chrome/:kind/open` | start that window on its sign-in page |
 | `POST /api/desktop/chrome/:kind/verify` | start a `login_verify` run; 409 when the window is not open |
+| `POST /api/desktop/chrome/:kind/show` | bring that window to the front (minimised → normal, page activated); 409 when it is not open |
+| `POST /api/desktop/chrome/:kind/hide` | minimise it |
 | `GET /api/desktop/profile/status` | which candidate files are on the device, and when the profile was last copied |
 | `POST /api/desktop/profile/pull` | copy the signed-in user's own profile from the web app; 409 while a run is active or the profile is unfinished, 401 when nobody is signed in |
 | `GET /api/desktop/session/token` | the signed-in user's access token, for the engine's children |
@@ -2589,6 +2613,17 @@ device. Sign-in gained "I already have a code" (no second email). Detail,
 and the two live scripts that check a build
 (`scripts/desktop-smoke.ts`, `scripts/desktop-onboarding-e2e.ts`):
 `desktop/README.md`.
+
+**The browser windows stay out of the way (2026-10-03).** Before each
+cycle the loop minimises the JobRight and Gmail windows over their own
+debugging ports (`src/browser/cdpWindowState.ts`: `Browser.setWindowBounds`,
+nothing else), when the setting `windows_out_of_the_way` is on — the
+desktop default. Setup's "Show the window" brings one back for a sign-in, a
+CAPTCHA or a code. Never headless, deliberately: employer sites and JobRight
+look for headless browsers, the window holds the person's sign-in, and a
+hidden page pauses the scripts forms run on. A checkout is unaffected.
+`UNIT_CONFIRMED` through an injected DevTools session; a real window is
+`UNVERIFIED` until the next attended run.
 
 **Uploaded files are stored under a plain key (2026-10-03).** A resume
 named with an accent, a long dash or a `#` was refused by storage or

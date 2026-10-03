@@ -521,6 +521,14 @@ function WindowStep(props: {
           >
             {checking ? "Checking…" : "I've signed in — check"}
           </Button>
+          {/* While the loop works the window sits minimised; this brings it to the front. */}
+          <Button
+            variant="ghost"
+            disabled={busy || !s?.reachable}
+            onClick={() => void attempt(async () => void (await apiPost(`/api/desktop/chrome/${props.kind}/show`, {})))}
+          >
+            Show the window
+          </Button>
         </div>
       </CardContent>
     </Card>

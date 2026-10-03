@@ -152,11 +152,16 @@ const SENDER_IS_ALUM =
 /**
  * Compound persona project names ("Summer Atlantic Capital / SAC Nexus
  * Anomaly Detection System") are written as one segment in natural prose, so
- * a used-project claim counts as present when the body carries the full name
- * or any "/"-separated segment verbatim. Segments under 8 chars don't count
- * on their own — a short acronym in passing is not evidence the project was
- * actually described. The invented-project check is unaffected: claims must
- * still match a persona project name exactly.
+ * a used-project claim counts as present when the body carries the full name,
+ * any "/"-separated segment verbatim, or a segment's first two words ("SAC
+ * Nexus", "Summer Atlantic") — which is exactly how the template's own example
+ * tells the writer to name it ("I built the SAC Nexus system…"). Before this
+ * the check wanted the whole segment while the example showed the short form,
+ * and every email a model that follows examples wrote was rejected (live
+ * 2026-10-03: 5 of 5 on Sonnet, 0 drafts). Segments under 8 chars and single
+ * words don't count on their own — one word in passing is not evidence the
+ * project was described. The invented-project check is unaffected: claims
+ * must still match a persona project name exactly.
  */
 /**
  * "CACI" names "CACI International Inc" (#115, live 2026-09-01): the
@@ -177,13 +182,17 @@ function subjectNamesCompany(subject: string, company: string): boolean {
   return firstToken.length >= 4 && s.includes(firstToken);
 }
 
-function projectAppearsInBody(name: string, body: string): boolean {
+export function projectAppearsInBody(name: string, body: string): boolean {
   if (body.includes(name)) return true;
-  return name
-    .split("/")
-    .map((segment) => segment.trim())
-    .filter((segment) => segment.length >= 8)
-    .some((segment) => body.includes(segment));
+  const segments = name.split("/").map((segment) => segment.trim());
+  if (segments.filter((segment) => segment.length >= 8).some((segment) => body.includes(segment))) return true;
+  // The first two words of a segment, as prose names it: "the SAC Nexus system".
+  return segments.some((segment) => {
+    const words = segment.split(/\s+/).filter((w) => w.length > 0);
+    if (words.length < 2) return false;
+    const head = `${words[0]} ${words[1]}`;
+    return head.length >= 6 && body.includes(head);
+  });
 }
 
 /**

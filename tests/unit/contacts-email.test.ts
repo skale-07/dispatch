@@ -26,6 +26,7 @@ import {
   generateEmailForContact,
   loadOutreachTemplate,
   TemplateNotConfiguredError,
+  projectAppearsInBody,
   validateGeneratedEmail,
   type EmailContext,
   type GeneratedEmail,
@@ -392,6 +393,37 @@ describe("deterministic email validation (UNIT_CONFIRMED)", () => {
     const r = validateGeneratedEmail({ output, context });
     expect(r.violations).toEqual([]);
     expect(r.valid).toBe(true);
+  });
+
+  it("accepts the short form the template's own example teaches: \"I built the SAC Nexus system\" (live 2026-10-03: 5 of 5 rejected, 0 drafts)", () => {
+    const compoundPersona = personaSchema.parse({
+      ...testPersona,
+      projects: [
+        ...testPersona.projects,
+        {
+          name: "Summer Atlantic Capital / SAC Nexus Anomaly Detection System",
+          summary: "Anomaly detection ML core",
+          tools: ["Python", "FastAPI"],
+          relevance_tags: ["ml"],
+        },
+      ],
+    });
+    const context = { ...contextFor("beyond"), persona: compoundPersona };
+    const output = validOutput("beyond");
+    output.persona_projects_used = [...output.persona_projects_used, "Summer Atlantic Capital / SAC Nexus Anomaly Detection System"];
+    output.body_text = output.body_text.replace(
+      "Three things I've built:",
+      "Three things I've built:\n- I built the SAC Nexus system that flags suspicious activity for the compliance team.",
+    );
+    const r = validateGeneratedEmail({ output, context });
+    expect(r.violations).toEqual([]);
+    expect(r.valid).toBe(true);
+    // the first words of the OTHER segment count too; one word of either does not
+    expect(projectAppearsInBody("Summer Atlantic Capital / SAC Nexus Anomaly Detection System", "At Summer Atlantic I built it.")).toBe(true);
+    expect(projectAppearsInBody("Summer Atlantic Capital / SAC Nexus Anomaly Detection System", "the Nexus thing")).toBe(false);
+    expect(projectAppearsInBody("Summer Atlantic Capital / SAC Nexus Anomaly Detection System", "one Summer I built it")).toBe(false);
+    expect(projectAppearsInBody("tSearch", "With tSearch I found engineers")).toBe(true);
+    expect(projectAppearsInBody("tSearch", "With search I found engineers")).toBe(false);
   });
 
   it("still rejects a compound project claim when no segment appears in the body", () => {

@@ -121,6 +121,8 @@ describe("composeDesktopEnv", () => {
     expect(viaProxy["LLM_PROVIDER"]).toBe("proxy");
     // the applier's stable blocks stay cached from one form to the next, whatever the shell had set
     expect(viaProxy["LLM_CACHE_TTL_APPLIER"]).toBe("1h");
+    // the first release applies only through the families it fills comfortably, whatever the shell had set
+    expect(viaProxy["ATS_ALLOWLIST"]).toBe("greenhouse,lever,ashby,workday");
     expect(viaProxy["LLM_PROXY_URL"]).toBe("https://api.example.test");
     expect(viaProxy["ANTHROPIC_API_KEY"]).toBeUndefined();
 

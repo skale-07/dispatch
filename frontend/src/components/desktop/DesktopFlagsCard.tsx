@@ -23,7 +23,7 @@ type FlagRow = {
 };
 
 type SettingsView = {
-  settings: { live_mode: boolean; share_status?: boolean; flags: Record<string, boolean> };
+  settings: { live_mode: boolean; share_status?: boolean; windows_out_of_the_way?: boolean; flags: Record<string, boolean> };
   problems: string[];
   flags: FlagRow[];
 };
@@ -131,6 +131,26 @@ export function DesktopFlagsCard(): JSX.Element {
                 );
               })}
             </ul>
+
+            <div className="flex items-start gap-3 border-t border-border-token pt-4">
+              <Checkbox
+                id="desktop-windows-away"
+                className="mt-1"
+                checked={data.settings.windows_out_of_the_way !== false}
+                disabled={saving !== null}
+                onCheckedChange={(next) => void save("windows_out_of_the_way", { windows_out_of_the_way: next === true })}
+              />
+              <div className="flex flex-col gap-0.5">
+                <Label htmlFor="desktop-windows-away" className="font-heavy">
+                  Keep the browser windows out of the way
+                </Label>
+                <span className="text-sm text-text-dim">
+                  While Dispatch applies, the JobRight and Gmail windows sit minimised on the taskbar. Setup has a
+                  "Show the window" button for when you need one — signing in, a CAPTCHA, a code. The windows are never
+                  hidden from the sites: they see an ordinary browser.
+                </span>
+              </div>
+            </div>
 
             <div className="flex items-start gap-3 border-t border-border-token pt-4">
               <Checkbox

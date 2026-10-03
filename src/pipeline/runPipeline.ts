@@ -46,6 +46,7 @@ import {
 import { PlaywrightServiceSession } from "../auth/serviceSession.js";
 import type { Page } from "playwright";
 import { ATS_BINDINGS } from "../applications/atsBindings.js";
+import { atsAllowed } from "../ats/shared/atsAllowlist.js";
 import { detectAtsFromUrl } from "../ats/shared/urlValidationDispatch.js";
 import { greenhouseEmbedFallbackUrl } from "../ats/greenhouse/liveFill.js";
 import {
@@ -914,6 +915,18 @@ async function step(
           payload: { url, reason: detected.failureReason },
         });
         return { to: "UNSUPPORTED_ATS", note: "unsupported ATS", stop: "review" };
+      }
+      // A family this build does not apply through (ATS_ALLOWLIST): marked before a page is
+      // opened or a model call is paid for. No review item — nothing to do about it in this release.
+      if (!atsAllowed(getConfig().atsAllowlist, detected.ats)) {
+        transitionApplication(db, {
+          applicationId: app.id,
+          nextState: "UNSUPPORTED_ATS",
+          reason: `pipeline: ${detected.ats} is not in this build's ATS allowlist`,
+          runId,
+          route: "UNSUPPORTED_ATS",
+        });
+        return { to: "UNSUPPORTED_ATS", note: `${detected.ats} not in this build's ATS allowlist`, stop: "review" };
       }
       transitionApplication(db, {
         applicationId: app.id,

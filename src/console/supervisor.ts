@@ -118,6 +118,11 @@ export type SupervisorDeps = {
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   now?: () => Date;
   log?: (line: string) => void;
+  /** The shell's hands on the browser windows; absent in a checkout. */
+  windows?: {
+    /** Minimise the applying windows, if the person's setting says so. Best effort, bounded. */
+    putAway?: () => Promise<void>;
+  };
 };
 
 const ACTIVE = new Set(["pending", "running", "awaiting_confirmation"]);
@@ -360,6 +365,8 @@ export class EngineSupervisor {
 
     let run: RunRecord | null = null;
     try {
+      // Out of the person's way for the cycle; whatever they did with the windows in between is theirs.
+      await this.deps.windows?.putAway?.();
       const started = runs.start({
         kind: "automation",
         params: {

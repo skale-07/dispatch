@@ -190,6 +190,20 @@ async function boot(): Promise<void> {
     tailRuns: tailManager,
     env: () => process.env,
     log: (line) => log.write(line),
+    windows: {
+      // Out of the way while applying (the person's setting, on by default); never headless.
+      putAway: async () => {
+        if (!settings.read().settings.windows_out_of_the_way) return;
+        // Engine modules are imported after the environment is composed, like everything else here.
+        const { probeDebugChrome, debugChromeProfile } = await import("../../src/automation/debugChromeManager.js");
+        const { setCdpWindowState } = await import("../../src/browser/cdpWindowState.js");
+        for (const kind of ["jobright", "gmail"] as const) {
+          if (!(await probeDebugChrome(kind))) continue;
+          const r = await setCdpWindowState(debugChromeProfile(kind).cdpUrl, "minimized");
+          if (!r.ok) log.write(`windows: could not put the ${kind} window away — ${r.reason}`);
+        }
+      },
+    },
   });
 
   // The user's own profile: read with their own session, written where the engine reads.
