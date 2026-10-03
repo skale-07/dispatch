@@ -160,6 +160,42 @@ Resources:
       AlarmActions:
         - !Ref DispatchAlertsTopic
 
+  # Sign-in mail. The mail service reviews an account at a 5% bounce rate
+  # and a 0.1% complaint rate; these tell us before it does (2% and 0.05%).
+  # Both metrics are the account's own reputation figures, published by the
+  # service; no data until mail is sent.
+  DispatchMailBounceRateAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub dispatch-mail-bounce-rate-${Stage}
+      AlarmDescription: Sign-in mail bounce rate passed 2 percent
+      Namespace: AWS/SES
+      MetricName: Reputation.BounceRate
+      Statistic: Average
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 0.02
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref DispatchAlertsTopic
+
+  DispatchMailComplaintRateAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub dispatch-mail-complaint-rate-${Stage}
+      AlarmDescription: Sign-in mail complaint rate passed 0.05 percent
+      Namespace: AWS/SES
+      MetricName: Reputation.ComplaintRate
+      Statistic: Average
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 0.0005
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref DispatchAlertsTopic
+
   # Credits hide real usage from a default budget (net cost stays 0 until
   # they run out), so credits and refunds are excluded from the count.
   DispatchMonthlyBudget:

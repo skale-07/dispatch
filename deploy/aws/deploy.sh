@@ -13,6 +13,7 @@
 #   deploy/aws/deploy.sh site-push <dist-dir> [--prune]          # sync the built SPA + CloudFront invalidation
 #   deploy/aws/deploy.sh beta-stack                # a second site at beta.<domain> (the tester build); needs DISPATCH_BETA_CERTIFICATE_ARN
 #   deploy/aws/deploy.sh beta-push <dist-dir> [--prune]          # the same sync, into the beta site
+#   deploy/aws/deploy.sh apex-stack                # a Route 53 zone for <domain> + https on the bare name, sent to app; needs DISPATCH_APEX_CERTIFICATE_ARN
 #   deploy/aws/deploy.sh updates-stack             # versioned bucket + CloudFront for updates.<domain>
 #   deploy/aws/deploy.sh updates-push <dir> <channel>            # installers first, manifests last
 #   deploy/aws/deploy.sh proxy-push <zip>          # upload the Lambda zip under a content-hash key; prints the key
@@ -67,6 +68,7 @@ CERT_ARN="${DISPATCH_CERTIFICATE_ARN:-$(deploy_setting ACM_CERTIFICATE_ARN)}"
 STACK_FOUNDATION="dispatch-foundation-$STAGE"
 STACK_SITE="dispatch-site-$STAGE"
 STACK_BETA="dispatch-beta-$STAGE"
+STACK_APEX="dispatch-apex-$STAGE"
 STACK_UPDATES="dispatch-updates-$STAGE"
 STACK_PROXY="dispatch-proxy-$STAGE"
 STACK_OBSERVABILITY="dispatch-observability-$STAGE"
@@ -263,6 +265,18 @@ cmd_beta_stack() {
       "SiteName=beta" "Subdomain=beta" "CertificateArn=$cert"
 }
 
+# The bare domain. Creates a hosted zone holding four alias records and
+# nothing else; it changes nothing a visitor sees until the registrar is
+# pointed at the zone's name servers, which this script never does.
+cmd_apex_stack() {
+  need_domain
+  require_identity
+  local cert="${DISPATCH_APEX_CERTIFICATE_ARN:-$(deploy_setting APEX_CERTIFICATE_ARN)}"
+  case "$cert" in arn:aws:acm:us-east-1:*:certificate/*) ;; *) die "apex-stack needs DISPATCH_APEX_CERTIFICATE_ARN: an ISSUED us-east-1 certificate for $DOMAIN and www.$DOMAIN" ;; esac
+  deploy_stack "$STACK_APEX" apex.yaml \
+    --parameter-overrides "Stage=$STAGE" "DomainName=$DOMAIN" "CertificateArn=$cert"
+}
+
 cmd_beta_push() {
   STACK_SITE="$STACK_BETA" cmd_site_push "$@"
 }
@@ -418,6 +432,7 @@ case "${1:-}" in
   site-stack) cmd_site_stack ;;
   site-push) cmd_site_push "${2:-}" "${3:-}" ;;
   beta-stack) cmd_beta_stack ;;
+  apex-stack) cmd_apex_stack ;;
   beta-push) cmd_beta_push "${2:-}" "${3:-}" ;;
   updates-stack) cmd_updates_stack ;;
   updates-push) cmd_updates_push "${2:-}" "${3:-}" ;;

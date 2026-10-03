@@ -239,7 +239,7 @@ describe("external DNS mode (UNIT_CONFIRMED)", () => {
     expect(script).not.toMatch(/GODADDY/);
     expect(script).not.toMatch(/(source|^\s*\.)\s+"?\$DEPLOY_ENV_FILE/m);
     const settingsRead = [...script.matchAll(/deploy_setting ([A-Z_]+)/g)].map((m) => m[1]).sort();
-    expect(settingsRead).toEqual(["ACM_CERTIFICATE_ARN", "BETA_CERTIFICATE_ARN", "DISPATCH_DOMAIN"]);
+    expect(settingsRead).toEqual(["ACM_CERTIFICATE_ARN", "APEX_CERTIFICATE_ARN", "BETA_CERTIFICATE_ARN", "DISPATCH_DOMAIN"]);
   });
 
   it("the registrar tool can only add: bulk replace is refused and only four names are managed", async () => {
@@ -259,6 +259,9 @@ describe("external DNS mode (UNIT_CONFIRMED)", () => {
     const url = pathToFileURL(path.join(ROOT, "deploy/aws/dns-godaddy.mjs")).href;
     const mod = (await import(/* @vite-ignore */ url)) as { isManagedName: (n: string) => boolean };
     for (const ok of ["app", "api", "updates", "_0123456789abcdef0123456789abcdef.api"]) expect(mod.isManagedName(ok), ok).toBe(true);
+    // a certificate for the bare domain and www is proved by these two shapes; the names themselves stay unmanaged
+    for (const ok of ["_0123456789abcdef0123456789abcdef", "_0123456789abcdef0123456789abcdef.www"]) expect(mod.isManagedName(ok), ok).toBe(true);
+    for (const no of ["_0123456789abcdef0123456789abcdef.mail", "_0123456789abcdef0123456789abcdef.", "_dmarc.www"]) expect(mod.isManagedName(no), no).toBe(false);
     // the transactional mail provider's signing keys are its own; the mailbox provider's are not
     expect(mod.isManagedName("23rx2rvzbpusn65ewupjobmdtlbbpu7e._domainkey")).toBe(true);
     for (const no of [
@@ -277,6 +280,60 @@ describe("external DNS mode (UNIT_CONFIRMED)", () => {
     ]) {
       expect(mod.isManagedName(no), no).toBe(false);
     }
+  });
+});
+
+describe("the bare domain (UNIT_CONFIRMED)", () => {
+  const t = read("deploy/aws/apex.yaml");
+  const blocks = resourceBlocks(t);
+
+  it("is a zone, a redirect and four alias records — no bucket, no compute, nothing that holds data", () => {
+    expect(blocks.map((b) => b.type).sort()).toEqual([
+      "AWS::CloudFront::Distribution",
+      "AWS::CloudFront::Function",
+      "AWS::Route53::HostedZone",
+      "AWS::Route53::RecordSet",
+      "AWS::Route53::RecordSet",
+      "AWS::Route53::RecordSet",
+      "AWS::Route53::RecordSet",
+    ]);
+    expect(t).toMatch(/^ {2}Stage:\n {4}Type: String\n {4}AllowedValues: \[dev, prod\]$/m);
+  });
+
+  it("the zone outlives the stack: it will hold the domain's mail records", () => {
+    const zone = blocks.find((b) => b.type === "AWS::Route53::HostedZone")!;
+    expect(zone.body).toMatch(/^ {4}DeletionPolicy: Retain$/m);
+    expect(zone.body).toMatch(/^ {4}UpdateReplacePolicy: Retain$/m);
+  });
+
+  it("the template writes only the bare name and www, as aliases to its own distribution — never a mail record", () => {
+    const records = blocks.filter((b) => b.type === "AWS::Route53::RecordSet");
+    const shape = (body: string): string => `${/Name: (.*)$/m.exec(body)?.[1]} ${/Type: (A|AAAA)$/m.exec(body)?.[1]}`;
+    expect(records.map((r) => shape(r.body)).sort()).toEqual([
+      "!Ref DomainName A",
+      "!Ref DomainName AAAA",
+      "!Sub www.${DomainName} A",
+      "!Sub www.${DomainName} AAAA",
+    ]);
+    for (const r of records) expect(r.body).toContain("DNSName: !GetAtt DispatchApexDistribution.DomainName");
+    expect(t).not.toMatch(/Type: (MX|TXT|SRV|CNAME|NS)$/m);
+  });
+
+  it("every request is answered with a permanent move to app, same path and query, https only", () => {
+    expect(t).toContain("statusCode: 301,");
+    expect(t).toContain("headers: { location: { value: 'https://app.${DomainName}' + request.uri + query } }");
+    expect(t).toContain("ViewerProtocolPolicy: redirect-to-https");
+    expect(t).toContain("MinimumProtocolVersion: TLSv1.2_2021");
+    expect(t).toMatch(/Aliases:\n\s+- !Ref DomainName\n\s+- !Sub www\.\$\{DomainName\}/);
+  });
+
+  it("the script creates the stack and never touches the registrar's name servers", () => {
+    const script = read("deploy/aws/deploy.sh");
+    const apex = script.slice(script.indexOf("cmd_apex_stack() {"), script.indexOf("cmd_beta_push() {"));
+    expect(apex).toContain('deploy_stack "$STACK_APEX" apex.yaml');
+    expect(apex).toContain('*) die "apex-stack needs DISPATCH_APEX_CERTIFICATE_ARN');
+    expect(script).not.toMatch(/nameServers|update-domain-nameservers/);
+    expect(read("deploy/aws/dns-godaddy.mjs")).not.toMatch(/nameServers/);
   });
 });
 
@@ -366,6 +423,13 @@ describe("observability stack (UNIT_CONFIRMED)", () => {
     expect(usd.body).toMatch(/Period: 86400$/m);
     expect(usd.body).toMatch(/Threshold: 25000000$/m);
     expect(usd.body).toMatch(/Statistic: Sum$/m);
+    // sign-in mail: told before the mail service's own review thresholds (5% bounces, 0.1% complaints)
+    const bounce = alarms.find((b) => b.body.includes("MetricName: Reputation.BounceRate"))!;
+    expect(bounce.body).toMatch(/Namespace: AWS\/SES$/m);
+    expect(bounce.body).toMatch(/Threshold: 0\.02$/m);
+    const complaint = alarms.find((b) => b.body.includes("MetricName: Reputation.ComplaintRate"))!;
+    expect(complaint.body).toMatch(/Threshold: 0\.0005$/m);
+    expect(alarms).toHaveLength(4);
     for (const a of alarms) expect(a.body, a.name).toContain("- !Ref DispatchAlertsTopic");
     expect(t).toMatch(/Protocol: email\n\s+Endpoint: !Ref AlarmEmail/);
     expect(t).toMatch(/^ {2}AlarmEmail:$/m);

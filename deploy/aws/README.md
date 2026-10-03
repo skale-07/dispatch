@@ -222,6 +222,38 @@ include `https://beta.<domain>/**`, or the emailed link lands on the
 waitlist; and sign-in mail only reaches verified addresses while the
 mail service is in its sandbox.
 
+### The bare domain, and moving DNS to Route 53
+
+`https://<domain>` cannot be served while DNS is at the registrar: its
+forwarding does not answer on https, and a bare name can only point at
+CloudFront through an alias record. `deploy.sh apex-stack` creates a
+Route 53 zone for the domain and a distribution that sends `<domain>` and
+`www.<domain>` to `app.<domain>` (`apex.yaml`). The zone is retained if
+the stack is deleted.
+
+**Staged 2026-10-03, dev stage. The registrar still points at its own
+name servers; nothing a visitor or a mail server sees has changed.**
+
+- The stack exists: the zone, the distribution, a certificate for the
+  bare name and www.
+- Every record at the registrar was copied into the zone, mail included
+  (MX, SPF, DMARC, both Microsoft DKIM selectors, autodiscover, the two
+  SRV records, the SES DKIM keys, every site name and certificate
+  record). Not copied, on purpose: the registrar's forwarding addresses
+  and `www` (replaced by the aliases), its own NS records, and
+  `_domainconnect` (the registrar's DNS-setup protocol).
+- Asked directly, the old and the new name servers gave the same answer
+  for 26 of 26 copied record sets (`LIVE_READ_ONLY_CONFIRMED`).
+- Asked directly, the new distribution answers `https://<domain>/` and
+  `https://www.<domain>/…` with a 301 to the same path on `app`.
+
+The switch is one change at the registrar: its name servers become the
+four in the stack's `NameServers` output. It is the only step that can
+affect live mail, and it is the operator's to make or approve. To undo
+it, set the registrar's name servers back; allow up to 48 hours either
+way. After the switch, new records go in Route 53 and
+`dns-godaddy.mjs` no longer has any effect.
+
 ## Expected monthly cost
 
 From the approved plan (us-east-1, list prices), AWS only:
