@@ -6,19 +6,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Reveal, RevealItem } from "../components/Animated";
 import { DispatchMark } from "../components/DispatchMark";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { Atmosphere } from "../components/public/Atmosphere";
 import { Display, Heavy } from "../components/public/Display";
 import { Eyebrow } from "../components/public/Eyebrow";
-import { LOOP_STATIONS, RITUAL_CLOSE, RITUAL_ITEMS } from "../components/story/StoryCards";
+import { LOOP_STATIONS, RITUAL_ITEMS } from "../components/story/StoryCards";
 import { useTheme } from "../hooks/useTheme";
 import { SUPABASE_ANON_KEY, SUPABASE_CONFIGURED, SUPABASE_URL } from "../lib/appConfig";
 import { usePageTitle } from "./usePageTitle";
 import { joinWaitlist, WAITLIST_EMAIL_MAX, WAITLIST_UNAVAILABLE } from "./waitlist";
+import { FACTS, SHARE_OF_SEMESTER, SOURCES, WEEKS_OF_WORK, type Fact } from "./waitlistFacts";
 
 /**
- * What the public reaches before the product is open: the story, and one
- * thing to do — leave an email address.
+ * What the public reaches before the product is open: the problem in
+ * numbers, the two things Dispatch does about it, and one thing to do —
+ * leave an email address.
  *
  * There is no sign-in here, no account, no route to one, and no session
  * in the browser. Every path shows this page, so an old link to /signup
@@ -26,8 +28,11 @@ import { joinWaitlist, WAITLIST_EMAIL_MAX, WAITLIST_UNAVAILABLE } from "./waitli
  * "not found". The full app mounts only in a build that asks for it
  * (VITE_PUBLIC_APP_ENABLED, lib/appConfig.ts).
  *
- * Honesty rules carried over from the landing page: no invented numbers,
- * no user counts, no dates promised.
+ * Honesty rules: every figure on the page comes from waitlistFacts.ts,
+ * where it sits beside its source, and the published sources are printed
+ * at the foot. Nothing here counts Dispatch's own users or promises a
+ * date. The page says what Dispatch does and stops there: it drafts
+ * outreach, and it cannot send it.
  */
 export function WaitlistApp(): JSX.Element {
   usePageTitle("Join the waitlist");
@@ -46,6 +51,9 @@ export function WaitlistApp(): JSX.Element {
           dispatch
         </a>
         <nav aria-label="Primary" className="public-nav">
+          <a href="#what" className="inline-flex min-h-11 items-center">
+            What it does
+          </a>
           <a href="#how" className="inline-flex min-h-11 items-center">
             How it works
           </a>
@@ -56,22 +64,25 @@ export function WaitlistApp(): JSX.Element {
       </header>
 
       <main className="public-main" id="main">
-        <div className="flex flex-col gap-10 sm:gap-14">
+        <div className="flex flex-col gap-12 sm:gap-16">
           <Atmosphere grid className="rounded-lg border border-border">
             <Reveal as="section" className="flex flex-col gap-6 px-5 py-10 sm:px-10 sm:py-16">
               <RevealItem>
-                <Eyebrow>an agent for the forms · opening soon</Eyebrow>
+                <Eyebrow>for students · opening soon</Eyebrow>
               </RevealItem>
               <RevealItem>
                 <Display as="h1">
-                  Applying to jobs is a <Heavy>part-time job.</Heavy>
+                  Job applications cost you <Heavy>{FACTS.hours.value} hours.</Heavy> Take them back.
                 </Display>
               </RevealItem>
               <RevealItem as="p" className="m-0 max-w-2xl text-base leading-relaxed text-text-dim sm:text-lg">
-                You didn&apos;t sign up for that one. Dispatch works the worst part of the hunt — the forms — while
-                you&apos;re in class, at practice, or asleep. It applies on real employer sites from a profile you
-                write once, drafts intro emails to real people inside the companies, and keeps a screenshot receipt
-                for everything it does in your name.
+                That is what the average U.S. college student spends applying to internships and jobs: more than{" "}
+                {NUMBER_WORDS[WEEKS_OF_WORK] ?? WEEKS_OF_WORK} full-time work weeks, close to a quarter of a
+                semester&apos;s working hours, and none of it is interview prep.{" "}
+                <span className="text-text">
+                  Dispatch does the applying for you and lines up the referral emails, so your time goes to what
+                  actually lands the role.
+                </span>
               </RevealItem>
               <RevealItem>
                 <WaitlistForm id="join" />
@@ -79,8 +90,75 @@ export function WaitlistApp(): JSX.Element {
             </Reveal>
           </Atmosphere>
 
+          <Reveal as="section" className="flex flex-col gap-5">
+            <RevealItem>
+              <Eyebrow as="h2">the hunt, in numbers</Eyebrow>
+            </RevealItem>
+            <RevealItem>
+              <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-3">
+                <FactTile fact={FACTS.hours} accent note={`about ${SHARE_OF_SEMESTER}% of a 15-week semester at 40 hours a week`} />
+                <FactTile fact={FACTS.business} />
+                <FactTile fact={FACTS.perPosting} />
+              </ul>
+            </RevealItem>
+            <RevealItem as="p" className="m-0 max-w-2xl text-base leading-relaxed text-text-dim">
+              More applicants for every opening means more forms for every offer. The hours are not the part that
+              gets you hired. The interview is, and so is the person inside who puts your name forward.
+            </RevealItem>
+          </Reveal>
+
+          <section id="what" className="flex scroll-mt-20 flex-col gap-5">
+            <Eyebrow as="h2">what Dispatch does about it</Eyebrow>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Card className="gap-5 border-accent-brand bg-accent-brand py-8 text-primary-foreground">
+                <CardContent className="flex flex-col gap-5 px-6 sm:px-8">
+                  <p className="m-0 font-mono text-xs font-heavy uppercase tracking-widest text-primary-foreground/80">
+                    01 · applies for you
+                  </p>
+                  <h3 className="m-0 font-display text-3xl font-light leading-none tracking-tight text-balance sm:text-4xl">
+                    It applies <span className="font-heavy">while you&apos;re in class.</span>
+                  </h3>
+                  <p className="m-0 text-base leading-relaxed text-primary-foreground/90">
+                    You write your profile once. Dispatch finds the employer&apos;s real application page, fills every
+                    field from what you wrote, and submits. On its own, on your computer, for as long as you tell it
+                    to.
+                  </p>
+                  <FeatureList
+                    onAccent
+                    items={[
+                      "Works the forms end to end: no copy and paste, no retyping your last three jobs",
+                      "Reads each answer back before it submits",
+                      "Keeps a screenshot receipt of every application",
+                      "A question your profile does not answer becomes a to-do for you, never a guess",
+                    ]}
+                  />
+                </CardContent>
+              </Card>
+
+              <Card className="gap-5 border-accent-brand py-8">
+                <CardContent className="flex flex-col gap-5 px-6 sm:px-8">
+                  <p className="m-0 font-mono text-xs font-heavy uppercase tracking-widest text-accent-brand">
+                    02 · gets you the referral
+                  </p>
+                  <h3 className="m-0 font-display text-3xl font-light leading-none tracking-tight text-balance text-text sm:text-4xl">
+                    Referral emails, <span className="font-heavy">already in your Gmail drafts.</span>
+                  </h3>
+                  <p className="m-0 text-base leading-relaxed text-text-dim">
+                    After it applies, Dispatch finds real people inside the company and writes each one a short,
+                    specific email, saved as a draft in your own Gmail. You read it and press send. Dispatch cannot
+                    send mail.
+                  </p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <ReferralFigure fact={FACTS.interview} />
+                    <ReferralFigure fact={FACTS.hired} />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </section>
+
           <section className="flex flex-col gap-5">
-            <Eyebrow as="h2">you know the ritual</Eyebrow>
+            <Eyebrow as="h2">where the {FACTS.hours.value} hours go</Eyebrow>
             <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
               {RITUAL_ITEMS.map((item) => (
                 <li key={item.text} className="flex gap-3 text-base leading-relaxed text-text">
@@ -89,12 +167,16 @@ export function WaitlistApp(): JSX.Element {
                 </li>
               ))}
             </ul>
-            <p className="m-0 max-w-2xl text-base leading-relaxed text-text-dim">{RITUAL_CLOSE}</p>
+            <p className="m-0 max-w-2xl text-base leading-relaxed text-text-dim">
+              None of that is the work of getting hired. It is typing. Dispatch takes the typing, and you keep the
+              parts that are yours: the interview prep, the projects, the conversation with someone who can vouch
+              for you.
+            </p>
           </section>
 
           <section id="how" className="flex scroll-mt-20 flex-col gap-5">
-            <Eyebrow as="h2">what Dispatch does while you live</Eyebrow>
-            <ol className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            <Eyebrow as="h2">how it works</Eyebrow>
+            <ol className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
               {LOOP_STATIONS.map((s, i) => (
                 <li key={s.title}>
                   <Card className="h-full gap-3 py-5">
@@ -128,7 +210,7 @@ export function WaitlistApp(): JSX.Element {
               <CardContent className="flex flex-col gap-5 px-6 sm:px-8">
                 <Eyebrow>not open yet</Eyebrow>
                 <Display as="h2" size="section">
-                  Be there <Heavy>when it opens.</Heavy>
+                  Spend the {FACTS.hours.value} hours <Heavy>on something else.</Heavy>
                 </Display>
                 <p className="m-0 max-w-2xl text-base leading-relaxed text-text-dim">
                   Dispatch is being tested on real applications before anyone else is let in. Leave your address and
@@ -137,6 +219,17 @@ export function WaitlistApp(): JSX.Element {
                 <WaitlistForm />
               </CardContent>
             </Card>
+          </section>
+
+          <section className="flex flex-col gap-2">
+            <Eyebrow as="h2">where the numbers come from</Eyebrow>
+            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+              {SOURCES.map((s) => (
+                <li key={s} className="text-xs leading-relaxed text-text-dim">
+                  {s}
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
       </main>
@@ -155,6 +248,56 @@ export function WaitlistApp(): JSX.Element {
         </button>
       </footer>
     </div>
+  );
+}
+
+/** Small whole numbers read better as words in a sentence. */
+const NUMBER_WORDS: Record<number, string> = { 2: "two", 3: "three", 4: "four" };
+
+/** One figure, large, with what it is. The accent tile is the page's headline number. */
+function FactTile({ fact, accent = false, note }: { fact: Fact; accent?: boolean; note?: string }): JSX.Element {
+  return (
+    <li>
+      <Card className={accent ? "h-full gap-2 border-accent-brand bg-accent-brand py-6 text-primary-foreground" : "h-full gap-2 py-6"}>
+        <CardContent className="flex flex-col gap-2 px-5">
+          <p className={accent ? "m-0 font-display text-5xl font-heavy leading-none tracking-tight" : "m-0 font-display text-5xl font-heavy leading-none tracking-tight text-text"}>
+            {fact.value}
+          </p>
+          <p className={accent ? "m-0 font-mono text-xs font-heavy uppercase tracking-widest text-primary-foreground/80" : "m-0 font-mono text-xs font-heavy uppercase tracking-widest text-accent-brand"}>
+            {fact.label}
+          </p>
+          <p className={accent ? "m-0 text-sm leading-relaxed text-primary-foreground/90" : "m-0 text-sm leading-relaxed text-text-dim"}>
+            {fact.detail}
+          </p>
+          {note ? <p className="m-0 font-mono text-xs text-primary-foreground/80">{note}</p> : null}
+        </CardContent>
+      </Card>
+    </li>
+  );
+}
+
+/** A referral figure inside the outreach card: the number, then the sentence it stands for. */
+function ReferralFigure({ fact }: { fact: Fact }): JSX.Element {
+  return (
+    <div className="flex flex-col gap-1 border-t border-border pt-4">
+      <p className="m-0 font-display text-4xl font-heavy leading-none tracking-tight text-accent-brand">{fact.value}</p>
+      <p className="m-0 text-sm font-heavy leading-snug text-text">{fact.label}</p>
+      <p className="m-0 text-sm leading-relaxed text-text-dim">{fact.detail}</p>
+    </div>
+  );
+}
+
+function FeatureList({ items, onAccent = false }: { items: readonly string[]; onAccent?: boolean }): JSX.Element {
+  const icon: IconName = "check";
+  return (
+    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+      {items.map((text) => (
+        <li key={text} className="flex gap-3 text-sm leading-relaxed">
+          <Icon name={icon} size={14} className={onAccent ? "mt-1 shrink-0 text-primary-foreground" : "mt-1 shrink-0 text-accent-brand"} />
+          <span>{text}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

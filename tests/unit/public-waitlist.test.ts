@@ -8,6 +8,14 @@ import {
   WAITLIST_UNAVAILABLE,
   waitlistEmailProblem,
 } from "../../frontend/src/public/waitlist.js";
+import {
+  FACTS,
+  HOURS_APPLYING,
+  OPERATOR_SUPPLIED,
+  SHARE_OF_SEMESTER,
+  SOURCES,
+  WEEKS_OF_WORK,
+} from "../../frontend/src/public/waitlistFacts.js";
 
 /**
  * What is on the web until the product opens: a waitlist, and nothing
@@ -178,10 +186,7 @@ describe("what a build is", () => {
       expect(imports.filter((i) => i.includes(banned)), banned).toEqual([]);
     }
     // what the page says and links to, its own comments aside
-    // (the hero's "You didn't sign up for that one" is about the job hunt, not an account)
-    const shown = page
-      .replace(/\{\/\*[\s\S]*?\*\/\}|\/\*\*[\s\S]*?\*\//g, "")
-      .replace("You didn&apos;t sign up for that one.", "");
+    const shown = page.replace(/\{\/\*[\s\S]*?\*\/\}|\/\*\*[\s\S]*?\*\//g, "");
     expect(shown).not.toMatch(/\/signup|\/redeem|\/dashboard|\/onboarding|\/settings|sign[- ]in|sign[- ]up|log[- ]in|account|password/i);
     // every link on it stays on it
     const hrefs = [...page.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
@@ -205,6 +210,52 @@ describe("what a build is", () => {
     const copy = page.replace(/\{\/\*[\s\S]*?\*\/\}|\/\*\*[\s\S]*?\*\//g, "");
     expect(copy).not.toMatch(/\b(20\d\d|next week|next month|this (fall|spring|summer|winter)|days?\b.*\bleft)\b/i);
     expect(copy).not.toMatch(/\b\d[\d,]*\+?\s+(students|people|users|applicants|on the list)\b/i);
+  });
+
+  it("shows no figure that is not in the facts file, beside where it came from", () => {
+    const copy = page.replace(/\{\/\*[\s\S]*?\*\/\}|\/\*\*[\s\S]*?\*\//g, "");
+    // The figures themselves are never typed into the page: they are read from the one file.
+    for (const literal of ["135", "175", "109", "152", "1 in 16", "2×", "43"]) {
+      expect(copy, literal).not.toContain(literal);
+    }
+    expect(page).toContain('from "./waitlistFacts";');
+    // Every fact says where it is from; the two the operator supplied are marked as that, by name,
+    // so a new figure cannot arrive without a source and pass.
+    const unsourced = Object.entries(FACTS)
+      .filter(([, f]) => f.source === OPERATOR_SUPPLIED)
+      .map(([key]) => key);
+    expect(unsourced.sort()).toEqual(["business", "hours"]);
+    for (const [key, fact] of Object.entries(FACTS)) {
+      expect(fact.source.length, key).toBeGreaterThan(10);
+      expect(fact.value.length, key).toBeGreaterThan(0);
+    }
+    // The published sources are printed, once each, and the marker is not one of them.
+    expect(SOURCES).toHaveLength(3);
+    expect(SOURCES).not.toContain(OPERATOR_SUPPLIED);
+    expect(page).toContain("{SOURCES.map((s) => (");
+    // What the headline number is in working time is arithmetic, not a claim.
+    expect(HOURS_APPLYING).toBe(135);
+    expect(WEEKS_OF_WORK).toBe(3);
+    expect(SHARE_OF_SEMESTER).toBe(23);
+  });
+
+  it("says nothing about Dispatch's own numbers in the facts, and promises no date there either", () => {
+    const facts = read("frontend/src/public/waitlistFacts.ts").replace(/\/\*\*[\s\S]*?\*\//g, "");
+    expect(facts).not.toMatch(/next week|next month|this (fall|spring|summer|winter)|launch|waitlist of|on the list/i);
+    expect(facts).not.toMatch(/Dispatch (users|students)|our users/i);
+  });
+
+  it("puts the two things Dispatch does at the centre, and does not claim it sends mail", () => {
+    const copy = page.replace(/\{\/\*[\s\S]*?\*\/\}|\/\*\*[\s\S]*?\*\//g, "");
+    expect(copy).toContain("01 · applies for you");
+    expect(copy).toContain("02 · gets you the referral");
+    expect(copy).toContain("saved as a draft in your own Gmail");
+    expect(copy).toContain("Dispatch cannot");
+    expect(copy).toContain("send mail.");
+    // It drafts; the person sends.
+    expect(copy).not.toMatch(/\b(sends|emails) (employers|recruiters|them) for you\b/i);
+    // No promise of an outcome: Dispatch does the applying, not the hiring.
+    expect(copy).not.toMatch(/guarantee|Dispatch (will )?(gets?|lands?) you (hired|the job|an offer|the role)/i);
   });
 
   it("the older helper that needed a signed-in client is gone, so there is one way onto the list", () => {
