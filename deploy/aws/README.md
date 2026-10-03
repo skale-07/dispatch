@@ -231,8 +231,13 @@ Route 53 zone for the domain and a distribution that sends `<domain>` and
 `www.<domain>` to `app.<domain>` (`apex.yaml`). The zone is retained if
 the stack is deleted.
 
-**Staged 2026-10-03, dev stage. The registrar still points at its own
-name servers; nothing a visitor or a mail server sees has changed.**
+**Switched 2026-10-03.** The operator pointed the registrar at the zone's
+name servers the same day it was staged. From then on **DNS for the
+domain is in Route 53**: new records go in the hosted zone, and
+`dns-godaddy.mjs` writes to a zone nothing reads. The other stacks still
+run with `HostedZoneId=external` and their names are plain CNAME records
+in the zone; leave that as it is (switching them would try to create
+records that already exist).
 
 - The stack exists: the zone, the distribution, a certificate for the
   bare name and www.
@@ -247,12 +252,17 @@ name servers; nothing a visitor or a mail server sees has changed.**
 - Asked directly, the new distribution answers `https://<domain>/` and
   `https://www.<domain>/…` with a 301 to the same path on `app`.
 
-The switch is one change at the registrar: its name servers become the
-four in the stack's `NameServers` output. It is the only step that can
-affect live mail, and it is the operator's to make or approve. To undo
-it, set the registrar's name servers back; allow up to 48 hours either
-way. After the switch, new records go in Route 53 and
-`dns-godaddy.mjs` no longer has any effect.
+Read back shortly after the switch (`LIVE_READ_ONLY_CONFIRMED`): two of
+four public resolvers already answered with the new name servers; MX,
+SPF, DMARC, the Microsoft DKIM selector and autodiscover answered the
+same through old and new; through a resolver on the new zone,
+`https://<domain>/` and `https://www.<domain>/` answer 301 to `app`
+with a certificate that verifies. Not verified: a message actually
+arriving in the mailbox after the switch.
+
+To undo it, set the registrar's name servers back to its own; allow up
+to 48 hours either way. The registrar's copy of the zone as it was is
+saved outside the repository (`private/dns/`).
 
 ## Expected monthly cost
 

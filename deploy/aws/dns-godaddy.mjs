@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 /**
+ * SUPERSEDED 2026-10-03: the domain's name servers now point at Route 53
+ * (deploy/aws/README.md, "The bare domain"). This tool still talks to the
+ * registrar's zone, which nothing reads any more. Kept for the way back.
+ *
  * DNS for the control plane, at the registrar (GoDaddy), by API.
  *
  * Why not Route 53: the domain carries live mail (Microsoft 365: MX, SPF,

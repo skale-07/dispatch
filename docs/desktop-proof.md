@@ -58,7 +58,8 @@ the shell around it.
 | The full web app at `beta.dispatch-co.com` | `LIVE_MUTATION_CONFIRMED` | 2026-10-02, in a real browser: 200, deep links serve the app, a signed-out `/dashboard` lands on sign-in, no console errors | `deploy/aws/README.md` |
 | **Signing in from the beta site** | `UNVERIFIED` — and not expected to work | the redirect allow-list does not include it, and sign-in mail is sandboxed | `deploy/aws/README.md` |
 | The bare domain reaches the waitlist over http | `LIVE_READ_ONLY_CONFIRMED` | 2026-10-02: `http://dispatch-co.com` and `http://www.` answer 301 to `https://app.dispatch-co.com` |  — |
-| **`https://dispatch-co.com`** | `UNVERIFIED` — and known false | it times out: the registrar's forwarding does not answer on https, and a bare name cannot point at the site without moving DNS | — |
+| `https://dispatch-co.com` | `LIVE_READ_ONLY_CONFIRMED` through a resolver on the new zone | 2026-10-03: DNS moved to Route 53; the bare name and www answer 301 to `app` over https with a certificate that verifies. Resolvers still holding the old name servers time out until their copy expires (up to 48 hours) | `deploy/aws/README.md` |
+| **Mail still arrives after the DNS move** | `UNVERIFIED` | every mail record answers the same from the old and new name servers; no message has been sent to check | `deploy/aws/README.md` |
 
 ## The database
 
