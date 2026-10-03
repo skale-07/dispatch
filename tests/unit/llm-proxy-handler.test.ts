@@ -380,7 +380,20 @@ describe("LLM proxy handler: a served call (UNIT_CONFIRMED)", () => {
     });
   });
 
-  it("honours an allowed model on an unmapped surface and drops effort for haiku", async () => {
+  it("runs a free-text surface on Sonnet whatever was asked for, effort kept and output capped", async () => {
+    // Every surface is routed (operator, 2026-10-03): asking for another model changes nothing.
+    for (const asked of ["claude-haiku-4-5", "claude-opus-5"]) {
+      const each = harness();
+      const answered = await each.handle(
+        request({
+          headers: { "x-dispatch-surface": "essay", "x-dispatch-application-id": undefined },
+          body: JSON.stringify(clientBody({ model: asked, max_tokens: 20_000 })),
+        }),
+      );
+      expect(answered.status, asked).toBe(200);
+      expect(answered.headers["x-dispatch-model"], asked).toBe("claude-sonnet-5");
+      expect(only(each.upstream).model, asked).toBe("claude-sonnet-5");
+    }
     const h = harness();
     const res = await h.handle(
       request({
@@ -389,9 +402,9 @@ describe("LLM proxy handler: a served call (UNIT_CONFIRMED)", () => {
       }),
     );
     expect(res.status).toBe(200);
-    expect(res.headers["x-dispatch-model"]).toBe("claude-haiku-4-5");
     const up = only(h.upstream);
-    expect("output_config" in up).toBe(false);
+    // Sonnet accepts effort, so it is not dropped (it was, for Haiku).
+    expect("output_config" in up).toBe(true);
     expect(up.max_tokens).toBe(8192);
     expect(only(h.admits).applicationId).toBeNull();
   });

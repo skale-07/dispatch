@@ -81,34 +81,27 @@ describe("model routing (UNIT_CONFIRMED)", () => {
       "healer",
     ]);
     expect(ALLOWED_MODELS).toEqual(["claude-opus-5", "claude-sonnet-5", "claude-haiku-4-5"]);
-    expect(DEFAULT_MODEL).toBe("claude-opus-5");
-    expect(SURFACE_MODEL_MAP).toEqual({
-      screener_option_select: "claude-sonnet-5",
-      screener_llm_map: "claude-sonnet-5",
-      anchor_adjudicate: "claude-sonnet-5",
-      dup_adjudicate: "claude-sonnet-5",
-    });
+    expect(DEFAULT_MODEL).toBe("claude-sonnet-5");
+    // Every surface, by name, on Sonnet (operator, 2026-10-03): the map is total.
+    expect(Object.keys(SURFACE_MODEL_MAP).sort()).toEqual([...PROXY_SURFACES].sort());
+    expect([...new Set(Object.values(SURFACE_MODEL_MAP))]).toEqual(["claude-sonnet-5"]);
   });
 
-  it("a mapped surface wins over a requested opus", () => {
-    for (const surface of ["screener_option_select", "screener_llm_map", "anchor_adjudicate", "dup_adjudicate"] as const) {
-      expect(resolveModel(surface, "claude-opus-5")).toBe("claude-sonnet-5");
-      expect(resolveModel(surface, "claude-haiku-4-5")).toBe("claude-sonnet-5");
-      expect(resolveModel(surface, undefined)).toBe("claude-sonnet-5");
+  it("every surface runs on Sonnet, whatever the client asks for", () => {
+    for (const surface of PROXY_SURFACES) {
+      for (const asked of ["claude-opus-5", "claude-haiku-4-5", "claude-sonnet-5", "claude-opus-4-1", "gpt-5", undefined, 42]) {
+        expect(resolveModel(surface, asked), `${surface} asked ${String(asked)}`).toBe("claude-sonnet-5");
+      }
     }
   });
 
-  it("an unknown requested model falls to the default", () => {
-    expect(resolveModel("essay", "claude-opus-4-1")).toBe("claude-opus-5");
-    expect(resolveModel("essay", "gpt-5")).toBe("claude-opus-5");
-    expect(resolveModel("navigation", undefined)).toBe("claude-opus-5");
-    expect(resolveModel("navigation", 42)).toBe("claude-opus-5");
-  });
-
-  it("an allowed requested model is honoured on an unmapped surface", () => {
-    expect(resolveModel("essay", "claude-sonnet-5")).toBe("claude-sonnet-5");
-    expect(resolveModel("outreach", "claude-haiku-4-5")).toBe("claude-haiku-4-5");
-    expect(resolveModel("triage", "claude-opus-5")).toBe("claude-opus-5");
+  it("no proxied call can be made dearer by asking: nothing resolves to Opus", () => {
+    const resolved = PROXY_SURFACES.flatMap((s) => ALLOWED_MODELS.map((m) => resolveModel(s, m)));
+    expect(resolved).not.toContain("claude-opus-5");
+    // and what a call is charged at is Sonnet's price, 40% under Opus on every kind of token
+    for (const kind of ["input", "output", "cacheRead", "cacheWrite"] as const) {
+      expect(MODEL_PRICES["claude-sonnet-5"][kind] / MODEL_PRICES["claude-opus-5"][kind]).toBeCloseTo(0.6, 5);
+    }
   });
 
   it("knows which models accept effort", () => {

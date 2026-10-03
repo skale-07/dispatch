@@ -2733,8 +2733,19 @@ service-role key, and stays off in the desktop app
 The desktop app holds no provider key. It sends the same request a
 checkout sends to the provider, but to a proxy, identified by the
 signed-in user's own session. The proxy meters the call, enforces the free
-quota and the spending ceilings, may route a pick-from-a-list surface to a
-cheaper model, and passes the provider's answer back untouched.
+quota and the spending ceilings, chooses the model, and passes the
+provider's answer back untouched.
+
+**Every proxied call runs on Sonnet (2026-10-03).** `SURFACE_MODEL_MAP`
+in `src/cloud/llmProxyPolicy.ts` names every surface, so the model a
+client asks for is ignored: nothing proxied can run on a dearer model.
+On the operator's own ledger a verified submission cost about $0.61-0.67
+in model calls on Opus; the same tokens at Sonnet's price are 40% less.
+Answer quality on Sonnet for the free-text surfaces (essay, outreach,
+screener prediction, navigation) is `UNVERIFIED`; the validators still
+gate what is used. A checkout with its own key is not affected
+(`ANTHROPIC_LLM_MODEL`). To move one surface back up, change its line in
+the map, then `proxy-push` and `proxy-stack`.
 
 | Setting | Meaning |
 | --- | --- |

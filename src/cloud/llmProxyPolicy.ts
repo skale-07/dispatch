@@ -53,12 +53,21 @@ export function isAllowedModel(value: unknown): value is AllowedModel {
   return typeof value === "string" && (ALLOWED_MODELS as readonly string[]).includes(value);
 }
 
-export const DEFAULT_MODEL: AllowedModel = "claude-opus-5";
+export const DEFAULT_MODEL: AllowedModel = "claude-sonnet-5";
 
 /**
- * The four pick-from-list surfaces run on Sonnet whatever the client asked
- * for (cost lever 3: they were ~3.5% of spend on Opus for a constrained
- * choice that is re-validated verbatim anyway).
+ * EVERY surface runs on Sonnet whatever the client asked for (operator,
+ * 2026-10-03, for the first deployment). Measured on the operator's own
+ * ledger, a verified submission cost about $0.61-0.67 in model calls with
+ * everything on Opus; the same tokens priced as Sonnet are about 40% less.
+ * Answer quality on Sonnet for the free-text surfaces (essay, outreach,
+ * screener_predict, navigation) has not been measured: validateDraft and
+ * validatePrediction still gate what is used, and a surface can be moved
+ * back up by changing one line here.
+ *
+ * The four pick-from-list surfaces were on Sonnet already (they were ~3.5%
+ * of spend on Opus for a constrained choice that is re-validated verbatim
+ * anyway).
  *
  * Sonnet rather than Haiku, deliberately: Sonnet accepts
  * `output_config.effort` (these surfaces send "low"; Haiku 4.5 rejects the
@@ -66,15 +75,23 @@ export const DEFAULT_MODEL: AllowedModel = "claude-opus-5";
  * 4096 — the short pick prompts would silently stop caching on Haiku and
  * bill their stable blocks in full on every call.
  *
- * The surface header can only route DOWN: a mapped surface never honours
- * the requested model (the client's ANTHROPIC_APPLIER_MODEL is advisory),
- * and an unmapped surface gets at most what the client could ask for anyway.
+ * A mapped surface never honours the requested model (the client's
+ * ANTHROPIC_APPLIER_MODEL is advisory). The map is total, so no proxied
+ * call can be made on a dearer model by asking for one; a surface left
+ * out of it in future falls to the requested model, then the default.
  */
 export const SURFACE_MODEL_MAP: Readonly<Partial<Record<ProxySurface, AllowedModel>>> = {
   screener_option_select: "claude-sonnet-5",
   screener_llm_map: "claude-sonnet-5",
   anchor_adjudicate: "claude-sonnet-5",
   dup_adjudicate: "claude-sonnet-5",
+  screener_predict: "claude-sonnet-5",
+  essay: "claude-sonnet-5",
+  navigation: "claude-sonnet-5",
+  triage: "claude-sonnet-5",
+  outreach: "claude-sonnet-5",
+  link_chooser: "claude-sonnet-5",
+  healer: "claude-sonnet-5",
 };
 
 /** Mapped surface wins; else the requested model if allowed; else the default. */
