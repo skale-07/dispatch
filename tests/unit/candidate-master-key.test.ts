@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { candidateKeyFiles, loadOrCreateCandidateKey } from "../../desktop/main/candidateKey.js";
+import { candidateKeyFiles, loadOrCreateCandidateKey, setAsideKeyFile, somethingIsSealed } from "../../desktop/main/candidateKey.js";
 import {
   decryptJson,
   encryptJson,
@@ -33,6 +33,19 @@ function fakeSealer(options: { available?: boolean; broken?: boolean } = {}) {
       const text = sealed.toString("utf8");
       if (!text.startsWith("sealed:")) throw new Error("not sealed by this store");
       return Buffer.from(text.slice("sealed:".length), "base64").toString("utf8");
+    },
+  };
+}
+
+/** A working store that is not the one the first key was sealed by: it opens only what it sealed itself. */
+function otherStore() {
+  return {
+    available: () => true,
+    seal: (plain: string) => Buffer.from(`other:${Buffer.from(plain, "utf8").toString("base64")}`, "utf8"),
+    open: (sealed: Buffer) => {
+      const text = sealed.toString("utf8");
+      if (!text.startsWith("other:")) throw new Error("not sealed by this store");
+      return Buffer.from(text.slice("other:".length), "base64").toString("utf8");
     },
   };
 }
@@ -148,20 +161,101 @@ describe("the key file on the device (UNIT_CONFIRMED)", () => {
     expect(fs.readFileSync(candidateKeyFiles(privateDir).sealed).equals(before)).toBe(true);
   });
 
-  it("a key file that cannot be opened is left exactly as it is, and nothing replaces it", () => {
+  it("a key file that cannot be opened, with something sealed under it, is left exactly as it is", () => {
     load();
     const file = candidateKeyFiles(privateDir).sealed;
     const before = fs.readFileSync(file);
-    for (const sealer of [fakeSealer({ broken: true }), fakeSealer({ available: false })]) {
+    fs.writeFileSync(path.join(path.dirname(file), "sensitive-profile.enc"), "sealed answers");
+    for (const sealer of [fakeSealer({ broken: true }), otherStore(), fakeSealer({ available: false })]) {
       const result = load({ sealer, random: fixed("f".repeat(64)) });
       expect(result.kind).toBe("unavailable");
       expect(fs.readFileSync(file).equals(before)).toBe(true);
+      expect(fs.existsSync(setAsideKeyFile(privateDir))).toBe(false);
     }
+    // sealed data counts wherever it is under the candidate folder
+    fs.rmSync(path.join(path.dirname(file), "sensitive-profile.enc"));
+    fs.mkdirSync(path.join(path.dirname(file), "tenants", "a"), { recursive: true });
+    fs.writeFileSync(path.join(path.dirname(file), "tenants", "a", "x.enc"), "sealed");
+    expect(somethingIsSealed(privateDir)).toBe(true);
+    expect(load({ sealer: otherStore() }).kind).toBe("unavailable");
+    expect(fs.readFileSync(file).equals(before)).toBe(true);
+  });
+
+  it("with no secure storage a key file is left alone even when nothing is sealed under it", () => {
+    load();
+    const file = candidateKeyFiles(privateDir).sealed;
+    const before = fs.readFileSync(file);
+    expect(load({ sealer: fakeSealer({ available: false }) }).kind).toBe("unavailable");
+    expect(fs.readFileSync(file).equals(before)).toBe(true);
+    expect(fs.existsSync(setAsideKeyFile(privateDir))).toBe(false);
+  });
+
+  it("a key the store cannot open, with NOTHING sealed under it, is set aside and a new one made", () => {
+    // What an app ended by force in the first seconds of its first launch leaves behind: a key file
+    // sealed by a store whose own key never reached the disk (found live, 2026-10-03).
+    load();
+    const file = candidateKeyFiles(privateDir).sealed;
+    const before = fs.readFileSync(file);
+    expect(somethingIsSealed(privateDir)).toBe(false);
+    const store = otherStore();
+    const result = load({ sealer: store, random: fixed("f".repeat(64)) });
+    expect(result).toEqual({ kind: "sealed", hex: "f".repeat(64), created: true, replacedUnopenable: true });
+    // kept, not deleted: the old bytes are still there under another name
+    expect(fs.readFileSync(setAsideKeyFile(privateDir)).equals(before)).toBe(true);
+    expect(fs.readFileSync(file).equals(before)).toBe(false);
+    // and the next launch simply opens the new one
+    expect(load({ sealer: store, random: fixed("e".repeat(64)) })).toEqual({ kind: "sealed", hex: "f".repeat(64), created: false });
+  });
+
+  it("a store that is not working today is no judge of a key: nothing is moved, nothing is made", () => {
+    load();
+    const file = candidateKeyFiles(privateDir).sealed;
+    const before = fs.readFileSync(file);
+    // nothing is sealed, and still the key stays exactly where it is
+    expect(load({ sealer: fakeSealer({ broken: true }), random: fixed("f".repeat(64)) }).kind).toBe("unavailable");
+    expect(fs.readFileSync(file).equals(before)).toBe(true);
+    expect(fs.existsSync(setAsideKeyFile(privateDir))).toBe(false);
+    // and the store, working again, opens the same key
+    expect(load()).toEqual({ kind: "sealed", hex: HEX, created: false });
+  });
+
+  it("a second replacement keeps the most recent key that could not be opened, and only that", () => {
+    load();
+    load({ sealer: otherStore(), random: fixed("f".repeat(64)) });
+    const second = fs.readFileSync(candidateKeyFiles(privateDir).sealed);
+    // back under the first store, which cannot open what the other one sealed
+    expect(load({ random: fixed("e".repeat(64)) })).toEqual({ kind: "sealed", hex: "e".repeat(64), created: true, replacedUnopenable: true });
+    expect(fs.readFileSync(setAsideKeyFile(privateDir)).equals(second)).toBe(true);
+    expect(fs.readdirSync(path.dirname(candidateKeyFiles(privateDir).sealed)).sort()).toEqual(["master.key.safestorage", "set-aside.master.key.safestorage"]);
+  });
+
+  it("the replacement stays the sealed kind even where an older Windows key exists", () => {
+    // once a sealed key exists it is the one in charge; setting it aside does not hand the device to the older key
+    load({ platform: "win32" });
+    const files = candidateKeyFiles(privateDir);
+    fs.writeFileSync(files.native, "an older Windows key");
+    const result = load({ platform: "win32", sealer: otherStore(), random: fixed("f".repeat(64)) });
+    expect(result).toEqual({ kind: "sealed", hex: "f".repeat(64), created: true, replacedUnopenable: true });
+  });
+
+  it("what counts as sealed data errs on the side of leaving the key alone", () => {
+    const dir = path.dirname(candidateKeyFiles(privateDir).sealed);
+    fs.mkdirSync(dir, { recursive: true });
+    expect(somethingIsSealed(privateDir)).toBe(false);
+    fs.writeFileSync(path.join(dir, "notes.txt"), "not sealed");
+    expect(somethingIsSealed(privateDir)).toBe(false);
+    fs.writeFileSync(path.join(dir, "SENSITIVE-PROFILE.ENC"), "sealed, shouting");
+    expect(somethingIsSealed(privateDir)).toBe(true);
+    fs.rmSync(path.join(dir, "SENSITIVE-PROFILE.ENC"));
+    // the set-aside name ends as a key file's does, so the secret scan refuses it too
+    expect(setAsideKeyFile(privateDir)).toMatch(/master\.key\.(dpapi|safestorage)$/);
   });
 
   it("a key file holding something that is not a key is refused, not used", () => {
     const file = candidateKeyFiles(privateDir).sealed;
     fs.mkdirSync(path.dirname(file), { recursive: true });
+    // with something sealed under it, so that it is judged and not simply replaced
+    fs.writeFileSync(path.join(path.dirname(file), "sensitive-profile.enc"), "sealed answers");
     for (const content of ["correct horse battery staple", HEX.toUpperCase(), HEX.slice(0, 62), ""]) {
       fs.writeFileSync(file, fakeSealer().seal(content));
       const result = load();

@@ -134,10 +134,17 @@ Everything the user owns is under Electron's `userData` folder
   `CANDIDATE_KEY_PROVIDER=desktop`. Works the same on Windows and macOS.
   - A device that already has the older Windows key
     (`master.key.dpapi`) keeps using it, so what it sealed stays readable.
-  - A key file that cannot be opened is never replaced, and a device with
-    no secure storage gets no key. In both cases protected data is not
-    read or written (`CANDIDATE_KEY_PROVIDER=none`, which no env file can
-    override), and `logs/main.log` says why.
+  - A key file that cannot be opened is never overwritten or deleted, and
+    a device with no secure storage gets no key. In both cases protected
+    data is not read or written (`CANDIDATE_KEY_PROVIDER=none`, which no
+    env file can override), and `logs/main.log` says why.
+  - One exception, which strands nothing: a key a working store cannot
+    open, on a device with nothing sealed under it (no `.enc` file in the
+    candidate folder), is moved to `set-aside.master.key.safestorage` and
+    a new key is made. This is what an app ended by force in the first
+    ten seconds of its first launch leaves behind — the browser engine
+    had not yet written the store's own key to disk (found 2026-10-03).
+    With something sealed under it, the key is still left exactly as it is.
   - The key is in the environment of the app and its engine children. It
     is not in the environment of any browser the engine starts.
   - Deleting the key file strands everything it sealed. There is no

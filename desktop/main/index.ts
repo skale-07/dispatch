@@ -88,7 +88,9 @@ async function boot(): Promise<void> {
     platform: process.platform,
     random: (bytes) => randomBytes(bytes),
   });
-  if (candidateKey.kind === "sealed") log.write(`candidate key: ${candidateKey.created ? "made and sealed" : "opened"}`);
+  if (candidateKey.kind === "sealed" && candidateKey.replacedUnopenable) {
+    log.write("candidate key: the one on this device could not be opened — set aside, new one made");
+  } else if (candidateKey.kind === "sealed") log.write(`candidate key: ${candidateKey.created ? "made and sealed" : "opened"}`);
   else if (candidateKey.kind === "native") log.write(`candidate key: ${candidateKey.reason}`);
   else log.write(`candidate key: unavailable — ${candidateKey.problem}`);
 

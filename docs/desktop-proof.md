@@ -96,11 +96,13 @@ it is first.
   loses its sealed data.** The OS store's key is written to disk by the
   browser engine about ten seconds after it is first made. An app killed
   or crashed before that reopens with a new key: the stored sign-in
-  cannot be opened (signed out, which is recoverable) and the device key
-  file cannot be opened and is "left as it is", so self-identification
-  cannot be sealed on that device until the file is removed by hand.
-  Found 2026-10-03 by a test that force-killed the app. Closing the
-  window normally saves the key. Not yet fixed.
+  cannot be opened (signed out, which is recoverable). The device key
+  file cannot be opened either; since 2026-10-03 it is set aside and a
+  new one made when nothing is sealed under it (`UNIT_CONFIRMED`). Still
+  open: the same crash after a profile with self-identification has
+  already been copied to the device leaves that sealed copy unreadable
+  and the key "left as it is". The copy could be fetched again; letting
+  go of it is a decision not yet taken.
 - A device's profile, resume and learned answers stay when a different
   account signs in. One device is assumed to be one person's.
 - `CLAUDE.md` and its mirror name five flags that no longer exist.

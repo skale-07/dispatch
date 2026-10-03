@@ -2655,6 +2655,12 @@ desktop app. A checkout is unchanged (`dpapi`, or `env` in tests).
   it cannot open, runs with `CANDIDATE_KEY_PROVIDER=none`: every read and
   write of protected data refuses, and nothing in the environment or in
   an env file can supply a key.
+- **A key that cannot be opened is never overwritten or deleted.** One
+  exception strands nothing: with a working store and nothing sealed
+  under the key, it is moved to `set-aside.master.key.safestorage` and
+  a new one is made (2026-10-03; an app ended by force in the first
+  seconds of its first launch left exactly this). Detail:
+  `desktop/README.md`.
 - **Browsers get no secrets.** Any browser the engine starts — the debug
   Chrome, or a Playwright launch — is given the environment minus every
   variable whose name contains KEY, TOKEN, SECRET, PASSWORD or
