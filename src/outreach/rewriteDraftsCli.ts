@@ -129,7 +129,7 @@ async function main(): Promise<void> {
     }
     const client = makeLlmClient();
     const session = new PlaywrightServiceSession({
-      service: "jobright",
+      service: "gmail",
       mode: "CDP_ATTACH",
       cdpUrl: target.url,
       headless: true,

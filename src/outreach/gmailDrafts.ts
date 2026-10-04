@@ -545,8 +545,12 @@ export async function createGmailDraft(input: {
   // which is the pre-#233 behaviour.
   const target = await resolveGmailCdpUrl();
   const useCdp = target.reachable;
+  // A GMAIL session: opening it checks for the inbox, which is the one thing drafting needs. It was a
+  // JobRight-typed session, which checks for a JobRight sign-in in the Gmail window — true of the
+  // operator's own Gmail Chrome by accident, false of the desktop app's, where every draft failed
+  // with "jobright session invalid" after its email had been generated (live 2026-10-04: 5 of 5).
   const session = new PlaywrightServiceSession({
-    service: "jobright",
+    service: "gmail",
     ...(useCdp ? { mode: "CDP_ATTACH" as const, cdpUrl: target.url } : {}),
     headless: useCdp ? true : (input.headless ?? true),
   });

@@ -480,3 +480,17 @@ describe("persistJobIdentityFromSnapshot + excludeFromAutomation (UNIT_CONFIRMED
     expect(versions.manual_enqueue).toBe(true);
   });
 });
+
+describe("the draft step opens a GMAIL session (live 2026-10-04: 5 of 5 drafts failed on a JobRight check)", () => {
+  it("checks for the inbox, not for a JobRight sign-in in the Gmail window", () => {
+    const src = fs.readFileSync(path.join(process.cwd(), "src/outreach/gmailDrafts.ts"), "utf8");
+    const at = src.indexOf("const target = await resolveGmailCdpUrl();");
+    expect(at).toBeGreaterThan(0);
+    const session = src.slice(at, src.indexOf("await session.open();", at));
+    expect(session).toContain('service: "gmail",');
+    expect(session).not.toContain('service: "jobright"');
+    const rewrite = fs.readFileSync(path.join(process.cwd(), "src/outreach/rewriteDraftsCli.ts"), "utf8");
+    expect(rewrite).toContain('service: "gmail",');
+    expect(rewrite).not.toContain('service: "jobright"');
+  });
+});

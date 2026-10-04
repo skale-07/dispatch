@@ -1492,6 +1492,14 @@ accepts a segment's first two words ("SAC Nexus", "Summer Atlantic"), the
 template says the same, and single words still do not count. Re-run
 offline on Sonnet: 2 of 2 valid.
 
+**The draft step is a Gmail session (2026-10-04).** It opened the Gmail
+window as a JobRight-typed session, which first checks for a JobRight
+sign-in there — true of the operator's own Gmail Chrome by accident,
+false of the desktop app's Gmail window, where every draft failed with
+"jobright session invalid" after its email had been generated (second
+live run: 5 of 5 generated, 0 drafted). It now opens a Gmail session,
+which checks for the inbox: the one thing drafting needs.
+
 ### Post-submit Gmail tail in parallel (`--defer-gmail` + `outreach:worker`)
 
 Operator directive 2026-09-09: the Gmail tail (insider triage → generate →

@@ -22,7 +22,13 @@
  * The data folder is KEPT: it holds the receipts. The app is closed the
  * way a person closes it, and the throwaway account is deleted.
  *
- *   npx tsx scripts/desktop-apply-live.ts --hours 2 --max-submits 10
+ *   npx tsx scripts/desktop-apply-live.ts --hours 2 --max-submits 10 [--profiles-from <earlier data folder>]
+ *
+ * --profiles-from copies an earlier run's JobRight and Gmail browser profiles (the operator's own
+ * sign-ins, on this machine) into the new folder, so they need not sign in again. It also carries
+ * that run's application history (the database), so a posting applied to then is not applied to
+ * again: a fresh folder has no memory, and the second run re-applied to the first run's one
+ * submission (2026-10-04). The installed app keeps its own history and never has this problem.
  *
  * This submits real applications in the operator's name. It is run only
  * when the operator has said so for that run (2026-10-03: up to 10).
@@ -40,6 +46,7 @@ const arg = (name: string, fallback: string): string => {
 };
 const HOURS = Math.max(0.25, Math.min(Number(arg("--hours", "2")) || 2, 12));
 const MAX_SUBMITS = Math.max(1, Math.min(Math.round(Number(arg("--max-submits", "10")) || 10), 50));
+const PROFILES_FROM = arg("--profiles-from", "");
 const SIGN_IN_WAIT_S = 20 * 60;
 const CHECK_ATTEMPTS = 3;
 const REPO = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
@@ -141,6 +148,22 @@ function prepareDataDir(): string {
   if (fs.existsSync(resumes) && !fs.existsSync(path.join(resumes, "default.pdf"))) {
     const first = fs.readdirSync(resumes).find((n) => n === "general.pdf") ?? fs.readdirSync(resumes).find((n) => n.endsWith(".pdf"));
     if (first) fs.copyFileSync(path.join(resumes, first), path.join(resumes, "default.pdf"));
+  }
+  if (PROFILES_FROM) {
+    for (const kind of ["jobright-cdp", "gmail-cdp"]) {
+      const src = path.join(PROFILES_FROM, "private", "browser-profiles", kind);
+      if (!fs.existsSync(src)) continue;
+      fs.cpSync(src, path.join(dir, "private", "browser-profiles", kind), { recursive: true, force: true, errorOnExist: false });
+      console.log(`browser profile carried over: ${kind}`);
+    }
+    const db = path.join(PROFILES_FROM, "data", "app.sqlite");
+    if (fs.existsSync(db)) {
+      fs.mkdirSync(path.join(dir, "data"), { recursive: true });
+      for (const suffix of ["", "-wal", "-shm"]) {
+        if (fs.existsSync(db + suffix)) fs.copyFileSync(db + suffix, path.join(dir, "data", "app.sqlite" + suffix));
+      }
+      console.log("application history carried over (the database), so nothing applied to before is applied to again");
+    }
   }
   const settings = {
     flags: Object.fromEntries(FLAGS_ON.map((k) => [k, true])),
