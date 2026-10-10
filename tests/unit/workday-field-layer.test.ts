@@ -358,3 +358,60 @@ describe("#101 workday date widget (FIXTURE_CONFIRMED)", () => {
     });
   }, 45_000);
 });
+
+/**
+ * Live Devon Energy 2026-10-04: the education block's From / To are date
+ * widgets with a YEAR section only. The writer demanded a Month section and
+ * threw "Month section not found"; the start year was never written and
+ * the application was held. FIXTURE_CONFIRMED.
+ */
+const YEAR_ONLY_HTML = `<!DOCTYPE html><html><body>
+  <div data-automation-id="formField-firstYearAttended" data-fkit-id="education-404--firstYearAttended">
+    <fieldset>
+      <legend><label id="label407">From</label></legend>
+      <div aria-hidden="true" id="helpText-education-404--firstYearAttended">current value is YYYY</div>
+      <div id="education-404--firstYearAttended" role="group" data-automation-id="dateInputWrapper">
+        <input role="spinbutton" aria-label="Year" id="education-404--firstYearAttended-dateSectionYear-input" data-automation-id="dateSectionYear-input" value="">
+      </div>
+    </fieldset>
+  </div>
+</body></html>`;
+
+describe("year-only workday date widget (FIXTURE_CONFIRMED)", () => {
+  useIsolatedFillEnv("fixture_fill");
+
+  it("parseYearOnly: a bare year, a month-precision date, junk", async () => {
+    const { parseYearOnly } = await import("../../src/ats/greenhouse/fill.js");
+    expect(parseYearOnly("2024")).toBe(2024);
+    expect(parseYearOnly("May 2024")).toBe(2024);
+    expect(parseYearOnly("08/2023")).toBe(2023);
+    expect(parseYearOnly("Bachelor of Science")).toBeNull();
+    expect(parseYearOnly("")).toBeNull();
+  });
+
+  for (const value of ["2023", "August 2023"]) {
+    it(`writes the year of "${value}" into a Year-only widget and verifies it`, async () => {
+      await withFixtureHtmlPage(YEAR_ONLY_HTML, async (page) => {
+        const e = entry({
+          field_id: "education-404--firstYearAttended",
+          label: "From",
+          value,
+          canonical_field: "start_year",
+        });
+        const meta = new Map<string, FieldMeta>([
+          ["education-404--firstYearAttended", { type: "text", inputId: "education-404--firstYearAttended" }],
+        ]);
+        const fill = await greenhouseFillFromPlan(page, [e], meta);
+        expect(fill.errors).toEqual([]);
+        expect(await page.locator("#education-404--firstYearAttended-dateSectionYear-input").inputValue()).toBe("2023");
+        const notes = (fill.field_meta ?? []).flatMap((m) => m.notes ?? []).join(" | ");
+        expect(notes).toMatch(/year-only date widget: wrote 2023; read back 2023/);
+        const verify = await greenhouseVerifyFromPlan(page, [e], meta);
+        expect(verify.passed).toBe(true);
+        // a second pass sees it in place and does not retype
+        const again = await greenhouseFillFromPlan(page, [e], meta);
+        expect((again.field_meta ?? []).flatMap((m) => m.notes ?? []).join(" | ")).toMatch(/already holds the planned date/);
+      });
+    }, 45_000);
+  }
+});

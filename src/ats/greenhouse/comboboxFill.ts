@@ -795,6 +795,18 @@ export function pickOptionLabel(options: string[], expected: string): OptionPick
     }
   }
   if (sub.length > 1) {
+    // Live Devon Energy (Workday) 2026-10-04: "Python" refused as ambiguous among 16 rows — the
+    // tenant's skill list repeats "Python (Programming Language)" and pads with "Python IDLE" and
+    // friends. Rows that are the same label twice are one candidate; and when exactly one DISTINCT
+    // row is the answer followed by a parenthetical qualifier, that row is the answer.
+    const distinct = [...new Map(sub.map((o) => [optionKey(o), o])).values()];
+    if (distinct.length === 1 && distinct[0] !== undefined) {
+      return { ok: true, label: distinct[0], via: "unique_substring" };
+    }
+    const qualified = distinct.filter((o) => new RegExp(`^${exp.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\(.+\\)$`, "i").test(o.trim()));
+    if (qualified.length === 1 && qualified[0] !== undefined) {
+      return { ok: true, label: qualified[0], via: "synonym" };
+    }
     // Name the TOTAL candidate count — live 2026-08-28 the 5-entry display
     // hid the namesake row that actually caused the refusal, twice.
     return {

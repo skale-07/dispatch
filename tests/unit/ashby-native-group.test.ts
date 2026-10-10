@@ -215,3 +215,34 @@ describe("demographics classifier pronoun boundary (#118)", () => {
     ).toBe(true);
   });
 });
+
+describe("a question wrapper whose own control is a text input is not a group (live Ramp 2026-10-04)", () => {
+  const PHONE = "424f5b1c-cf4a-4ac6-9434-88579ce7ce81";
+  const CONSENT_ONLY = "0b7c1a2e-1111-4a7b-9c3d-aaaaaaaaaaaa";
+  const html = `<!DOCTYPE html><html><body>
+    <div data-field-path="${PHONE}" data-field-entry-id="e1_phone">
+      <label for="${PHONE}">Phone</label>
+      <input type="tel" id="${PHONE}" name="${PHONE}" required placeholder="1-415-555-1234...">
+      <div class="ashby-application-form-texting-consent-description">By checking yes you agree to texts.</div>
+      <fieldset>
+        <label><input type="radio" name="communicationConsent" value="yes">Yes - I consent</label>
+        <label><input type="radio" name="communicationConsent" value="no">No - I do not consent</label>
+      </fieldset>
+    </div>
+    <div data-field-path="${CONSENT_ONLY}" data-field-entry-id="e1_consent">
+      <fieldset>
+        <label><input type="radio" name="q2" value="a">Option A</label>
+        <label><input type="radio" name="q2" value="b">Option B</label>
+      </fieldset>
+    </div>
+  </body></html>`;
+
+  it("the Phone wrapper holds the tel input AND the consent radios: it is the input, so the phone gets written (FIXTURE_CONFIRMED)", async () => {
+    await withFixtureHtmlPage(html, async (page) => {
+      expect(await locateNativeGroup(page, PHONE)).toBeNull();
+      const pure = await locateNativeGroup(page, CONSENT_ONLY);
+      expect(pure?.kind).toBe("radio");
+      expect(pure?.optionCount).toBe(2);
+    });
+  });
+});

@@ -927,3 +927,31 @@ describe("combobox interaction on fixture (FIXTURE_CONFIRMED)", () => {
     });
   }, 30_000);
 });
+
+describe("duplicate rows and one qualified row are not ambiguity (live Devon Energy Workday 2026-10-04)", () => {
+  it('picks "Python (Programming Language)" from a skills list that repeats it and pads with look-alikes', () => {
+    const options = [
+      "Python (Programming Language)",
+      "Python (Programming Language)",
+      "Python IDLE",
+      "Python IDLE",
+      "Python Scripting",
+      "Pythonic Testing",
+      "Jython",
+    ];
+    expect(pickOptionLabel(options, "Python")).toMatchObject({ ok: true, label: "Python (Programming Language)" });
+  });
+
+  it("the same label twice is one candidate", () => {
+    expect(pickOptionLabel(["SQL", "SQL"], "SQL")).toMatchObject({ ok: true, label: "SQL" });
+    expect(pickOptionLabel(["Data Science Track", "Data Science Track"], "Data Science")).toMatchObject({ ok: true, label: "Data Science Track" });
+  });
+
+  it("genuinely different rows are still refused by name", () => {
+    const r = pickOptionLabel(["Python IDLE", "Python Scripting"], "Python");
+    expect(r.ok).toBe(false);
+    expect((r as { reason: string }).reason).toMatch(/ambiguous match for "Python" \(2 candidates\)/);
+    // two different qualified forms are two answers, not one
+    expect(pickOptionLabel(["Python (Programming Language)", "Python (Snake)"], "Python").ok).toBe(false);
+  });
+});

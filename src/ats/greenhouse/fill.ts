@@ -741,6 +741,20 @@ const MONTH_NAMES: Record<string, number> = {
   july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
 };
 
+/** "2024" — what a year-only widget (Workday education From/To) is answered with. */
+export function parseYearOnly(v: unknown): number | null {
+  const s = String(v ?? "").trim();
+  if (/^\d{4}$/.test(s)) return Number(s);
+  return parseDateParts(s)?.year ?? null;
+}
+
+/** Which sections a Workday date widget has. Live Devon Energy 2026-10-04: education From/To have a Year section only. */
+async function workdayDateSectionsPresent(page: Page, wrapperId: string): Promise<{ month: boolean; day: boolean; year: boolean }> {
+  const has = async (part: string): Promise<boolean> =>
+    (await page.locator(`[id="${wrapperId.replace(/"/g, '\\"')}-dateSection${part}-input"]`).count().catch(() => 0)) > 0;
+  return { month: await has("Month"), day: await has("Day"), year: await has("Year") };
+}
+
 export function parseDateParts(
   v: unknown,
 ): { month: number; day: number | null; year: number } | null {
@@ -817,12 +831,7 @@ async function fillWorkdayDateSections(
   value: unknown,
 ): Promise<string[]> {
   const notes: string[] = [];
-  const parts = parseDateParts(value);
-  if (!parts) {
-    throw new Error(
-      `date widget: cannot parse "${String(value).slice(0, 40)}" into month/year — refusing to type into spinbuttons`,
-    );
-  }
+  const sections = await workdayDateSectionsPresent(page, wrapperId);
   const write = async (part: string, num: number, width: number): Promise<boolean> => {
     const sec = page
       .locator(`[id="${wrapperId.replace(/"/g, '\\"')}-dateSection${part}-input"]`)
@@ -835,6 +844,23 @@ async function fillWorkdayDateSections(
     await page.waitForTimeout(150);
     return true;
   };
+  if (!sections.month && sections.year) {
+    // Year only ("From" / "To" on Workday's education block): write the year, note it, done.
+    const year = parseYearOnly(value);
+    if (year === null) {
+      throw new Error(`date widget: cannot read a year out of "${String(value).slice(0, 40)}" for a year-only widget`);
+    }
+    await write("Year", year, 4);
+    const got = await readWorkdayDateSections(page, wrapperId);
+    notes.push(`year-only date widget: wrote ${year}; read back ${got?.year ?? "nothing"}`);
+    return notes;
+  }
+  const parts = parseDateParts(value);
+  if (!parts) {
+    throw new Error(
+      `date widget: cannot parse "${String(value).slice(0, 40)}" into month/year — refusing to type into spinbuttons`,
+    );
+  }
   if (!(await write("Month", parts.month, 2))) {
     throw new Error("date widget: Month section not found");
   }
@@ -879,6 +905,8 @@ function valuesMatch(
   if (labelsCompatible(eRaw, oRaw)) return true;
   if (labelsCompatible(oRaw, eRaw)) return true;
   if (pickOptionLabel([oRaw], eRaw).ok) return true;
+  // A year-only widget reads back as "2024": "2024" and "May 2024" both expected that year.
+  if (/^\d{4}$/.test(oRaw) && parseYearOnly(eRaw) === Number(oRaw)) return true;
   // #101: "May 2029" (bank) ↔ "05/01/2029" (date-widget sections). A
   // month-precision expectation accepts any day; mismatched month/year
   // never match.
@@ -1596,12 +1624,14 @@ export async function greenhouseFillFromPlan(
               if (dateWrapper) {
                 const want = parseDateParts(entry.value);
                 const have = await readWorkdayDateSections(page, dateWrapper);
+                const yearOnly = have !== null && have.month === null && !(await workdayDateSectionsPresent(page, dateWrapper)).month;
                 if (
-                  want &&
-                  have &&
-                  have.year === want.year &&
-                  have.month === want.month &&
-                  (want.day === null || have.day === null || have.day === want.day)
+                  (yearOnly && have !== null && have.year !== null && have.year === parseYearOnly(entry.value)) ||
+                  (want &&
+                    have &&
+                    have.year === want.year &&
+                    have.month === want.month &&
+                    (want.day === null || have.day === null || have.day === want.day))
                 ) {
                   field_meta.push({
                     field_id: entry.field_id,
@@ -1803,6 +1833,9 @@ export async function greenhouseReadFieldValue(
   if (dateWrapper) {
     const have = await readWorkdayDateSections(page, dateWrapper);
     if (!have || (have.month === null && have.year === null)) return "";
+    if (have.month === null && have.year !== null && !(await workdayDateSectionsPresent(page, dateWrapper)).month) {
+      return String(have.year);
+    }
     const mm = String(have.month ?? 0).padStart(2, "0");
     return have.day === null
       ? `${mm}/${have.year ?? ""}`

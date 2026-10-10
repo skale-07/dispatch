@@ -1643,6 +1643,29 @@ start. In the first live desktop run a Citadel posting went to the generic
 filler, which found the posting's "Start Application" control and declined
 to fill the listing page; with the allowlist it is never attempted.
 
+**Three field fixes from the first desktop runs (2026-10-10).** Each
+came from a form that was filled and then held by its own read-back:
+
+- *Ashby, phone (Ramp):* the Phone question's wrapper holds the `tel`
+  input and the texting-consent radio pair, so the live probe called it a
+  radio group and skipped the planned phone as "free text on a group"
+  (#246). A wrapper whose own control is a text-like input or textarea
+  is that input, whatever else it contains.
+- *Workday, year-only dates (Devon Energy):* the education block's From
+  and To are date widgets with a Year section only; the writer demanded a
+  Month section and threw. A Year-only widget takes the year of whatever
+  the answer was ("2023", "August 2023"), reads back as the year, and
+  is verified in place on a second pass.
+- *Combobox candidates (Devon Energy skills):* "Python" was refused as
+  ambiguous among 16 rows because the tenant's list repeats "Python
+  (Programming Language)" and pads with "Python IDLE" and friends. The
+  same label twice is one candidate, and exactly one distinct row that is
+  the answer plus a parenthetical qualifier is the answer. Two different
+  qualified rows are still a refusal.
+
+All three `FIXTURE_CONFIRMED` on pages rebuilt from the saved DOM; live
+`UNVERIFIED` until a run reaches those forms again.
+
 ### Debug Chrome starts itself
 
 With `CDP_AUTOLAUNCH_ENABLED=true`, the cycle launches the debug Chrome

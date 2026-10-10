@@ -55,6 +55,18 @@ export async function locateNativeGroup(
   const esc = fieldId.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   const group = page.locator(`[data-field-path="${esc}"]`).first();
   if ((await group.count().catch(() => 0)) === 0) return null;
+  // Live Ramp 2026-10-04 (#246 misfire): the Phone question's wrapper holds the `type="tel"` input
+  // AND the texting-consent radio pair, so the wrapper probed as a radio group and the planned
+  // phone was skipped as "free text on a group" — the number was never written and the submit was
+  // withheld. A wrapper whose OWN control is a text-like input or textarea with the field's id is
+  // that input, whatever else is inside it.
+  const own = group
+    .locator(`input[id="${esc}"], input[name="${esc}"], textarea[id="${esc}"], textarea[name="${esc}"]`)
+    .first();
+  if ((await own.count().catch(() => 0)) > 0) {
+    const kind = await own.evaluate((el: { tagName: string; getAttribute: (n: string) => string | null }) => `${el.tagName.toLowerCase()}:${(el.getAttribute("type") ?? "text").toLowerCase()}`).catch(() => "");
+    if (kind === "textarea:text" || /^input:(text|tel|email|url|number|search)$/.test(kind)) return null;
+  }
   // #132 (live valon 2026-09-01): Ashby's yes/no BUTTON PAIR
   // (ashby-application-form-input-yesno: two aria-pressed buttons with
   // data-option="yes|no" + one hidden uuid-named checkbox). The hidden
