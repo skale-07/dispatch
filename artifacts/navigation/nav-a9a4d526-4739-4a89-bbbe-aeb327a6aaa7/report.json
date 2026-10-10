@@ -1,0 +1,52 @@
+{
+  "run_id": "nav-a9a4d526-4739-4a89-bbbe-aeb327a6aaa7",
+  "application_id": "dcc6e6a8-9116-48a6-96ba-b4d69bffa718",
+  "jobright_job_id": "6aea6ec308921543dab39f8c",
+  "method": null,
+  "resolved_url": null,
+  "resolved_ats": null,
+  "wall": "submit_risk",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "no external anchors"
+    },
+    {
+      "phase": "B_apply_click",
+      "outcome": "unresolved by deterministic phases"
+    },
+    {
+      "phase": "B_board_hop",
+      "outcome": "no employer board route (3 request(s))"
+    },
+    {
+      "phase": "C_agent",
+      "outcome": "wall: submit_risk (turn 1)"
+    }
+  ],
+  "agent": {
+    "turns_used": 1,
+    "steps_used": 3,
+    "domains_visited": []
+  },
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [
+    "no standard Apply control found (exact and broad name tiers both empty)",
+    "board hop: no public greenhouse/lever/ashby board found for \"Acme\" (acme; 3 requests)",
+    "agent[1] reason: agent stopped: submit_risk"
+  ],
+  "congruence": null,
+  "duplicates": null,
+  "login_wall": null,
+  "evidence": [
+    "navigation\\nav-a9a4d526-4739-4a89-bbbe-aeb327a6aaa7\\giveup-submit_risk.html",
+    "navigation\\nav-a9a4d526-4739-4a89-bbbe-aeb327a6aaa7\\giveup-submit_risk.png"
+  ],
+  "written_at": "2026-09-29T04:29:00.551Z"
+}

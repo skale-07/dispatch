@@ -1,0 +1,2 @@
+{"event":"native_fill","at":"2026-10-03T19:27:23.509Z","filled":["email","phone"],"errors":[]}
+{"event":"verify","at":"2026-10-03T19:27:23.509Z","passed":true,"fields":[{"canonical_field":"email","match":true},{"canonical_field":"phone","match":true}]}

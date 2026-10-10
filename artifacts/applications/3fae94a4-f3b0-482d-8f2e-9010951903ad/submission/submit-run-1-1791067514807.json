@@ -1,0 +1,10 @@
+{
+  "outcome": "UNCERTAIN",
+  "application_id": "3fae94a4-f3b0-482d-8f2e-9010951903ad",
+  "submission_id": "1ca40aea-542c-4e40-a84f-56c5ac320fbe",
+  "attempt": 1,
+  "receipt": null,
+  "review_item_id": "f41a4e98-60eb-415f-8797-65b3804fecf5",
+  "reason": "Submission not confirmed within 15000ms (page classified: still_on_form)",
+  "artifact_path": null
+}

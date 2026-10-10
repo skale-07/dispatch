@@ -1,0 +1,2 @@
+{"event":"native_fill","at":"2026-10-03T23:15:00.610Z","filled":["legal_name.first","signature_name","signature_date"],"errors":[]}
+{"event":"verify","at":"2026-10-03T23:15:00.611Z","passed":true,"fields":[{"canonical_field":"legal_name.first","match":true}]}

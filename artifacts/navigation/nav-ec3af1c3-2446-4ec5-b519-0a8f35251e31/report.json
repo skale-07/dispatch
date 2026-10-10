@@ -1,0 +1,48 @@
+{
+  "run_id": "nav-ec3af1c3-2446-4ec5-b519-0a8f35251e31",
+  "application_id": "f902f84e-9776-45a3-8d26-6df717992c2c",
+  "jobright_job_id": "6a0bc412a54ec644eca6234d",
+  "method": null,
+  "resolved_url": null,
+  "resolved_ats": null,
+  "wall": "budget",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "no external anchors"
+    },
+    {
+      "phase": "B_apply_click",
+      "outcome": "unresolved by deterministic phases"
+    },
+    {
+      "phase": "B_board_hop",
+      "outcome": "no employer board route (3 request(s))"
+    },
+    {
+      "phase": "C_agent",
+      "outcome": "error"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [
+    "no standard Apply control found (exact and broad name tiers both empty)",
+    "board hop: no public greenhouse/lever/ashby board found for \"Acme\" (acme; 3 requests)",
+    "agent phase failed: Unexpected token 'o', \"not json at all\" is not valid JSON"
+  ],
+  "congruence": null,
+  "duplicates": null,
+  "login_wall": null,
+  "evidence": [
+    "navigation\\nav-ec3af1c3-2446-4ec5-b519-0a8f35251e31\\giveup-budget.html",
+    "navigation\\nav-ec3af1c3-2446-4ec5-b519-0a8f35251e31\\giveup-budget.png"
+  ],
+  "written_at": "2026-10-03T20:29:50.058Z"
+}

@@ -1,0 +1,10 @@
+{
+  "outcome": "REFUSED",
+  "application_id": "d40a7555-5684-4df8-9f44-84362adf498a",
+  "submission_id": "883166a6-543c-4b0b-a35a-4be0a4f8ac86",
+  "attempt": 2,
+  "receipt": null,
+  "review_item_id": null,
+  "reason": "Operator declined (or confirmation timed out) — submission refused",
+  "artifact_path": null
+}

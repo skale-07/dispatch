@@ -966,3 +966,4 @@
 {"t":"2026-09-28T12:09:29.280Z","cycle":"966","file":"cycle-2026-09-28T12-08-38-710Z.json","outcome":"completed","apps":0,"submits":0,"stopped":"queue_drained","per":[],"notes":[]}
 {"t":"2026-09-28T12:10:32.620Z","cycle":"967","file":"cycle-2026-09-28T12-09-41-895Z.json","outcome":"completed","apps":0,"submits":0,"stopped":"queue_drained","per":[],"notes":[]}
 {"t":"2026-09-28T12:11:36.993Z","cycle":"968","file":"cycle-2026-09-28T12-10-45-185Z.json","outcome":"completed","apps":0,"submits":0,"stopped":"queue_drained","per":[],"notes":[]}
+{"t":"2026-09-28T12:15:01.235Z","cycle":"969","file":"cycle-2026-09-28T12-13-20-384Z.json","outcome":"completed","apps":1,"submits":0,"stopped":"apps_cap","per":[{"id":"250b0014","end":"FAILED_RETRYABLE","stop":"submission not verified: FAILED_BEFORE_CLICK — Refusing to click submit: field verification or upload did not pass","submitted":false}],"notes":[]}

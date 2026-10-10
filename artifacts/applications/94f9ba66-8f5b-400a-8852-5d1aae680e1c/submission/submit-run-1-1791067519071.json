@@ -1,0 +1,10 @@
+{
+  "outcome": "REFUSED",
+  "application_id": "94f9ba66-8f5b-400a-8852-5d1aae680e1c",
+  "submission_id": "3daaebc4-fdd8-46fe-8c64-1234b5a2497e",
+  "attempt": 1,
+  "receipt": null,
+  "review_item_id": null,
+  "reason": "Unattended mode requires an explicit --yes acknowledgment",
+  "artifact_path": null
+}
