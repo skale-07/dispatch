@@ -1,0 +1,107 @@
+{
+  "decision_id": "f5cc2458-623e-42e3-be7b-277da03c9dd8",
+  "application_id": "998668bd-0953-462b-89c6-0992a531a5c6",
+  "signature": "UNSUPPORTED_ATS|-|unknown|careers.ibm.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "998668bd-0953-462b-89c6-0992a531a5c6",
+    "company": "IBM",
+    "role": "ServiceNow - Intern Application Developer 2027",
+    "state": "UNSUPPORTED_ATS",
+    "attempt": 1,
+    "failure_signature": "UNSUPPORTED_ATS|-|unknown|careers.ibm.com",
+    "end_host": "careers.ibm.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "UNSUPPORTED_ATS",
+        "reason": "pipeline: generic is not in this build's ATS allowlist",
+        "at": "2026-10-10T22:55:23.819Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-10-10T22:55:19.866Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-10-10T22:55:19.858Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-10-10T22:55:19.829Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-10-10T22:55:16.892Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-10-10T22:55:16.875Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-10-10T22:55:16.872Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-10-10T22:55:16.870Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "ibm",
+        "detail": "token \"ibm\" ~ slug \"ibm\" (from URL host)",
+        "expected_company": "IBM",
+        "url": "https://careers.ibm.com/en_US/careers/JobDetail?jobId=128540&jr_id=6ab702033a2ec87116e24fc6"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (9 candidates, employer match)",
+          "evidence": "careers.ibm.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"The run failed with UNSUPPORTED_ATS: this build does not include the generic ATS pipeline for careers.ibm.com. This is not transient and requires human decision (enable/add ATS support or choose a different pipeline/strategy). Escalate for operator review.\",\"confidence\":\"high\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: de2ad5e4-3e41-46be-8b3c-82ac76e6c68d",
+  "rationale_unverified": "The run failed with UNSUPPORTED_ATS: this build does not include the generic ATS pipeline for careers.ibm.com. This is not transient and requires human decision (enable/add ATS support or choose a different pipeline/strategy). Escalate for operator review."
+}

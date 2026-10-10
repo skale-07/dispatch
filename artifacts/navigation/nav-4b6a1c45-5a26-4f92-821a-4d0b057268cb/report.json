@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-4b6a1c45-5a26-4f92-821a-4d0b057268cb",
+  "application_id": "998668bd-0953-462b-89c6-0992a531a5c6",
+  "jobright_job_id": "6ab702033a2ec87116e24fc6",
+  "method": "anchor_href",
+  "resolved_url": "https://careers.ibm.com/en_US/careers/JobDetail?jobId=128540",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (9 candidates, employer match)",
+      "evidence": "careers.ibm.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "ibm",
+    "detail": "token \"ibm\" ~ slug \"ibm\" (from URL host)",
+    "expected_company": "IBM",
+    "url": "https://careers.ibm.com/en_US/careers/JobDetail?jobId=128540&jr_id=6ab702033a2ec87116e24fc6"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-10-10T22:55:23.780Z"
+}
