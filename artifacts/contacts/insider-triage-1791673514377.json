@@ -1,0 +1,74 @@
+{
+  "application_id": "9ea2927b-e93c-47fc-b0e0-9208efa9b39c",
+  "people_checked": 7,
+  "found": 5,
+  "not_found": 2,
+  "skipped_reason": null,
+  "emails_redacted": [
+    "j***@sagesure.com",
+    "d***@sagesure.com",
+    "i***@sagesure.com",
+    "a***@sagesure.com"
+  ],
+  "contacts_redacted": [
+    {
+      "name": "Jonathan C.",
+      "email": "j***@sagesure.com"
+    },
+    {
+      "name": "Drew D.",
+      "email": "d***@sagesure.com"
+    },
+    {
+      "name": "Ivan M.",
+      "email": "i***@sagesure.com"
+    },
+    {
+      "name": "Ashoke B.",
+      "email": "a***@sagesure.com"
+    }
+  ],
+  "per_person": [
+    {
+      "category": "school",
+      "index": 0,
+      "outcome": "not_found"
+    },
+    {
+      "category": "school",
+      "index": 1,
+      "outcome": "not_found"
+    },
+    {
+      "category": "beyond",
+      "index": 0,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 1,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 2,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 3,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 4,
+      "outcome": "email_found"
+    }
+  ],
+  "notes": [
+    "school: 2 people to check",
+    "beyond: 5 people to check",
+    "insider triage ran in the dedicated outreach Chrome (http://127.0.0.1:9223)"
+  ],
+  "registry": "insider-v1"
+}

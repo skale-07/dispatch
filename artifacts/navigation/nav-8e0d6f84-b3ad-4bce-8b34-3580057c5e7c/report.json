@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-8e0d6f84-b3ad-4bce-8b34-3580057c5e7c",
+  "application_id": "c0317687-f5c2-42b6-80dc-36e80d938a40",
+  "jobright_job_id": "6aae1cf4de327d3e210d50fd",
+  "method": "anchor_href",
+  "resolved_url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-CT-WINDSOR-LOCKS-B1--1-Hamilton-Rd--BLDG-1/Software-Project-Engineer-Intern--Summer-2027--Onsite_01872660",
+  "resolved_ats": "workday",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (10 candidates, employer match)",
+      "evidence": "globalhr.wd5.myworkdayjobs.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "recrtxextgateway",
+    "detail": "token \"rtx\" ~ slug \"recrtxextgateway\" (from URL path)",
+    "expected_company": "RTX",
+    "url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-CT-WINDSOR-LOCKS-B1--1-Hamilton-Rd--BLDG-1/Software-Project-Engineer-Intern--Summer-2027--Onsite_01872660?jr_id=6aae1cf4de327d3e210d50fd"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-10-10T23:06:31.753Z"
+}
