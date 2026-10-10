@@ -1,0 +1,151 @@
+{
+  "ats": "generic",
+  "url": "https://careers.celestica.com/job/San-Jose-Student-Intern%2C-Software-Engineer-CA-95101/1439119233/",
+  "requested_url": "https://careers.celestica.com/job/San-Jose-Student-Intern%2C-Software-Engineer-CA-95101/1439119233/",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://careers.celestica.com/job/San-Jose-Student-Intern%2C-Software-Engineer-CA-95101/1439119233/",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 1,
+    "skipped_count": 9,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "q",
+      "label": "Search by Keyword",
+      "type": "text",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "q",
+      "label": "Search by Keyword",
+      "type": "text",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (q) — answered once"
+    },
+    {
+      "field_id": "email",
+      "label": "Enter email to start application process",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "email",
+      "label": "Enter email to start application process",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "SKIP",
+      "reason": "duplicate of the same control (email) — answered once"
+    },
+    {
+      "field_id": "req-cookies-switch-1",
+      "label": "Required Cookies",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "req-cookies-switch-2",
+      "label": "Cookies from provider SAPasserviceprovider are required and cannot be turned off",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "fun-cookies-switch-1",
+      "label": "Consent to all Functional Cookies",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "funcookieswitchVimeo",
+      "label": "Consent to cookies from provider Vimeo",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "adv-cookies-switch-1",
+      "label": "Consent to all Advertising Cookies",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    },
+    {
+      "field_id": "advcookieswitchLinkedIn",
+      "label": "Consent to cookies from provider LinkedIn",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "No answer-alias mapping"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\generic-live\\form-snapshot-1791671703750.html",
+  "fill": {
+    "filled": [],
+    "skipped": [
+      "email — control is not visible (collapsed section or unopened editor)"
+    ],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text",
+        "notes": [
+          "hidden control — skipped fast, not filled",
+          "resolved by name=email (planned text), 1 match(es): <input type=email> display=block visibility=visible"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "",
+        "match": false
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": null,
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: form (10 fillable field(s))",
+    "popups dismissed: Accept All Cookies",
+    "section-expand: expanded 2 collapsed section(s)",
+    "timing: base page (10 planned) — plan 0s, fill 7s, verify 0s",
+    "page error scan: no visible validation errors on the page",
+    "verify-failed snapshot: verify-failed-snapshot-1791671710403.html",
+    "page-complete waiver (#240): the page requires nothing further and shows no error; 1 planned value(s) left empty — email (left empty)",
+    "resume on disk but this page has no file input — not an upload miss",
+    "form-advance: visible submit after page 1 — leaving it for the gated submit path",
+    "submit not attempted — live fill never submits"
+  ],
+  "harvested_options": [],
+  "wizard_pages": [],
+  "written_at": "2026-10-10T22:35:10.812Z"
+}

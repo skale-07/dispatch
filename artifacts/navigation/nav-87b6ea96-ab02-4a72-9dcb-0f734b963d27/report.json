@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-87b6ea96-ab02-4a72-9dcb-0f734b963d27",
+  "application_id": "391bc940-af97-41ad-bd89-0df082bc978a",
+  "jobright_job_id": "6aad6fb13d96632d741ade11",
+  "method": "anchor_href",
+  "resolved_url": "https://careers.celestica.com/job/San-Jose-Student-Intern%2C-Software-Engineer-CA-95101/1439119233/",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (12 candidates, employer match)",
+      "evidence": "careers.celestica.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "celestica",
+    "detail": "token \"celestica\" ~ slug \"celestica\" (from URL host)",
+    "expected_company": "Celestica",
+    "url": "https://careers.celestica.com/job/San-Jose-Student-Intern%2C-Software-Engineer-CA-95101/1439119233/?jr_id=6aad6fb13d96632d741ade11"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-10-10T22:34:52.047Z"
+}
