@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-c0c018f0-5cc1-4150-9b11-a697f17be76f",
+  "application_id": "9ea2927b-e93c-47fc-b0e0-9208efa9b39c",
+  "jobright_job_id": "6ac95420af788e6ad3b5b12e",
+  "method": "anchor_href",
+  "resolved_url": "https://job-boards.greenhouse.io/sagesure/jobs/4719536006",
+  "resolved_ats": "greenhouse",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (10 candidates, employer match)",
+      "evidence": "job-boards.greenhouse.io"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "sagesure",
+    "detail": "token \"sagesure\" ~ slug \"sagesure\"",
+    "expected_company": "SageSure",
+    "url": "https://job-boards.greenhouse.io/embed/job_app?for=sagesure&token=4719536006&jr_id=6ac95420af788e6ad3b5b12e"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-10-10T22:58:16.445Z"
+}

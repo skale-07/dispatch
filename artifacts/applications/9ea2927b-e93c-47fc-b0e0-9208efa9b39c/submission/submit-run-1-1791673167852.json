@@ -1,0 +1,17 @@
+{
+  "outcome": "SUBMITTED_VERIFIED",
+  "application_id": "9ea2927b-e93c-47fc-b0e0-9208efa9b39c",
+  "submission_id": "ed82781d-7e3b-46cd-beaf-e6ce76f4db6b",
+  "attempt": 1,
+  "receipt": {
+    "submitted": true,
+    "submitted_at": "2026-10-10T22:59:27.847Z",
+    "confirmation_url": "https://job-boards.greenhouse.io/embed/job_app/confirmation?for=sagesure&token=4719536006",
+    "confirmation_text": "Thank you for applying",
+    "application_identifier": null,
+    "screenshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\applications\\9ea2927b-e93c-47fc-b0e0-9208efa9b39c\\submission\\receipt-attempt-1.png"
+  },
+  "review_item_id": null,
+  "reason": "Thank you for applying",
+  "artifact_path": null
+}
