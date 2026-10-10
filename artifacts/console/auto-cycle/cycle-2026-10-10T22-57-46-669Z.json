@@ -1,0 +1,77 @@
+{
+  "started_at": "2026-10-10T22:57:46.669Z",
+  "updated": {
+    "pulled": false,
+    "head": null,
+    "installed": false,
+    "notes": [
+      "update skipped (--no-update)"
+    ]
+  },
+  "preflight": {
+    "ok": true,
+    "notes": [],
+    "default_resume": "ready (C:\\dev\\jobright-application-agent\\private\\candidate\\resumes\\general.pdf)",
+    "agent_leg": "available"
+  },
+  "arm": {
+    "armed": true,
+    "arm_run_id": "e9077de4-3fa7-4d81-8b1c-b5e511c0c261",
+    "armed_until": "2026-10-11T00:57:46.724Z",
+    "seconds_remaining": 7200,
+    "max_submits": 10,
+    "submits_used": 0,
+    "max_apps": 1,
+    "apps_started": 0,
+    "discover_max": 1,
+    "rediscover_every": 5,
+    "last_error_code": null
+  },
+  "session": {
+    "arm_run_id": "e9077de4-3fa7-4d81-8b1c-b5e511c0c261",
+    "apps_started": 1,
+    "submits_used": 1,
+    "stopped_reason": "no_fresh_candidate",
+    "discover_runs": 2,
+    "emails_generated": 0,
+    "drafts_saved": 0,
+    "essay_drafts_generated": 0,
+    "screener_predictions_generated": 0,
+    "notes": [
+      "triage sweep: 0 confirmed, 0 refuted, 0 expired of 9 pending",
+      "nav requeue skipped (fresh mode — backlog untouched)",
+      "unsupported-ATS revival skipped (fresh mode — backlog untouched)",
+      "discover: 13 inspected, 1 eligible, 11 already known, 1 filtered out, 0 already submitted",
+      "gmail 9ea2927b-e93c-47fc-b0e0-9208efa9b39c: deferred to outreach:worker",
+      "discover: 13 inspected, 0 eligible, 13 already known, 0 filtered out, 0 already submitted",
+      "no fresh eligible candidate within the feed scan — backlog untouched",
+      "artifact autopush: 10 file(s) pushed to master as 4deb0b4ee"
+    ],
+    "per_app": [
+      {
+        "application_id": "9ea2927b-e93c-47fc-b0e0-9208efa9b39c",
+        "end_state": "COMPLETED",
+        "stopped": "terminal",
+        "stop_reason": "state COMPLETED is not pipeline-advanceable",
+        "submitted": true,
+        "outreach": {
+          "email_status": null,
+          "draft_status": null,
+          "skip_reason": "deferred to outreach:worker"
+        }
+      }
+    ],
+    "nav_audit": {
+      "checked": 712,
+      "repaired": 0,
+      "parked": 0
+    },
+    "artifact_autopush": {
+      "pushed": true,
+      "commit": "4deb0b4ee",
+      "files_staged": 10
+    }
+  },
+  "outcome": "completed",
+  "notes": []
+}
