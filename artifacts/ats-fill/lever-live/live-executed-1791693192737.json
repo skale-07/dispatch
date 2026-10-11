@@ -1,0 +1,1986 @@
+{
+  "ats": "lever",
+  "url": "https://jobs.lever.co/palantir/bdcfb29f-4f27-42de-933f-7f83a359b9f0/apply",
+  "requested_url": "https://jobs.lever.co/palantir/bdcfb29f-4f27-42de-933f-7f83a359b9f0/apply",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://jobs.lever.co/palantir/bdcfb29f-4f27-42de-933f-7f83a359b9f0/apply",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 30,
+    "skipped_count": 64,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "resume-upload-input",
+      "label": "resume",
+      "type": "file",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+    },
+    {
+      "field_id": "name",
+      "label": "Full name",
+      "type": "text",
+      "canonical_field": "legal_name.first",
+      "action": "FILL",
+      "reason": "Single full-name field: composed legal_name.first + legal_name.last (both safe factual canonicals)"
+    },
+    {
+      "field_id": "email",
+      "label": "Email",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "phone",
+      "label": "Phone",
+      "type": "text",
+      "canonical_field": "phone",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "location-input",
+      "label": "location",
+      "type": "text",
+      "canonical_field": "address.city",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "org",
+      "label": "Current company",
+      "type": "text",
+      "canonical_field": "current_company",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "urls[LinkedIn]",
+      "label": "LinkedIn URL",
+      "type": "text",
+      "canonical_field": "linkedin_url",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "urls[GitHub]",
+      "label": "GitHub URL",
+      "type": "text",
+      "canonical_field": "github_url",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "urls[Portfolio]",
+      "label": "Portfolio URL",
+      "type": "text",
+      "canonical_field": "personal_website",
+      "action": "SKIP",
+      "reason": "Profile value empty for personal_website"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": "screener:custom:language_skills_33",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Language Skill(s) (Check all that apply)",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field1]",
+      "label": "Preferred Name | What would you like us to call you?",
+      "type": "text",
+      "canonical_field": "preferred_name",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field2]",
+      "label": "Name Pronunciation | How do you pronounce your name?",
+      "type": "text",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "Predict produced no usable answer"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field0]",
+      "label": "Do you have any, or anticipate any upcoming offer deadlines?",
+      "type": "radio",
+      "canonical_field": "screener:custom:offer_deadlines",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": "screener:custom:predicted:cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "action": "FILL",
+      "reason": "Predicted from operator context (llm_predict): Saved answer indicates start availability is 'Flexible — aligned to the posted term'; I selected a late-May window as a representative, short availability window within the provided options."
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "label": "If so, what are the dates?",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]) — answered once"
+    },
+    {
+      "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field2]",
+      "label": "What is your anticipated start date? (Month/Year)",
+      "type": "text",
+      "canonical_field": "screener:custom:anticipated_graduation_date",
+      "action": "FILL",
+      "reason": "Screener bank answer (free_text)"
+    },
+    {
+      "field_id": "cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]",
+      "label": "What are your preferred office location(s) to work from in addition to the location you are applying to? Select 1-3 from below.",
+      "type": "checkbox",
+      "canonical_field": "screener:custom:onsite_location_preference",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]",
+      "label": "What are your preferred office location(s) to work from in addition to the location you are applying to? Select 1-3 from below.",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]",
+      "label": "What are your preferred office location(s) to work from in addition to the location you are applying to? Select 1-3 from below.",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]",
+      "label": "What are your preferred office location(s) to work from in addition to the location you are applying to? Select 1-3 from below.",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]",
+      "label": "What are your preferred office location(s) to work from in addition to the location you are applying to? Select 1-3 from below.",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field1]",
+      "label": "Insert other preferred location(s) and/or further context on preference. Note: we are not offering fully remote work at this time for this opportunity.",
+      "type": "textarea",
+      "canonical_field": "essay:generated:cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field1]",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "cards[e3fe0ef4-56c6-4169-b918-d0157f075623][field0]",
+      "label": "Will this be your final internship before graduating?",
+      "type": "radio",
+      "canonical_field": "screener:custom:final_internship",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field0]",
+      "label": "Are you legally authorized to work in the country for which you are applying?",
+      "type": "radio",
+      "canonical_field": "work_authorization",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field1]",
+      "label": "Will you now or in the future require sponsorship for employment visa status (e.g., H-1B, etc.)?",
+      "type": "radio",
+      "canonical_field": "requires_sponsorship",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "cards[d54adf7b-3148-4095-93bb-72bef32a61f8][field0]",
+      "label": "High School Name",
+      "type": "textarea",
+      "canonical_field": "essay:generated:cards[d54adf7b-3148-4095-93bb-72bef32a61f8][field0]",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "cards[d54adf7b-3148-4095-93bb-72bef32a61f8][field1]",
+      "label": "Year of High School Graduation",
+      "type": "select",
+      "canonical_field": "screener:custom:high_school_graduation_year",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "cards[3da58b41-acf5-40a1-945e-c7f047ef8050][field0]",
+      "label": "Which university are you currently attending or did you last attend? Please select \"Other (School Not Listed)\" if your school is not listed.",
+      "type": "select",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "Demographics deferred to sensitive-profile policy path"
+    },
+    {
+      "field_id": "cards[026d7ce7-7ca4-44ed-9db6-1c7857707f0e][field0]",
+      "label": "Please include your intended graduation year for the degree or relevant learning program that you are currently pursuing or have completed.",
+      "type": "select",
+      "canonical_field": "screener:custom:predicted:cards[026d7ce7-7ca4-44ed-9db6-1c7857707f0e][field0]",
+      "action": "FILL",
+      "reason": "Predicted from operator context (llm_predict): Profile and learned answers indicate the candidate's intended graduation year is 2029."
+    },
+    {
+      "field_id": "cards[037683ac-0e2a-4adf-82d9-49bd682697cc][field0]",
+      "label": "Please tell us how you heard about this internship opportunity.",
+      "type": "select",
+      "canonical_field": "screener:custom:opt_how_did_you_hear_about_this_opportunity",
+      "action": "FILL",
+      "reason": "Screener bank answer (llm_option)"
+    },
+    {
+      "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field0]",
+      "label": "If Palantir didn't exist, what kind of company or work would you be most excited and interested in working at/on? (Approx. 200 words)",
+      "type": "textarea",
+      "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field0]",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field1]",
+      "label": "What is the hardest technical challenge you've faced as part of work experience or a personal project? (Approx. 200 words)",
+      "type": "textarea",
+      "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field1]",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field2]",
+      "label": "Tell us one thing that’s not on your resume that you’re proud of.",
+      "type": "textarea",
+      "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field2]",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field3]",
+      "label": "At Palantir we have two main Software Engineering roles: Forward Deployed Software Engineer and Software Engineer. Which of these roles resonates the most with your job search and why? More details found here: https://blog.palantir.com/dev-versus-delta-demystifying-engineering-roles-at-palantir-ad44c2a6e87",
+      "type": "textarea",
+      "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field3]",
+      "action": "FILL",
+      "reason": "Essay generated from the operator's about-me context"
+    },
+    {
+      "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field4]",
+      "label": "The FDSE and SWE roles have different applications. Please confirm that your answer to the above question matches the role you are applying for.",
+      "type": "checkbox",
+      "canonical_field": "screener:custom:predicted:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field4]",
+      "action": "FILL",
+      "reason": "Predicted from operator context (llm_predict): Learned answers show the candidate previously confirmed 'Yes' that the selected role matches the application."
+    },
+    {
+      "field_id": "cards[cdc438de-cb61-4895-8e0e-73204a8dc814][field0]",
+      "label": "What are your preferred Palantir product(s)? Please pick 1-2.",
+      "type": "checkbox",
+      "canonical_field": "screener:custom:palantir_product_pref_4",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "cards[cdc438de-cb61-4895-8e0e-73204a8dc814][field0]",
+      "label": "What are your preferred Palantir product(s)? Please pick 1-2.",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[cdc438de-cb61-4895-8e0e-73204a8dc814][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[cdc438de-cb61-4895-8e0e-73204a8dc814][field0]",
+      "label": "What are your preferred Palantir product(s)? Please pick 1-2.",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[cdc438de-cb61-4895-8e0e-73204a8dc814][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[cdc438de-cb61-4895-8e0e-73204a8dc814][field0]",
+      "label": "What are your preferred Palantir product(s)? Please pick 1-2.",
+      "type": "checkbox",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "duplicate of the same control (cards[cdc438de-cb61-4895-8e0e-73204a8dc814][field0]) — answered once"
+    },
+    {
+      "field_id": "cards[cdc438de-cb61-4895-8e0e-73204a8dc814][field1]",
+      "label": "Provide any further context on preference.",
+      "type": "textarea",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "Essay generation produced no answer"
+    },
+    {
+      "field_id": "cards[73796cde-fc01-4758-9002-c85155f3503d][field0]",
+      "label": "As part of our interview process, we may use AI notetakers to transcribe conversations for accuracy and efficiency. Please see our candidate privacy policy for more information on how we process your data. Your decision to opt in or out of this tooling will not impact your candidacy.",
+      "type": "radio",
+      "canonical_field": "screener:custom:ai_notetaker_consent",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "additional-information",
+      "label": "Additional information",
+      "type": "textarea",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "Essay generation produced no answer"
+    },
+    {
+      "field_id": "eeo[veteran]",
+      "label": "Veteran status Select ... I identify as one or more of the classifications of protected veteran listed above I am not a protected veteran I decline to self-identify for protected veteran status",
+      "type": "select",
+      "canonical_field": "veteran_status",
+      "action": "FILL",
+      "reason": "Mapped from sensitive profile (operator-supplied)"
+    },
+    {
+      "field_id": "disabilitySelectElement",
+      "label": "Disability status Select ... Yes, I have a disability, or have had one in the past No, I do not have a disability and have not had one in the past I do not want to answer",
+      "type": "select",
+      "canonical_field": "disability_status",
+      "action": "FILL",
+      "reason": "Mapped from sensitive profile (operator-supplied)"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\lever-live\\form-snapshot-1791693121497.html",
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "email",
+      "phone",
+      "address.city",
+      "current_company",
+      "linkedin_url",
+      "github_url",
+      "screener:custom:language_skills_33",
+      "preferred_name",
+      "screener:custom:offer_deadlines",
+      "screener:custom:predicted:cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+      "screener:custom:anticipated_graduation_date",
+      "screener:custom:onsite_location_preference",
+      "essay:generated:cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field1]",
+      "screener:custom:final_internship",
+      "work_authorization",
+      "requires_sponsorship",
+      "essay:generated:cards[d54adf7b-3148-4095-93bb-72bef32a61f8][field0]",
+      "screener:custom:high_school_graduation_year",
+      "screener:custom:predicted:cards[026d7ce7-7ca4-44ed-9db6-1c7857707f0e][field0]",
+      "screener:custom:opt_how_did_you_hear_about_this_opportunity",
+      "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field0]",
+      "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field1]",
+      "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field2]",
+      "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field3]",
+      "screener:custom:predicted:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field4]",
+      "screener:custom:palantir_product_pref_4",
+      "screener:custom:ai_notetaker_consent",
+      "veteran_status",
+      "disability_status",
+      "signature_name",
+      "signature_date"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "phone",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "location-input",
+        "canonical_field": "address.city",
+        "control_kind": "text",
+        "notes": [
+          "suggestions visible: 1",
+          "matched suggestion index 0: baltimore, md, usa",
+          "no city-token match — clicking first suggestion",
+          "clicked suggestion index 0",
+          "location committed (blur-stable): Baltimore, MD, USA"
+        ]
+      },
+      {
+        "field_id": "org",
+        "canonical_field": "current_company",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "urls[LinkedIn]",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "urls[GitHub]",
+        "canonical_field": "github_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+        "canonical_field": "screener:custom:language_skills_33",
+        "control_kind": "checkbox_group",
+        "selected_option": "English (ENG)"
+      },
+      {
+        "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field1]",
+        "canonical_field": "preferred_name",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field0]",
+        "canonical_field": "screener:custom:offer_deadlines",
+        "control_kind": "text",
+        "selected_option": "No"
+      },
+      {
+        "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+        "canonical_field": "screener:custom:predicted:cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+        "control_kind": "checkbox_group",
+        "selected_option": "May 16 - May 31"
+      },
+      {
+        "field_id": "cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field2]",
+        "canonical_field": "screener:custom:anticipated_graduation_date",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field0]",
+        "canonical_field": "screener:custom:onsite_location_preference",
+        "control_kind": "checkbox_group",
+        "selected_option": "Washington, DC"
+      },
+      {
+        "field_id": "cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field1]",
+        "canonical_field": "essay:generated:cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field1]",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[e3fe0ef4-56c6-4169-b918-d0157f075623][field0]",
+        "canonical_field": "screener:custom:final_internship",
+        "control_kind": "text",
+        "selected_option": "No"
+      },
+      {
+        "field_id": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field0]",
+        "canonical_field": "work_authorization",
+        "control_kind": "text",
+        "selected_option": "Yes"
+      },
+      {
+        "field_id": "cards[1c719ca9-5069-4afe-9e82-39ca420e0edb][field1]",
+        "canonical_field": "requires_sponsorship",
+        "control_kind": "text",
+        "selected_option": "No"
+      },
+      {
+        "field_id": "cards[d54adf7b-3148-4095-93bb-72bef32a61f8][field0]",
+        "canonical_field": "essay:generated:cards[d54adf7b-3148-4095-93bb-72bef32a61f8][field0]",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[d54adf7b-3148-4095-93bb-72bef32a61f8][field1]",
+        "canonical_field": "screener:custom:high_school_graduation_year",
+        "control_kind": "native_select",
+        "selected_option": "2025",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "cards[026d7ce7-7ca4-44ed-9db6-1c7857707f0e][field0]",
+        "canonical_field": "screener:custom:predicted:cards[026d7ce7-7ca4-44ed-9db6-1c7857707f0e][field0]",
+        "control_kind": "native_select",
+        "selected_option": "2029",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "cards[037683ac-0e2a-4adf-82d9-49bd682697cc][field0]",
+        "canonical_field": "screener:custom:opt_how_did_you_hear_about_this_opportunity",
+        "control_kind": "native_select",
+        "selected_option": "LinkedIn",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field0]",
+        "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field0]",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field1]",
+        "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field1]",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field2]",
+        "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field2]",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field3]",
+        "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field3]",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field4]",
+        "canonical_field": "screener:custom:predicted:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field4]",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[cdc438de-cb61-4895-8e0e-73204a8dc814][field0]",
+        "canonical_field": "screener:custom:palantir_product_pref_4",
+        "control_kind": "checkbox_group",
+        "selected_option": "Foundry - https://www.palantir.com/platforms/foundry/"
+      },
+      {
+        "field_id": "cards[73796cde-fc01-4758-9002-c85155f3503d][field0]",
+        "canonical_field": "screener:custom:ai_notetaker_consent",
+        "control_kind": "text",
+        "selected_option": "Yes, I consent"
+      },
+      {
+        "field_id": "eeo[veteran]",
+        "canonical_field": "veteran_status",
+        "control_kind": "native_select",
+        "selected_option": "I am not a veteran",
+        "match_via": "exact"
+      },
+      {
+        "field_id": "disabilitySelectElement",
+        "canonical_field": "disability_status",
+        "control_kind": "native_select",
+        "selected_option": "No",
+        "match_via": "exact"
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham Kale",
+        "observed": "Shubham Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": "***-***-7636",
+        "match": true
+      },
+      {
+        "canonical_field": "address.city",
+        "expected": "Baltimore, Maryland, USA",
+        "observed": "Baltimore, MD, USA",
+        "match": true
+      },
+      {
+        "canonical_field": "current_company",
+        "expected": "Summer Atlantic Capital",
+        "observed": "Summer Atlantic Capital",
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "github_url",
+        "expected": "https://github.com/skale-07",
+        "observed": "https://github.com/skale-07",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:language_skills_33",
+        "expected": "English (ENG)",
+        "observed": {
+          "value": "English (ENG)",
+          "label": "English (ENG)"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "preferred_name",
+        "expected": "Shubham",
+        "observed": "Shubham",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:offer_deadlines",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:cards[63ab2c2b-61f2-4444-8289-36cb8ed5c80a][field1]",
+        "expected": "May 16 - May 31",
+        "observed": {
+          "value": "May 16 - May 31",
+          "label": "May 16 - May 31"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:anticipated_graduation_date",
+        "expected": "May 2029",
+        "observed": "May 2029",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:onsite_location_preference",
+        "expected": "Washington, DC",
+        "observed": {
+          "value": "Washington, DC",
+          "label": "Washington, DC"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:cards[dbe30cab-7c88-4981-b9c9-a1ed816d52e0][field1]",
+        "expected": "Baltimore, MD (near Johns Hopkins); I am willing to relocate for the internship.",
+        "observed": "Baltimore, MD (near Johns Hopkins); I am willing to relocate for the internship.",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:final_internship",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "work_authorization",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "requires_sponsorship",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:cards[d54adf7b-3148-4095-93bb-72bef32a61f8][field0]",
+        "expected": "I attended Paradise Valley High School and graduated in 2025. While I was there I started an independent Valley Fever project where I built an SIR-style epidemiological model in Python and connected disease dynamics to environmental variables related to dust and agriculture. I also programmed a microcontroller-based dust sensor in C/C++ to gather environmental inputs. That work became a sole-author publication in the Journal of Student Research and led to my selection as a national finalist in the Junior Science and Humanities Symposium. Doing the project in high school taught me to move from equations to hardware to writing and presentation, and it is one of the first times I saw mathematical models explain real public-health behavior rather than being a purely academic exercise.",
+        "observed": "I attended Paradise Valley High School and graduated in 2025. While I was there I started an independent Valley Fever project where I built an SIR-style epidemiological model in Python and connected disease dynamics to environmental variables related to dust and agriculture. I also programmed a microcontroller-based dust sensor in C/C++ to gather environmental inputs. That work became a sole-author publication in the Journal of Student Research and led to my selection as a national finalist in the Junior Science and Humanities Symposium. Doing the project in high school taught me to move from equations to hardware to writing and presentation, and it is one of the first times I saw mathematical models explain real public-health behavior rather than being a purely academic exercise.",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:high_school_graduation_year",
+        "expected": "2025",
+        "observed": {
+          "value": "2025",
+          "label": "2025"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:cards[026d7ce7-7ca4-44ed-9db6-1c7857707f0e][field0]",
+        "expected": "2029",
+        "observed": {
+          "value": "2029",
+          "label": "2029"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:opt_how_did_you_hear_about_this_opportunity",
+        "expected": "LinkedIn",
+        "observed": {
+          "value": "LinkedIn",
+          "label": "LinkedIn"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field0]",
+        "expected": "If Palantir didn’t exist I would want to work at a company building systems that make AI-generated scientific and clinical outputs auditable, measurable, and operationally useful. My work at Intelehealth — where I designed an evaluation framework that used stratified sampling to compare model outputs against a 4,169-case clinical standard — convinced me that generation is cheap but judgment is hard. I’d focus on tooling for provenance, uncertainty quantification, and reproducible evaluation pipelines that escalate to domain experts when automated checks fail. Concretely I’d build stratified benchmarking, automated failure-mode detection, retrieval-augmented explainability layers, and interfaces that let analysts triage outputs rather than be overwhelmed by them. I want to own systems that sit between models and real users: pipelines that reduce false trust, surface systematic errors, and make institutional decision-making about AI explicit and testable.",
+        "observed": "If Palantir didn’t exist I would want to work at a company building systems that make AI-generated scientific and clinical outputs auditable, measurable, and operationally useful. My work at Intelehealth — where I designed an evaluation framework that used stratified sampling to compare model outputs against a 4,169-case clinical standard — convinced me that generation is cheap but judgment is hard. I’d focus on tooling for provenance, uncertainty quantification, and reproducible evaluation pipelines that escalate to domain experts when automated checks fail. Concretely I’d build stratified benchmarking, automated failure-mode detection, retrieval-augmented explainability layers, and interfaces that let analysts triage outputs rather than be overwhelmed by them. I want to own systems that sit between models and real users: pipelines that reduce false trust, surface systematic errors, and make institutional decision-making about AI explicit and testable.",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field1]",
+        "expected": "The hardest technical challenge I’ve faced was designing a safe, deterministic job-application agent for repetitive browser workflows. The problem was not automation for its own sake but preventing dangerous, irreversible actions like submitting an application with bad data. I built the system in TypeScript and Node using Playwright for browser interaction and SQLite as the single source of truth because state divergence across browser processes would be catastrophic. I modeled every application as an explicit state machine (DISCOVERED → ELIGIBILITY_CHECK → QUEUED → INSPECT → FILL → READY_TO_SUBMIT → SUBMITTING → SUBMITTED → OUTREACH → COMPLETED) and put mutating capabilities behind fail-closed environment flags such as SUBMIT_ENABLED and FORM_FILL_ENABLED. I also implemented a validation ladder (UNIT_CONFIRMED → FIXTURE_CONFIRMED → LIVE_READ_ONLY_CONFIRMED → LIVE_MUTATION_CONFIRMED) so features are only trusted at the reality level they’ve been proven against. Free-text fields are always human-review items. Building the operator console and a time-limited \"armed\" mode required balancing safety, ergonomics, and practicality across many brittle ATS sites.",
+        "observed": "The hardest technical challenge I’ve faced was designing a safe, deterministic job-application agent for repetitive browser workflows. The problem was not automation for its own sake but preventing dangerous, irreversible actions like submitting an application with bad data. I built the system in TypeScript and Node using Playwright for browser interaction and SQLite as the single source of truth because state divergence across browser processes would be catastrophic. I modeled every application as an explicit state machine (DISCOVERED → ELIGIBILITY_CHECK → QUEUED → INSPECT → FILL → READY_TO_SUBMIT → SUBMITTING → SUBMITTED → OUTREACH → COMPLETED) and put mutating capabilities behind fail-closed environment flags such as SUBMIT_ENABLED and FORM_FILL_ENABLED. I also implemented a validation ladder (UNIT_CONFIRMED → FIXTURE_CONFIRMED → LIVE_READ_ONLY_CONFIRMED → LIVE_MUTATION_CONFIRMED) so features are only trusted at the reality level they’ve been proven against. Free-text fields are always human-review items. Building the operator console and a time-limited \"armed\" mode required balancing safety, ergonomics, and practicality across many brittle ATS sites.",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field2]",
+        "expected": "One thing not on my resume is how I got a meeting with Johns Hopkins leadership by knocking on a door. During Hopkins’ Lighting of the Quads my cofounders and I realized the university president was nearby. We went to Garland Hall, saw him through locked doors, and knocked until someone opened the door and agreed to hear a short pitch. That brief conversation eventually turned into a formal meeting months later where we presented ClarityAtlas to university leadership. The moment matters because it taught me that technical work is only one part of getting something used: recruiting users, explaining value to stakeholders, and repeatedly making the case for why a product should exist are operational skills that change outcomes. It also shifted how I think about product work — technical implementation, fundraising, and institutional engagement all matter for whether something becomes real.",
+        "observed": "One thing not on my resume is how I got a meeting with Johns Hopkins leadership by knocking on a door. During Hopkins’ Lighting of the Quads my cofounders and I realized the university president was nearby. We went to Garland Hall, saw him through locked doors, and knocked until someone opened the door and agreed to hear a short pitch. That brief conversation eventually turned into a formal meeting months later where we presented ClarityAtlas to university leadership. The moment matters because it taught me that technical work is only one part of getting something used: recruiting users, explaining value to stakeholders, and repeatedly making the case for why a product should exist are operational skills that change outcomes. It also shifted how I think about product work — technical implementation, fundraising, and institutional engagement all matter for whether something becomes real.",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field3]",
+        "expected": "Forward Deployed Software Engineer resonates most with my job search because I want to build and deploy systems that sit inside real institutional workflows and work closely with users and domain experts. In my work at Summer Atlantic Capital / SAC Nexus I built the machine-learning core of an anomaly-detection system — event-ingestion, a versioned FastAPI microservice, temporal sequence models (RNN/Transformer-style), a learning-to-rank prioritization layer, and an LLM explanation layer so analysts can understand alerts — and I spent time iterating on operational usefulness rather than raw metrics. In tSearch I built discovery and rubric-driven LLM assessment pipelines that needed human-in-the-loop processes. Those experiences align with a role where I would ship full-stack, production-facing features, iterate with real users, and own the technical trade-offs between automation and human judgment.",
+        "observed": "Forward Deployed Software Engineer resonates most with my job search because I want to build and deploy systems that sit inside real institutional workflows and work closely with users and domain experts. In my work at Summer Atlantic Capital / SAC Nexus I built the machine-learning core of an anomaly-detection system — event-ingestion, a versioned FastAPI microservice, temporal sequence models (RNN/Transformer-style), a learning-to-rank prioritization layer, and an LLM explanation layer so analysts can understand alerts — and I spent time iterating on operational usefulness rather than raw metrics. In tSearch I built discovery and rubric-driven LLM assessment pipelines that needed human-in-the-loop processes. Those experiences align with a role where I would ship full-stack, production-facing features, iterate with real users, and own the technical trade-offs between automation and human judgment.",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:cards[504ca500-ddc8-45de-a4c4-95d4195434f9][field4]",
+        "expected": "Yes",
+        "observed": true,
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:palantir_product_pref_4",
+        "expected": "Foundry - https://www.palantir.com/platforms/foundry/",
+        "observed": {
+          "value": "Foundry - https://www.palantir.com/platforms/foundry/",
+          "label": "Foundry - https://www.palantir.com/platforms/foundry/"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:ai_notetaker_consent",
+        "expected": "Yes, I consent",
+        "observed": {
+          "value": "Yes, I consent",
+          "label": "Yes, I consent"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "veteran_status",
+        "expected": "I am not a veteran",
+        "observed": {
+          "value": "I am not a Protected Veteran",
+          "label": "I am not a protected veteran"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "disability_status",
+        "expected": "No",
+        "observed": {
+          "value": "No, I do not have a disability and have not had one in the past",
+          "label": "No, I do not have a disability and have not had one in the past"
+        },
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": true,
+      "evidence": "input files: [{\"name\":\"resume-71415792.pdf\",\"size\":115393}]; stillAttached=true; chip=false; resolved via primary"
+    }
+  ],
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: form (94 fillable field(s))",
+    "option harvest: 74 select-like controls, capped at 30",
+    "option harvest: scraped real options for 22/30 control(s) before planning",
+    "revealed required control(s) after the fill (#224): \"Enter your full name\", \"MM/DD/YYYY\" — second plan pass",
+    "revealed pass: filled 2, verify passed",
+    "timing: base page (94 planned) — plan 68s, fill 53s, verify 5s",
+    "resume parse changed 1 planned field(s) after upload (address.city; location dropdown selection cleared) — re-committing once (#262c)",
+    "submit not attempted — live fill never submits"
+  ],
+  "harvested_options": [
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "English (ENG)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Spanish (SPA)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "French (FRA)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "German (DEU)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Japanese (JPN)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Cantonese (CANT)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Mandarin (MAN)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Dutch (NLD)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Hindi (HIN)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Arabic (ARA)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Danish (DAN)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Turkish (TUR)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Portuguese (POR)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Hebrew (HEB)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Swedish (SWE)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Norwegian (NOR)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Italian (ITA)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Vietnamese (VIE)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Tagalog (TGL)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Khmer (KHM)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Hmong (HMN)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "cards[a69a985a-eae9-4c14-90fb-b5a4b891523e][field0]",
+      "label": "Telugu (TEL)",
+      "answer_space": "closed",
+      "option_count": 33,
+      "options": [
+        "English (ENG)",
+        "Spanish (SPA)",
+        "French (FRA)",
+        "German (DEU)",
+        "Japanese (JPN)",
+        "Cantonese (CANT)",
+        "Mandarin (MAN)",
+        "Dutch (NLD)",
+        "Hindi (HIN)",
+        "Arabic (ARA)",
+        "Danish (DAN)",
+        "Turkish (TUR)",
+        "Portuguese (POR)",
+        "Hebrew (HEB)",
+        "Swedish (SWE)",
+        "Norwegian (NOR)",
+        "Italian (ITA)",
+        "Vietnamese (VIE)",
+        "Tagalog (TGL)",
+        "Khmer (KHM)",
+        "Hmong (HMN)",
+        "Telugu (TEL)",
+        "Bengali (BNE)",
+        "Marathi (MAR)",
+        "Urdu (URD)"
+      ],
+      "other_option": "Other"
+    }
+  ],
+  "written_at": "2026-10-11T04:33:12.794Z"
+}
