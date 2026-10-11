@@ -1,0 +1,17 @@
+{
+  "outcome": "SUBMITTED_VERIFIED",
+  "application_id": "b0924428-8366-4db9-8675-4b8bd443db71",
+  "submission_id": "ea313692-95d4-4e12-a4ef-9dc66af8f5d7",
+  "attempt": 1,
+  "receipt": {
+    "submitted": true,
+    "submitted_at": "2026-10-11T05:19:41.998Z",
+    "confirmation_url": "https://job-boards.greenhouse.io/arcesiumllc/jobs/5257236007/confirmation",
+    "confirmation_text": "Thank you for applying",
+    "application_identifier": null,
+    "screenshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\applications\\b0924428-8366-4db9-8675-4b8bd443db71\\submission\\receipt-attempt-1.png"
+  },
+  "review_item_id": null,
+  "reason": "Thank you for applying",
+  "artifact_path": null
+}

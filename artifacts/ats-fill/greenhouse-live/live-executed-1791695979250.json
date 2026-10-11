@@ -1,0 +1,979 @@
+{
+  "mode": "executed",
+  "ats": "greenhouse",
+  "url": "https://job-boards.greenhouse.io/arcesiumllc/jobs/5257236007",
+  "plan": {
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "email": "s***@gmail.com",
+      "address.country": "United States",
+      "phone": "***-***-7636",
+      "address.city": "Baltimore",
+      "address.line1": "3510 N Charles St",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "screener:custom:opt_how_did_you_hear_about_this_opportunity": "Social Media - Linkedin",
+      "screener:start_availability": "Flexible — aligned to the posted term",
+      "screener:custom:willing_to_travel": "Up to 25%",
+      "screener:non_compete": "No",
+      "screener:custom:travel_explain_2": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+      "requires_sponsorship": "[REDACTED_SPONSORSHIP]",
+      "screener:custom:travel_explain_2:question_13062065007": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+      "screener:custom:opt_candidate_notice_please_read_and_accept_the_global_perso": "Acknowledge/Confirm"
+    },
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "fill",
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "fill",
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "fill",
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "fill",
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "iti-0__search-input",
+        "label": "Search",
+        "type": "unknown",
+        "canonical_field": null,
+        "action": "skip_unmapped",
+        "value": null,
+        "reason": "No answer-alias mapping"
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "fill",
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "candidate-location",
+        "label": "Location (City)",
+        "type": "text",
+        "canonical_field": "address.city",
+        "action": "fill",
+        "value": "Baltimore",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "school--0",
+        "label": "School",
+        "type": "text",
+        "canonical_field": "history:education[0].school",
+        "action": "fill",
+        "value": "Johns Hopkins University",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — school"
+      },
+      {
+        "field_id": "degree--0",
+        "label": "Degree",
+        "type": "text",
+        "canonical_field": "history:education[0].degree",
+        "action": "fill",
+        "value": "Bachelor of Science",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — degree"
+      },
+      {
+        "field_id": "question_13062056007",
+        "label": "Current Mailing Address",
+        "type": "text",
+        "canonical_field": "address.line1",
+        "action": "fill",
+        "value": "3510 N Charles St",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13062057007",
+        "label": "LinkedIn Profile",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "fill",
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13062058007",
+        "label": "Website",
+        "type": "text",
+        "canonical_field": "personal_website",
+        "action": "skip_empty",
+        "value": null,
+        "reason": "Profile value empty for personal_website"
+      },
+      {
+        "field_id": "question_13062059007",
+        "label": "How did you hear about this position?",
+        "type": "text",
+        "canonical_field": "screener:custom:opt_how_did_you_hear_about_this_opportunity",
+        "action": "fill",
+        "value": "Social Media - Linkedin",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13062060007",
+        "label": "When are you available for employment?",
+        "type": "text",
+        "canonical_field": "screener:start_availability",
+        "action": "fill",
+        "value": "Flexible — aligned to the posted term",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13062061007",
+        "label": "Willing to travel?",
+        "type": "text",
+        "canonical_field": "screener:custom:willing_to_travel",
+        "action": "fill",
+        "value": "Up to 25%",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_13062062007",
+        "label": "Do you have any employment restrictions such as a non-compete?",
+        "type": "text",
+        "canonical_field": "screener:non_compete",
+        "action": "fill",
+        "value": "No",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_13062063007",
+        "label": "If so, please explain",
+        "type": "text",
+        "canonical_field": "screener:custom:travel_explain_2",
+        "action": "fill",
+        "value": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13062064007",
+        "label": "Do you currently in or in the future require work sponsorship?",
+        "type": "text",
+        "canonical_field": "requires_sponsorship",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13062065007",
+        "label": "If so, please explain",
+        "type": "text",
+        "canonical_field": "screener:custom:travel_explain_2:question_13062065007",
+        "action": "fill",
+        "value": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13062066007",
+        "label": "Candidate Notice: Please read and accept the Global Personal Data Privacy Notice for Candidates.",
+        "type": "text",
+        "canonical_field": "screener:custom:opt_candidate_notice_please_read_and_accept_the_global_perso",
+        "action": "fill",
+        "value": "Acknowledge/Confirm",
+        "reason": "Screener bank answer (exact_option)"
+      }
+    ],
+    "fillable_count": 18,
+    "skipped_count": 4,
+    "review_required_count": 0
+  },
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "schema diff: 15/17 declared question(s) matched onto 22 DOM field(s); 3 declared-only (1 required); 7 DOM-only",
+    "board API declared 17 question(s); matched complete option lists onto 4 field(s)",
+    "option harvest: \"Location (City)\" is a combobox but offered no readable options",
+    "option harvest: scraped real options for 3/15 control(s) before planning",
+    "frozen after fill→verify→upload — no further field mutation; submit never called"
+  ],
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "final_url": "https://job-boards.greenhouse.io/arcesiumllc/jobs/5257236007",
+  "identity_verification": {
+    "requestedUrl": "https://job-boards.greenhouse.io/arcesiumllc/jobs/5257236007",
+    "finalUrl": "https://job-boards.greenhouse.io/arcesiumllc/jobs/5257236007",
+    "requestedJobId": "5257236007",
+    "observedJobId": "5257236007",
+    "company": "arcesiumllc",
+    "role": "Job Application for Enterprise Technology Engineer Intern at Arcesium LLC",
+    "formDetected": true,
+    "fieldCount": 22,
+    "warnings": [
+      "login_wall_low: auth_provider_marker"
+    ],
+    "passed": true,
+    "failureCode": null,
+    "failureReason": null
+  },
+  "captcha_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": [],
+    "dormantMarkers": [
+      "recaptcha_api_script_loaded",
+      "generic_captcha_word_only"
+    ]
+  },
+  "login_wall_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": [
+      "auth_provider_marker"
+    ]
+  },
+  "failure_code": null,
+  "mutation_attempted": true,
+  "schema_diff": {
+    "board": "arcesiumllc",
+    "job_id": "5257236007",
+    "declared_count": 17,
+    "dom_count": 22,
+    "matched": 15,
+    "api_only": [
+      {
+        "label": "Resume/CV",
+        "required": true
+      },
+      {
+        "label": "Cover Letter",
+        "required": false
+      },
+      {
+        "label": "If so, please explain",
+        "required": false
+      }
+    ],
+    "dom_only": [
+      "Country",
+      "Search",
+      "Location (City)",
+      "Attach",
+      "Attach",
+      "School",
+      "Degree"
+    ],
+    "option_mismatches": []
+  },
+  "harvested_options": [
+    {
+      "field_id": "country",
+      "label": "Country",
+      "answer_space": "closed",
+      "option_count": 244,
+      "options": [
+        "United States +1",
+        "Afghanistan +93",
+        "Åland Islands +358",
+        "Albania +355",
+        "Algeria +213",
+        "American Samoa +1",
+        "Andorra +376",
+        "Angola +244",
+        "Anguilla +1",
+        "Antigua & Barbuda +1",
+        "Argentina +54",
+        "Armenia +374",
+        "Aruba +297",
+        "Ascension Island +247",
+        "Australia +61",
+        "Austria +43",
+        "Azerbaijan +994",
+        "Bahamas +1",
+        "Bahrain +973",
+        "Bangladesh +880",
+        "Barbados +1",
+        "Belarus +375",
+        "Belgium +32",
+        "Belize +501",
+        "Benin +229"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "school--0",
+      "label": "School",
+      "answer_space": "closed",
+      "option_count": 99,
+      "options": [
+        "Aalborg University",
+        "AANM & VVRSR Polytechnic College",
+        "AANM VVRSR Polytechnic College",
+        "Aarhus University",
+        "Abdus Salam International Center for Theoretical Physics",
+        "Aberdeen University",
+        "ABES Engineering College",
+        "Academy of Business and Engineering Sciences",
+        "Academy of Economic Studies, Bucharest",
+        "Academy of Fine Arts",
+        "Academy of Sciences of the Czech Republic",
+        "Academy of Sciences of Uzbekistan",
+        "Acharya Institute of Management and Sciences",
+        "Acharya Nagarjuna University",
+        "Acharya Nagarjuna University - A.K.V.K. Degree College",
+        "Acharya Nagarjuna University, Andhra Loyola College - Vijaywada",
+        "Acharya Nagarjuna University, Andhra Muslim College - Andhra Pradesh",
+        "Acharya Nagarjuna University, Annapurna Memorial Modern Degree College",
+        "Acharya Nagarjuna University, Bapatla College of Arts Science",
+        "Acharya Nagarjuna University, Bapatla College of Arts & Science",
+        "Acharya Nagarjuna University, Bapatla Engineering College",
+        "Acharya Nagarjuna University, Hindu College - Guntur",
+        "Acharya Nagarjuna University, Mahatma Gandhi College - Guntur",
+        "Acharya Nagarjuna University, P.B. Siddhartha College of Arts and Science - Vijayawada",
+        "Acharya Nagarjuna University, S.A.B.R. Govt. Degree College"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "degree--0",
+      "label": "Degree",
+      "answer_space": "closed",
+      "option_count": 96,
+      "options": [
+        "Advanced Diploma",
+        "Associate",
+        "Bachelor of Arts",
+        "Bachelor of Business Administration",
+        "Bachelor of Business Management",
+        "Bachelor of Business Studies",
+        "Bachelor of Commerce",
+        "Bachelor of Computer Applications",
+        "Bachelor of Dental Surgery",
+        "Bachelor of Design",
+        "Bachelor of Electrical Engineering",
+        "Bachelor of Engineering",
+        "Bachelor of Engineering (Honors)",
+        "Bachelor of Fine Arts",
+        "Bachelor of Laws",
+        "Bachelor of Management Studies",
+        "Bachelor of Music",
+        "Bachelor of Science",
+        "Bachelor of Technology",
+        "Bachelor of Technology + Master of Technology",
+        "Bachelor's Degree",
+        "Bachelors in Pharmacy",
+        "Bachelors of Statistics",
+        "Certificate",
+        "Certified Management Accountant"
+      ],
+      "other_option": "Other"
+    }
+  ],
+  "approved_plan": {
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "FILL",
+        "approved": true,
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "FILL",
+        "approved": true,
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "FILL",
+        "approved": true,
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "FILL",
+        "approved": true,
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "iti-0__search-input",
+        "label": "Search",
+        "type": "unknown",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "No answer-alias mapping"
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "FILL",
+        "approved": true,
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "candidate-location",
+        "label": "Location (City)",
+        "type": "text",
+        "canonical_field": "address.city",
+        "action": "FILL",
+        "approved": true,
+        "value": "Baltimore",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "school--0",
+        "label": "School",
+        "type": "text",
+        "canonical_field": "history:education[0].school",
+        "action": "FILL",
+        "approved": true,
+        "value": "Johns Hopkins University",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — school"
+      },
+      {
+        "field_id": "degree--0",
+        "label": "Degree",
+        "type": "text",
+        "canonical_field": "history:education[0].degree",
+        "action": "FILL",
+        "approved": true,
+        "value": "Bachelor of Science",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — degree"
+      },
+      {
+        "field_id": "question_13062056007",
+        "label": "Current Mailing Address",
+        "type": "text",
+        "canonical_field": "address.line1",
+        "action": "FILL",
+        "approved": true,
+        "value": "3510 N Charles St",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13062057007",
+        "label": "LinkedIn Profile",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "FILL",
+        "approved": true,
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13062058007",
+        "label": "Website",
+        "type": "text",
+        "canonical_field": "personal_website",
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "Profile value empty for personal_website"
+      },
+      {
+        "field_id": "question_13062059007",
+        "label": "How did you hear about this position?",
+        "type": "text",
+        "canonical_field": "screener:custom:opt_how_did_you_hear_about_this_opportunity",
+        "action": "FILL",
+        "approved": true,
+        "value": "Social Media - Linkedin",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13062060007",
+        "label": "When are you available for employment?",
+        "type": "text",
+        "canonical_field": "screener:start_availability",
+        "action": "FILL",
+        "approved": true,
+        "value": "Flexible — aligned to the posted term",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13062061007",
+        "label": "Willing to travel?",
+        "type": "text",
+        "canonical_field": "screener:custom:willing_to_travel",
+        "action": "FILL",
+        "approved": true,
+        "value": "Up to 25%",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_13062062007",
+        "label": "Do you have any employment restrictions such as a non-compete?",
+        "type": "text",
+        "canonical_field": "screener:non_compete",
+        "action": "FILL",
+        "approved": true,
+        "value": "No",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_13062063007",
+        "label": "If so, please explain",
+        "type": "text",
+        "canonical_field": "screener:custom:travel_explain_2",
+        "action": "FILL",
+        "approved": true,
+        "value": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13062064007",
+        "label": "Do you currently in or in the future require work sponsorship?",
+        "type": "text",
+        "canonical_field": "requires_sponsorship",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13062065007",
+        "label": "If so, please explain",
+        "type": "text",
+        "canonical_field": "screener:custom:travel_explain_2:question_13062065007",
+        "action": "FILL",
+        "approved": true,
+        "value": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13062066007",
+        "label": "Candidate Notice: Please read and accept the Global Personal Data Privacy Notice for Candidates.",
+        "type": "text",
+        "canonical_field": "screener:custom:opt_candidate_notice_please_read_and_accept_the_global_perso",
+        "action": "FILL",
+        "approved": true,
+        "value": "Acknowledge/Confirm",
+        "reason": "Screener bank answer (exact_option)"
+      }
+    ],
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "email": "s***@gmail.com",
+      "address.country": "United States +1",
+      "phone": "***-***-7636",
+      "address.city": "Baltimore",
+      "history:education[0].school": "Johns Hopkins University",
+      "history:education[0].degree": "Bachelor of Science",
+      "address.line1": "3510 N Charles St",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "screener:custom:opt_how_did_you_hear_about_this_opportunity": "Social Media - Linkedin",
+      "screener:start_availability": "Flexible — aligned to the posted term",
+      "screener:custom:willing_to_travel": "Up to 25%",
+      "screener:non_compete": "No",
+      "screener:custom:travel_explain_2": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+      "requires_sponsorship": "[REDACTED_SPONSORSHIP]",
+      "screener:custom:travel_explain_2:question_13062065007": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+      "screener:custom:opt_candidate_notice_please_read_and_accept_the_global_perso": "Acknowledge/Confirm"
+    },
+    "fillable_count": 18,
+    "skipped_count": 4,
+    "review_required_count": 0
+  },
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "legal_name.last",
+      "email",
+      "address.country",
+      "phone",
+      "address.city",
+      "history:education[0].school",
+      "history:education[0].degree",
+      "address.line1",
+      "linkedin_url",
+      "screener:custom:opt_how_did_you_hear_about_this_opportunity",
+      "screener:start_availability",
+      "screener:custom:willing_to_travel",
+      "screener:non_compete",
+      "screener:custom:travel_explain_2",
+      "requires_sponsorship",
+      "screener:custom:travel_explain_2:question_13062065007",
+      "screener:custom:opt_candidate_notice_please_read_and_accept_the_global_perso"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "first_name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "last_name",
+        "canonical_field": "legal_name.last",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "country",
+        "canonical_field": "address.country",
+        "control_kind": "combobox",
+        "selected_option": "+1",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"United States +1\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "phone",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "candidate-location",
+        "canonical_field": "address.city",
+        "control_kind": "combobox",
+        "selected_option": "Baltimore, Maryland, United States",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "filter \"Baltimore\" → 10 option(s); match",
+          "picked \"Baltimore, Maryland, United States\" (exact)"
+        ],
+        "options_sample": [
+          "Baltimore, Maryland, United States",
+          "Baltimore, Maryland, United States",
+          "New Baltimore, Michigan, United States",
+          "New Baltimore, Virginia, United States",
+          "Baltimore Highlands, Maryland, United States",
+          "South Baltimore, Maryland, United States",
+          "North Baltimore, Ohio, United States",
+          "Town of New Baltimore, New York, United States",
+          "Baltimore, Ohio, United States",
+          "New Baltimore, Ohio, United States"
+        ]
+      },
+      {
+        "field_id": "school--0",
+        "canonical_field": "history:education[0].school",
+        "control_kind": "combobox",
+        "selected_option": "Johns Hopkins University",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "filter \"Johns Hopkins University\" then picked \"Johns Hopkins University\" (exact)"
+        ]
+      },
+      {
+        "field_id": "degree--0",
+        "canonical_field": "history:education[0].degree",
+        "control_kind": "combobox",
+        "selected_option": "Bachelor of Science",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Bachelor of Science\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13062056007",
+        "canonical_field": "address.line1",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_13062057007",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_13062059007",
+        "canonical_field": "screener:custom:opt_how_did_you_hear_about_this_opportunity",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_13062060007",
+        "canonical_field": "screener:start_availability",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_13062061007",
+        "canonical_field": "screener:custom:willing_to_travel",
+        "control_kind": "combobox",
+        "selected_option": "Up to 25%",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Up to 25%\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13062062007",
+        "canonical_field": "screener:non_compete",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13062063007",
+        "canonical_field": "screener:custom:travel_explain_2",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_13062064007",
+        "canonical_field": "requires_sponsorship",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13062065007",
+        "canonical_field": "screener:custom:travel_explain_2:question_13062065007",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_13062066007",
+        "canonical_field": "screener:custom:opt_candidate_notice_please_read_and_accept_the_global_perso",
+        "control_kind": "combobox",
+        "selected_option": "Acknowledge/Confirm",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Acknowledge/Confirm\" (exact) from open list"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham",
+        "observed": "Shubham",
+        "match": true
+      },
+      {
+        "canonical_field": "legal_name.last",
+        "expected": "Kale",
+        "observed": "Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "address.country",
+        "expected": "United States +1",
+        "observed": {
+          "value": "+1",
+          "label": "+1"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": "***-***-7636",
+        "match": true
+      },
+      {
+        "canonical_field": "address.city",
+        "expected": "Baltimore",
+        "observed": {
+          "value": "Baltimore, Maryland, United States",
+          "label": "Baltimore, Maryland, United States"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "history:education[0].school",
+        "expected": "Johns Hopkins University",
+        "observed": {
+          "value": "Johns Hopkins University",
+          "label": "Johns Hopkins University"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "history:education[0].degree",
+        "expected": "Bachelor of Science",
+        "observed": {
+          "value": "Bachelor of Science",
+          "label": "Bachelor of Science"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "address.line1",
+        "expected": "3510 N Charles St",
+        "observed": "3510 N Charles St",
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:opt_how_did_you_hear_about_this_opportunity",
+        "expected": "Social Media - Linkedin",
+        "observed": "Social Media - Linkedin",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:start_availability",
+        "expected": "Flexible — aligned to the posted term",
+        "observed": "Flexible — aligned to the posted term",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:willing_to_travel",
+        "expected": "Up to 25%",
+        "observed": {
+          "value": "Up to 25%",
+          "label": "Up to 25%"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:non_compete",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:travel_explain_2",
+        "expected": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+        "observed": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+        "match": true
+      },
+      {
+        "canonical_field": "requires_sponsorship",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:travel_explain_2:question_13062065007",
+        "expected": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+        "observed": "I can travel occasionally (roughly 1-10% of the time) for on-site meetings, pilot deployments, user research, or conferences and am comfortable making short trips when it helps ship or evaluate products.",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:opt_candidate_notice_please_read_and_accept_the_global_perso",
+        "expected": "Acknowledge/Confirm",
+        "observed": {
+          "value": "Acknowledge/Confirm",
+          "label": "Acknowledge/Confirm"
+        },
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": true,
+      "evidence": "input files: []; stillAttached=false; chip=true"
+    }
+  ],
+  "written_at": "2026-10-11T05:19:39.268Z"
+}
