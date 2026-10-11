@@ -86,7 +86,9 @@ export function jobrightJobIdForApplication(db: Db, applicationId: string): stri
 }
 
 export function recordMarkAppliedOutcome(db: Db, outcome: MarkAppliedOutcome): void {
-  if (outcome.status === "not_in_feed") return; // nothing was attempted
+  // Only a click counts against the cap: with no card, or no menu, nothing
+  // was done to the account and nothing was learned about this job.
+  if (outcome.status === "not_in_feed" || outcome.status === "menu_unavailable") return;
   if (outcome.status === "marked") {
     db.prepare(
       `UPDATE jobs SET jobright_marked_applied_at = ?,
@@ -127,6 +129,25 @@ export async function markCardAlreadyApplied(
   const trigger = card.locator(sel.jobMoreTrigger).first();
   if ((await trigger.count()) === 0) return out("menu_unavailable", "no overflow control on the card");
   const item = page.locator(sel.openMenuItems).filter({ hasText: sel.alreadyAppliedMenuItem }).first();
+  const openMenus = page.locator(sel.openMenu);
+
+  // The menu is matched page-wide, so it must be THIS card's: no menu may
+  // be open before the trigger is touched (a previous card's can still be
+  // fading out), and exactly one may be open after.
+  if ((await openMenus.count()) > 0) {
+    await page.keyboard.press("Escape").catch(() => undefined);
+    await page.mouse.move(2, 2).catch(() => undefined);
+    const cleared = await openMenus
+      .first()
+      .waitFor({ state: "hidden", timeout: 3_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!cleared || (await openMenus.count()) > 0) {
+      return out("menu_unavailable", "another menu was already open and did not close");
+    }
+  }
+  const urlBefore = page.url();
+  const cardsBefore = await page.locator(sel.jobCard).count();
 
   // Ant dropdowns open on hover or on click depending on how the page
   // configured them. Hover first: a click on a hover-opened menu is inert,
@@ -147,6 +168,10 @@ export async function markCardAlreadyApplied(
     await page.keyboard.press("Escape").catch(() => undefined);
     return out("menu_unavailable", '"Already Applied" never appeared in the card menu');
   }
+  if ((await openMenus.count()) !== 1) {
+    await page.keyboard.press("Escape").catch(() => undefined);
+    return out("menu_unavailable", "more than one menu open — cannot tell which card it belongs to");
+  }
 
   try {
     await item.click({ timeout: 5_000 });
@@ -159,7 +184,18 @@ export async function markCardAlreadyApplied(
     .waitFor({ state: "detached", timeout: 6_000 })
     .then(() => true)
     .catch(() => false);
-  return gone ? out("marked") : out("unconfirmed", "card still in the feed after the click");
+  if (!gone) return out("unconfirmed", "card still in the feed after the click");
+  // "Detached" is also what a navigation, a login redirect or a list
+  // re-render looks like. The card left the FEED only if the feed is still
+  // here: same page, the card still absent after a beat, its neighbours
+  // still rendered.
+  await page.waitForTimeout(800);
+  if (page.url() !== urlBefore) return out("unconfirmed", "the page changed after the click");
+  if ((await card.count()) > 0) return out("unconfirmed", "the card came back after the click");
+  if (cardsBefore > 1 && (await page.locator(sel.jobCard).count()) === 0) {
+    return out("unconfirmed", "the whole feed disappeared after the click");
+  }
+  return out("marked");
 }
 
 /**
@@ -187,6 +223,10 @@ export async function sweepMarkAppliedOnFeedPage(
       action: "mark_applied",
       metadata: { ...outcome },
     });
+    // Anything but a clean mark means the page is not behaving as expected
+    // (an overlay, a changed menu). Stop here rather than repeat it on
+    // every other card; the rest stay pending for the next feed visit.
+    if (outcome.status !== "marked") break;
   }
   return outcomes;
 }
@@ -239,7 +279,9 @@ export async function runJobRightMarkApplied(input: {
         // The feed is a virtual list: a card exists only near the viewport,
         // so each scroll position is swept. Bounded by the scroll cap.
         for (let i = 0; i <= MAX_FEED_SCROLLS; i++) {
-          outcomes.push(...(await sweepMarkAppliedOnFeedPage(page, db, { alreadyHandled: handled })));
+          const swept = await sweepMarkAppliedOnFeedPage(page, db, { alreadyHandled: handled });
+          outcomes.push(...swept);
+          if (swept.some((o) => o.status !== "marked")) break;
           if (targets.every((id) => handled.has(id))) break;
           if (i < MAX_FEED_SCROLLS) await scrollFeedToLoadMore(page);
         }

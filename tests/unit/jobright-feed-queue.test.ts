@@ -196,7 +196,10 @@ describe("JobRight feed queue + mark-applied bookkeeping (UNIT_CONFIRMED)", () =
       recordMarkAppliedOutcome(db, { jobright_job_id: "ffffffff01", status: "unconfirmed" });
       expect(pendingMarkAppliedIds(db)).toEqual(["ffffffff01"]);
     }
+    // No menu means no click was made: it does not use up an attempt either.
     recordMarkAppliedOutcome(db, { jobright_job_id: "ffffffff01", status: "menu_unavailable" });
+    expect(pendingMarkAppliedIds(db)).toEqual(["ffffffff01"]);
+    recordMarkAppliedOutcome(db, { jobright_job_id: "ffffffff01", status: "unconfirmed" });
     expect(pendingMarkAppliedIds(db)).toEqual([]);
   });
 

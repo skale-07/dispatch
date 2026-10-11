@@ -12,7 +12,7 @@ function feedHtml(options: {
   open: "click" | "hover";
   items?: string[];
   /** What "Already Applied" does to the card. */
-  onApplied?: "remove" | "nothing";
+  onApplied?: "remove" | "nothing" | "wipe";
 }): string {
   const items = options.items ?? ["Remove From List", "Already Applied", "Share", "Report Issue"];
   const ids = ["6a51c40f8d7d3e6cf1cc296d", "6a552bac4119652ff3863dcb"];
@@ -46,11 +46,13 @@ function feedHtml(options: {
           show(t.dataset.card);
         });
       });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
       menu.querySelectorAll("li").forEach(function (li) {
         li.addEventListener("click", function () {
           document.getElementById("log").textContent += "[" + li.textContent.trim() + ":" + current + "]";
           if (li.textContent.trim() === "Already Applied" && ${options.onApplied !== "nothing"}) {
-            document.getElementById(current).remove();
+            if (${options.onApplied === "wipe"}) document.getElementById("feed").innerHTML = "";
+            else document.getElementById(current).remove();
           }
           hide();
         });
@@ -74,6 +76,24 @@ describe("markCardAlreadyApplied (FIXTURE_CONFIRMED)", () => {
       });
     });
   }
+
+  it("a menu left open by another card is closed first, so the click lands on the target's own menu", async () => {
+    await withFixtureHtmlPage(feedHtml({ open: "click" }), async (page) => {
+      await page.locator(`[id="${OTHER}"] .ant-dropdown-trigger`).click();
+      expect(await page.locator(".ant-dropdown:not(.ant-dropdown-hidden)").count()).toBe(1);
+      const outcome = await markCardAlreadyApplied(page, TARGET);
+      expect(outcome).toEqual({ jobright_job_id: TARGET, status: "marked" });
+      expect(await page.locator("#log").textContent()).toBe(`[Already Applied:${TARGET}]`);
+      expect(await page.locator(`[id="${OTHER}"]`).count()).toBe(1);
+    });
+  });
+
+  it("a click that takes the whole feed away is unconfirmed, not marked", async () => {
+    await withFixtureHtmlPage(feedHtml({ open: "click", onApplied: "wipe" }), async (page) => {
+      const outcome = await markCardAlreadyApplied(page, TARGET);
+      expect(outcome.status).toBe("unconfirmed");
+    });
+  });
 
   it("a card that is not rendered is not_in_feed and nothing is clicked", async () => {
     await withFixtureHtmlPage(feedHtml({ open: "click" }), async (page) => {

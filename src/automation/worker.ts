@@ -1105,9 +1105,9 @@ export async function runAutomationSession(
         // Never a stop: a failed click is a note and is retried, capped, the
         // next time the feed is read.
         if (appResult.submitted) {
-          const jobrightJobId = jobrightJobIdForApplication(db, appId);
-          if (jobrightJobId) {
-            try {
+          try {
+            const jobrightJobId = jobrightJobIdForApplication(db, appId);
+            if (jobrightJobId) {
               const mark = await (input.markAppliedRunner ?? runJobRightMarkApplied)({
                 jobrightJobIds: [jobrightJobId],
                 headless: input.headless ?? true,
@@ -1117,11 +1117,11 @@ export async function runAutomationSession(
                   `jobright ${appId}: already-applied ${mark.outcomes.map((o) => `${o.jobright_job_id}=${o.status}`).join(", ") || "nothing to mark"}`,
                 );
               }
-            } catch (markErr) {
-              report.notes.push(
-                `jobright ${appId}: already-applied failed — ${markErr instanceof Error ? markErr.message.slice(0, 120) : String(markErr)}`,
-              );
             }
+          } catch (markErr) {
+            report.notes.push(
+              `jobright ${appId}: already-applied failed — ${markErr instanceof Error ? markErr.message.slice(0, 120) : String(markErr)}`,
+            );
           }
         }
         if (appResult.submitted && input.deferGmail) {

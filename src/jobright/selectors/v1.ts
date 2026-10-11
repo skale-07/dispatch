@@ -55,6 +55,7 @@ export const jobrightSelectorsV1 = {
      * Share / Report Issue as li[role=menuitem]; Escape closed it. The
      * click on the item itself has not been made live.
      */
+    openMenu: ".ant-dropdown:not(.ant-dropdown-hidden)",
     openMenuItems:
       '.ant-dropdown:not(.ant-dropdown-hidden) [role="menuitem"], .ant-dropdown:not(.ant-dropdown-hidden) li',
     /**

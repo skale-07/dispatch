@@ -88,7 +88,10 @@ export type DiscoveryReport = {
 
 /**
  * JobRight feed discovery + eligibility. Idempotent per job for active applications.
- * Does not open employer forms or submit.
+ * Does not open employer forms or submit. A live feed load is read-only
+ * unless JOBRIGHT_MARK_APPLIED_ENABLED is on (and DRY_RUN off): then
+ * verified-submitted jobs whose cards are on screen are marked "Already
+ * Applied" in JobRight while the feed is open (markApplied.ts).
  */
 export async function runJobRightDiscovery(
   options: DiscoveryOptions = {},
@@ -161,9 +164,16 @@ export async function runJobRightDiscovery(
     yield* reloaded;
   }
 
+  // A reload after the cache runs dry hands back cards this run already settled.
+  const seenThisRun = new Set<string>();
   try {
     for await (const card of cardStream()) {
       if (options.freshOnly && report.jobs_eligible >= maxJobs) break;
+      if (seenThisRun.has(card.jobright_job_id)) {
+        if (queueTtlMs > 0) removeFromFeedQueue(db, card.jobright_job_id);
+        continue;
+      }
+      seenThisRun.add(card.jobright_job_id);
       report.jobs_inspected += 1;
       // Every card this run looks at is settled one way or another below;
       // one it never reached stays cached for the next run.
