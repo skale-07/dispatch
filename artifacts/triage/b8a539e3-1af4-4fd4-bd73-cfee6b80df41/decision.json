@@ -1,0 +1,107 @@
+{
+  "decision_id": "b8a539e3-1af4-4fd4-bd73-cfee6b80df41",
+  "application_id": "e6297003-d987-4ff0-b3d4-2612670e08aa",
+  "signature": "UNSUPPORTED_ATS|-|unknown|jobs.dayforcehcm.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "e6297003-d987-4ff0-b3d4-2612670e08aa",
+    "company": "Central Insurance",
+    "role": "Product Data Decision Science Intern",
+    "state": "UNSUPPORTED_ATS",
+    "attempt": 1,
+    "failure_signature": "UNSUPPORTED_ATS|-|unknown|jobs.dayforcehcm.com",
+    "end_host": "jobs.dayforcehcm.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "UNSUPPORTED_ATS",
+        "reason": "pipeline: generic is not in this build's ATS allowlist",
+        "at": "2026-10-11T04:45:15.966Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-10-11T04:45:10.816Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-10-11T04:45:10.804Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-10-11T04:45:10.761Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-10-10T22:55:48.561Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-10-10T22:55:48.548Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-10-10T22:55:48.547Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-10-10T22:55:48.546Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "centralins",
+        "detail": "token \"central\" ~ slug \"centralins\" (from URL path)",
+        "expected_company": "Central Insurance",
+        "url": "https://jobs.dayforcehcm.com/en-US/centralins/CANDIDATEPORTAL/jobs/6951?jr_id=6a908f5d7c32860d14cfa13f"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (8 candidates, employer match)",
+          "evidence": "jobs.dayforcehcm.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"Target host jobs.dayforcehcm.com / Dayforce ATS is not in this build's allowed ATS list (UNSUPPORTED_ATS). Navigation succeeded but automation is intentionally disabled for this ATS; human decision required to enable/support this ATS or handle manually.\",\"confidence\":\"high\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: 12534f80-7ece-4a18-892e-16c94a807b0c",
+  "rationale_unverified": "Target host jobs.dayforcehcm.com / Dayforce ATS is not in this build's allowed ATS list (UNSUPPORTED_ATS). Navigation succeeded but automation is intentionally disabled for this ATS; human decision required to enable/support this ATS or handle manually."
+}
