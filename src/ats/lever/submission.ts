@@ -7,6 +7,7 @@ import type {
 import { CLICK_WITHHELD_NOTE } from "../adapter.js";
 import { assertSubmitAllowed } from "../../applications/formFillGuards.js";
 import { detectErrorPageSignals } from "../greenhouse/identityVerification.js";
+import { detectBlockingCaptcha } from "../greenhouse/captchaDetection.js";
 import { leverSelectorsV1 } from "./selectors.js";
 import { renderedMarkup } from "../shared/pageClassify.js";
 import { resolveSubmitControl } from "../shared/submitControl.js";
@@ -22,6 +23,8 @@ export { SubmissionUncertainError } from "../shared/submissionUncertain.js";
 export type SubmissionPageClassification =
   | "confirmed"
   | "still_on_form"
+  /** The click opened a blocking challenge over the still-rendered form (night35: Arkose on SoloPulse). */
+  | "captcha"
   | "error_page"
   | "unknown";
 
@@ -62,6 +65,12 @@ export function detectSubmissionUncertainty(
     return "confirmed";
   }
   if (leverSelectorsV1.formMarkers.test(html)) {
+    // Night35 (live SoloPulse): the submit click rendered a drag-the-letter
+    // puzzle over the form; fifteen seconds of "still on form" then filed
+    // an uncertain submission instead of the CAPTCHA wall it was.
+    if (detectBlockingCaptcha({ finalUrl, html, formDetected: true, fieldCount: 1 }).detected) {
+      return "captcha";
+    }
     return "still_on_form";
   }
   return "unknown";
@@ -144,7 +153,7 @@ export async function leverVerifySubmission(
       continue;
     }
     classification = detectSubmissionUncertainty(html, page.url());
-    if (classification === "confirmed" || classification === "error_page") {
+    if (classification === "confirmed" || classification === "error_page" || classification === "captcha") {
       break;
     }
     // Fast fail: still on the form with a visible validation message —

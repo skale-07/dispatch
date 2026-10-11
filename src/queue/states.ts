@@ -183,6 +183,9 @@ const ALLOWED: Partial<Record<ApplicationState, readonly ApplicationState[]>> = 
   SUBMITTING: [
     "SUBMITTED",
     "SUBMISSION_VERIFICATION_FAILED",
+    // Night35 (live SoloPulse/Lever): the click opened a blocking challenge
+    // over the form — the wall, not an uncertain receipt.
+    "CAPTCHA_REQUIRED",
     "FAILED_RETRYABLE",
     "FAILED_FINAL",
   ],

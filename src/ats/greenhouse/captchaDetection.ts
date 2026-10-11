@@ -26,9 +26,14 @@ const INTERSTITIAL_PAGE =
 const INTERSTITIAL_TITLE =
   /just a moment|checking your browser|attention required|security check/i;
 
-/** A rendered challenge frame, not merely the library being present. */
+/**
+ * A rendered challenge frame, not merely the library being present.
+ * Arkose / FunCaptcha (live SoloPulse on Lever, night35 2026-10-11: the
+ * submit click opened "Drag the letter to the place where it fits" over
+ * the still-rendered form, and the post-click read said still_on_form).
+ */
 const CHALLENGE_IFRAME =
-  /<iframe[^>]+src=["'][^"']*(?:recaptcha\/api2\/(?:bframe|anchor)|hcaptcha\.com\/captcha|challenges\.cloudflare\.com)[^"']*["']/i;
+  /<iframe[^>]+src=["'][^"']*(?:recaptcha\/api2\/(?:bframe|anchor)|hcaptcha\.com\/captcha|challenges\.cloudflare\.com|arkoselabs\.com|funcaptcha\.com)[^"']*["']/i;
 
 /**
  * Invisible reCAPTCHA v2 (Ashby, live 2026-08-30: jobs.ashbyhq.com/composio
@@ -45,14 +50,14 @@ const RECAPTCHA_ANCHOR_IFRAME =
 const RECAPTCHA_INVISIBLE_ANCHOR_IFRAME =
   /<iframe[^>]+src=["'][^"']*recaptcha\/api2\/anchor[^"']*size=invisible[^"']*["']/i;
 const OTHER_CHALLENGE_IFRAME =
-  /<iframe[^>]+src=["'][^"']*(?:recaptcha\/api2\/bframe|hcaptcha\.com\/captcha|challenges\.cloudflare\.com)[^"']*["']/i;
+  /<iframe[^>]+src=["'][^"']*(?:recaptcha\/api2\/bframe|hcaptcha\.com\/captcha|challenges\.cloudflare\.com|arkoselabs\.com|funcaptcha\.com)[^"']*["']/i;
 /** `<div class="g-recaptcha" data-size="invisible">` — never a visible widget. */
 const RECAPTCHA_WIDGET_INVISIBLE =
   /<[^>]+class=["'][^"']*\bg-recaptcha(?![\w-])[^"']*["'][^>]*data-size=["']invisible["']|<[^>]+data-size=["']invisible["'][^>]*class=["'][^"']*\bg-recaptcha(?![\w-])[^"']*["']/i;
 
 /** Text that instructs a human to solve something before continuing. */
 const HUMAN_PROMPT =
-  /verify (?:you are|you're) (?:a )?human|i'?m not a robot|complete the (?:security check|captcha)|unusual traffic from your computer|please complete the captcha|prove you are human/i;
+  /verify (?:you are|you're) (?:a )?human|i'?m not a robot|complete the (?:security check|captcha)|unusual traffic from your computer|please complete the captcha|prove you are human|drag the letter to the place where it fits|pick the image that is the correct way up|use the arrows to rotate the (?:image|object)/i;
 
 /**
  * Widget containers that are rendered into the DOM. The class must be the

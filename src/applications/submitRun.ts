@@ -1381,6 +1381,33 @@ export async function runAtsSubmission(input: {
                 }
               }
             }
+            // Night35 (live SoloPulse/Lever): the click opened a blocking
+            // challenge over the still-rendered form. Nothing was posted;
+            // the wall is the operator's to clear, not a receipt to chase.
+            if (
+              err instanceof SubmissionUncertainError &&
+              err.evidence["classification"] === "captcha"
+            ) {
+              markSubmissionFailed(db, pending.id, "blocking CAPTCHA at submit");
+              failIdempotencyKey(db, idemKey, "captcha_at_submit");
+              const { item } = upsertOpenReviewItem(db, {
+                applicationId,
+                kind: "CAPTCHA_REQUIRED",
+                title: "Blocking CAPTCHA at submit",
+                payload: { ...err.evidence, submission_id: pending.id },
+              });
+              transitionApplication(db, {
+                applicationId,
+                nextState: "CAPTCHA_REQUIRED",
+                reason: "blocking CAPTCHA after the submit click",
+                runId,
+                artifacts: [screenshotPath],
+              });
+              report.outcome = "UNCERTAIN";
+              report.review_item_id = item.id;
+              report.reason = err.message;
+              return persist(report);
+            }
             const evidence =
               err instanceof SubmissionUncertainError
                 ? err.evidence
