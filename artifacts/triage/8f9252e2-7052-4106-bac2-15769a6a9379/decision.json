@@ -1,0 +1,107 @@
+{
+  "decision_id": "8f9252e2-7052-4106-bac2-15769a6a9379",
+  "application_id": "6c3d9697-5197-493e-8cbe-d8c6c7502578",
+  "signature": "UNSUPPORTED_ATS|-|unknown|careers.boozallen.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "6c3d9697-5197-493e-8cbe-d8c6c7502578",
+    "company": "Booz Allen Hamilton",
+    "role": "University, 2027 Summer Games Data Scientist Intern - Rome, NY",
+    "state": "UNSUPPORTED_ATS",
+    "attempt": 1,
+    "failure_signature": "UNSUPPORTED_ATS|-|unknown|careers.boozallen.com",
+    "end_host": "careers.boozallen.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "UNSUPPORTED_ATS",
+        "reason": "pipeline: generic is not in this build's ATS allowlist",
+        "at": "2026-10-11T04:36:28.558Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-10-11T04:36:23.929Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 d5f6e2353444)",
+        "at": "2026-10-11T04:36:23.918Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-10-11T04:36:23.869Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-10-11T04:30:38.887Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-10-11T04:30:38.878Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-10-11T04:30:38.877Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-10-11T04:30:38.876Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "boozallen",
+        "detail": "token \"booz\" ~ slug \"boozallen\" (from URL host)",
+        "expected_company": "Booz Allen Hamilton",
+        "url": "https://careers.boozallen.com/careers/JobDetail?jobId=129569&source=JB-16500&jr_id=6aae656e6956574eac8b8cb1"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (10 candidates, employer match)",
+          "evidence": "careers.boozallen.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"Host uses an ATS (careers.boozallen.com) that is not in this build's ATS allowlist (UNSUPPORTED_ATS). This requires human decision to add support, route to a different pipeline, or handle manually. Automated retries or agent leg are unlikely to help.\",\"confidence\":\"high\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: cf4540ec-eef5-40f7-a2d3-8c028cf4476a",
+  "rationale_unverified": "Host uses an ATS (careers.boozallen.com) that is not in this build's ATS allowlist (UNSUPPORTED_ATS). This requires human decision to add support, route to a different pipeline, or handle manually. Automated retries or agent leg are unlikely to help."
+}
