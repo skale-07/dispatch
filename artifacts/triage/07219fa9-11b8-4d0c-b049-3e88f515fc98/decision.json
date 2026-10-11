@@ -1,0 +1,107 @@
+{
+  "decision_id": "07219fa9-11b8-4d0c-b049-3e88f515fc98",
+  "application_id": "df0c7d87-1ff8-44fd-b10b-9f3c333b92f1",
+  "signature": "UNSUPPORTED_ATS|-|unknown|careers.rtx.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "df0c7d87-1ff8-44fd-b10b-9f3c333b92f1",
+    "company": "RTX",
+    "role": "Software Engineering Intern (Summer 2027)",
+    "state": "UNSUPPORTED_ATS",
+    "attempt": 1,
+    "failure_signature": "UNSUPPORTED_ATS|-|unknown|careers.rtx.com",
+    "end_host": "careers.rtx.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "UNSUPPORTED_ATS",
+        "reason": "pipeline: generic is not in this build's ATS allowlist",
+        "at": "2026-10-11T04:47:09.421Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-10-11T04:47:01.402Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-10-11T04:47:01.393Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-10-11T04:47:01.342Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-10-10T22:36:10.025Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-10-10T22:36:10.009Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-10-10T22:36:10.008Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-10-10T22:36:10.005Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "rtx",
+        "detail": "token \"rtx\" ~ slug \"rtx\" (from URL host)",
+        "expected_company": "RTX",
+        "url": "https://careers.rtx.com/global/en/job/RAYTGLOBAL01876467EXTERNALENGLOBAL/software-engineering-intern-summer-2027?jr_id=6ac9c3d254d2d210b6dd0ff0"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (10 candidates, employer match)",
+          "evidence": "careers.rtx.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"The run failed because this build does not support the employer ATS (pipeline: generic is not in this build's ATS allowlist for careers.rtx.com). Human decision required to enable/support this ATS or choose an alternate handling path.\",\"confidence\":\"high\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: 200ee34e-6a63-41f3-9bd0-c57855b29e50",
+  "rationale_unverified": "The run failed because this build does not support the employer ATS (pipeline: generic is not in this build's ATS allowlist for careers.rtx.com). Human decision required to enable/support this ATS or choose an alternate handling path."
+}
