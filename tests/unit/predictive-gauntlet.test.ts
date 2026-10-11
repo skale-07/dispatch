@@ -8,6 +8,7 @@ import { ashbyDiscoverFields, discoverAshbyFieldsetGroups } from "../../src/ats/
 import { inspectApplicationHtml } from "../../src/applications/applicationInspector.js";
 import { resetConfigCache } from "../../src/config/index.js";
 import { useIsolatedFillEnv } from "../helpers/fillEnvIsolation.js";
+import { useIsolatedDatabase } from "../helpers/isolatedDatabase.js";
 import type { EmailLlmClient } from "../../src/contacts/emailLlm.js";
 
 /**
@@ -66,6 +67,7 @@ function scriptedClient(
 
 describe("predictive gauntlet (FIXTURE_CONFIRMED)", () => {
   useIsolatedFillEnv("safe");
+  useIsolatedDatabase("jaa-fixture-fill");
 
   let privDir: string;
   let priorPrivate: string | undefined;

@@ -11,6 +11,7 @@ import {
   applyFixtureFillEnv,
   useIsolatedFillEnv,
 } from "../helpers/fillEnvIsolation.js";
+import { useIsolatedDatabase } from "../helpers/isolatedDatabase.js";
 
 /**
  * X2/X3 extension-first fill. The "extension" here is fixture JS wired to
@@ -152,6 +153,7 @@ describe("fill strategy resolution (UNIT_CONFIRMED)", () => {
 
 describe("extension-first live fill with native gap-fill (FIXTURE_CONFIRMED)", () => {
   useIsolatedFillEnv("safe");
+  useIsolatedDatabase("jaa-fixture-fill");
 
   it("extension-satisfied answers are left alone; the gap fills natively; whole-form verify passes", async () => {
     applyFixtureFillEnv();

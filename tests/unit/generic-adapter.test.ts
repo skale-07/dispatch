@@ -19,6 +19,7 @@ import {
   applySafeFillEnv,
   useIsolatedFillEnv,
 } from "../helpers/fillEnvIsolation.js";
+import { useIsolatedDatabase } from "../helpers/isolatedDatabase.js";
 
 /**
  * Generic (company-hosted) adapter. Most employers do not use one of the
@@ -172,6 +173,7 @@ describe("generic submission classification (UNIT_CONFIRMED)", () => {
 
 describe("generic adapter + binding (UNIT_CONFIRMED)", () => {
   useIsolatedFillEnv("safe");
+  useIsolatedDatabase("jaa-fixture-fill");
 
   it("detects any form with fillable controls, at low confidence", async () => {
     const adapter = new GenericAdapterV1();

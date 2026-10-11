@@ -13,6 +13,7 @@ import {
   applySafeFillEnv,
   useIsolatedFillEnv,
 } from "../helpers/fillEnvIsolation.js";
+import { useIsolatedDatabase } from "../helpers/isolatedDatabase.js";
 
 const FIXTURE_DIR = path.join(process.cwd(), "tests", "fixtures", "ats");
 
@@ -79,6 +80,7 @@ describe("resolveLiveFillResumePath (UNIT_CONFIRMED)", () => {
 
 describe("runAtsLiveFill (W5)", () => {
   useIsolatedFillEnv("safe");
+  useIsolatedDatabase("jaa-fixture-fill");
 
   beforeEach(() => {
     applySafeFillEnv();

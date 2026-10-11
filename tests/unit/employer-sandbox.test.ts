@@ -11,6 +11,7 @@ import { validateGenericApplicationUrl } from "../../src/ats/generic/urlValidati
 import { detectAtsFromUrl } from "../../src/ats/shared/urlValidationDispatch.js";
 import { isRecognizedAtsAuthHost } from "../../src/verification/portalAuth.js";
 import { useIsolatedFillEnv } from "../helpers/fillEnvIsolation.js";
+import { useIsolatedDatabase } from "../helpers/isolatedDatabase.js";
 import { resetConfigCache } from "../../src/config/index.js";
 import os from "node:os";
 import path from "node:path";
@@ -26,6 +27,7 @@ import { randomUUID } from "node:crypto";
  */
 describe("employer sandbox (FIXTURE_CONFIRMED)", () => {
   useIsolatedFillEnv("safe");
+  useIsolatedDatabase("jaa-fixture-fill");
   let sandbox: SandboxHandle;
   const outDir = path.join(os.tmpdir(), `sandbox-out-${randomUUID()}`);
 
