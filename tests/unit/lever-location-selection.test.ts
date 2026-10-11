@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fillLocationStyleText } from "../../src/ats/greenhouse/fill.js";
+import { fillLocationStyleText, repickLeverLocation } from "../../src/ats/greenhouse/fill.js";
 import { leverLocationSelectionEmpty } from "../../src/ats/shared/leverLocation.js";
 import { withFixtureHtmlPage } from "../../src/browser/fixtureSession.js";
 import { useIsolatedFillEnv } from "../helpers/fillEnvIsolation.js";
@@ -58,6 +58,38 @@ describe("Lever location: the hidden selection is the commit (FIXTURE_CONFIRMED)
   it("pages without the hidden input are not Lever — the read says so", async () => {
     await withFixtureHtmlPage(`<html><body><input id="city" /></body></html>`, async (page) => {
       expect(await leverLocationSelectionEmpty(page)).toBeNull();
+    });
+  }, 30_000);
+});
+
+describe("Lever location: the gate's one re-pick (FIXTURE_CONFIRMED)", () => {
+  useIsolatedFillEnv("safe");
+
+  it("visible text intact, hidden selection empty ⇒ the re-pick retypes, clicks the row and registers it", async () => {
+    await withFixtureHtmlPage(LEVER_LOCATION(true), async (page) => {
+      // The state the resume parse leaves on Palantir/Lever (2026-10-11, app 3bf0422d).
+      await page.locator("#location-input").fill("Baltimore, MD, USA");
+      expect(await leverLocationSelectionEmpty(page)).toBe(true);
+      const r = await repickLeverLocation(page, "Baltimore, Maryland, USA");
+      expect(r.ok).toBe(true);
+      expect(r.notes.join(" | ")).toMatch(/registered by the re-pick/);
+      expect(await leverLocationSelectionEmpty(page)).toBe(false);
+    });
+  }, 60_000);
+
+  it("a row that never registers leaves the re-pick false, by name, without throwing", async () => {
+    await withFixtureHtmlPage(LEVER_LOCATION(false), async (page) => {
+      const r = await repickLeverLocation(page, "Baltimore, Maryland, USA");
+      expect(r.ok).toBe(false);
+      expect(r.notes.join(" | ")).toMatch(/still empty after the re-pick/);
+    });
+  }, 60_000);
+
+  it("no location input ⇒ no re-pick, said so", async () => {
+    await withFixtureHtmlPage(`<html><body><input id="city" /></body></html>`, async (page) => {
+      const r = await repickLeverLocation(page, "Baltimore");
+      expect(r.ok).toBe(false);
+      expect(r.notes[0]).toMatch(/not found/);
     });
   }, 30_000);
 });

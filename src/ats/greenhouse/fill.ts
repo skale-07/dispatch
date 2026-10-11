@@ -672,6 +672,36 @@ export async function fillLocationStyleText(
   return { notes };
 }
 
+/** Lever's visible location input, by its id or its name. */
+export const LEVER_LOCATION_INPUT_SELECTOR = '#location-input, input[name="location"]';
+
+/**
+ * One bounded re-pick of Lever's location row, for the moment the hidden
+ * selection is found empty AFTER the fill verified (the resume parse lands
+ * late, or a re-render wiped it): retype the planned value through the
+ * same dropdown routine the fill uses and read the hidden value back.
+ * Never throws — the caller decides what an unregistered selection means.
+ */
+export async function repickLeverLocation(
+  page: Page,
+  value: unknown,
+): Promise<{ ok: boolean; notes: string[] }> {
+  const notes: string[] = [];
+  const loc = page.locator(LEVER_LOCATION_INPUT_SELECTOR).first();
+  if ((await loc.count().catch(() => 0)) === 0) {
+    return { ok: false, notes: ["Lever location input not found — no re-pick"] };
+  }
+  try {
+    const r = await fillLocationStyleText(page, loc, value);
+    notes.push(...r.notes);
+  } catch (err) {
+    notes.push(`re-pick failed: ${err instanceof Error ? err.message.slice(0, 160) : String(err)}`);
+  }
+  const ok = (await leverLocationSelectionEmpty(page)) === false;
+  notes.push(ok ? "Lever hidden selectedLocation registered by the re-pick" : "Lever hidden selectedLocation still empty after the re-pick");
+  return { ok, notes };
+}
+
 /** Digits only; used so ITI formatting ("(555) 123-4567") can match raw profile. */
 function phoneDigits(s: string): string {
   return s.replace(/\D/g, "");
@@ -1566,7 +1596,18 @@ export async function greenhouseFillFromPlan(
             // value risks the re-render wipe classes (#63f/#65) and
             // burns walk time on recurrent applications.
             const preLoc = (await loc.inputValue().catch(() => null))?.trim() ?? "";
-            if (preLoc !== "" && valuesMatch(entry.value, preLoc, entry.canonical_field)) {
+            // Live Palantir/Lever 2026-10-11 (app 3bf0422d): the resume parse
+            // cleared Lever's hidden selectedLocation but LEFT the visible
+            // text, so the #262c re-commit took the text as "already holds"
+            // and never re-picked a row; the submit gate then refused. On a
+            // page with the hidden input, the text is in place only when the
+            // selection is too.
+            const leverSelectionCleared = (await leverLocationSelectionEmpty(page)) === true;
+            if (
+              preLoc !== "" &&
+              valuesMatch(entry.value, preLoc, entry.canonical_field) &&
+              !leverSelectionCleared
+            ) {
               field_meta.push({
                 field_id: entry.field_id,
                 canonical_field: entry.canonical_field,
@@ -1576,12 +1617,18 @@ export async function greenhouseFillFromPlan(
                 ],
               });
             } else {
+              const retypeWhy =
+                leverSelectionCleared && preLoc !== ""
+                  ? [
+                      `visible text "${preLoc.slice(0, 40)}" but Lever's hidden selection is empty — retyping to re-pick the dropdown row`,
+                    ]
+                  : [];
               const locFill = await fillLocationStyleText(page, loc, entry.value);
               field_meta.push({
                 field_id: entry.field_id,
                 canonical_field: entry.canonical_field,
                 control_kind: "text",
-                notes: locFill.notes,
+                notes: [...retypeWhy, ...locFill.notes],
               });
             }
           } else {

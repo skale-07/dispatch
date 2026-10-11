@@ -582,6 +582,12 @@ describe("runAtsLiveFill (W5)", () => {
       });
       expect(report.mode).toBe("executed");
       expect(report.notes.join(" ")).toMatch(/location dropdown selection cleared\) — re-committing once \(#262c\)/);
+      // Live Palantir 2026-10-11 (app 3bf0422d): the parse left the VISIBLE
+      // text, the re-commit took it as "already holds" and never re-picked a
+      // row, and the submit gate refused. The re-commit must leave the hidden
+      // selection registered, and say so.
+      expect(report.notes.join(" ")).toMatch(/post-upload re-commit: Lever location selection registered/);
+      expect(report.notes.join(" ")).not.toMatch(/verified in place, not retyped/);
     },
     60_000,
   );

@@ -326,6 +326,14 @@ async function recommitAfterResumeParse(args: {
       args.adapter.setApprovedFillPlan(args.approvedPlan, args.profile);
     }
     args.report.verify = await args.adapter.verify(args.page, args.approvedPlan.answers);
+    if (selectionCleared) {
+      // The hidden value is what Lever validates; say what the re-commit
+      // left so a refusal at the gate can be read back to this moment.
+      const stillCleared = (await leverLocationSelectionEmpty(args.page)) === true;
+      args.report.notes.push(
+        `post-upload re-commit: Lever location selection ${stillCleared ? "STILL empty — the submit gate will re-pick once, then refuse" : "registered"}`,
+      );
+    }
   } catch (err) {
     args.report.notes.push(
       `post-upload re-commit failed: ${err instanceof Error ? err.message.slice(0, 120) : String(err)}`,

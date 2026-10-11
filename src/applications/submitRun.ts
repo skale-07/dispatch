@@ -85,6 +85,7 @@ import {
 } from "./operatorFieldBrief.js";
 import { attachSupplementalMaterials } from "../ats/shared/supplementalMaterials.js";
 import { leverLocationSelectionEmpty } from "../ats/shared/leverLocation.js";
+import { repickLeverLocation } from "../ats/greenhouse/fill.js";
 import { openWorkdayHistoryRows } from "../ats/workday/experienceSections.js";
 import { loadPublicProfile } from "../candidate/publicProfileIO.js";
 
@@ -984,8 +985,26 @@ export async function runAtsSubmission(input: {
           const plannedLocation = approvedPlan.entries.some(
             (e) => e.approved && e.action === "FILL" && e.canonical_field === "address.city",
           );
-          const leverLocationUnselected =
+          let leverLocationUnselected =
             plannedLocation && (await leverLocationSelectionEmpty(page)) === true;
+          if (leverLocationUnselected) {
+            // Live Palantir/Lever 2026-10-11 (app 3bf0422d): the parse that
+            // follows the resume upload can clear the selection after every
+            // fill-side check has passed. One re-pick here, at the last
+            // moment before the click, through the fill's own dropdown
+            // routine; the gate below still reads the hidden value itself.
+            const planned = approvedPlan.entries.find(
+              (e) => e.approved && e.action === "FILL" && e.canonical_field === "address.city",
+            );
+            const repick = await repickLeverLocation(page, planned?.value ?? "");
+            logger.info("submit gate: Lever location re-pick", {
+              service: "submit",
+              action: "lever_location_repick",
+              application_id: applicationId,
+              metadata: { ok: repick.ok, notes: repick.notes.slice(-4) },
+            });
+            leverLocationUnselected = !repick.ok;
+          }
           if (leverLocationUnselected) {
             fill = {
               ...fill,
