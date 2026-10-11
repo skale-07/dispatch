@@ -1,0 +1,17 @@
+{
+  "outcome": "SUBMITTED_VERIFIED",
+  "application_id": "825a62fe-4709-4122-969c-981faf14d618",
+  "submission_id": "b21ead9f-5813-4d99-8897-bcc567e2b688",
+  "attempt": 1,
+  "receipt": {
+    "submitted": true,
+    "submitted_at": "2026-10-11T05:33:59.798Z",
+    "confirmation_url": "https://job-boards.greenhouse.io/faire/jobs/8870975002/confirmation",
+    "confirmation_text": "Thank you for applying",
+    "application_identifier": null,
+    "screenshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\applications\\825a62fe-4709-4122-969c-981faf14d618\\submission\\receipt-attempt-1.png"
+  },
+  "review_item_id": null,
+  "reason": "Thank you for applying",
+  "artifact_path": null
+}
