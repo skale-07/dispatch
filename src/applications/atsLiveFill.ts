@@ -6,6 +6,36 @@ import {
   type WorkdayApplyRoute,
 } from "../verification/portalAuth.js";
 import { classifyWorkdayPage } from "../ats/workday/pageKind.js";
+
+/** Markers the Workday classifier names; the apply wizard renders one of these once it has painted. */
+const WORKDAY_PAINTED_SELECTOR = [
+  "[data-automation-id='progressBar']",
+  "[data-automation-id='legalNameSection_firstName']",
+  "[data-automation-id='applyManually']",
+  "[data-automation-id='adventureButton']",
+  "[data-automation-id='signInContent']",
+  "input[type='password']",
+  "[data-automation-id='errorMessage']",
+].join(", ");
+export const WORKDAY_PAINT_WAIT_MS = 12_000;
+
+/**
+ * Wait, bounded, for a Workday page to show something the classifier can
+ * name. Returns at once when it already does. Never throws.
+ */
+export async function waitForWorkdayPagePaint(
+  page: Page,
+  timeoutMs = WORKDAY_PAINT_WAIT_MS,
+): Promise<{ waited_ms: number; found: string | null }> {
+  const started = Date.now();
+  const first = page.locator(WORKDAY_PAINTED_SELECTOR).first();
+  const name = async (): Promise<string | null> =>
+    first.getAttribute("data-automation-id").then((v) => v ?? "input").catch(() => null);
+  if ((await first.count().catch(() => 0)) > 0) return { waited_ms: 0, found: await name() };
+  await first.waitFor({ state: "attached", timeout: timeoutMs }).catch(() => undefined);
+  const waited = Date.now() - started;
+  return { waited_ms: waited, found: (await first.count().catch(() => 0)) > 0 ? await name() : null };
+}
 import { workdaySelectorsV1 } from "../ats/workday/selectors.js";
 import { closeWorkdayHeaderMenus } from "../ats/workday/fill.js";
 import { openWorkdayHistoryRows } from "../ats/workday/experienceSections.js";
@@ -1155,6 +1185,17 @@ export async function runAtsLiveFill(input: {
               report.notes.push(
                 ...reReach.notes.map((n) => `re-reach ${n}`),
               );
+              // Live RTX globalhr.wd5 2026-10-10: the account was created,
+              // Workday redirected to …/apply/applyManually, and the page
+              // was read while the wizard was still an EMPTY shell (the
+              // refusal screenshot shows a blank bordered box) — classified
+              // unknown, zero fields, parked "nothing to fill". The wizard
+              // paints seconds after the redirect: wait, bounded, for any
+              // page the classifier can name before reading.
+              const settled = await waitForWorkdayPagePaint(page);
+              if (settled.waited_ms > 0) {
+                report.notes.push(`workday: waited ${settled.waited_ms} ms after auth for the page to paint (${settled.found ?? "nothing"})`);
+              }
               planHtml = await readLiveHtml(page);
               planUrl = page.url();
               kind = classifyWorkdayPage(planHtml);

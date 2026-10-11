@@ -1724,6 +1724,15 @@ came from a form that was filled and then held by its own read-back:
 All three `FIXTURE_CONFIRMED` on pages rebuilt from the saved DOM; live
 `UNVERIFIED` until a run reaches those forms again.
 
+**Workday pages read before they painted (RTX, 2026-10-10).** After
+Create Account the tenant redirected to the apply wizard, and the page
+was read while the wizard was still an empty shell: classified unknown,
+zero fields, parked "nothing to fill" (the refusal screenshot shows a
+blank bordered box). After portal auth the fill now waits, bounded at
+12 s, for anything the Workday classifier can name before reading the
+page, and notes how long it waited. `FIXTURE_CONFIRMED`; live
+`UNVERIFIED`.
+
 ### Debug Chrome starts itself
 
 With `CDP_AUTOLAUNCH_ENABLED=true`, the cycle launches the debug Chrome
