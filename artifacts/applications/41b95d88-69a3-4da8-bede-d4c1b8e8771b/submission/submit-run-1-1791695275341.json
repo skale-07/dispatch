@@ -1,0 +1,17 @@
+{
+  "outcome": "SUBMITTED_VERIFIED",
+  "application_id": "41b95d88-69a3-4da8-bede-d4c1b8e8771b",
+  "submission_id": "c3f8bad2-a3ea-483e-8bf2-937964b84b46",
+  "attempt": 1,
+  "receipt": {
+    "submitted": true,
+    "submitted_at": "2026-10-11T05:07:55.327Z",
+    "confirmation_url": "https://job-boards.greenhouse.io/relaypro/jobs/8245644/confirmation",
+    "confirmation_text": "Thank you for applying",
+    "application_identifier": null,
+    "screenshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\applications\\41b95d88-69a3-4da8-bede-d4c1b8e8771b\\submission\\receipt-attempt-1.png"
+  },
+  "review_item_id": null,
+  "reason": "Thank you for applying",
+  "artifact_path": null
+}

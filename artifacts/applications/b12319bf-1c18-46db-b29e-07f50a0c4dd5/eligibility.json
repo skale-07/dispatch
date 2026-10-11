@@ -1,0 +1,56 @@
+{
+  "eligible": false,
+  "checks": [
+    {
+      "name": "internship",
+      "result": true,
+      "evidence": "Matched internship signal in role/type: Robotics - Software Development Engineer Fall Intern/Co-op - 2026"
+    },
+    {
+      "name": "graduation_year",
+      "result": true,
+      "evidence": "No conflicting graduation-year exclusion for May 2029"
+    },
+    {
+      "name": "hard_exclusion:grad_students_only",
+      "result": true,
+      "evidence": "No match"
+    },
+    {
+      "name": "hard_exclusion:seniors_only_explicit",
+      "result": true,
+      "evidence": "No match"
+    },
+    {
+      "name": "hard_exclusion:clearance_required",
+      "result": true,
+      "evidence": "No match"
+    },
+    {
+      "name": "hard_exclusion:years_experience_hard",
+      "result": true,
+      "evidence": "No match"
+    },
+    {
+      "name": "not_already_submitted",
+      "result": true,
+      "evidence": "Not previously submitted"
+    },
+    {
+      "name": "location_us",
+      "result": true,
+      "evidence": "US signal in \"Austin, TX\""
+    },
+    {
+      "name": "posting_age",
+      "result": true,
+      "evidence": "posting published 12h ago"
+    },
+    {
+      "name": "ats_allowlist",
+      "result": false,
+      "evidence": "apply link www.amazon.jobs is generic — not in this build's ATS allowlist (Greenhouse, Lever, Ashby and Workday)"
+    }
+  ],
+  "warnings": []
+}
