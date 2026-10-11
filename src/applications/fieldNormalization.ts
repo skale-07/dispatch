@@ -441,6 +441,21 @@ function matchCanonicalFieldInner(
   if (/hispanic/i.test(nameHint) || /hispanic/i.test(field.id ?? "")) {
     return "hispanic_latino";
   }
+  // Night35 (live GCM Grosvenor greenhouse, 2026-10-11): "Are you of
+  // Hispanic, Latinx or Spanish origin?*" — a REQUIRED self-ID question
+  // whose control carries a question_<n> id, so the id rule above saw
+  // nothing and the submit was withheld as unanswered. The question's own
+  // wording is the tell; a race question that merely lists Hispanic among
+  // its options ("mark all that apply", #213) is excluded by shape.
+  // Sensitive-profile path only: no value on file still means skipped.
+  if (
+    /\b(?:are you|do you identify as)\b[^?]*\bhispanic\b|\bhispanic\b[^?]*\b(?:latin[oax]?|spanish)\b[^?]*\borigin\b|\bhispanic\s*(?:\/|or)\s*latin[oax]?\b\s*\??$/i.test(
+      normalized,
+    ) &&
+    !/mark all that apply|select all that apply/i.test(normalized)
+  ) {
+    return "hispanic_latino";
+  }
 
   // #231 (live Smartly.io greenhouse 2026-09-10): "What gender do you
   // identify as?*" and "Are you a person with a disability?*" are the

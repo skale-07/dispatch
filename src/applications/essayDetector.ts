@@ -137,6 +137,20 @@ export function isDemographicsField(field: DiscoveredField): boolean {
   ) {
     return false;
   }
+  // Night35 (live Palantir/Lever, 2026-10-11): "Which university are you
+  // currently attending or did you last attend?" — a REQUIRED school select
+  // — was deferred to the sensitive-profile path (its hundreds of options,
+  // concatenated below, carry words the regex reads as self-ID) and the
+  // submit was refused "1 required question(s) unanswered". A question
+  // about the school, college or university is an education fact, never
+  // a demographic, unless its own label names one.
+  const labelOnly = normalizeFieldLabel(field.label);
+  if (
+    /\b(?:university|college|school|institution)\b/.test(labelOnly) &&
+    !/gender|race|ethnic|veteran|disabilit|disabled|hispanic|latino|transgender|sexual orientation|pronouns?\b/.test(labelOnly)
+  ) {
+    return false;
+  }
   // The OPTIONS say what a boilerplate label hides ("Please check one of
   // the boxes below:" → "Yes, I have a disability…"; live Intel 2026-09-15).
   const optionText = (field.options ?? []).join(" ");

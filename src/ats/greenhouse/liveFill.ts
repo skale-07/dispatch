@@ -58,6 +58,8 @@ import {
 } from "./fillHealer.js";
 import { verifyResumePdfFile } from "../../jobright/resumeDownload.js";
 import type { ApprovedFillPlanEntry } from "../../applications/approvedFillPlan.js";
+import { greenhouseFillGeneratedEssays } from "./essayFill.js";
+import type { FieldMeta } from "./fill.js";
 import { findApplicationFrameUrl } from "../shared/frameHop.js";
 import {
   classifyPage,
@@ -948,6 +950,37 @@ export async function runGreenhouseLiveFill(input: {
         });
         base.other_specify = specified;
         base.notes.push(...specified.map((s) => `other-specify: ${s.note}`));
+      }
+      // Night35 (live GCM Grosvenor): the plan's generated essays for two
+      // REQUIRED textareas stayed empty — the deterministic filler rejects
+      // essay entries by design — and the submit was refused. Written here,
+      // behind the operator's own switch (see greenhouseFillGeneratedEssays).
+      {
+        const metaById = new Map<string, FieldMeta>(
+          plannedFields.map((f) => {
+            const meta: FieldMeta = { type: f.type };
+            if (f.name) meta.name = f.name;
+            if (f.inputId) meta.inputId = f.inputId;
+            return [f.id, meta] as const;
+          }),
+        );
+        const essays = await greenhouseFillGeneratedEssays(page, approvedPlan.entries, metaById);
+        if (essays.filled.length + essays.errors.length + essays.skipped.length > 0) {
+          base.fill = {
+            ...base.fill,
+            filled: [...base.fill.filled, ...essays.filled],
+            errors: [...base.fill.errors, ...essays.errors],
+          };
+          base.notes.push(
+            `generated essays: ${essays.filled.length} written, ${essays.errors.length} failed, ${essays.skipped.length} left for review`,
+            ...essays.notes,
+          );
+          logger.info("live fill: generated essays written", {
+            service: "greenhouse",
+            action: "generated_essays",
+            metadata: { written: essays.filled.length, failed: essays.errors.length, skipped: essays.skipped.length },
+          });
+        }
       }
       logger.info("live fill: field plan applied", {
         service: "greenhouse",
