@@ -292,7 +292,9 @@ queue runs out or is older than `JOBRIGHT_FEED_QUEUE_TTL_HOURS` (default
   load, nothing else.
 
 Level: `UNIT_CONFIRMED` (queue order, expiry, no feed read on a cached
-run); the time saved on a live loop is `UNVERIFIED`.
+run) and `LIVE_READ_ONLY_CONFIRMED` for discovery (2026-10-10, one sample:
+the run that loaded the feed took 16 s, the next one served from the queue
+took 4 s; each queued one new job).
 
 ### 2b. Taking applied jobs out of your JobRight stream
 
