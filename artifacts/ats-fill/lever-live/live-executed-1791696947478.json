@@ -1,0 +1,328 @@
+{
+  "ats": "lever",
+  "url": "https://jobs.lever.co/solopulseco/1b36afea-e8eb-4cea-a6e9-0afc384d06ef/apply",
+  "requested_url": "https://jobs.lever.co/solopulseco/1b36afea-e8eb-4cea-a6e9-0afc384d06ef/apply",
+  "mode": "executed",
+  "gate": {
+    "ok": true,
+    "failure_code": null,
+    "reason": null,
+    "final_url": "https://jobs.lever.co/solopulseco/1b36afea-e8eb-4cea-a6e9-0afc384d06ef/apply",
+    "page_class": "form"
+  },
+  "plan_summary": {
+    "fillable_count": 12,
+    "skipped_count": 1,
+    "review_required_count": 0
+  },
+  "plan_fields": [
+    {
+      "field_id": "resume-upload-input",
+      "label": "resume",
+      "type": "file",
+      "canonical_field": null,
+      "action": "SKIP",
+      "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+    },
+    {
+      "field_id": "name",
+      "label": "Full name",
+      "type": "text",
+      "canonical_field": "legal_name.first",
+      "action": "FILL",
+      "reason": "Single full-name field: composed legal_name.first + legal_name.last (both safe factual canonicals)"
+    },
+    {
+      "field_id": "email",
+      "label": "Email",
+      "type": "text",
+      "canonical_field": "email",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "phone",
+      "label": "Phone",
+      "type": "text",
+      "canonical_field": "phone",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "location-input",
+      "label": "location",
+      "type": "text",
+      "canonical_field": "address.city",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "org",
+      "label": "Current company",
+      "type": "text",
+      "canonical_field": "current_company",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "urls[LinkedIn]",
+      "label": "LinkedIn URL",
+      "type": "text",
+      "canonical_field": "linkedin_url",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "urls[GitHub]",
+      "label": "GitHub URL",
+      "type": "text",
+      "canonical_field": "github_url",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field0]",
+      "label": "Are you currently a University student in the Atlanta area pursuing an Engineering degree?",
+      "type": "radio",
+      "canonical_field": "screener:custom:predicted:cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field0]",
+      "action": "FILL",
+      "reason": "Predicted from operator context (llm_predict): The candidate attends Johns Hopkins University in Baltimore studying Applied Mathematics & Statistics (not an Atlanta-area engineering student)."
+    },
+    {
+      "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field1]",
+      "label": "When is your anticipated graduation date?",
+      "type": "radio",
+      "canonical_field": "screener:custom:predicted:cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field1]",
+      "action": "FILL",
+      "reason": "Predicted from operator context (llm_predict): Profile and prior answers state an expected graduation of May 2029, which is after Spring 2028."
+    },
+    {
+      "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field2]",
+      "label": "Will you now or in the future require sponsorship to work in the US?",
+      "type": "radio",
+      "canonical_field": "requires_sponsorship",
+      "action": "FILL",
+      "reason": "Mapped from public profile"
+    },
+    {
+      "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field3]",
+      "label": "Are you able to hold a U.S. Security Clearance?",
+      "type": "radio",
+      "canonical_field": "screener:security_clearance",
+      "action": "FILL",
+      "reason": "Screener bank answer (exact_option)"
+    },
+    {
+      "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field4]",
+      "label": "Are you able to commit to our hybrid work model, which includes three days per week at our Peachtree Corners location?",
+      "type": "radio",
+      "canonical_field": "screener:willing_to_relocate",
+      "action": "FILL",
+      "reason": "Screener bank answer (synonym_option)"
+    }
+  ],
+  "form_snapshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\ats-fill\\lever-live\\form-snapshot-1791696938657.html",
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "email",
+      "phone",
+      "address.city",
+      "current_company",
+      "linkedin_url",
+      "github_url",
+      "screener:custom:predicted:cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field0]",
+      "screener:custom:predicted:cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field1]",
+      "requires_sponsorship",
+      "screener:security_clearance",
+      "screener:willing_to_relocate"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "phone",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "location-input",
+        "canonical_field": "address.city",
+        "control_kind": "text",
+        "notes": [
+          "suggestions visible: 1",
+          "matched suggestion index 0: baltimore, md, usa",
+          "no city-token match — clicking first suggestion",
+          "clicked suggestion index 0",
+          "location committed (blur-stable): Baltimore, MD, USA"
+        ]
+      },
+      {
+        "field_id": "org",
+        "canonical_field": "current_company",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "urls[LinkedIn]",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "urls[GitHub]",
+        "canonical_field": "github_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field0]",
+        "canonical_field": "screener:custom:predicted:cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field0]",
+        "control_kind": "text",
+        "selected_option": "No"
+      },
+      {
+        "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field1]",
+        "canonical_field": "screener:custom:predicted:cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field1]",
+        "control_kind": "text",
+        "selected_option": "Spring 2028 or beyond"
+      },
+      {
+        "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field2]",
+        "canonical_field": "requires_sponsorship",
+        "control_kind": "text",
+        "selected_option": "No"
+      },
+      {
+        "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field3]",
+        "canonical_field": "screener:security_clearance",
+        "control_kind": "text",
+        "selected_option": "No"
+      },
+      {
+        "field_id": "cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field4]",
+        "canonical_field": "screener:willing_to_relocate",
+        "control_kind": "text",
+        "selected_option": "Yes"
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham Kale",
+        "observed": "Shubham Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": "***-***-7636",
+        "match": true
+      },
+      {
+        "canonical_field": "address.city",
+        "expected": "Baltimore, Maryland, USA",
+        "observed": "Baltimore, MD, USA",
+        "match": true
+      },
+      {
+        "canonical_field": "current_company",
+        "expected": "Summer Atlantic Capital",
+        "observed": "Summer Atlantic Capital",
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "github_url",
+        "expected": "https://github.com/skale-07",
+        "observed": "https://github.com/skale-07",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field0]",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:cards[e0ac07ee-c6db-4a85-b384-5d051c97f64c][field1]",
+        "expected": "Spring 2028 or beyond",
+        "observed": {
+          "value": "Spring 2028 or beyond",
+          "label": "Spring 2028 or beyond"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "requires_sponsorship",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:security_clearance",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:willing_to_relocate",
+        "expected": "Yes",
+        "observed": {
+          "value": "Yes",
+          "label": "Yes"
+        },
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": true,
+      "evidence": "input files: [{\"name\":\"resume-71415792.pdf\",\"size\":115393}]; stillAttached=true; chip=false; resolved via primary"
+    }
+  ],
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "page class at gate: form (13 fillable field(s))",
+    "timing: base page (13 planned) — plan 10s, fill 6s, verify 1s",
+    "submit not attempted — live fill never submits"
+  ],
+  "harvested_options": [],
+  "written_at": "2026-10-11T05:35:47.488Z"
+}
