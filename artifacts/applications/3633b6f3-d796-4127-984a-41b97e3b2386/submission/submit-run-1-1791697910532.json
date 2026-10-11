@@ -1,0 +1,17 @@
+{
+  "outcome": "SUBMITTED_VERIFIED",
+  "application_id": "3633b6f3-d796-4127-984a-41b97e3b2386",
+  "submission_id": "23615702-45a1-4056-aeb6-35064599d83b",
+  "attempt": 1,
+  "receipt": {
+    "submitted": true,
+    "submitted_at": "2026-10-11T05:51:50.528Z",
+    "confirmation_url": "https://job-boards.greenhouse.io/figureai/jobs/4601309006/confirmation",
+    "confirmation_text": "Thank you for applying",
+    "application_identifier": null,
+    "screenshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\applications\\3633b6f3-d796-4127-984a-41b97e3b2386\\submission\\receipt-attempt-1.png"
+  },
+  "review_item_id": null,
+  "reason": "Thank you for applying",
+  "artifact_path": null
+}

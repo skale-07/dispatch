@@ -1,0 +1,34 @@
+{
+  "application_id": "052ac2fa-81c2-4904-88d5-ebcef11dc33a",
+  "people_checked": 2,
+  "found": 1,
+  "not_found": 1,
+  "skipped_reason": null,
+  "emails_redacted": [
+    "d***@figure.ai"
+  ],
+  "contacts_redacted": [
+    {
+      "name": "Dana B.",
+      "email": "d***@figure.ai"
+    }
+  ],
+  "per_person": [
+    {
+      "category": "school",
+      "index": 0,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 0,
+      "outcome": "not_found"
+    }
+  ],
+  "notes": [
+    "school: 1 people to check",
+    "beyond: 1 people to check",
+    "insider triage ran in the dedicated outreach Chrome (http://127.0.0.1:9223)"
+  ],
+  "registry": "insider-v1"
+}
