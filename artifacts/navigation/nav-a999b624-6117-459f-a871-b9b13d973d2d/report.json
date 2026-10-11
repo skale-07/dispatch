@@ -1,0 +1,50 @@
+{
+  "run_id": "nav-a999b624-6117-459f-a871-b9b13d973d2d",
+  "application_id": "f0fd1d83-f1cb-4331-9ccb-b36c6ec317fe",
+  "jobright_job_id": "6ac72cb68ff3fb9b3bc903cd",
+  "method": "anchor_llm",
+  "resolved_url": "https://www.dell.com/",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "no congruent apply href (11 external links)",
+      "evidence": "iawmqy.fa.ocs.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.dell.com"
+    },
+    {
+      "phase": "B_apply_click",
+      "outcome": "unresolved by deterministic phases"
+    },
+    {
+      "phase": "A_anchor_llm",
+      "outcome": "candidate promoted by adjudication",
+      "evidence": "www.dell.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [
+    "phase A: anchor reads as \"iawmqy\" (URL names \"iawmqy\" (tenant), which shares nothing with company \"Dell Technologies\") — not preferred, deferring to the Apply click",
+    "phase A: 9 external host(s) seen: iawmqy.fa.ocs.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.dell.com, 9to5toys.com, www.fool.com, techbuzzireland.com",
+    "no standard Apply control found (exact and broad name tiers both empty)",
+    "anchor adjudication: promoted www.dell.com",
+    "anchor adjudication rationale (UNVERIFIED): Official Dell domain most likely to host or link to the company's careers/application pages for a Dell Technologies internship."
+  ],
+  "congruence": {
+    "verdict": "match",
+    "slug": "dell",
+    "detail": "token \"dell\" ~ slug \"dell\" (from URL host)",
+    "expected_company": "Dell Technologies",
+    "url": "https://www.dell.com"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-10-11T04:42:22.643Z"
+}

@@ -1,0 +1,122 @@
+{
+  "decision_id": "2f4d917d-9b1e-4960-9f2e-4fe8bce72997",
+  "application_id": "f0fd1d83-f1cb-4331-9ccb-b36c6ec317fe",
+  "signature": "UNSUPPORTED_ATS|-|unknown|www.dell.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "f0fd1d83-f1cb-4331-9ccb-b36c6ec317fe",
+    "company": "Dell Technologies",
+    "role": "Data Science Undergraduate Intern",
+    "state": "UNSUPPORTED_ATS",
+    "attempt": 1,
+    "failure_signature": "UNSUPPORTED_ATS|-|unknown|www.dell.com",
+    "end_host": "www.dell.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "UNSUPPORTED_ATS",
+        "reason": "pipeline: generic is not in this build's ATS allowlist",
+        "at": "2026-10-11T04:42:23.177Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-10-11T04:42:12.429Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 d5f6e2353444)",
+        "at": "2026-10-11T04:42:12.418Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-10-11T04:42:12.374Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-10-10T23:08:58.974Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-10-10T23:08:58.965Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-10-10T23:08:58.963Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-10-10T23:08:58.961Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_llm",
+      "notes": [
+        "phase A: anchor reads as \"iawmqy\" (URL names \"iawmqy\" (tenant), which shares nothing with company \"Dell Technologies\") — not preferred, deferring to the Apply click",
+        "phase A: 9 external host(s) seen: iawmqy.fa.ocs.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.dell.com, 9to5toys.com, www.fool.com, techbuzzireland.com",
+        "no standard Apply control found (exact and broad name tiers both empty)",
+        "anchor adjudication: promoted www.dell.com",
+        "anchor adjudication rationale (UNVERIFIED): Official Dell domain most likely to host or link to the company's careers/application pages for a Dell Technologies internship."
+      ],
+      "congruence": {
+        "verdict": "match",
+        "slug": "dell",
+        "detail": "token \"dell\" ~ slug \"dell\" (from URL host)",
+        "expected_company": "Dell Technologies",
+        "url": "https://www.dell.com"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "no congruent apply href (11 external links)",
+          "evidence": "iawmqy.fa.ocs.oraclecloud.com, x.com, www.linkedin.com, www.crunchbase.com, www.glassdoor.com, www.dell.com"
+        },
+        {
+          "phase": "B_apply_click",
+          "outcome": "unresolved by deterministic phases"
+        },
+        {
+          "phase": "A_anchor_llm",
+          "outcome": "candidate promoted by adjudication",
+          "evidence": "www.dell.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"Host www.dell.com surfaced an ATS that this build doesn’t support (UNSUPPORTED_ATS: pipeline generic not in ATS allowlist). Human operator must decide whether to enable a different pipeline/allowlist entry or handle this ATS; operator review required.\",\"confidence\":\"high\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: a7d9894d-3c39-4e04-8406-7a9effd920d3",
+  "rationale_unverified": "Host www.dell.com surfaced an ATS that this build doesn’t support (UNSUPPORTED_ATS: pipeline generic not in ATS allowlist). Human operator must decide whether to enable a different pipeline/allowlist entry or handle this ATS; operator review required."
+}
