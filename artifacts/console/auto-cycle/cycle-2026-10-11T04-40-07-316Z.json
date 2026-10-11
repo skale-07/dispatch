@@ -1,0 +1,72 @@
+{
+  "started_at": "2026-10-11T04:40:07.316Z",
+  "updated": {
+    "pulled": false,
+    "head": null,
+    "installed": false,
+    "notes": [
+      "update skipped (--no-update)"
+    ]
+  },
+  "preflight": {
+    "ok": true,
+    "notes": [],
+    "default_resume": "ready (C:\\dev\\jobright-application-agent\\private\\candidate\\resumes\\general.pdf)",
+    "agent_leg": "available"
+  },
+  "arm": {
+    "armed": true,
+    "arm_run_id": "88778ab0-7d5d-4859-821a-01b486d65338",
+    "armed_until": "2026-10-11T06:40:07.343Z",
+    "seconds_remaining": 7200,
+    "max_submits": 1,
+    "submits_used": 0,
+    "max_apps": 1,
+    "apps_started": 0,
+    "discover_max": 1,
+    "rediscover_every": 5,
+    "last_error_code": null
+  },
+  "session": {
+    "arm_run_id": "88778ab0-7d5d-4859-821a-01b486d65338",
+    "apps_started": 1,
+    "submits_used": 0,
+    "stopped_reason": "apps_cap",
+    "discover_runs": 0,
+    "emails_generated": 0,
+    "drafts_saved": 0,
+    "essay_drafts_generated": 0,
+    "screener_predictions_generated": 0,
+    "notes": [
+      "triage sweep: 0 confirmed, 0 refuted, 0 expired of 16 pending",
+      "triage dfa4ccd6: park_for_operator (executed) — review item created: 8a713715-dfa9-4c19-9c2d-2495177d6f34",
+      "artifact autopush: 5 file(s) pushed to master as c623719e0"
+    ],
+    "per_app": [
+      {
+        "application_id": "dfa4ccd6-0241-4f54-b971-66d4e930acf5",
+        "end_state": "UNSUPPORTED_ATS",
+        "stopped": "review",
+        "stop_reason": "generic not in this build's ATS allowlist",
+        "submitted": false,
+        "outreach": null
+      }
+    ],
+    "nav_audit": {
+      "checked": 720,
+      "repaired": 0,
+      "parked": 0
+    },
+    "triage": {
+      "decided": 1,
+      "executed": 1
+    },
+    "artifact_autopush": {
+      "pushed": true,
+      "commit": "c623719e0",
+      "files_staged": 5
+    }
+  },
+  "outcome": "completed",
+  "notes": []
+}
