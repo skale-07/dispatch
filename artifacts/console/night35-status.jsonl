@@ -10,3 +10,4 @@
 {"t":"2026-10-11T04:57:05.785Z","cycle":"10","file":"cycle-2026-10-11T04-56-36-404Z.json","outcome":"completed","apps":1,"submits":0,"stopped":"queue_drained","per":[{"id":"5483800e","end":"UNSUPPORTED_ATS","stop":"generic not in this build's ATS allowlist","submitted":false}],"notes":[]}
 {"t":"2026-10-11T04:57:27.495Z","cycle":"11","file":"cycle-2026-10-11T04-57-20-336Z.json","outcome":"completed","apps":0,"submits":0,"stopped":"queue_drained","per":[],"notes":[]}
 {"t":"2026-10-11T05:01:43.173Z","cycle":"12","file":"cycle-2026-10-11T05-00-32-126Z.json","outcome":"completed","apps":0,"submits":0,"stopped":"queue_drained","per":[],"notes":[]}
+{"t":"2026-10-11T05:09:51.418Z","cycle":"13","file":"cycle-2026-10-11T05-07-22-992Z.json","outcome":"completed","apps":1,"submits":1,"stopped":"apps_cap","per":[{"id":"41b95d88","end":"COMPLETED","stop":"state COMPLETED is not pipeline-advanceable","submitted":true}],"notes":[]}
