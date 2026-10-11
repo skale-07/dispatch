@@ -1,0 +1,699 @@
+{
+  "mode": "executed",
+  "ats": "greenhouse",
+  "url": "https://job-boards.greenhouse.io/engineersgate/jobs/8249666",
+  "plan": {
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "screener:custom:has_preferred_name": "No",
+      "email": "s***@gmail.com",
+      "address.country": "United States",
+      "phone": "***-***-7636",
+      "address.city": "Baltimore",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "work_authorization": "[REDACTED_SPONSORSHIP]",
+      "requires_sponsorship": "[REDACTED_SPONSORSHIP]",
+      "screener:custom:us_work_authorization_status": "[REDACTED_SPONSORSHIP]",
+      "screener:willing_to_relocate": "Yes"
+    },
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "fill",
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "fill",
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "preferred_name",
+        "label": "Preferred First Name",
+        "type": "text",
+        "canonical_field": "screener:custom:has_preferred_name",
+        "action": "fill",
+        "value": "No",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "fill",
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "fill",
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "fill",
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "candidate-location",
+        "label": "Location (City)",
+        "type": "text",
+        "canonical_field": "address.city",
+        "action": "fill",
+        "value": "Baltimore",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "question_69589213",
+        "label": "LinkedIn Profile",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "fill",
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_69589214",
+        "label": "Website",
+        "type": "text",
+        "canonical_field": "personal_website",
+        "action": "skip_empty",
+        "value": null,
+        "reason": "Profile value empty for personal_website"
+      },
+      {
+        "field_id": "question_69589215",
+        "label": "Are you legally authorized to work in the US?",
+        "type": "text",
+        "canonical_field": "work_authorization",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_69589216",
+        "label": "Will you presently or in the future need sponsorship from the company for employment visa status (e.g. H-1B visa status)?",
+        "type": "text",
+        "canonical_field": "requires_sponsorship",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_69589217",
+        "label": "What is your Current Legal Status?",
+        "type": "text",
+        "canonical_field": "screener:custom:us_work_authorization_status",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_69666314",
+        "label": "Which start date would you be interested in, and would you be able to commit to the duration of the internship? Start dates: January 2027 for off-cycle; June 2027 for summer, Duration: Three months or longer for summer; six months or longer for off-cycle",
+        "type": "textarea",
+        "canonical_field": null,
+        "action": "skip_essay",
+        "value": null,
+        "reason": "Essay generation produced no answer"
+      },
+      {
+        "field_id": "question_69666315",
+        "label": "Please submit a brief description of a quantitative research project you have worked on, highlighting your contribution, approach, and findings. We also welcome descriptions of models you have developed independently or research ideas you would like to explore with the team. You may include links to relevant code, papers, or projects, provided you are permitted to share them. Do not submit confidential or proprietary materials belonging to a current or former employer, university, or other institution.",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_69666315",
+        "action": "fill",
+        "value": "I worked as lead model developer on a Gates Foundation–funded Johns Hopkins / South African Medical Research Council health-equity project. I trained gradient-boosted models using XGBoost on a national survey dataset of roughly 10 million records to identify important drivers of multimorbidity. I used SHAP-based feature selection and interpretation to surface which variables contributed most to predictions and to communicate results to the principal investigator; interpretability mattered because it guided variable selection and policy-relevant recommendations. I also designed G-formula causal-inference simulations to estimate counterfactual intervention outcomes, which made trade-offs in assumptions explicit and produced ranked intervention effects for decision makers. My work combined scalable model training, interpretable feature analysis, and causal simulation, and required translating statistical results into actionable public-health questions with the study team.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "question_69666316",
+        "label": "Will you be able to work from our New York Office (600 Madison Avenue) for the duration of the internship?",
+        "type": "text",
+        "canonical_field": "screener:willing_to_relocate",
+        "action": "fill",
+        "value": "Yes",
+        "reason": "Screener bank answer (synonym_option)"
+      }
+    ],
+    "fillable_count": 13,
+    "skipped_count": 4,
+    "review_required_count": 0
+  },
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "schema diff: 13/15 declared question(s) matched onto 17 DOM field(s); 2 declared-only (0 required); 4 DOM-only",
+    "board API declared 15 question(s); matched complete option lists onto 4 field(s)",
+    "option harvest: \"Location (City)\" is a combobox but offered no readable options",
+    "option harvest: scraped real options for 1/9 control(s) before planning",
+    "frozen after fill→verify→upload — no further field mutation; submit never called"
+  ],
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "final_url": "https://job-boards.greenhouse.io/engineersgate/jobs/8249666",
+  "identity_verification": {
+    "requestedUrl": "https://job-boards.greenhouse.io/engineersgate/jobs/8249666",
+    "finalUrl": "https://job-boards.greenhouse.io/engineersgate/jobs/8249666",
+    "requestedJobId": "8249666",
+    "observedJobId": "8249666",
+    "company": "engineersgate",
+    "role": "Job Application for Quantitative Research Intern at Engineers Gate",
+    "formDetected": true,
+    "fieldCount": 17,
+    "warnings": [],
+    "passed": true,
+    "failureCode": null,
+    "failureReason": null
+  },
+  "captcha_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": [],
+    "dormantMarkers": [
+      "recaptcha_api_script_loaded",
+      "generic_captcha_word_only"
+    ]
+  },
+  "login_wall_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": []
+  },
+  "failure_code": null,
+  "mutation_attempted": true,
+  "schema_diff": {
+    "board": "engineersgate",
+    "job_id": "8249666",
+    "declared_count": 15,
+    "dom_count": 17,
+    "matched": 13,
+    "api_only": [
+      {
+        "label": "Resume/CV",
+        "required": false
+      },
+      {
+        "label": "Cover Letter",
+        "required": false
+      }
+    ],
+    "dom_only": [
+      "Country",
+      "Location (City)",
+      "Attach",
+      "Attach"
+    ],
+    "option_mismatches": []
+  },
+  "harvested_options": [
+    {
+      "field_id": "country",
+      "label": "Country",
+      "answer_space": "closed",
+      "option_count": 244,
+      "options": [
+        "United States +1",
+        "Afghanistan +93",
+        "Åland Islands +358",
+        "Albania +355",
+        "Algeria +213",
+        "American Samoa +1",
+        "Andorra +376",
+        "Angola +244",
+        "Anguilla +1",
+        "Antigua & Barbuda +1",
+        "Argentina +54",
+        "Armenia +374",
+        "Aruba +297",
+        "Ascension Island +247",
+        "Australia +61",
+        "Austria +43",
+        "Azerbaijan +994",
+        "Bahamas +1",
+        "Bahrain +973",
+        "Bangladesh +880",
+        "Barbados +1",
+        "Belarus +375",
+        "Belgium +32",
+        "Belize +501",
+        "Benin +229"
+      ],
+      "other_option": null
+    }
+  ],
+  "approved_plan": {
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "FILL",
+        "approved": true,
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "FILL",
+        "approved": true,
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "preferred_name",
+        "label": "Preferred First Name",
+        "type": "text",
+        "canonical_field": "screener:custom:has_preferred_name",
+        "action": "FILL",
+        "approved": true,
+        "value": "No",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "FILL",
+        "approved": true,
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "FILL",
+        "approved": true,
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "FILL",
+        "approved": true,
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "candidate-location",
+        "label": "Location (City)",
+        "type": "text",
+        "canonical_field": "address.city",
+        "action": "FILL",
+        "approved": true,
+        "value": "Baltimore",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "question_69589213",
+        "label": "LinkedIn Profile",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "FILL",
+        "approved": true,
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_69589214",
+        "label": "Website",
+        "type": "text",
+        "canonical_field": "personal_website",
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "Profile value empty for personal_website"
+      },
+      {
+        "field_id": "question_69589215",
+        "label": "Are you legally authorized to work in the US?",
+        "type": "text",
+        "canonical_field": "work_authorization",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_69589216",
+        "label": "Will you presently or in the future need sponsorship from the company for employment visa status (e.g. H-1B visa status)?",
+        "type": "text",
+        "canonical_field": "requires_sponsorship",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_69589217",
+        "label": "What is your Current Legal Status?",
+        "type": "text",
+        "canonical_field": "screener:custom:us_work_authorization_status",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_69666314",
+        "label": "Which start date would you be interested in, and would you be able to commit to the duration of the internship? Start dates: January 2027 for off-cycle; June 2027 for summer, Duration: Three months or longer for summer; six months or longer for off-cycle",
+        "type": "textarea",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "Essay generation produced no answer"
+      },
+      {
+        "field_id": "question_69666315",
+        "label": "Please submit a brief description of a quantitative research project you have worked on, highlighting your contribution, approach, and findings. We also welcome descriptions of models you have developed independently or research ideas you would like to explore with the team. You may include links to relevant code, papers, or projects, provided you are permitted to share them. Do not submit confidential or proprietary materials belonging to a current or former employer, university, or other institution.",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_69666315",
+        "action": "FILL",
+        "approved": true,
+        "value": "I worked as lead model developer on a Gates Foundation–funded Johns Hopkins / South African Medical Research Council health-equity project. I trained gradient-boosted models using XGBoost on a national survey dataset of roughly 10 million records to identify important drivers of multimorbidity. I used SHAP-based feature selection and interpretation to surface which variables contributed most to predictions and to communicate results to the principal investigator; interpretability mattered because it guided variable selection and policy-relevant recommendations. I also designed G-formula causal-inference simulations to estimate counterfactual intervention outcomes, which made trade-offs in assumptions explicit and produced ranked intervention effects for decision makers. My work combined scalable model training, interpretable feature analysis, and causal simulation, and required translating statistical results into actionable public-health questions with the study team.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "question_69666316",
+        "label": "Will you be able to work from our New York Office (600 Madison Avenue) for the duration of the internship?",
+        "type": "text",
+        "canonical_field": "screener:willing_to_relocate",
+        "action": "FILL",
+        "approved": true,
+        "value": "Yes",
+        "reason": "Screener bank answer (synonym_option)"
+      }
+    ],
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "screener:custom:has_preferred_name": "No",
+      "email": "s***@gmail.com",
+      "address.country": "United States +1",
+      "phone": "***-***-7636",
+      "address.city": "Baltimore",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "work_authorization": "[REDACTED_SPONSORSHIP]",
+      "requires_sponsorship": "[REDACTED_SPONSORSHIP]",
+      "screener:custom:us_work_authorization_status": "[REDACTED_SPONSORSHIP]",
+      "essay:generated:question_69666315": "I worked as lead model developer on a Gates Foundation–funded Johns Hopkins / South African Medical Research Council health-equity project. I trained gradient-boosted models using XGBoost on a national survey dataset of roughly 10 million records to identify important drivers of multimorbidity. I used SHAP-based feature selection and interpretation to surface which variables contributed most to predictions and to communicate results to the principal investigator; interpretability mattered because it guided variable selection and policy-relevant recommendations. I also designed G-formula causal-inference simulations to estimate counterfactual intervention outcomes, which made trade-offs in assumptions explicit and produced ranked intervention effects for decision makers. My work combined scalable model training, interpretable feature analysis, and causal simulation, and required translating statistical results into actionable public-health questions with the study team.",
+      "screener:willing_to_relocate": "Yes"
+    },
+    "fillable_count": 13,
+    "skipped_count": 4,
+    "review_required_count": 0
+  },
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "legal_name.last",
+      "screener:custom:has_preferred_name",
+      "email",
+      "address.country",
+      "phone",
+      "address.city",
+      "linkedin_url",
+      "work_authorization",
+      "requires_sponsorship",
+      "screener:custom:us_work_authorization_status",
+      "essay:generated:question_69666315",
+      "screener:willing_to_relocate"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "first_name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "last_name",
+        "canonical_field": "legal_name.last",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "preferred_name",
+        "canonical_field": "screener:custom:has_preferred_name",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "country",
+        "canonical_field": "address.country",
+        "control_kind": "combobox",
+        "selected_option": "+1",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"United States +1\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "phone",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "candidate-location",
+        "canonical_field": "address.city",
+        "control_kind": "combobox",
+        "selected_option": "Baltimore, Maryland, United States",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "filter \"Baltimore\" then picked \"Baltimore, Maryland, United States\" (exact)"
+        ]
+      },
+      {
+        "field_id": "question_69589213",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_69589215",
+        "canonical_field": "work_authorization",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_69589216",
+        "canonical_field": "requires_sponsorship",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_69589217",
+        "canonical_field": "screener:custom:us_work_authorization_status",
+        "control_kind": "combobox",
+        "selected_option": "US Citizen",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"US Citizen\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_69666315",
+        "canonical_field": "essay:generated:question_69666315",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_69666316",
+        "canonical_field": "screener:willing_to_relocate",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham",
+        "observed": "Shubham",
+        "match": true
+      },
+      {
+        "canonical_field": "legal_name.last",
+        "expected": "Kale",
+        "observed": "Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:has_preferred_name",
+        "expected": "No",
+        "observed": "No",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "address.country",
+        "expected": "United States +1",
+        "observed": {
+          "value": "+1",
+          "label": "+1"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": "***-***-7636",
+        "match": true
+      },
+      {
+        "canonical_field": "address.city",
+        "expected": "Baltimore",
+        "observed": {
+          "value": "Baltimore, Maryland, United States",
+          "label": "Baltimore, Maryland, United States"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "work_authorization",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "requires_sponsorship",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:us_work_authorization_status",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:question_69666315",
+        "expected": "I worked as lead model developer on a Gates Foundation–funded Johns Hopkins / South African Medical Research Council health-equity project. I trained gradient-boosted models using XGBoost on a national survey dataset of roughly 10 million records to identify important drivers of multimorbidity. I used SHAP-based feature selection and interpretation to surface which variables contributed most to predictions and to communicate results to the principal investigator; interpretability mattered because it guided variable selection and policy-relevant recommendations. I also designed G-formula causal-inference simulations to estimate counterfactual intervention outcomes, which made trade-offs in assumptions explicit and produced ranked intervention effects for decision makers. My work combined scalable model training, interpretable feature analysis, and causal simulation, and required translating statistical results into actionable public-health questions with the study team.",
+        "observed": "I worked as lead model developer on a Gates Foundation–funded Johns Hopkins / South African Medical Research Council health-equity project. I trained gradient-boosted models using XGBoost on a national survey dataset of roughly 10 million records to identify important drivers of multimorbidity. I used SHAP-based feature selection and interpretation to surface which variables contributed most to predictions and to communicate results to the principal investigator; interpretability mattered because it guided variable selection and policy-relevant recommendations. I also designed G-formula causal-inference simulations to estimate counterfactual intervention outcomes, which made trade-offs in assumptions explicit and produced ranked intervention effects for decision makers. My work combined scalable model training, interpretable feature analysis, and causal simulation, and required translating statistical results into actionable public-health questions with the study team.",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:willing_to_relocate",
+        "expected": "Yes",
+        "observed": {
+          "value": "Yes",
+          "label": "Yes"
+        },
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 115393,
+      "verified": true,
+      "evidence": "input files: []; stillAttached=false; chip=true"
+    }
+  ],
+  "written_at": "2026-10-11T05:45:42.979Z"
+}

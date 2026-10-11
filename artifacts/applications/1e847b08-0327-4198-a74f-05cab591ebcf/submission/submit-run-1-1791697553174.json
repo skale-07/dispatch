@@ -1,0 +1,10 @@
+{
+  "outcome": "FAILED_BEFORE_CLICK",
+  "application_id": "1e847b08-0327-4198-a74f-05cab591ebcf",
+  "submission_id": "0ff67a60-3bfb-4bc8-93c5-d51735fa3c7c",
+  "attempt": 1,
+  "receipt": null,
+  "review_item_id": "a4f84c96-9c41-4932-88e1-c7bfc3e7c53c",
+  "reason": "Refusing to click submit: 1 required question(s) unanswered — Which start date would you be interested in, and would you be able to commit to the duration of the internship? Start da [textarea]",
+  "artifact_path": null
+}

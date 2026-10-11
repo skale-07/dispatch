@@ -1,0 +1,94 @@
+{
+  "application_id": "99b507d6-518d-4da8-9546-6a76b6ac6980",
+  "people_checked": 9,
+  "found": 6,
+  "not_found": 3,
+  "skipped_reason": null,
+  "emails_redacted": [
+    "j***@mantech.com",
+    "e***@guidepointsecurity.com",
+    "h***@guidepointsecurity.com",
+    "o***@guidepointsecurity.com",
+    "l***@guidepointsecurity.com",
+    "t***@peddinghaus.com"
+  ],
+  "contacts_redacted": [
+    {
+      "name": "Jeremiah B.",
+      "email": "j***@mantech.com"
+    },
+    {
+      "name": "Elizabeth H.",
+      "email": "e***@guidepointsecurity.com"
+    },
+    {
+      "name": "Hermes B.",
+      "email": "h***@guidepointsecurity.com"
+    },
+    {
+      "name": "Olav J.",
+      "email": "o***@guidepointsecurity.com"
+    },
+    {
+      "name": "Leslie W.",
+      "email": "l***@guidepointsecurity.com"
+    },
+    {
+      "name": "Taylor M.",
+      "email": "t***@peddinghaus.com"
+    }
+  ],
+  "per_person": [
+    {
+      "category": "school",
+      "index": 0,
+      "outcome": "email_found"
+    },
+    {
+      "category": "school",
+      "index": 1,
+      "outcome": "email_found"
+    },
+    {
+      "category": "school",
+      "index": 2,
+      "outcome": "email_found"
+    },
+    {
+      "category": "school",
+      "index": 3,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 0,
+      "outcome": "not_found"
+    },
+    {
+      "category": "beyond",
+      "index": 1,
+      "outcome": "not_found"
+    },
+    {
+      "category": "beyond",
+      "index": 2,
+      "outcome": "not_found"
+    },
+    {
+      "category": "beyond",
+      "index": 3,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 4,
+      "outcome": "email_found"
+    }
+  ],
+  "notes": [
+    "school: 4 people to check",
+    "beyond: 5 people to check",
+    "insider triage ran in the dedicated outreach Chrome (http://127.0.0.1:9223)"
+  ],
+  "registry": "insider-v1"
+}
