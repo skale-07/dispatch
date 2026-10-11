@@ -1,0 +1,107 @@
+{
+  "decision_id": "097ce12a-fc28-4e9a-9357-725a800da902",
+  "application_id": "dfa4ccd6-0241-4f54-b971-66d4e930acf5",
+  "signature": "UNSUPPORTED_ATS|-|unknown|careers.smud.org",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "dfa4ccd6-0241-4f54-b971-66d4e930acf5",
+    "company": "SMUD",
+    "role": "Data & Analytics Intern - Year-Round",
+    "state": "UNSUPPORTED_ATS",
+    "attempt": 1,
+    "failure_signature": "UNSUPPORTED_ATS|-|unknown|careers.smud.org",
+    "end_host": "careers.smud.org",
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "UNSUPPORTED_ATS",
+        "reason": "pipeline: generic is not in this build's ATS allowlist",
+        "at": "2026-10-11T04:40:20.029Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-10-11T04:40:14.676Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-10-11T04:40:14.658Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-10-11T04:40:14.481Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-10-11T02:07:11.339Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-10-11T02:07:11.325Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-10-11T02:07:11.324Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-10-11T02:07:11.322Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "smud",
+        "detail": "token \"smud\" ~ slug \"smud\" (from URL host)",
+        "expected_company": "SMUD",
+        "url": "https://careers.smud.org/job/Sacramento-Data-&-Analytics-Intern-Year-Round-CA-95817-1899/1435781000/?jr_id=6acae25addd23cce28a0ccfb"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (12 candidates, employer match)",
+          "evidence": "careers.smud.org"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"ATS (careers.smud.org) is unsupported by this build (pipeline: generic not in ATS allowlist). This requires a human decision to add ATS support or permit an agent leg; cannot be fixed by requeueing or materials regen. Park for operator review.\",\"confidence\":\"high\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: 8a713715-dfa9-4c19-9c2d-2495177d6f34",
+  "rationale_unverified": "ATS (careers.smud.org) is unsupported by this build (pipeline: generic not in ATS allowlist). This requires a human decision to add ATS support or permit an agent leg; cannot be fixed by requeueing or materials regen. Park for operator review."
+}

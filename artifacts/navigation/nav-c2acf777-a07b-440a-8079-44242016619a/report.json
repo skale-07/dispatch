@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-c2acf777-a07b-440a-8079-44242016619a",
+  "application_id": "dfa4ccd6-0241-4f54-b971-66d4e930acf5",
+  "jobright_job_id": "6acae25addd23cce28a0ccfb",
+  "method": "anchor_href",
+  "resolved_url": "https://careers.smud.org/job/Sacramento-Data-&-Analytics-Intern-Year-Round-CA-95817-1899/1435781000/",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (12 candidates, employer match)",
+      "evidence": "careers.smud.org"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "smud",
+    "detail": "token \"smud\" ~ slug \"smud\" (from URL host)",
+    "expected_company": "SMUD",
+    "url": "https://careers.smud.org/job/Sacramento-Data-&-Analytics-Intern-Year-Round-CA-95817-1899/1435781000/?jr_id=6acae25addd23cce28a0ccfb"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-10-11T04:40:19.842Z"
+}
