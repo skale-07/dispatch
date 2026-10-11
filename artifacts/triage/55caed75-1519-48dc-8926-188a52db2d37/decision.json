@@ -1,0 +1,121 @@
+{
+  "decision_id": "55caed75-1519-48dc-8926-188a52db2d37",
+  "application_id": "fc62339b-ae74-4233-89c7-161066cee34e",
+  "signature": "FAILED_RETRYABLE|duplicate_url|duplicate_url|-",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "fc62339b-ae74-4233-89c7-161066cee34e",
+    "company": "Together AI",
+    "role": "Software Engineer Intern (Summer 2027)",
+    "state": "FAILED_RETRYABLE",
+    "attempt": 1,
+    "failure_signature": "FAILED_RETRYABLE|duplicate_url|duplicate_url|-",
+    "end_host": null,
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "FAILED_RETRYABLE",
+        "reason": "navigation: employer URL already held by another application",
+        "at": "2026-10-11T04:38:21.495Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-10-11T04:38:16.121Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 7141579276ac)",
+        "at": "2026-10-11T04:38:16.106Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-10-11T04:38:16.002Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-10-11T04:30:38.853Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-10-11T04:30:38.771Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-10-11T04:30:38.770Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-10-11T04:30:38.767Z"
+      }
+    ],
+    "nav": {
+      "wall": "duplicate_url",
+      "method": null,
+      "notes": [
+        "employer URL already held by 1 other application(s): 5e5c4232 (Together AI — Software Engineer Intern (Summer 2027), COMPLETED)"
+      ],
+      "congruence": {
+        "verdict": "match",
+        "slug": "togetherai",
+        "detail": "token \"together\" ~ slug \"togetherai\"",
+        "expected_company": "Together AI",
+        "url": "https://job-boards.greenhouse.io/embed/job_app?for=togetherai&token=5232036007&jr_id=6aad69d16956574eac8b57b4"
+      },
+      "duplicates": [
+        {
+          "application_id": "5e5c4232-2adf-4377-bbef-8ebe4a5159d5",
+          "state": "COMPLETED",
+          "company": "Together AI",
+          "role": "Software Engineer Intern (Summer 2027)"
+        }
+      ],
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (9 candidates, employer match)",
+          "evidence": "job-boards.greenhouse.io"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [
+      {
+        "kind": "MANUAL",
+        "title": "Duplicate posting — another application already targets this URL"
+      }
+    ],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"abandon_duplicate\",\"rationale\":\"Nav detected the employer URL is already held by another completed application (application 5e5c4232) for the same role and company. This is a true duplicate; no further automation attempts will change that.\",\"confidence\":\"high\"}",
+  "parsed_action": "abandon_duplicate",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "abandoned to FAILED_FINAL",
+  "rationale_unverified": "Nav detected the employer URL is already held by another completed application (application 5e5c4232) for the same role and company. This is a true duplicate; no further automation attempts will change that."
+}

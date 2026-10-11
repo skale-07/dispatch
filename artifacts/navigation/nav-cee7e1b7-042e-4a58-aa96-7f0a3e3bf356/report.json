@@ -1,0 +1,48 @@
+{
+  "run_id": "nav-cee7e1b7-042e-4a58-aa96-7f0a3e3bf356",
+  "application_id": "fc62339b-ae74-4233-89c7-161066cee34e",
+  "jobright_job_id": "6aad69d16956574eac8b57b4",
+  "method": null,
+  "resolved_url": null,
+  "resolved_ats": null,
+  "wall": "duplicate_url",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (9 candidates, employer match)",
+      "evidence": "job-boards.greenhouse.io"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [
+    "employer URL already held by 1 other application(s): 5e5c4232 (Together AI — Software Engineer Intern (Summer 2027), COMPLETED)"
+  ],
+  "congruence": {
+    "verdict": "match",
+    "slug": "togetherai",
+    "detail": "token \"together\" ~ slug \"togetherai\"",
+    "expected_company": "Together AI",
+    "url": "https://job-boards.greenhouse.io/embed/job_app?for=togetherai&token=5232036007&jr_id=6aad69d16956574eac8b57b4"
+  },
+  "duplicates": [
+    {
+      "application_id": "5e5c4232-2adf-4377-bbef-8ebe4a5159d5",
+      "state": "COMPLETED",
+      "company": "Together AI",
+      "role": "Software Engineer Intern (Summer 2027)"
+    }
+  ],
+  "login_wall": null,
+  "evidence": [
+    "navigation\\nav-cee7e1b7-042e-4a58-aa96-7f0a3e3bf356\\giveup-duplicate_url.html",
+    "navigation\\nav-cee7e1b7-042e-4a58-aa96-7f0a3e3bf356\\giveup-duplicate_url.png"
+  ],
+  "written_at": "2026-10-11T04:38:21.397Z"
+}
