@@ -1,0 +1,35 @@
+{
+  "run_id": "nav-a40be071-b574-4ee6-aa7f-3f153b49c8eb",
+  "application_id": "5483800e-95bf-408d-a840-b921861be9d4",
+  "jobright_job_id": "6aad0c163dbb1f8967cebe64",
+  "method": "anchor_href",
+  "resolved_url": "https://careers.boozallen.com/careers/JobDetail?jobId=129485",
+  "resolved_ats": "generic",
+  "wall": "none",
+  "phase_trace": [
+    {
+      "phase": "open",
+      "outcome": "job page loaded"
+    },
+    {
+      "phase": "A_anchor_hrefs",
+      "outcome": "resolved (10 candidates, employer match)",
+      "evidence": "careers.boozallen.com"
+    }
+  ],
+  "agent": null,
+  "gmail": null,
+  "need": null,
+  "session": "cdp",
+  "notes": [],
+  "congruence": {
+    "verdict": "match",
+    "slug": "boozallen",
+    "detail": "token \"booz\" ~ slug \"boozallen\" (from URL host)",
+    "expected_company": "Booz Allen Hamilton",
+    "url": "https://careers.boozallen.com/careers/JobDetail?jobId=129485&source=JB-16500&jr_id=6aad0c163dbb1f8967cebe64"
+  },
+  "duplicates": null,
+  "login_wall": null,
+  "written_at": "2026-10-11T04:56:57.796Z"
+}

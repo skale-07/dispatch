@@ -1,0 +1,107 @@
+{
+  "decision_id": "3ed1da13-3297-48b6-b3c9-7084e5d1805f",
+  "application_id": "5483800e-95bf-408d-a840-b921861be9d4",
+  "signature": "UNSUPPORTED_ATS|-|unknown|careers.boozallen.com",
+  "forbidden_actions": [],
+  "bundle": {
+    "application_id": "5483800e-95bf-408d-a840-b921861be9d4",
+    "company": "Booz Allen Hamilton",
+    "role": "University - 2027 Summer Games Data Scientist Intern - San Diego, CA",
+    "state": "UNSUPPORTED_ATS",
+    "attempt": 1,
+    "failure_signature": "UNSUPPORTED_ATS|-|unknown|careers.boozallen.com",
+    "end_host": "careers.boozallen.com",
+    "recent_events": [
+      {
+        "from": "APPLICATION_OPENING",
+        "to": "UNSUPPORTED_ATS",
+        "reason": "pipeline: generic is not in this build's ATS allowlist",
+        "at": "2026-10-11T04:56:58.060Z"
+      },
+      {
+        "from": "RESUME_DOWNLOADED",
+        "to": "APPLICATION_OPENING",
+        "reason": "pipeline: open employer application",
+        "at": "2026-10-11T04:56:49.744Z"
+      },
+      {
+        "from": "MATERIALS_GENERATING",
+        "to": "RESUME_DOWNLOADED",
+        "reason": "pipeline: verified resume present (sha256 d5f6e2353444)",
+        "at": "2026-10-11T04:56:49.729Z"
+      },
+      {
+        "from": "QUEUED",
+        "to": "MATERIALS_GENERATING",
+        "reason": "pipeline: materials stage",
+        "at": "2026-10-11T04:56:49.588Z"
+      },
+      {
+        "from": "ELIGIBILITY_CHECK",
+        "to": "QUEUED",
+        "reason": "eligible",
+        "at": "2026-10-11T04:56:31.589Z"
+      },
+      {
+        "from": "DUPLICATE_CHECK",
+        "to": "ELIGIBILITY_CHECK",
+        "reason": "phase55_discovery",
+        "at": "2026-10-11T04:56:31.561Z"
+      },
+      {
+        "from": "DISCOVERED",
+        "to": "DUPLICATE_CHECK",
+        "reason": "phase55_discovery_dedupe_pass",
+        "at": "2026-10-11T04:56:31.560Z"
+      },
+      {
+        "from": null,
+        "to": "DISCOVERED",
+        "reason": "created",
+        "at": "2026-10-11T04:56:31.559Z"
+      }
+    ],
+    "nav": {
+      "wall": "none",
+      "method": "anchor_href",
+      "notes": [],
+      "congruence": {
+        "verdict": "match",
+        "slug": "boozallen",
+        "detail": "token \"booz\" ~ slug \"boozallen\" (from URL host)",
+        "expected_company": "Booz Allen Hamilton",
+        "url": "https://careers.boozallen.com/careers/JobDetail?jobId=129485&source=JB-16500&jr_id=6aad0c163dbb1f8967cebe64"
+      },
+      "duplicates": null,
+      "login_wall": null,
+      "phase_trace": [
+        {
+          "phase": "open",
+          "outcome": "job page loaded"
+        },
+        {
+          "phase": "A_anchor_hrefs",
+          "outcome": "resolved (10 candidates, employer match)",
+          "evidence": "careers.boozallen.com"
+        }
+      ]
+    },
+    "submit": null,
+    "fill_gate": null,
+    "open_review_items": [],
+    "prior_decisions": [],
+    "failed_host_attempts": 0,
+    "prior_agent_leg_decision": false
+  },
+  "raw_model_text": "{\"action\":\"park_for_operator\",\"rationale\":\"The run stopped because this ATS (careers.boozallen.com) is unsupported by this build (pipeline: generic not in ATS allowlist). This requires human review to enable a connector or decide manual handling. Requeueing or agent attempts won't help until support is added.\",\"confidence\":\"high\"}",
+  "parsed_action": "park_for_operator",
+  "validation_note": null,
+  "precondition": {
+    "ok": true,
+    "reason": ""
+  },
+  "mode": "act",
+  "executed": true,
+  "execution_detail": "review item created: 68c2129c-de98-4509-8e34-0da3e8edab84",
+  "rationale_unverified": "The run stopped because this ATS (careers.boozallen.com) is unsupported by this build (pipeline: generic not in ATS allowlist). This requires human review to enable a connector or decide manual handling. Requeueing or agent attempts won't help until support is added."
+}
