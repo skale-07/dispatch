@@ -1,0 +1,1352 @@
+{
+  "mode": "executed",
+  "ats": "greenhouse",
+  "url": "https://job-boards.greenhouse.io/tenstorrentuniversity/jobs/5258901007",
+  "plan": {
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "email": "s***@gmail.com",
+      "address.country": "United States",
+      "phone": "***-***-7636",
+      "address.city": "Baltimore",
+      "major": "Applied Mathematics and Statistics",
+      "screener:education_level": "Bachelor's Degree",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "screener:custom:predicted:question_13075009007": "3.7",
+      "screener:custom:expected_graduation_date": "2029",
+      "screener:internship_term": "Summer",
+      "screener:custom:predicted:question_13075013007[]": "3 Months",
+      "screener:custom:predicted:question_13075014007[]": "Boston, MA",
+      "screener:willing_to_relocate": "Yes",
+      "screener:custom:predicted:question_13075016007": "January 2027",
+      "screener:how_heard": "LinkedIn",
+      "screener:custom:other_specify": "N/A",
+      "work_authorization": "[REDACTED_SPONSORSHIP]",
+      "screener:work_authorization": "[REDACTED_SPONSORSHIP]",
+      "screener:consent_agreement": "Yes",
+      "screener:custom:predicted:question_13075106007[]": "Models: Optimizes ML models (LLMs, vision models, video and image generation, and other architectures) for our hardware",
+      "gender": "Male",
+      "hispanic_latino": "No",
+      "veteran_status": "I am not a veteran"
+    },
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "fill",
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "fill",
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "fill",
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "fill",
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "fill",
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "candidate-location",
+        "label": "Location (City)",
+        "type": "text",
+        "canonical_field": "address.city",
+        "action": "fill",
+        "value": "Baltimore",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "school--0",
+        "label": "School",
+        "type": "text",
+        "canonical_field": "history:education[0].school",
+        "action": "fill",
+        "value": "Johns Hopkins University",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — school"
+      },
+      {
+        "field_id": "discipline--0",
+        "label": "Discipline",
+        "type": "text",
+        "canonical_field": "major",
+        "action": "fill",
+        "value": "Mathematics",
+        "reason": "Mapped from public profile; placed onto \"Mathematics\""
+      },
+      {
+        "field_id": "question_13075006007",
+        "label": "Current level of education pursuing",
+        "type": "text",
+        "canonical_field": "screener:education_level",
+        "action": "fill",
+        "value": "Bachelor's Degree",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_13075007007",
+        "label": "LinkedIn Profile",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "fill",
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13075008007",
+        "label": "Website or Github",
+        "type": "text",
+        "canonical_field": "personal_website",
+        "action": "skip_empty",
+        "value": null,
+        "reason": "Profile value empty for personal_website"
+      },
+      {
+        "field_id": "question_13075009007",
+        "label": "What is your current cumulative GPA or overall academic score?",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_13075009007",
+        "action": "fill",
+        "value": "3.7",
+        "reason": "Predicted from operator context (llm_predict): Profile facts list GPA 3.7 and multiple learned_answers confirm 3.7 as the candidate's current cumulative GPA."
+      },
+      {
+        "field_id": "question_13075010007",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "question_13075011007",
+        "label": "When do you expect to graduate from your studies?",
+        "type": "text",
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "action": "fill",
+        "value": "2029",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_13075012007[]",
+        "label": "What internship terms(s) are you able to work 40 hours/week in office for? Please check all that apply.",
+        "type": "text",
+        "canonical_field": "screener:internship_term",
+        "action": "fill",
+        "value": "Summer",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_13075013007[]",
+        "label": "What length of internship are you available for?",
+        "type": "checkbox",
+        "canonical_field": "screener:custom:predicted:question_13075013007[]",
+        "action": "fill",
+        "value": "3 Months",
+        "reason": "Predicted from operator context (llm_predict): Learned answer previously given was \"12 or 16 weeks\" — 12 weeks corresponds to 3 Months."
+      },
+      {
+        "field_id": "question_13075014007[]",
+        "label": "Depending on the needs of the role, we may have openings in multiple locations. Please choose which locations you are open to working in/relocating to. (Select all that apply)",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_13075014007[]",
+        "action": "fill",
+        "value": "Boston, MA",
+        "reason": "Predicted from operator context (llm_predict): Candidate is U.S.-based, on-site (not Remote Only), listed Washington, DC as preferred but Boston, MA is the closest matching option among those provided."
+      },
+      {
+        "field_id": "question_13075015007",
+        "label": "Are you willing and able to work in the office 5 days a week?",
+        "type": "text",
+        "canonical_field": "screener:willing_to_relocate",
+        "action": "fill",
+        "value": "Yes",
+        "reason": "Screener bank answer (synonym_option)"
+      },
+      {
+        "field_id": "question_13075016007",
+        "label": "What is your earliest available start date?",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_13075016007",
+        "action": "fill",
+        "value": "January 2027",
+        "reason": "Predicted from operator context (llm_predict): Learned answer lists available start date as 2027-01-01, which corresponds to January 2027."
+      },
+      {
+        "field_id": "question_13075017007",
+        "label": "How did you hear about the role?",
+        "type": "text",
+        "canonical_field": "screener:how_heard",
+        "action": "fill",
+        "value": "LinkedIn",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_13075018007",
+        "label": "If you selected \"Other,\" please specify how you heard about us",
+        "type": "text",
+        "canonical_field": "screener:custom:other_specify",
+        "action": "fill",
+        "value": "N/A",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13075019007",
+        "label": "In compliance with federal and state laws, all persons hired will be required to verify identity and eligibility to work in the United States and to complete the required employment eligibility verification form upon hire. Are you authorized to work lawfully in the United States for Tenstorrent?",
+        "type": "text",
+        "canonical_field": "work_authorization",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13075020007",
+        "label": "Work authorization under university programs (such as CPT) is granted solely by academic institutions. If applicable to your situation, candidates are responsible for verifying with their university’s Designated School Official (DSO) that this position and schedule align with their degree requirements prior to interviews.",
+        "type": "text",
+        "canonical_field": "screener:work_authorization",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Screener bank answer (profile_derived)"
+      },
+      {
+        "field_id": "question_13075021007",
+        "label": "I have read and understand the Export Control statement included in the job description above.",
+        "type": "text",
+        "canonical_field": "screener:consent_agreement",
+        "action": "fill",
+        "value": "Yes",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_13075106007[]",
+        "label": "Please list down your top 2 team preferences:",
+        "type": "checkbox",
+        "canonical_field": "screener:custom:predicted:question_13075106007[]",
+        "action": "fill",
+        "value": "Models: Optimizes ML models (LLMs, vision models, video and image generation, and other architectures) for our hardware",
+        "reason": "Predicted from operator context (llm_predict): The candidate's background centers on ML modeling (RNN/Transformer work, anomaly detection, LLM explanation) and model optimization aligns best with the Models team."
+      },
+      {
+        "field_id": "gender",
+        "label": "Gender",
+        "type": "text",
+        "canonical_field": "gender",
+        "action": "fill",
+        "value": "Male",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "hispanic_ethnicity",
+        "label": "Are you Hispanic/Latino?",
+        "type": "text",
+        "canonical_field": "hispanic_latino",
+        "action": "fill",
+        "value": "No",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "veteran_status",
+        "label": "Veteran Status",
+        "type": "text",
+        "canonical_field": "veteran_status",
+        "action": "fill",
+        "value": "I am not a veteran",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      }
+    ],
+    "fillable_count": 26,
+    "skipped_count": 4,
+    "review_required_count": 0
+  },
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "schema diff: 20/23 declared question(s) matched onto 30 DOM field(s); 3 declared-only (2 required); 10 DOM-only",
+    "board API declared 23 question(s); matched complete option lists onto 12 field(s)",
+    "option harvest: \"Location (City)\" is a combobox but offered no readable options",
+    "option harvest: scraped real options for 6/15 control(s) before planning",
+    "frozen after fill→verify→upload — no further field mutation; submit never called"
+  ],
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "final_url": "https://job-boards.greenhouse.io/tenstorrentuniversity/jobs/5258901007",
+  "identity_verification": {
+    "requestedUrl": "https://job-boards.greenhouse.io/tenstorrentuniversity/jobs/5258901007",
+    "finalUrl": "https://job-boards.greenhouse.io/tenstorrentuniversity/jobs/5258901007",
+    "requestedJobId": "5258901007",
+    "observedJobId": "5258901007",
+    "company": "tenstorrentuniversity",
+    "role": "Job Application for AI Software Intern (USA) at Tenstorrent University Jobs",
+    "formDetected": true,
+    "fieldCount": 30,
+    "warnings": [],
+    "passed": true,
+    "failureCode": null,
+    "failureReason": null
+  },
+  "captcha_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": [],
+    "dormantMarkers": [
+      "recaptcha_api_script_loaded",
+      "generic_captcha_word_only"
+    ]
+  },
+  "login_wall_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": []
+  },
+  "failure_code": null,
+  "mutation_attempted": true,
+  "schema_diff": {
+    "board": "tenstorrentuniversity",
+    "job_id": "5258901007",
+    "declared_count": 23,
+    "dom_count": 30,
+    "matched": 20,
+    "api_only": [
+      {
+        "label": "Resume/CV",
+        "required": true
+      },
+      {
+        "label": "Cover Letter",
+        "required": false
+      },
+      {
+        "label": "Please upload a copy of your unofficial transcript.",
+        "required": true
+      }
+    ],
+    "dom_only": [
+      "Country",
+      "Location (City)",
+      "Attach",
+      "Attach",
+      "School",
+      "Discipline",
+      "Attach",
+      "Gender",
+      "Are you Hispanic/Latino?",
+      "Veteran Status"
+    ],
+    "option_mismatches": []
+  },
+  "harvested_options": [
+    {
+      "field_id": "country",
+      "label": "Country",
+      "answer_space": "closed",
+      "option_count": 244,
+      "options": [
+        "United States +1",
+        "Afghanistan +93",
+        "Åland Islands +358",
+        "Albania +355",
+        "Algeria +213",
+        "American Samoa +1",
+        "Andorra +376",
+        "Angola +244",
+        "Anguilla +1",
+        "Antigua & Barbuda +1",
+        "Argentina +54",
+        "Armenia +374",
+        "Aruba +297",
+        "Ascension Island +247",
+        "Australia +61",
+        "Austria +43",
+        "Azerbaijan +994",
+        "Bahamas +1",
+        "Bahrain +973",
+        "Bangladesh +880",
+        "Barbados +1",
+        "Belarus +375",
+        "Belgium +32",
+        "Belize +501",
+        "Benin +229"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "school--0",
+      "label": "School",
+      "answer_space": "closed",
+      "option_count": 100,
+      "options": [
+        "Aalborg University",
+        "Aalto University",
+        "Aarhus University",
+        "Abertay University",
+        "Aberystwyth University",
+        "Abilene Christian University",
+        "Abo Akademi University",
+        "Abraham Baldwin Agricultural College",
+        "Abu Dhabi University",
+        "Academy of Art University",
+        "Acadia University",
+        "Acharya Nagarjuna University",
+        "Acupuncture and Integrative Medicine College - Berkeley",
+        "Adams State University",
+        "Adelphi University",
+        "Adrian College",
+        "Adventist University of Health Sciences",
+        "Agnes Scott College",
+        "AIB College of Business",
+        "Ain Shams University",
+        "Airlangga University",
+        "Ajou University",
+        "Alabama A&M University",
+        "Alabama State University",
+        "Alaska Pacific University"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "discipline--0",
+      "label": "Discipline",
+      "answer_space": "closed",
+      "option_count": 26,
+      "options": [
+        "Artificial Intelligence / Machine Learning",
+        "Business / Commerce",
+        "Computer Science",
+        "Data Science",
+        "Economics",
+        "Electrical and Computer Engineering",
+        "Electronics Engineering",
+        "Embedded Systems Engineering",
+        "Finance",
+        "History",
+        "Human Resources",
+        "Industrial Engineering",
+        "Information Technology",
+        "Marketing",
+        "Mathematics",
+        "Mechanical Engineering",
+        "Microelectronics / VLSI Engineering",
+        "Operations",
+        "OTHER",
+        "Physics",
+        "Political Science",
+        "Robotics Engineering",
+        "Software Engineering",
+        "Statistics",
+        "Supply Chain"
+      ],
+      "other_option": "OTHER"
+    },
+    {
+      "field_id": "gender",
+      "label": "Gender",
+      "answer_space": "closed",
+      "option_count": 3,
+      "options": [
+        "Male",
+        "Female",
+        "Decline To Self Identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "hispanic_ethnicity",
+      "label": "Are you Hispanic/Latino?",
+      "answer_space": "closed",
+      "option_count": 3,
+      "options": [
+        "Yes",
+        "No",
+        "Decline To Self Identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "veteran_status",
+      "label": "Veteran Status",
+      "answer_space": "closed",
+      "option_count": 3,
+      "options": [
+        "I am not a protected veteran",
+        "I identify as one or more of the classifications of a protected veteran",
+        "I don't wish to answer"
+      ],
+      "other_option": null
+    }
+  ],
+  "approved_plan": {
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "FILL",
+        "approved": true,
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "FILL",
+        "approved": true,
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "FILL",
+        "approved": true,
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "FILL",
+        "approved": true,
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "FILL",
+        "approved": true,
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "candidate-location",
+        "label": "Location (City)",
+        "type": "text",
+        "canonical_field": "address.city",
+        "action": "FILL",
+        "approved": true,
+        "value": "Baltimore",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "school--0",
+        "label": "School",
+        "type": "text",
+        "canonical_field": "history:education[0].school",
+        "action": "FILL",
+        "approved": true,
+        "value": "Johns Hopkins University",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — school"
+      },
+      {
+        "field_id": "discipline--0",
+        "label": "Discipline",
+        "type": "text",
+        "canonical_field": "major",
+        "action": "FILL",
+        "approved": true,
+        "value": "Mathematics",
+        "reason": "Mapped from public profile; placed onto \"Mathematics\""
+      },
+      {
+        "field_id": "question_13075006007",
+        "label": "Current level of education pursuing",
+        "type": "text",
+        "canonical_field": "screener:education_level",
+        "action": "FILL",
+        "approved": true,
+        "value": "Bachelor's Degree",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_13075007007",
+        "label": "LinkedIn Profile",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "FILL",
+        "approved": true,
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13075008007",
+        "label": "Website or Github",
+        "type": "text",
+        "canonical_field": "personal_website",
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "Profile value empty for personal_website"
+      },
+      {
+        "field_id": "question_13075009007",
+        "label": "What is your current cumulative GPA or overall academic score?",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_13075009007",
+        "action": "FILL",
+        "approved": true,
+        "value": "3.7",
+        "reason": "Predicted from operator context (llm_predict): Profile facts list GPA 3.7 and multiple learned_answers confirm 3.7 as the candidate's current cumulative GPA."
+      },
+      {
+        "field_id": "question_13075010007",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "question_13075011007",
+        "label": "When do you expect to graduate from your studies?",
+        "type": "text",
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "action": "FILL",
+        "approved": true,
+        "value": "2029",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_13075012007[]",
+        "label": "What internship terms(s) are you able to work 40 hours/week in office for? Please check all that apply.",
+        "type": "text",
+        "canonical_field": "screener:internship_term",
+        "action": "FILL",
+        "approved": true,
+        "value": "Summer",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_13075013007[]",
+        "label": "What length of internship are you available for?",
+        "type": "checkbox",
+        "canonical_field": "screener:custom:predicted:question_13075013007[]",
+        "action": "FILL",
+        "approved": true,
+        "value": "3 Months",
+        "reason": "Predicted from operator context (llm_predict): Learned answer previously given was \"12 or 16 weeks\" — 12 weeks corresponds to 3 Months."
+      },
+      {
+        "field_id": "question_13075014007[]",
+        "label": "Depending on the needs of the role, we may have openings in multiple locations. Please choose which locations you are open to working in/relocating to. (Select all that apply)",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_13075014007[]",
+        "action": "FILL",
+        "approved": true,
+        "value": "Boston, MA",
+        "reason": "Predicted from operator context (llm_predict): Candidate is U.S.-based, on-site (not Remote Only), listed Washington, DC as preferred but Boston, MA is the closest matching option among those provided."
+      },
+      {
+        "field_id": "question_13075015007",
+        "label": "Are you willing and able to work in the office 5 days a week?",
+        "type": "text",
+        "canonical_field": "screener:willing_to_relocate",
+        "action": "FILL",
+        "approved": true,
+        "value": "Yes",
+        "reason": "Screener bank answer (synonym_option)"
+      },
+      {
+        "field_id": "question_13075016007",
+        "label": "What is your earliest available start date?",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_13075016007",
+        "action": "FILL",
+        "approved": true,
+        "value": "January 2027",
+        "reason": "Predicted from operator context (llm_predict): Learned answer lists available start date as 2027-01-01, which corresponds to January 2027."
+      },
+      {
+        "field_id": "question_13075017007",
+        "label": "How did you hear about the role?",
+        "type": "text",
+        "canonical_field": "screener:how_heard",
+        "action": "FILL",
+        "approved": true,
+        "value": "LinkedIn",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_13075018007",
+        "label": "If you selected \"Other,\" please specify how you heard about us",
+        "type": "text",
+        "canonical_field": "screener:custom:other_specify",
+        "action": "FILL",
+        "approved": true,
+        "value": "N/A",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "question_13075019007",
+        "label": "In compliance with federal and state laws, all persons hired will be required to verify identity and eligibility to work in the United States and to complete the required employment eligibility verification form upon hire. Are you authorized to work lawfully in the United States for Tenstorrent?",
+        "type": "text",
+        "canonical_field": "work_authorization",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_13075020007",
+        "label": "Work authorization under university programs (such as CPT) is granted solely by academic institutions. If applicable to your situation, candidates are responsible for verifying with their university’s Designated School Official (DSO) that this position and schedule align with their degree requirements prior to interviews.",
+        "type": "text",
+        "canonical_field": "screener:work_authorization",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Screener bank answer (profile_derived)"
+      },
+      {
+        "field_id": "question_13075021007",
+        "label": "I have read and understand the Export Control statement included in the job description above.",
+        "type": "text",
+        "canonical_field": "screener:consent_agreement",
+        "action": "FILL",
+        "approved": true,
+        "value": "Yes",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_13075106007[]",
+        "label": "Please list down your top 2 team preferences:",
+        "type": "checkbox",
+        "canonical_field": "screener:custom:predicted:question_13075106007[]",
+        "action": "FILL",
+        "approved": true,
+        "value": "Models: Optimizes ML models (LLMs, vision models, video and image generation, and other architectures) for our hardware",
+        "reason": "Predicted from operator context (llm_predict): The candidate's background centers on ML modeling (RNN/Transformer work, anomaly detection, LLM explanation) and model optimization aligns best with the Models team."
+      },
+      {
+        "field_id": "gender",
+        "label": "Gender",
+        "type": "text",
+        "canonical_field": "gender",
+        "action": "FILL",
+        "approved": true,
+        "value": "Male",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "hispanic_ethnicity",
+        "label": "Are you Hispanic/Latino?",
+        "type": "text",
+        "canonical_field": "hispanic_latino",
+        "action": "FILL",
+        "approved": true,
+        "value": "No",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "veteran_status",
+        "label": "Veteran Status",
+        "type": "text",
+        "canonical_field": "veteran_status",
+        "action": "FILL",
+        "approved": true,
+        "value": "I am not a veteran",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      }
+    ],
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "email": "s***@gmail.com",
+      "address.country": "United States +1",
+      "phone": "***-***-7636",
+      "address.city": "Baltimore",
+      "history:education[0].school": "Johns Hopkins University",
+      "major": "Mathematics",
+      "screener:education_level": "Bachelor's Degree",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "screener:custom:predicted:question_13075009007": "3.7",
+      "screener:custom:expected_graduation_date": "2029",
+      "screener:internship_term": "Summer",
+      "screener:custom:predicted:question_13075013007[]": "3 Months",
+      "screener:custom:predicted:question_13075014007[]": "Boston, MA",
+      "screener:willing_to_relocate": "Yes",
+      "screener:custom:predicted:question_13075016007": "January 2027",
+      "screener:how_heard": "LinkedIn",
+      "screener:custom:other_specify": "N/A",
+      "work_authorization": "[REDACTED_SPONSORSHIP]",
+      "screener:work_authorization": "[REDACTED_SPONSORSHIP]",
+      "screener:consent_agreement": "Yes",
+      "screener:custom:predicted:question_13075106007[]": "Models: Optimizes ML models (LLMs, vision models, video and image generation, and other architectures) for our hardware",
+      "gender": "Male",
+      "hispanic_latino": "No",
+      "veteran_status": "I am not a veteran"
+    },
+    "fillable_count": 26,
+    "skipped_count": 4,
+    "review_required_count": 0
+  },
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "legal_name.last",
+      "email",
+      "address.country",
+      "phone",
+      "address.city",
+      "history:education[0].school",
+      "major",
+      "screener:education_level",
+      "linkedin_url",
+      "screener:custom:predicted:question_13075009007",
+      "screener:custom:expected_graduation_date",
+      "screener:internship_term",
+      "screener:custom:predicted:question_13075013007[]",
+      "screener:custom:predicted:question_13075014007[]",
+      "screener:willing_to_relocate",
+      "screener:custom:predicted:question_13075016007",
+      "screener:how_heard",
+      "screener:custom:other_specify",
+      "work_authorization",
+      "screener:work_authorization",
+      "screener:consent_agreement",
+      "screener:custom:predicted:question_13075106007[]",
+      "gender",
+      "hispanic_latino",
+      "veteran_status"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "first_name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "last_name",
+        "canonical_field": "legal_name.last",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "country",
+        "canonical_field": "address.country",
+        "control_kind": "combobox",
+        "selected_option": "+1",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"United States +1\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "phone",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "candidate-location",
+        "canonical_field": "address.city",
+        "control_kind": "combobox",
+        "selected_option": "Baltimore, Maryland, United States",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "filter \"Baltimore\" then picked \"Baltimore, Maryland, United States\" (exact)"
+        ]
+      },
+      {
+        "field_id": "school--0",
+        "canonical_field": "history:education[0].school",
+        "control_kind": "combobox",
+        "selected_option": "Johns Hopkins University",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "filter \"Johns Hopkins University\" then picked \"Johns Hopkins University\" (exact)"
+        ]
+      },
+      {
+        "field_id": "discipline--0",
+        "canonical_field": "major",
+        "control_kind": "combobox",
+        "selected_option": "Mathematics",
+        "match_via": "synonym",
+        "notes": [
+          "opened via control click",
+          "picked \"Mathematics\" (synonym) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075006007",
+        "canonical_field": "screener:education_level",
+        "control_kind": "combobox",
+        "selected_option": "Bachelor's Degree",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Bachelor's Degree\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075007007",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_13075009007",
+        "canonical_field": "screener:custom:predicted:question_13075009007",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_13075011007",
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "control_kind": "combobox",
+        "selected_option": "2029",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"2029\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075012007[]",
+        "canonical_field": "screener:internship_term",
+        "control_kind": "combobox",
+        "selected_option": "Summer",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Summer\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075013007[]",
+        "canonical_field": "screener:custom:predicted:question_13075013007[]",
+        "control_kind": "checkbox_group",
+        "selected_option": "3 Months"
+      },
+      {
+        "field_id": "question_13075014007[]",
+        "canonical_field": "screener:custom:predicted:question_13075014007[]",
+        "control_kind": "combobox",
+        "selected_option": "Boston, MA",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Boston, MA\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075015007",
+        "canonical_field": "screener:willing_to_relocate",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075016007",
+        "canonical_field": "screener:custom:predicted:question_13075016007",
+        "control_kind": "combobox",
+        "selected_option": "January 2027",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"January 2027\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075017007",
+        "canonical_field": "screener:how_heard",
+        "control_kind": "combobox",
+        "selected_option": "LinkedIn",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"LinkedIn\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075018007",
+        "canonical_field": "screener:custom:other_specify",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_13075019007",
+        "canonical_field": "work_authorization",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075020007",
+        "canonical_field": "screener:work_authorization",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075021007",
+        "canonical_field": "screener:consent_agreement",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_13075106007[]",
+        "canonical_field": "screener:custom:predicted:question_13075106007[]",
+        "control_kind": "checkbox_group",
+        "selected_option": "Models: Optimizes ML models (LLMs, vision models, video and image generation, and other architectures) for our hardware"
+      },
+      {
+        "field_id": "gender",
+        "canonical_field": "gender",
+        "control_kind": "combobox",
+        "selected_option": "Male",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Male\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "hispanic_ethnicity",
+        "canonical_field": "hispanic_latino",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "veteran_status",
+        "canonical_field": "veteran_status",
+        "control_kind": "combobox",
+        "selected_option": "I am not a protected veteran",
+        "match_via": "synonym",
+        "notes": [
+          "opened via control click",
+          "picked \"I am not a protected veteran\" (synonym) from open list"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham",
+        "observed": "Shubham",
+        "match": true
+      },
+      {
+        "canonical_field": "legal_name.last",
+        "expected": "Kale",
+        "observed": "Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "address.country",
+        "expected": "United States +1",
+        "observed": {
+          "value": "+1",
+          "label": "+1"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": "***-***-7636",
+        "match": true
+      },
+      {
+        "canonical_field": "address.city",
+        "expected": "Baltimore",
+        "observed": {
+          "value": "Baltimore, Maryland, United States",
+          "label": "Baltimore, Maryland, United States"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "history:education[0].school",
+        "expected": "Johns Hopkins University",
+        "observed": {
+          "value": "Johns Hopkins University",
+          "label": "Johns Hopkins University"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "major",
+        "expected": "Mathematics",
+        "observed": {
+          "value": "Mathematics",
+          "label": "Mathematics"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:education_level",
+        "expected": "Bachelor's Degree",
+        "observed": {
+          "value": "Bachelor's Degree",
+          "label": "Bachelor's Degree"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:question_13075009007",
+        "expected": "3.7",
+        "observed": "3.7",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "expected": "2029",
+        "observed": {
+          "value": "2029",
+          "label": "2029"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:internship_term",
+        "expected": "Summer",
+        "observed": {
+          "value": "Summer",
+          "label": "Summer"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:question_13075013007[]",
+        "expected": "3 Months",
+        "observed": {
+          "value": "3 Months",
+          "label": "3 Months"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:question_13075014007[]",
+        "expected": "Boston, MA",
+        "observed": {
+          "value": "Boston, MA",
+          "label": "Boston, MA"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:willing_to_relocate",
+        "expected": "Yes",
+        "observed": {
+          "value": "Yes",
+          "label": "Yes"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:question_13075016007",
+        "expected": "January 2027",
+        "observed": {
+          "value": "January 2027",
+          "label": "January 2027"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:how_heard",
+        "expected": "LinkedIn",
+        "observed": {
+          "value": "LinkedIn",
+          "label": "LinkedIn"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:other_specify",
+        "expected": "N/A",
+        "observed": "N/A",
+        "match": true
+      },
+      {
+        "canonical_field": "work_authorization",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:work_authorization",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:consent_agreement",
+        "expected": "Yes",
+        "observed": {
+          "value": "Yes",
+          "label": "Yes"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:question_13075106007[]",
+        "expected": "Models: Optimizes ML models (LLMs, vision models, video and image generation, and other architectures) for our hardware",
+        "observed": {
+          "value": "Models: Optimizes ML models (LLMs, vision models, video and image generation, and other architectures) for our hardware",
+          "label": "Models: Optimizes ML models (LLMs, vision models, video and image generation, and other architectures) for our hardware"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "gender",
+        "expected": "Male",
+        "observed": {
+          "value": "Male",
+          "label": "Male"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "hispanic_latino",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "veteran_status",
+        "expected": "I am not a veteran",
+        "observed": {
+          "value": "I am not a protected veteran",
+          "label": "I am not a protected veteran"
+        },
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 126181,
+      "verified": true,
+      "evidence": "input files: []; stillAttached=false; chip=true"
+    }
+  ],
+  "written_at": "2026-10-11T05:48:21.566Z"
+}

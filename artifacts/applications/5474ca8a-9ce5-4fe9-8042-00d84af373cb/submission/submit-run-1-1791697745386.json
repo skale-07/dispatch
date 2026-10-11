@@ -1,0 +1,17 @@
+{
+  "outcome": "SUBMITTED_VERIFIED",
+  "application_id": "5474ca8a-9ce5-4fe9-8042-00d84af373cb",
+  "submission_id": "5039cf92-a117-4aac-8c0b-253c8d37db91",
+  "attempt": 1,
+  "receipt": {
+    "submitted": true,
+    "submitted_at": "2026-10-11T05:49:05.366Z",
+    "confirmation_url": "https://job-boards.greenhouse.io/tenstorrentuniversity/jobs/5258901007/confirmation",
+    "confirmation_text": "Thank you for applying",
+    "application_identifier": null,
+    "screenshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\applications\\5474ca8a-9ce5-4fe9-8042-00d84af373cb\\submission\\receipt-attempt-1.png"
+  },
+  "review_item_id": null,
+  "reason": "Thank you for applying",
+  "artifact_path": null
+}
