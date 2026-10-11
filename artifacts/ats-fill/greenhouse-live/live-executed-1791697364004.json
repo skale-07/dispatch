@@ -1,0 +1,1696 @@
+{
+  "mode": "executed",
+  "ats": "greenhouse",
+  "url": "https://boards.greenhouse.io/guidepointsecurity/jobs/6218650004",
+  "plan": {
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "screener:custom:has_preferred_name": "No",
+      "email": "s***@gmail.com",
+      "address.country": "United States",
+      "phone": "***-***-7636",
+      "address.city": "Baltimore",
+      "major": "Applied Mathematics and Statistics",
+      "start_year": "2025",
+      "graduation_year": "2029",
+      "work_authorization": "[REDACTED_SPONSORSHIP]",
+      "requires_sponsorship": "[REDACTED_SPONSORSHIP]",
+      "screener:custom:can_work_25_29hrs_et": "Yes",
+      "screener:custom:available_start_date": "January 2027",
+      "screener:custom:degree_field_enrollment": "None of the above",
+      "screener:custom:expected_graduation_date": "None of the above/Beyond 2027",
+      "screener:custom:predicted:question_20248145004": "Yes",
+      "screener:custom:predicted:question_20247827004": "Advanced - I build complex AI systems using RAG, vector databases, and orchestration frameworks like LangChain or LlamaIndex",
+      "screener:custom:predicted:question_20247828004[]": "No experience using AI coding agents",
+      "screener:custom:opt_did_you_hear_about_gpsu_from_any_of_the_below_organizati": "Job Board (Indeed, LinkedIn, etc.)",
+      "screener:previously_applied_or_worked": "No",
+      "screener:custom:guidepoint_employee_referral": "No",
+      "screener:custom:customer_vendor_affiliation": "No",
+      "screener:custom:us_location_duration": "Yes, I will be in the United States for the entire duration",
+      "screener:custom:primary_location_internship": "Maryland",
+      "address.line1": "3510 N Charles St",
+      "address.state": "Maryland",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "gender": "Male",
+      "hispanic_latino": "No",
+      "veteran_status": "I am not a veteran"
+    },
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "fill",
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "fill",
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "preferred_name",
+        "label": "Preferred First Name",
+        "type": "text",
+        "canonical_field": "screener:custom:has_preferred_name",
+        "action": "fill",
+        "value": "No",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "fill",
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "fill",
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "iti-0__search-input",
+        "label": "Search",
+        "type": "unknown",
+        "canonical_field": null,
+        "action": "skip_unmapped",
+        "value": null,
+        "reason": "No answer-alias mapping"
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "fill",
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "candidate-location",
+        "label": "Location (City)",
+        "type": "text",
+        "canonical_field": "address.city",
+        "action": "fill",
+        "value": "Baltimore",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "skip_file",
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "school--0",
+        "label": "School",
+        "type": "text",
+        "canonical_field": "history:education[0].school",
+        "action": "fill",
+        "value": "Johns Hopkins University",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — school"
+      },
+      {
+        "field_id": "degree--0",
+        "label": "Degree",
+        "type": "text",
+        "canonical_field": "history:education[0].degree",
+        "action": "fill",
+        "value": "Bachelor's Degree",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — degree; placed onto \"Bachelor's Degree\""
+      },
+      {
+        "field_id": "discipline--0",
+        "label": "Discipline",
+        "type": "text",
+        "canonical_field": "major",
+        "action": "fill",
+        "value": "Mathematics",
+        "reason": "Mapped from public profile; placed onto \"Mathematics\""
+      },
+      {
+        "field_id": "start-year--0",
+        "label": "Start date year",
+        "type": "text",
+        "canonical_field": "start_year",
+        "action": "fill",
+        "value": "2025",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "end-year--0",
+        "label": "End date year",
+        "type": "text",
+        "canonical_field": "graduation_year",
+        "action": "fill",
+        "value": "2029",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247821004",
+        "label": "Are you legally authorized to work in the United States?",
+        "type": "text",
+        "canonical_field": "work_authorization",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247822004",
+        "label": "Will you now or in the future require an employment visa to work in the US?",
+        "type": "text",
+        "canonical_field": "requires_sponsorship",
+        "action": "fill",
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247824004",
+        "label": "Are you able to work 25-29hrs/wk Monday-Friday supporting the Eastern Time Zone for 12 weeks? (Flexible hours)",
+        "type": "text",
+        "canonical_field": "screener:custom:can_work_25_29hrs_et",
+        "action": "fill",
+        "value": "Yes",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247823004",
+        "label": "When are you available to start an internship?",
+        "type": "text",
+        "canonical_field": "screener:custom:available_start_date",
+        "action": "fill",
+        "value": "January 2027",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_20247825004",
+        "label": "Are you currently enrolled, or recently graduated with a degree in any of the following?",
+        "type": "text",
+        "canonical_field": "screener:custom:degree_field_enrollment",
+        "action": "fill",
+        "value": "None of the above",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247826004",
+        "label": "What is your graduation date? (anticipated or completed)",
+        "type": "text",
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "action": "fill",
+        "value": "None of the above/Beyond 2027",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_20248145004",
+        "label": "Do you have experience scripting in Python?",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_20248145004",
+        "action": "fill",
+        "value": "Yes",
+        "reason": "Predicted from operator context (llm_predict): Multiple projects and learned_answers indicate Python usage (e.g., Intelehealth, Valley Fever model, Gloria backend, and learned_answers listing Python)."
+      },
+      {
+        "field_id": "question_20247827004",
+        "label": "Which statement below best describes your experience working with Large Language Models?",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_20247827004",
+        "action": "fill",
+        "value": "Advanced - I build complex AI systems using RAG, vector databases, and orchestration frameworks like LangChain or LlamaIndex",
+        "reason": "Predicted from operator context (llm_predict): I built RAG/LLM explanation layers, used OpenAI embeddings and Pinecone, and designed vector-search-based systems (Gloria, anomaly-explanation layer), which matches the Advanced description."
+      },
+      {
+        "field_id": "question_20247828004[]",
+        "label": "Which AI coding agents do you have experience with? (Select all that apply)",
+        "type": "checkbox",
+        "canonical_field": "screener:custom:predicted:question_20247828004[]",
+        "action": "fill",
+        "value": "No experience using AI coding agents",
+        "reason": "Predicted from operator context (llm_predict): Candidate description mentions using OpenAI for RAG/embeddings but does not reference AI coding agents like Copilot, Cursor, or similar tools."
+      },
+      {
+        "field_id": "question_20247829004",
+        "label": "Did you hear about GPSU from any of the below organizations?",
+        "type": "text",
+        "canonical_field": "screener:custom:opt_did_you_hear_about_gpsu_from_any_of_the_below_organizati",
+        "action": "fill",
+        "value": "Job Board (Indeed, LinkedIn, etc.)",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247830004",
+        "label": "Are you a current or former GPS employee?",
+        "type": "text",
+        "canonical_field": "screener:previously_applied_or_worked",
+        "action": "fill",
+        "value": "No",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247831004",
+        "label": "Are you a GuidePoint Security Employee Referral?",
+        "type": "text",
+        "canonical_field": "screener:custom:guidepoint_employee_referral",
+        "action": "fill",
+        "value": "No",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247832004",
+        "label": "If you answered Yes above, list the name of the GuidePoint Security Employee that referred you and a brief note regarding your connection to them",
+        "type": "text",
+        "canonical_field": null,
+        "action": "skip_empty",
+        "value": null,
+        "reason": "conditional follow-up skipped — parent answer is No"
+      },
+      {
+        "field_id": "question_20247833004",
+        "label": "Are you related to or associated with a Customer or Vendor Partner of GuidePoint Security?",
+        "type": "text",
+        "canonical_field": "screener:custom:customer_vendor_affiliation",
+        "action": "fill",
+        "value": "No",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247834004",
+        "label": "If you answered Yes above, please list the contact name and organization",
+        "type": "text",
+        "canonical_field": null,
+        "action": "skip_empty",
+        "value": null,
+        "reason": "conditional follow-up skipped — parent answer is No"
+      },
+      {
+        "field_id": "question_20247835004",
+        "label": "Will you be physically located within the United States during the entire duration of the internship?",
+        "type": "text",
+        "canonical_field": "screener:custom:us_location_duration",
+        "action": "fill",
+        "value": "Yes, I will be in the United States for the entire duration",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247836004",
+        "label": "Where will you primarily be located during the internship?",
+        "type": "text",
+        "canonical_field": "screener:custom:primary_location_internship",
+        "action": "fill",
+        "value": "Maryland",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247837004",
+        "label": "Full Street Address",
+        "type": "text",
+        "canonical_field": "address.line1",
+        "action": "fill",
+        "value": "3510 N Charles St",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247838004",
+        "label": "City, State & Zip",
+        "type": "text",
+        "canonical_field": "address.state",
+        "action": "fill",
+        "value": "Maryland",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247839004",
+        "label": "LinkedIn Profile URL",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "fill",
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247840004",
+        "label": "Additional Comments",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_20247840004",
+        "action": "fill",
+        "value": "I built and own major parts of a production anomaly-detection stack at Summer Atlantic Capital: event-ingestion, a versioned FastAPI microservice, temporal sequence models (RNN/Transformer-style), a learning-to-rank layer for alert prioritization, and a retrieval-augmented generation layer that turns detections into analyst-facing explanations. That work taught me that operational usefulness, prioritization, explanation quality, and documented failure modes matter at least as much as raw model accuracy. \n\nSeparately I built a Playwright-based job-application agent that enforces a deterministic state machine, fail-closed environment flags, and a multi-step validation ladder so automation cannot submit or corrupt applications. I designed those controls because browser automation becomes dangerous when state can diverge across processes. \n\nI want to bring those habits to GuidePoint’s GPSU NE AI and AppSec teams: build reliable ML services, make model outputs auditable, and design automation with explicit human-machine boundaries so analysts can trust and act on results.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "gender",
+        "label": "Gender",
+        "type": "text",
+        "canonical_field": "gender",
+        "action": "fill",
+        "value": "Male",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "hispanic_ethnicity",
+        "label": "Are you Hispanic/Latino?",
+        "type": "text",
+        "canonical_field": "hispanic_latino",
+        "action": "fill",
+        "value": "No",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "veteran_status",
+        "label": "Veteran Status",
+        "type": "text",
+        "canonical_field": "veteran_status",
+        "action": "fill",
+        "value": "I am not a veteran",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      }
+    ],
+    "fillable_count": 34,
+    "skipped_count": 5,
+    "review_required_count": 0
+  },
+  "submit_attempted": false,
+  "notes": [
+    "session: handoff (caller-owned page, not closed here)",
+    "schema diff: 26/28 declared question(s) matched onto 39 DOM field(s); 2 declared-only (1 required); 13 DOM-only",
+    "board API declared 28 question(s); matched complete option lists onto 15 field(s)",
+    "option harvest: \"Location (City)\" is a combobox but offered no readable options",
+    "option harvest: scraped real options for 7/20 control(s) before planning",
+    "frozen after fill→verify→upload — no further field mutation; submit never called"
+  ],
+  "validation_level": "LIVE_MUTATION_CONFIRMED",
+  "final_url": "https://job-boards.greenhouse.io/guidepointsecurity/jobs/6218650004",
+  "identity_verification": {
+    "requestedUrl": "https://boards.greenhouse.io/guidepointsecurity/jobs/6218650004",
+    "finalUrl": "https://job-boards.greenhouse.io/guidepointsecurity/jobs/6218650004",
+    "requestedJobId": "6218650004",
+    "observedJobId": "6218650004",
+    "company": "guidepointsecurity",
+    "role": "Job Application for AI & Data Science Intern - GPSU/NE at GuidePoint Security",
+    "formDetected": true,
+    "fieldCount": 39,
+    "warnings": [
+      "login_wall_low: auth_provider_marker"
+    ],
+    "passed": true,
+    "failureCode": null,
+    "failureReason": null
+  },
+  "captcha_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": [],
+    "dormantMarkers": [
+      "recaptcha_api_script_loaded",
+      "generic_captcha_word_only"
+    ]
+  },
+  "login_wall_detection": {
+    "detected": false,
+    "confidence": "LOW",
+    "signals": [
+      "auth_provider_marker"
+    ]
+  },
+  "failure_code": null,
+  "mutation_attempted": true,
+  "schema_diff": {
+    "board": "guidepointsecurity",
+    "job_id": "6218650004",
+    "declared_count": 28,
+    "dom_count": 39,
+    "matched": 26,
+    "api_only": [
+      {
+        "label": "Resume/CV",
+        "required": true
+      },
+      {
+        "label": "Cover Letter",
+        "required": false
+      }
+    ],
+    "dom_only": [
+      "Country",
+      "Search",
+      "Location (City)",
+      "Attach",
+      "Attach",
+      "School",
+      "Degree",
+      "Discipline",
+      "Start date year",
+      "End date year",
+      "Gender",
+      "Are you Hispanic/Latino?",
+      "Veteran Status"
+    ],
+    "option_mismatches": []
+  },
+  "harvested_options": [
+    {
+      "field_id": "country",
+      "label": "Country",
+      "answer_space": "closed",
+      "option_count": 244,
+      "options": [
+        "United States +1",
+        "Afghanistan +93",
+        "Åland Islands +358",
+        "Albania +355",
+        "Algeria +213",
+        "American Samoa +1",
+        "Andorra +376",
+        "Angola +244",
+        "Anguilla +1",
+        "Antigua & Barbuda +1",
+        "Argentina +54",
+        "Armenia +374",
+        "Aruba +297",
+        "Ascension Island +247",
+        "Australia +61",
+        "Austria +43",
+        "Azerbaijan +994",
+        "Bahamas +1",
+        "Bahrain +973",
+        "Bangladesh +880",
+        "Barbados +1",
+        "Belarus +375",
+        "Belgium +32",
+        "Belize +501",
+        "Benin +229"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "school--0",
+      "label": "School",
+      "answer_space": "closed",
+      "option_count": 100,
+      "options": [
+        "Aalborg University",
+        "Aalto University",
+        "Aarhus University",
+        "Abertay University",
+        "Aberystwyth University",
+        "Abilene Christian University",
+        "Abo Akademi University",
+        "Abraham Baldwin Agricultural College",
+        "Abu Dhabi University",
+        "Academy of Art University",
+        "Acadia University",
+        "Acharya Nagarjuna University",
+        "Acupuncture and Integrative Medicine College - Berkeley",
+        "Adams State University",
+        "Adelphi University",
+        "Adrian College",
+        "Adventist University of Health Sciences",
+        "Agnes Scott College",
+        "AIB College of Business",
+        "Ain Shams University",
+        "Airlangga University",
+        "Ajou University",
+        "Alabama A&M University",
+        "Alabama State University",
+        "Alaska Pacific University"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "degree--0",
+      "label": "Degree",
+      "answer_space": "closed",
+      "option_count": 10,
+      "options": [
+        "Associate's Degree",
+        "Bachelor's Degree",
+        "Doctor of Medicine (M.D.)",
+        "Doctor of Philosophy (Ph.D.)",
+        "Engineer's Degree",
+        "High School",
+        "Juris Doctor (J.D.)",
+        "Master of Business Administration (M.B.A.)",
+        "Master's Degree",
+        "Other"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "discipline--0",
+      "label": "Discipline",
+      "answer_space": "closed",
+      "option_count": 72,
+      "options": [
+        "Accounting",
+        "African Studies",
+        "Agriculture",
+        "Anthropology",
+        "Applied Health Services",
+        "Architecture",
+        "Art",
+        "Asian Studies",
+        "Biology",
+        "Business",
+        "Business Administration",
+        "Chemistry",
+        "Classical Languages",
+        "Communications & Film",
+        "Computer Science",
+        "Dentistry",
+        "Developing Nations",
+        "Discipline Unknown",
+        "Earth Sciences",
+        "Economics",
+        "Education",
+        "Electronics",
+        "Engineering",
+        "English Studies",
+        "Environmental Studies"
+      ],
+      "other_option": "Other"
+    },
+    {
+      "field_id": "gender",
+      "label": "Gender",
+      "answer_space": "closed",
+      "option_count": 3,
+      "options": [
+        "Male",
+        "Female",
+        "Decline To Self Identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "hispanic_ethnicity",
+      "label": "Are you Hispanic/Latino?",
+      "answer_space": "closed",
+      "option_count": 3,
+      "options": [
+        "Yes",
+        "No",
+        "Decline To Self Identify"
+      ],
+      "other_option": null
+    },
+    {
+      "field_id": "veteran_status",
+      "label": "Veteran Status",
+      "answer_space": "closed",
+      "option_count": 3,
+      "options": [
+        "I am not a protected veteran",
+        "I identify as one or more of the classifications of a protected veteran",
+        "I don't wish to answer"
+      ],
+      "other_option": null
+    }
+  ],
+  "approved_plan": {
+    "entries": [
+      {
+        "field_id": "first_name",
+        "label": "First Name",
+        "type": "text",
+        "canonical_field": "legal_name.first",
+        "action": "FILL",
+        "approved": true,
+        "value": "Shubham",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "last_name",
+        "label": "Last Name",
+        "type": "text",
+        "canonical_field": "legal_name.last",
+        "action": "FILL",
+        "approved": true,
+        "value": "Kale",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "preferred_name",
+        "label": "Preferred First Name",
+        "type": "text",
+        "canonical_field": "screener:custom:has_preferred_name",
+        "action": "FILL",
+        "approved": true,
+        "value": "No",
+        "reason": "Screener bank answer (free_text)"
+      },
+      {
+        "field_id": "email",
+        "label": "Email",
+        "type": "text",
+        "canonical_field": "email",
+        "action": "FILL",
+        "approved": true,
+        "value": "s***@gmail.com",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "country",
+        "label": "Country",
+        "type": "text",
+        "canonical_field": "address.country",
+        "action": "FILL",
+        "approved": true,
+        "value": "United States +1",
+        "reason": "Mapped from public profile; placed onto \"United States +1\""
+      },
+      {
+        "field_id": "iti-0__search-input",
+        "label": "Search",
+        "type": "unknown",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "No answer-alias mapping"
+      },
+      {
+        "field_id": "phone",
+        "label": "Phone",
+        "type": "text",
+        "canonical_field": "phone",
+        "action": "FILL",
+        "approved": true,
+        "value": "***-***-7636",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "candidate-location",
+        "label": "Location (City)",
+        "type": "text",
+        "canonical_field": "address.city",
+        "action": "FILL",
+        "approved": true,
+        "value": "Baltimore",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "resume",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "cover_letter",
+        "label": "Attach",
+        "type": "file",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "File uploads handled via uploadResume/uploadCoverLetter"
+      },
+      {
+        "field_id": "school--0",
+        "label": "School",
+        "type": "text",
+        "canonical_field": "history:education[0].school",
+        "action": "FILL",
+        "approved": true,
+        "value": "Johns Hopkins University",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — school"
+      },
+      {
+        "field_id": "degree--0",
+        "label": "Degree",
+        "type": "text",
+        "canonical_field": "history:education[0].degree",
+        "action": "FILL",
+        "approved": true,
+        "value": "Bachelor's Degree",
+        "reason": "Structured education entry 1 (Johns Hopkins University) — degree; placed onto \"Bachelor's Degree\""
+      },
+      {
+        "field_id": "discipline--0",
+        "label": "Discipline",
+        "type": "text",
+        "canonical_field": "major",
+        "action": "FILL",
+        "approved": true,
+        "value": "Mathematics",
+        "reason": "Mapped from public profile; placed onto \"Mathematics\""
+      },
+      {
+        "field_id": "start-year--0",
+        "label": "Start date year",
+        "type": "text",
+        "canonical_field": "start_year",
+        "action": "FILL",
+        "approved": true,
+        "value": "2025",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "end-year--0",
+        "label": "End date year",
+        "type": "text",
+        "canonical_field": "graduation_year",
+        "action": "FILL",
+        "approved": true,
+        "value": "2029",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247821004",
+        "label": "Are you legally authorized to work in the United States?",
+        "type": "text",
+        "canonical_field": "work_authorization",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247822004",
+        "label": "Will you now or in the future require an employment visa to work in the US?",
+        "type": "text",
+        "canonical_field": "requires_sponsorship",
+        "action": "FILL",
+        "approved": true,
+        "value": "[REDACTED_SPONSORSHIP]",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247824004",
+        "label": "Are you able to work 25-29hrs/wk Monday-Friday supporting the Eastern Time Zone for 12 weeks? (Flexible hours)",
+        "type": "text",
+        "canonical_field": "screener:custom:can_work_25_29hrs_et",
+        "action": "FILL",
+        "approved": true,
+        "value": "Yes",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247823004",
+        "label": "When are you available to start an internship?",
+        "type": "text",
+        "canonical_field": "screener:custom:available_start_date",
+        "action": "FILL",
+        "approved": true,
+        "value": "January 2027",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_20247825004",
+        "label": "Are you currently enrolled, or recently graduated with a degree in any of the following?",
+        "type": "text",
+        "canonical_field": "screener:custom:degree_field_enrollment",
+        "action": "FILL",
+        "approved": true,
+        "value": "None of the above",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247826004",
+        "label": "What is your graduation date? (anticipated or completed)",
+        "type": "text",
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "action": "FILL",
+        "approved": true,
+        "value": "None of the above/Beyond 2027",
+        "reason": "Screener bank answer (llm_option)"
+      },
+      {
+        "field_id": "question_20248145004",
+        "label": "Do you have experience scripting in Python?",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_20248145004",
+        "action": "FILL",
+        "approved": true,
+        "value": "Yes",
+        "reason": "Predicted from operator context (llm_predict): Multiple projects and learned_answers indicate Python usage (e.g., Intelehealth, Valley Fever model, Gloria backend, and learned_answers listing Python)."
+      },
+      {
+        "field_id": "question_20247827004",
+        "label": "Which statement below best describes your experience working with Large Language Models?",
+        "type": "text",
+        "canonical_field": "screener:custom:predicted:question_20247827004",
+        "action": "FILL",
+        "approved": true,
+        "value": "Advanced - I build complex AI systems using RAG, vector databases, and orchestration frameworks like LangChain or LlamaIndex",
+        "reason": "Predicted from operator context (llm_predict): I built RAG/LLM explanation layers, used OpenAI embeddings and Pinecone, and designed vector-search-based systems (Gloria, anomaly-explanation layer), which matches the Advanced description."
+      },
+      {
+        "field_id": "question_20247828004[]",
+        "label": "Which AI coding agents do you have experience with? (Select all that apply)",
+        "type": "checkbox",
+        "canonical_field": "screener:custom:predicted:question_20247828004[]",
+        "action": "FILL",
+        "approved": true,
+        "value": "No experience using AI coding agents",
+        "reason": "Predicted from operator context (llm_predict): Candidate description mentions using OpenAI for RAG/embeddings but does not reference AI coding agents like Copilot, Cursor, or similar tools."
+      },
+      {
+        "field_id": "question_20247829004",
+        "label": "Did you hear about GPSU from any of the below organizations?",
+        "type": "text",
+        "canonical_field": "screener:custom:opt_did_you_hear_about_gpsu_from_any_of_the_below_organizati",
+        "action": "FILL",
+        "approved": true,
+        "value": "Job Board (Indeed, LinkedIn, etc.)",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247830004",
+        "label": "Are you a current or former GPS employee?",
+        "type": "text",
+        "canonical_field": "screener:previously_applied_or_worked",
+        "action": "FILL",
+        "approved": true,
+        "value": "No",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247831004",
+        "label": "Are you a GuidePoint Security Employee Referral?",
+        "type": "text",
+        "canonical_field": "screener:custom:guidepoint_employee_referral",
+        "action": "FILL",
+        "approved": true,
+        "value": "No",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247832004",
+        "label": "If you answered Yes above, list the name of the GuidePoint Security Employee that referred you and a brief note regarding your connection to them",
+        "type": "text",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "conditional follow-up skipped — parent answer is No"
+      },
+      {
+        "field_id": "question_20247833004",
+        "label": "Are you related to or associated with a Customer or Vendor Partner of GuidePoint Security?",
+        "type": "text",
+        "canonical_field": "screener:custom:customer_vendor_affiliation",
+        "action": "FILL",
+        "approved": true,
+        "value": "No",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247834004",
+        "label": "If you answered Yes above, please list the contact name and organization",
+        "type": "text",
+        "canonical_field": null,
+        "action": "SKIP",
+        "approved": false,
+        "value": null,
+        "reason": "conditional follow-up skipped — parent answer is No"
+      },
+      {
+        "field_id": "question_20247835004",
+        "label": "Will you be physically located within the United States during the entire duration of the internship?",
+        "type": "text",
+        "canonical_field": "screener:custom:us_location_duration",
+        "action": "FILL",
+        "approved": true,
+        "value": "Yes, I will be in the United States for the entire duration",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247836004",
+        "label": "Where will you primarily be located during the internship?",
+        "type": "text",
+        "canonical_field": "screener:custom:primary_location_internship",
+        "action": "FILL",
+        "approved": true,
+        "value": "Maryland",
+        "reason": "Screener bank answer (exact_option)"
+      },
+      {
+        "field_id": "question_20247837004",
+        "label": "Full Street Address",
+        "type": "text",
+        "canonical_field": "address.line1",
+        "action": "FILL",
+        "approved": true,
+        "value": "3510 N Charles St",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247838004",
+        "label": "City, State & Zip",
+        "type": "text",
+        "canonical_field": "address.state",
+        "action": "FILL",
+        "approved": true,
+        "value": "Maryland",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247839004",
+        "label": "LinkedIn Profile URL",
+        "type": "text",
+        "canonical_field": "linkedin_url",
+        "action": "FILL",
+        "approved": true,
+        "value": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "reason": "Mapped from public profile"
+      },
+      {
+        "field_id": "question_20247840004",
+        "label": "Additional Comments",
+        "type": "textarea",
+        "canonical_field": "essay:generated:question_20247840004",
+        "action": "FILL",
+        "approved": true,
+        "value": "I built and own major parts of a production anomaly-detection stack at Summer Atlantic Capital: event-ingestion, a versioned FastAPI microservice, temporal sequence models (RNN/Transformer-style), a learning-to-rank layer for alert prioritization, and a retrieval-augmented generation layer that turns detections into analyst-facing explanations. That work taught me that operational usefulness, prioritization, explanation quality, and documented failure modes matter at least as much as raw model accuracy. \n\nSeparately I built a Playwright-based job-application agent that enforces a deterministic state machine, fail-closed environment flags, and a multi-step validation ladder so automation cannot submit or corrupt applications. I designed those controls because browser automation becomes dangerous when state can diverge across processes. \n\nI want to bring those habits to GuidePoint’s GPSU NE AI and AppSec teams: build reliable ML services, make model outputs auditable, and design automation with explicit human-machine boundaries so analysts can trust and act on results.",
+        "reason": "Essay generated from the operator's about-me context"
+      },
+      {
+        "field_id": "gender",
+        "label": "Gender",
+        "type": "text",
+        "canonical_field": "gender",
+        "action": "FILL",
+        "approved": true,
+        "value": "Male",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "hispanic_ethnicity",
+        "label": "Are you Hispanic/Latino?",
+        "type": "text",
+        "canonical_field": "hispanic_latino",
+        "action": "FILL",
+        "approved": true,
+        "value": "No",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      },
+      {
+        "field_id": "veteran_status",
+        "label": "Veteran Status",
+        "type": "text",
+        "canonical_field": "veteran_status",
+        "action": "FILL",
+        "approved": true,
+        "value": "I am not a veteran",
+        "reason": "Mapped from sensitive profile (operator-supplied)"
+      }
+    ],
+    "answers": {
+      "legal_name.first": "Shubham",
+      "legal_name.last": "Kale",
+      "screener:custom:has_preferred_name": "No",
+      "email": "s***@gmail.com",
+      "address.country": "United States +1",
+      "phone": "***-***-7636",
+      "address.city": "Baltimore",
+      "history:education[0].school": "Johns Hopkins University",
+      "history:education[0].degree": "Bachelor's Degree",
+      "major": "Mathematics",
+      "start_year": "2025",
+      "graduation_year": "2029",
+      "work_authorization": "[REDACTED_SPONSORSHIP]",
+      "requires_sponsorship": "[REDACTED_SPONSORSHIP]",
+      "screener:custom:can_work_25_29hrs_et": "Yes",
+      "screener:custom:available_start_date": "January 2027",
+      "screener:custom:degree_field_enrollment": "None of the above",
+      "screener:custom:expected_graduation_date": "None of the above/Beyond 2027",
+      "screener:custom:predicted:question_20248145004": "Yes",
+      "screener:custom:predicted:question_20247827004": "Advanced - I build complex AI systems using RAG, vector databases, and orchestration frameworks like LangChain or LlamaIndex",
+      "screener:custom:predicted:question_20247828004[]": "No experience using AI coding agents",
+      "screener:custom:opt_did_you_hear_about_gpsu_from_any_of_the_below_organizati": "Job Board (Indeed, LinkedIn, etc.)",
+      "screener:previously_applied_or_worked": "No",
+      "screener:custom:guidepoint_employee_referral": "No",
+      "screener:custom:customer_vendor_affiliation": "No",
+      "screener:custom:us_location_duration": "Yes, I will be in the United States for the entire duration",
+      "screener:custom:primary_location_internship": "Maryland",
+      "address.line1": "3510 N Charles St",
+      "address.state": "Maryland",
+      "linkedin_url": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+      "essay:generated:question_20247840004": "I built and own major parts of a production anomaly-detection stack at Summer Atlantic Capital: event-ingestion, a versioned FastAPI microservice, temporal sequence models (RNN/Transformer-style), a learning-to-rank layer for alert prioritization, and a retrieval-augmented generation layer that turns detections into analyst-facing explanations. That work taught me that operational usefulness, prioritization, explanation quality, and documented failure modes matter at least as much as raw model accuracy. \n\nSeparately I built a Playwright-based job-application agent that enforces a deterministic state machine, fail-closed environment flags, and a multi-step validation ladder so automation cannot submit or corrupt applications. I designed those controls because browser automation becomes dangerous when state can diverge across processes. \n\nI want to bring those habits to GuidePoint’s GPSU NE AI and AppSec teams: build reliable ML services, make model outputs auditable, and design automation with explicit human-machine boundaries so analysts can trust and act on results.",
+      "gender": "Male",
+      "hispanic_latino": "No",
+      "veteran_status": "I am not a veteran"
+    },
+    "fillable_count": 34,
+    "skipped_count": 5,
+    "review_required_count": 0
+  },
+  "fill": {
+    "filled": [
+      "legal_name.first",
+      "legal_name.last",
+      "screener:custom:has_preferred_name",
+      "email",
+      "address.country",
+      "phone",
+      "address.city",
+      "history:education[0].school",
+      "history:education[0].degree",
+      "major",
+      "start_year",
+      "graduation_year",
+      "work_authorization",
+      "requires_sponsorship",
+      "screener:custom:can_work_25_29hrs_et",
+      "screener:custom:available_start_date",
+      "screener:custom:degree_field_enrollment",
+      "screener:custom:expected_graduation_date",
+      "screener:custom:predicted:question_20248145004",
+      "screener:custom:predicted:question_20247827004",
+      "screener:custom:predicted:question_20247828004[]",
+      "screener:custom:opt_did_you_hear_about_gpsu_from_any_of_the_below_organizati",
+      "screener:previously_applied_or_worked",
+      "screener:custom:guidepoint_employee_referral",
+      "screener:custom:customer_vendor_affiliation",
+      "screener:custom:us_location_duration",
+      "screener:custom:primary_location_internship",
+      "address.line1",
+      "address.state",
+      "linkedin_url",
+      "essay:generated:question_20247840004",
+      "gender",
+      "hispanic_latino",
+      "veteran_status"
+    ],
+    "skipped": [],
+    "errors": [],
+    "field_meta": [
+      {
+        "field_id": "first_name",
+        "canonical_field": "legal_name.first",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "last_name",
+        "canonical_field": "legal_name.last",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "preferred_name",
+        "canonical_field": "screener:custom:has_preferred_name",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "email",
+        "canonical_field": "email",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "country",
+        "canonical_field": "address.country",
+        "control_kind": "combobox",
+        "selected_option": "+1",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"United States +1\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "phone",
+        "canonical_field": "phone",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "candidate-location",
+        "canonical_field": "address.city",
+        "control_kind": "combobox",
+        "selected_option": "Baltimore, Maryland, United States",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "filter \"Baltimore\" then picked \"Baltimore, Maryland, United States\" (exact)"
+        ]
+      },
+      {
+        "field_id": "school--0",
+        "canonical_field": "history:education[0].school",
+        "control_kind": "combobox",
+        "selected_option": "Johns Hopkins University",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "filter \"Johns Hopkins University\" then picked \"Johns Hopkins University\" (exact)"
+        ]
+      },
+      {
+        "field_id": "degree--0",
+        "canonical_field": "history:education[0].degree",
+        "control_kind": "combobox",
+        "selected_option": "Bachelor's Degree",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Bachelor's Degree\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "discipline--0",
+        "canonical_field": "major",
+        "control_kind": "combobox",
+        "selected_option": "Mathematics",
+        "match_via": "synonym",
+        "notes": [
+          "opened via control click",
+          "picked \"Mathematics\" (synonym) from open list"
+        ]
+      },
+      {
+        "field_id": "start-year--0",
+        "canonical_field": "start_year",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "end-year--0",
+        "canonical_field": "graduation_year",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_20247821004",
+        "canonical_field": "work_authorization",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247822004",
+        "canonical_field": "requires_sponsorship",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247824004",
+        "canonical_field": "screener:custom:can_work_25_29hrs_et",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247823004",
+        "canonical_field": "screener:custom:available_start_date",
+        "control_kind": "combobox",
+        "selected_option": "January 2027",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"January 2027\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247825004",
+        "canonical_field": "screener:custom:degree_field_enrollment",
+        "control_kind": "combobox",
+        "selected_option": "None of the above",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"None of the above\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247826004",
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "control_kind": "combobox",
+        "selected_option": "None of the above/Beyond 2027",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"None of the above/Beyond 2027\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20248145004",
+        "canonical_field": "screener:custom:predicted:question_20248145004",
+        "control_kind": "combobox",
+        "selected_option": "Yes",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247827004",
+        "canonical_field": "screener:custom:predicted:question_20247827004",
+        "control_kind": "combobox",
+        "selected_option": "Advanced - I build complex AI systems using RAG, vector databases, and orchestration frameworks like LangChain or LlamaIndex",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Advanced - I build complex AI systems using RAG, vector databases, and orchestration frameworks like LangChain or LlamaIndex\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247828004[]",
+        "canonical_field": "screener:custom:predicted:question_20247828004[]",
+        "control_kind": "checkbox_group",
+        "selected_option": "No experience using AI coding agents"
+      },
+      {
+        "field_id": "question_20247829004",
+        "canonical_field": "screener:custom:opt_did_you_hear_about_gpsu_from_any_of_the_below_organizati",
+        "control_kind": "combobox",
+        "selected_option": "Job Board (Indeed, LinkedIn, etc.)",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Job Board (Indeed, LinkedIn, etc.)\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247830004",
+        "canonical_field": "screener:previously_applied_or_worked",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247831004",
+        "canonical_field": "screener:custom:guidepoint_employee_referral",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247833004",
+        "canonical_field": "screener:custom:customer_vendor_affiliation",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247835004",
+        "canonical_field": "screener:custom:us_location_duration",
+        "control_kind": "combobox",
+        "selected_option": "Yes, I will be in the United States for the entire duration",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Yes, I will be in the United States for the entire duration\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247836004",
+        "canonical_field": "screener:custom:primary_location_internship",
+        "control_kind": "combobox",
+        "selected_option": "Maryland",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Maryland\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "question_20247837004",
+        "canonical_field": "address.line1",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_20247838004",
+        "canonical_field": "address.state",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_20247839004",
+        "canonical_field": "linkedin_url",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "question_20247840004",
+        "canonical_field": "essay:generated:question_20247840004",
+        "control_kind": "text"
+      },
+      {
+        "field_id": "gender",
+        "canonical_field": "gender",
+        "control_kind": "combobox",
+        "selected_option": "Male",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"Male\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "hispanic_ethnicity",
+        "canonical_field": "hispanic_latino",
+        "control_kind": "combobox",
+        "selected_option": "No",
+        "match_via": "exact",
+        "notes": [
+          "opened via control click",
+          "picked \"No\" (exact) from open list"
+        ]
+      },
+      {
+        "field_id": "veteran_status",
+        "canonical_field": "veteran_status",
+        "control_kind": "combobox",
+        "selected_option": "I am not a protected veteran",
+        "match_via": "synonym",
+        "notes": [
+          "opened via control click",
+          "picked \"I am not a protected veteran\" (synonym) from open list"
+        ]
+      }
+    ]
+  },
+  "verify": {
+    "passed": true,
+    "fields": [
+      {
+        "canonical_field": "legal_name.first",
+        "expected": "Shubham",
+        "observed": "Shubham",
+        "match": true
+      },
+      {
+        "canonical_field": "legal_name.last",
+        "expected": "Kale",
+        "observed": "Kale",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:has_preferred_name",
+        "expected": "No",
+        "observed": "No",
+        "match": true
+      },
+      {
+        "canonical_field": "email",
+        "expected": "s***@gmail.com",
+        "observed": "s***@gmail.com",
+        "match": true
+      },
+      {
+        "canonical_field": "address.country",
+        "expected": "United States +1",
+        "observed": {
+          "value": "+1",
+          "label": "+1"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "phone",
+        "expected": "***-***-7636",
+        "observed": "***-***-7636",
+        "match": true
+      },
+      {
+        "canonical_field": "address.city",
+        "expected": "Baltimore",
+        "observed": {
+          "value": "Baltimore, Maryland, United States",
+          "label": "Baltimore, Maryland, United States"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "history:education[0].school",
+        "expected": "Johns Hopkins University",
+        "observed": {
+          "value": "Johns Hopkins University",
+          "label": "Johns Hopkins University"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "history:education[0].degree",
+        "expected": "Bachelor's Degree",
+        "observed": {
+          "value": "Bachelor's Degree",
+          "label": "Bachelor's Degree"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "major",
+        "expected": "Mathematics",
+        "observed": {
+          "value": "Mathematics",
+          "label": "Mathematics"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "start_year",
+        "expected": "2025",
+        "observed": "2025",
+        "match": true
+      },
+      {
+        "canonical_field": "graduation_year",
+        "expected": "2029",
+        "observed": "2029",
+        "match": true
+      },
+      {
+        "canonical_field": "work_authorization",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "requires_sponsorship",
+        "expected": "[REDACTED_SPONSORSHIP]",
+        "observed": "[REDACTED_SPONSORSHIP]",
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:can_work_25_29hrs_et",
+        "expected": "Yes",
+        "observed": {
+          "value": "Yes",
+          "label": "Yes"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:available_start_date",
+        "expected": "January 2027",
+        "observed": {
+          "value": "January 2027",
+          "label": "January 2027"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:degree_field_enrollment",
+        "expected": "None of the above",
+        "observed": {
+          "value": "None of the above",
+          "label": "None of the above"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:expected_graduation_date",
+        "expected": "None of the above/Beyond 2027",
+        "observed": {
+          "value": "None of the above/Beyond 2027",
+          "label": "None of the above/Beyond 2027"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:question_20248145004",
+        "expected": "Yes",
+        "observed": {
+          "value": "Yes",
+          "label": "Yes"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:question_20247827004",
+        "expected": "Advanced - I build complex AI systems using RAG, vector databases, and orchestration frameworks like LangChain or LlamaIndex",
+        "observed": {
+          "value": "Advanced - I build complex AI systems using RAG, vector databases, and orchestration frameworks like LangChain or LlamaIndex",
+          "label": "Advanced - I build complex AI systems using RAG, vector databases, and orchestration frameworks like LangChain or LlamaIndex"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:predicted:question_20247828004[]",
+        "expected": "No experience using AI coding agents",
+        "observed": {
+          "value": "No experience using AI coding agents",
+          "label": "No experience using AI coding agents"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:opt_did_you_hear_about_gpsu_from_any_of_the_below_organizati",
+        "expected": "Job Board (Indeed, LinkedIn, etc.)",
+        "observed": {
+          "value": "Job Board (Indeed, LinkedIn, etc.)",
+          "label": "Job Board (Indeed, LinkedIn, etc.)"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:previously_applied_or_worked",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:guidepoint_employee_referral",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:customer_vendor_affiliation",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:us_location_duration",
+        "expected": "Yes, I will be in the United States for the entire duration",
+        "observed": {
+          "value": "Yes, I will be in the United States for the entire duration",
+          "label": "Yes, I will be in the United States for the entire duration"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "screener:custom:primary_location_internship",
+        "expected": "Maryland",
+        "observed": {
+          "value": "Maryland",
+          "label": "Maryland"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "address.line1",
+        "expected": "3510 N Charles St",
+        "observed": "3510 N Charles St",
+        "match": true
+      },
+      {
+        "canonical_field": "address.state",
+        "expected": "Maryland",
+        "observed": "Maryland",
+        "match": true
+      },
+      {
+        "canonical_field": "linkedin_url",
+        "expected": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "observed": "https://www.linkedin.com/in/shubham-kale-8ab044288/",
+        "match": true
+      },
+      {
+        "canonical_field": "essay:generated:question_20247840004",
+        "expected": "I built and own major parts of a production anomaly-detection stack at Summer Atlantic Capital: event-ingestion, a versioned FastAPI microservice, temporal sequence models (RNN/Transformer-style), a learning-to-rank layer for alert prioritization, and a retrieval-augmented generation layer that turns detections into analyst-facing explanations. That work taught me that operational usefulness, prioritization, explanation quality, and documented failure modes matter at least as much as raw model accuracy. \n\nSeparately I built a Playwright-based job-application agent that enforces a deterministic state machine, fail-closed environment flags, and a multi-step validation ladder so automation cannot submit or corrupt applications. I designed those controls because browser automation becomes dangerous when state can diverge across processes. \n\nI want to bring those habits to GuidePoint’s GPSU NE AI and AppSec teams: build reliable ML services, make model outputs auditable, and design automation with explicit human-machine boundaries so analysts can trust and act on results.",
+        "observed": "I built and own major parts of a production anomaly-detection stack at Summer Atlantic Capital: event-ingestion, a versioned FastAPI microservice, temporal sequence models (RNN/Transformer-style), a learning-to-rank layer for alert prioritization, and a retrieval-augmented generation layer that turns detections into analyst-facing explanations. That work taught me that operational usefulness, prioritization, explanation quality, and documented failure modes matter at least as much as raw model accuracy. \n\nSeparately I built a Playwright-based job-application agent that enforces a deterministic state machine, fail-closed environment flags, and a multi-step validation ladder so automation cannot submit or corrupt applications. I designed those controls because browser automation becomes dangerous when state can diverge across processes. \n\nI want to bring those habits to GuidePoint’s GPSU NE AI and AppSec teams: build reliable ML services, make model outputs auditable, and design automation with explicit human-machine boundaries so analysts can trust and act on results.",
+        "match": true
+      },
+      {
+        "canonical_field": "gender",
+        "expected": "Male",
+        "observed": {
+          "value": "Male",
+          "label": "Male"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "hispanic_latino",
+        "expected": "No",
+        "observed": {
+          "value": "No",
+          "label": "No"
+        },
+        "match": true
+      },
+      {
+        "canonical_field": "veteran_status",
+        "expected": "I am not a veteran",
+        "observed": {
+          "value": "I am not a protected veteran",
+          "label": "I am not a protected veteran"
+        },
+        "match": true
+      }
+    ],
+    "uploads": [],
+    "warnings": []
+  },
+  "uploads": [
+    {
+      "field": "resume",
+      "path": "[REDACTED_PATH]",
+      "filename": "[REDACTED_PATH]",
+      "size_bytes": 126181,
+      "verified": true,
+      "evidence": "input files: []; stillAttached=false; chip=true"
+    }
+  ],
+  "written_at": "2026-10-11T05:42:44.049Z"
+}

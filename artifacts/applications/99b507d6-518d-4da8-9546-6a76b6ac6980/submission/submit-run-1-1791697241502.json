@@ -1,0 +1,17 @@
+{
+  "outcome": "SUBMITTED_VERIFIED",
+  "application_id": "99b507d6-518d-4da8-9546-6a76b6ac6980",
+  "submission_id": "323d0275-6a3b-4d98-841b-6265a46cd513",
+  "attempt": 1,
+  "receipt": {
+    "submitted": true,
+    "submitted_at": "2026-10-11T05:40:41.495Z",
+    "confirmation_url": "https://job-boards.greenhouse.io/guidepointsecurity/jobs/6218667004/confirmation",
+    "confirmation_text": "Thank you for applying",
+    "application_identifier": null,
+    "screenshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\applications\\99b507d6-518d-4da8-9546-6a76b6ac6980\\submission\\receipt-attempt-1.png"
+  },
+  "review_item_id": null,
+  "reason": "Thank you for applying",
+  "artifact_path": null
+}

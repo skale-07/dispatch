@@ -1,0 +1,2 @@
+{"event":"native_fill","at":"2026-10-11T05:40:35.927Z","filled":["screener:custom:full_legal_name_added","email","phone"],"errors":[]}
+{"event":"verify","at":"2026-10-11T05:40:35.927Z","passed":true,"fields":[{"canonical_field":"screener:custom:full_legal_name_added","match":true},{"canonical_field":"email","match":true},{"canonical_field":"phone","match":true}]}

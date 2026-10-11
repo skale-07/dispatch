@@ -1,0 +1,69 @@
+{
+  "application_id": "825a62fe-4709-4122-969c-981faf14d618",
+  "people_checked": 6,
+  "found": 4,
+  "not_found": 2,
+  "skipped_reason": null,
+  "emails_redacted": [
+    "x***@faire.com",
+    "g***@faire.com",
+    "j***@faire.com",
+    "e***@faire.com"
+  ],
+  "contacts_redacted": [
+    {
+      "name": "Xavier L.",
+      "email": "x***@faire.com"
+    },
+    {
+      "name": "Gavrielle O.",
+      "email": "g***@faire.com"
+    },
+    {
+      "name": "Sales D. R.",
+      "email": "j***@faire.com"
+    },
+    {
+      "name": "Ebony L.",
+      "email": "e***@faire.com"
+    }
+  ],
+  "per_person": [
+    {
+      "category": "school",
+      "index": 0,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 0,
+      "outcome": "not_found"
+    },
+    {
+      "category": "beyond",
+      "index": 1,
+      "outcome": "not_found"
+    },
+    {
+      "category": "beyond",
+      "index": 2,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 3,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 4,
+      "outcome": "email_found"
+    }
+  ],
+  "notes": [
+    "school: 1 people to check",
+    "beyond: 5 people to check",
+    "insider triage ran in the dedicated outreach Chrome (http://127.0.0.1:9223)"
+  ],
+  "registry": "insider-v1"
+}
