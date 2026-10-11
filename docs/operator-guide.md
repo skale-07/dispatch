@@ -271,6 +271,50 @@ drift (true) from auth/render trouble (false).
 Level: fixture `FIXTURE_CONFIRMED`; live discovery currently `UNVERIFIED`
 (§2.6b).
 
+### 2a. The loop's cached feed
+
+A one-off `npm run discover` always loads the feed. The automation loop
+does not: its fresh discovery keeps one feed scrape as an ordered queue
+(`jobright_feed_queue` in SQLite) and each cycle takes cards off the front,
+reading only the detail page it needs. The feed is loaded again when the
+queue runs out or is older than `JOBRIGHT_FEED_QUEUE_TTL_HOURS` (default
+`8`), whichever comes first; the old queue is cleared and replaced.
+
+- The discovery line in the session notes and the `jobright discovery
+  complete` log carry `feed_source` (`queue` = no feed load) and
+  `feed_queue_remaining`.
+- A posting that appears in your stream after a scrape is not seen until
+  the next one. Lower the hours if that matters more than speed;
+  `JOBRIGHT_FEED_QUEUE_TTL_HOURS=0` restores a feed load on every cycle.
+- To force a reload now: `sqlite3 data/<db> "DELETE FROM jobright_feed_queue"`.
+  It is a read cache — deleting it costs one feed load, nothing else.
+
+Level: `UNIT_CONFIRMED` (queue order, expiry, no feed read on a cached
+run); the time saved on a live loop is `UNVERIFIED`.
+
+### 2b. Taking applied jobs out of your JobRight stream
+
+With `JOBRIGHT_MARK_APPLIED_ENABLED=true` (and `DRY_RUN=false`), a job
+with a **verified** submission is marked in JobRight itself: the agent
+opens the job card's "…" menu in the recommend feed and clicks **Already
+Applied**, then waits for the card to leave the feed. It happens right
+after the submit (one feed visit), and again for any still-unmarked job
+whose card is on screen whenever discovery loads the feed.
+
+- Only that one menu item is ever clicked. If the menu has no "Already
+  Applied", nothing is clicked — "Remove From List" is never a fallback.
+- "Marked" is recorded (`jobs.jobright_marked_applied_at`) only when the
+  card was seen to leave. A click that did not confirm is retried on later
+  feed visits, three times at most.
+- A job whose card is not in the feed (already gone, or discovered from an
+  ATS board with no JobRight id) is left alone.
+- A failure never stops the loop; it is a line in the session notes
+  (`jobright <app>: already-applied <id>=<status>`).
+
+Level: `FIXTURE_CONFIRMED` against a synthetic feed. The opened menu's
+live markup has not been captured, so the live click is `UNVERIFIED` until
+one session note reads `=marked`.
+
 ## 3. Inspect
 
 Read-only, safe-env. JobRight detail (from SQLite, no feed search):
@@ -787,6 +831,7 @@ contract rather than trusted.
 | `AGENT_AUTHORING_ENABLED` | `false` | Phase 6 J1 sidecar |
 | `AGENT_FALLBACK_ENABLED` | `false` | Sidecar escalation in the fill healer (6a′) + nav agent phase |
 | `NAVIGATION_ENABLED` | `false` | Navigation: clicking Apply on JobRight (mutates applied-state) |
+| `JOBRIGHT_MARK_APPLIED_ENABLED` | `false` | After a verified submission, click the job card's "Already Applied" in the JobRight feed (§2b) |
 | `GMAIL_VERIFICATION_ENABLED` | `false` | Gmail verification retrieval during nav — browser mailbox scan primary (no token); REST only if a token exists |
 | `ESSAY_REQUIRED_GATE_ENABLED` | `false` | Hard-stop on heuristic essay detection (`ESSAY_REQUIRED`); off until heuristics are better |
 | `OUTLOOK_VERIFICATION_ENABLED` | `false` | Read-only Outlook mailbox scan for submit verification codes (§17) |

@@ -32,6 +32,9 @@ export const CONTROLLED_FILL_ENV_KEYS = [
   // would flip fixture pipelines into the extension path.
   "JOBRIGHT_AUTOFILL_ENABLED",
   "NATIVE_AUTOFILL_ENABLED",
+  // Clicks "Already Applied" in the operator's JobRight feed; an ambient
+  // "true" would let a fixture discovery run reach for a live card menu.
+  "JOBRIGHT_MARK_APPLIED_ENABLED",
   // Standing portal creds: if these leak, isRecognizedAtsAuthHost treats
   // every https host as authorized (workday/vault tests then fail).
   "PORTAL_LOGIN_EMAIL",

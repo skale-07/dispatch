@@ -197,6 +197,8 @@
       ],
       "key_files": {
         "src/jobright/discoveryRun.ts": "runJobRightDiscovery — feed to QUEUED apps; fails loud on empty feed",
+        "src/jobright/feedQueue.ts": "the loop's cached feed: one scrape kept as an ordered queue, replaced when dry or past JOBRIGHT_FEED_QUEUE_TTL_HOURS",
+        "src/jobright/markApplied.ts": "click a verified-submitted job's own \"Already Applied\" in the feed (JOBRIGHT_MARK_APPLIED_ENABLED); marked only after the card leaves",
         "src/jobright/enqueueJobs.ts": "enqueue by id; validates employer URL at ingestion",
         "src/jobright/navigateToEmployer.ts": "Apply click + popup capture (settledPopupUrl waits out about:blank), customize-resume interstitial: PROCEED never X",
         "src/jobright/materialsRegister.ts": "resume registration incl. default-resume auto-attach",
@@ -1325,6 +1327,7 @@
     "MATERIALS_DOWNLOAD_ENABLED": "download resumes from JobRight",
     "NATIVE_AUTOFILL_ENABLED": "browser-native autofill assist",
     "JOBRIGHT_AUTOFILL_ENABLED": "JobRight's own autofill flow",
+    "JOBRIGHT_MARK_APPLIED_ENABLED": "click a verified-submitted job's own \"Already Applied\" in the JobRight feed (read-back: the card left)",
     "GMAIL_VERIFICATION_ENABLED": "read-only Gmail scan for verification codes",
     "OUTLOOK_VERIFICATION_ENABLED": "Outlook mailbox verification codes",
     "EMAIL_GENERATION_ENABLED": "LLM referral-email text",

@@ -39,6 +39,9 @@ import {
 import { detectAuthLossOnPage } from "../auth/authLossDetect.js";
 import { existingRolesForCompany, isNearDuplicateRole } from "../jobs/nearDuplicateRole.js";
 import { loadApplicationEducationPolicy, selectEducationPolicy } from "../candidate/applicationEducation.js";
+import { feedQueueSize, readFeedQueue, removeFromFeedQueue, replaceFeedQueue } from "./feedQueue.js";
+import { MAX_FEED_SCROLLS, scrollFeedToLoadMore } from "./feedScroll.js";
+import { sweepMarkAppliedOnFeedPage, type MarkAppliedOutcome } from "./markApplied.js";
 
 export type DiscoveryOptions = {
   feedHtmlPath?: string;
@@ -50,6 +53,12 @@ export type DiscoveryOptions = {
   headless?: boolean;
   /** Synthetic detail seam; callers using fixture HTML never access the network. */
   detailReader?: (card: ParsedJobCard) => Promise<string>;
+  /**
+   * Reuse one feed scrape across runs for this long (see feedQueue.ts).
+   * Fresh mode only; unset or 0 reads the feed on every run. The loop sets
+   * it — a one-off `discover` always reads the feed itself.
+   */
+  feedQueueTtlMs?: number;
 };
 
 export type DiscoveryReport = {
@@ -60,6 +69,10 @@ export type DiscoveryReport = {
   jobs_filtered_out: number;
   jobs_reused: number;
   jobs_skipped_submitted: number;
+  /** Where this run's cards came from; "queue" = the cached feed, no feed load. */
+  feed_source?: "live" | "queue" | "fixture";
+  /** Cards still cached for later runs (only when the feed queue is in use). */
+  feed_queue_remaining?: number;
   /** Non-fatal per-card problems (fresh-mode detail reads, etc.). */
   notes?: string[];
   applications: Array<{
@@ -87,19 +100,37 @@ export async function runJobRightDiscovery(
   const feedUrl = defaultJobRightStartUrl();
   const runId = newDiscoveryRunId();
 
-  const cards = options.feedHtmlPath
-    ? parseJobCardsFromFeedHtml(
-        fs.readFileSync(options.feedHtmlPath, "utf8"),
-      ).slice(0, scanLimit)
-    : await scrapeFeedCardsLive({
-        feedUrl,
-        maxJobs: scanLimit,
-        headless: options.headless ?? false,
-        runId,
-      });
+  const queueTtlMs = options.freshOnly ? Math.max(0, options.feedQueueTtlMs ?? 0) : 0;
+  const loadFeed = async (): Promise<ParsedJobCard[]> =>
+    options.feedHtmlPath
+      ? parseJobCardsFromFeedHtml(
+          fs.readFileSync(options.feedHtmlPath, "utf8"),
+        ).slice(0, scanLimit)
+      : await scrapeFeedCardsLive({
+          feedUrl,
+          maxJobs: scanLimit,
+          headless: options.headless ?? false,
+          runId,
+        });
+
+  let feedSource: NonNullable<DiscoveryReport["feed_source"]> = options.feedHtmlPath ? "fixture" : "live";
+  let cards: ParsedJobCard[] = [];
+  if (queueTtlMs > 0) {
+    const queueDb = openDatabase();
+    migrate(queueDb);
+    try {
+      cards = readFeedQueue(queueDb, queueTtlMs);
+    } finally {
+      closeDatabase(queueDb);
+    }
+    if (cards.length > 0) feedSource = "queue";
+  }
+  if (feedSource !== "queue") cards = await loadFeed();
 
   const db = openDatabase();
   migrate(db);
+  if (queueTtlMs > 0 && feedSource !== "queue") replaceFeedQueue(db, cards);
+  const firstCard = cards[0];
 
   const report: DiscoveryReport = {
     selector_registry_version: JOBRIGHT_SELECTOR_REGISTRY_VERSION,
@@ -109,14 +140,34 @@ export async function runJobRightDiscovery(
     jobs_filtered_out: 0,
     jobs_reused: 0,
     jobs_skipped_submitted: 0,
+    feed_source: feedSource,
     notes: [],
     applications: [],
   };
 
+  /**
+   * Cards in the order they are worked. When the cached feed runs dry
+   * before this run found what it came for, the feed is read once (never
+   * more) — a cached run does no worse than the uncached one it replaced.
+   */
+  async function* cardStream(): AsyncGenerator<ParsedJobCard> {
+    yield* cards;
+    if (feedSource !== "queue") return;
+    // The last cached card may have been the one this run came for.
+    if (report.jobs_eligible >= maxJobs) return;
+    const reloaded = await loadFeed();
+    replaceFeedQueue(db, reloaded);
+    (report.notes ??= []).push("cached feed ran dry — feed reloaded");
+    yield* reloaded;
+  }
+
   try {
-    for (const card of cards) {
+    for await (const card of cardStream()) {
       if (options.freshOnly && report.jobs_eligible >= maxJobs) break;
       report.jobs_inspected += 1;
+      // Every card this run looks at is settled one way or another below;
+      // one it never reached stays cached for the next run.
+      if (queueTtlMs > 0) removeFromFeedQueue(db, card.jobright_job_id);
       if (options.freshOnly) {
         const known = db.prepare(
           `SELECT a.id, a.state FROM jobs j JOIN applications a ON a.job_id = j.id
@@ -357,9 +408,10 @@ export async function runJobRightDiscovery(
       }
     }
 
-    if (options.openJobDetails && !options.feedHtmlPath && cards[0]) {
-      await probeFirstJobDetail(cards[0].job_url, options.headless ?? false);
+    if (options.openJobDetails && !options.feedHtmlPath && firstCard) {
+      await probeFirstJobDetail(firstCard.job_url, options.headless ?? false);
     }
+    if (queueTtlMs > 0) report.feed_queue_remaining = feedQueueSize(db);
   } finally {
     closeDatabase(db);
   }
@@ -371,6 +423,8 @@ export async function runJobRightDiscovery(
       inspected: report.jobs_inspected,
       eligible: report.jobs_eligible,
       filtered: report.jobs_filtered_out,
+      feed_source: report.feed_source,
+      feed_queue_remaining: report.feed_queue_remaining,
       reused: report.jobs_reused,
       skipped_submitted: report.jobs_skipped_submitted,
     },
@@ -396,9 +450,6 @@ async function readDiscoveryDescription(card: ParsedJobCard, headless: boolean):
     } finally { await page.close().catch(() => undefined); }
   } finally { await session.close(); }
 }
-
-/** Attempt cap on feed scrolling (#179): each scroll costs ~1.2 s. */
-const MAX_FEED_SCROLLS = 6;
 
 async function scrapeFeedCardsLive(options: {
   feedUrl: string;
@@ -447,29 +498,7 @@ async function scrapeFeedCardsLive(options: {
       let html = await page.content();
       let parsed = parseJobCardsFromFeedHtml(html);
       for (let i = 0; i < MAX_FEED_SCROLLS && cardsAttached && parsed.length < options.maxJobs; i++) {
-        // The feed lives in an overflow container, not the window: a
-        // read-only probe (2026-09-08) showed window scroll and mouse
-        // wheel load nothing, while scrolling the tallest scrollable
-        // element to its bottom loaded more cards (7 → 11).
-        await page
-          .evaluate(() => {
-            type El = { scrollHeight: number; clientHeight: number; scrollTop: number };
-            const g = globalThis as unknown as {
-              document: { querySelectorAll(sel: string): ArrayLike<El>; documentElement: El };
-              getComputedStyle(el: El): { overflowY: string };
-              scrollTo(x: number, y: number): void;
-            };
-            const scrollers = Array.from(g.document.querySelectorAll("*")).filter((el) => {
-              const s = g.getComputedStyle(el);
-              return /(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 50;
-            });
-            scrollers.sort((a, b) => b.scrollHeight - a.scrollHeight);
-            const target = scrollers[0];
-            if (target) target.scrollTop = target.scrollHeight;
-            else g.scrollTo(0, g.document.documentElement.scrollHeight);
-          })
-          .catch(() => undefined);
-        await page.waitForTimeout(1500);
+        await scrollFeedToLoadMore(page);
         const next = parseJobCardsFromFeedHtml(await page.content());
         if (next.length <= parsed.length) {
           html = await page.content();
@@ -479,8 +508,20 @@ async function scrapeFeedCardsLive(options: {
         html = await page.content();
         parsed = next;
       }
-      const cards = parsed.slice(0, options.maxJobs);
-      if (cards.length === 0) {
+      // The feed is open anyway: tell JobRight about verified submissions
+      // whose cards are on screen (gated — a closed gate does nothing), and
+      // do not hand discovery a card that just left the feed.
+      const marked: MarkAppliedOutcome[] = await sweepMarkAppliedOnFeedPage(page, db).catch((err) => {
+        logger.warn("jobright mark applied sweep failed during feed scrape", {
+          service: "jobright",
+          action: "mark_applied",
+          metadata: { error: err instanceof Error ? err.message.slice(0, 200) : String(err) },
+        });
+        return [];
+      });
+      const gone = new Set(marked.filter((m) => m.status === "marked").map((m) => m.jobright_job_id));
+      const cards = parsed.filter((c) => !gone.has(c.jobright_job_id)).slice(0, options.maxJobs);
+      if (parsed.length === 0) {
         await failLoudEmptyFeed(page, db, {
           feedUrl: options.feedUrl,
           cardsAttached,

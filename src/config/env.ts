@@ -51,6 +51,18 @@ const envSchema = z.object({
   MATERIALS_DOWNLOAD_ENABLED: boolFromEnv.default(false),
   /** Nav clicks Apply on live JobRight (mutates applied-state). Fail closed. */
   NAVIGATION_ENABLED: boolFromEnv.default(false),
+  /**
+   * After a VERIFIED submission, click the job card's own "Already Applied"
+   * in the JobRight feed so it leaves the stream. Changes the operator's
+   * JobRight account. Fail closed.
+   */
+  JOBRIGHT_MARK_APPLIED_ENABLED: boolFromEnv.default(false),
+  /**
+   * How long the loop reuses one JobRight feed scrape before loading the
+   * feed again (it also reloads when the cached cards run out). 0 = load
+   * the feed on every cycle, as before. A read cache, not a capability.
+   */
+  JOBRIGHT_FEED_QUEUE_TTL_HOURS: z.coerce.number().min(0).max(24).default(8),
   /** Gmail readonly OTP/magic-link retrieval during navigation. Fail closed. */
   GMAIL_VERIFICATION_ENABLED: boolFromEnv.default(false),
   /**
@@ -334,6 +346,8 @@ export type AppConfig = {
   nativeAutofillEnabled: boolean;
   materialsDownloadEnabled: boolean;
   navigationEnabled: boolean;
+  jobrightMarkAppliedEnabled: boolean;
+  jobrightFeedQueueTtlHours: number;
   gmailVerificationEnabled: boolean;
   outlookVerificationEnabled: boolean;
   essayRequiredGateEnabled: boolean;
@@ -482,6 +496,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     nativeAutofillEnabled: parsed.NATIVE_AUTOFILL_ENABLED,
     materialsDownloadEnabled: parsed.MATERIALS_DOWNLOAD_ENABLED,
     navigationEnabled: parsed.NAVIGATION_ENABLED,
+    jobrightMarkAppliedEnabled: parsed.JOBRIGHT_MARK_APPLIED_ENABLED,
+    jobrightFeedQueueTtlHours: parsed.JOBRIGHT_FEED_QUEUE_TTL_HOURS,
     gmailVerificationEnabled: parsed.GMAIL_VERIFICATION_ENABLED,
     outlookVerificationEnabled: parsed.OUTLOOK_VERIFICATION_ENABLED,
     essayRequiredGateEnabled: parsed.ESSAY_REQUIRED_GATE_ENABLED,

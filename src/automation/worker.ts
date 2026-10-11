@@ -7,6 +7,7 @@ import {
   type PipelineOptions,
 } from "../pipeline/runPipeline.js";
 import { runJobRightDiscovery } from "../jobright/discoveryRun.js";
+import { jobrightJobIdForApplication, runJobRightMarkApplied } from "../jobright/markApplied.js";
 import { runPostSubmitGmail, type OutreachPipelineJobResult } from "../outreach/outreachPipeline.js";
 import { recordGmailTailOutcome } from "../outreach/outreachWorker.js";
 import { getApplication, transitionApplication } from "../queue/stateMachine.js";
@@ -223,6 +224,8 @@ export type AutomationSessionInput = {
   draftRunner?: DraftRunner;
   draftVerifier?: DraftVerifier;
   gmailRunner?: typeof runPostSubmitGmail;
+  /** Test seam replacing the live "Already Applied" click in the JobRight feed. */
+  markAppliedRunner?: typeof runJobRightMarkApplied;
   /** Offline orchestration seam; production always runs the gated pipeline. */
   pipelineRunner?: typeof runPipeline;
   /** Progress sink (the runner turns this into SSE frames). */
@@ -594,7 +597,14 @@ export async function runAutomationSession(
   const sleep = input.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   const discover: DiscoveryRunner =
     input.discoveryRunner ??
-    (async (maxJobs) => runJobRightDiscovery({ maxJobs, freshOnly, headless: input.headless ?? true }));
+    (async (maxJobs) =>
+      runJobRightDiscovery({
+        maxJobs,
+        freshOnly,
+        headless: input.headless ?? true,
+        // The loop reuses one feed scrape across cycles (feedQueue.ts).
+        feedQueueTtlMs: getConfig().jobrightFeedQueueTtlHours * 3_600_000,
+      }));
 
   const report: AutomationSessionReport = {
     arm_run_id: armRunId,
@@ -1089,6 +1099,30 @@ export async function runAutomationSession(
           report.notes.push(
             `skipped ${appId} on operator request — moving to the next job`,
           );
+        }
+        // Take the job out of the JobRight stream (JOBRIGHT_MARK_APPLIED_ENABLED;
+        // the runner is gated and opens no browser when the gate is closed).
+        // Never a stop: a failed click is a note and is retried, capped, the
+        // next time the feed is read.
+        if (appResult.submitted) {
+          const jobrightJobId = jobrightJobIdForApplication(db, appId);
+          if (jobrightJobId) {
+            try {
+              const mark = await (input.markAppliedRunner ?? runJobRightMarkApplied)({
+                jobrightJobIds: [jobrightJobId],
+                headless: input.headless ?? true,
+              });
+              if (mark.ran) {
+                report.notes.push(
+                  `jobright ${appId}: already-applied ${mark.outcomes.map((o) => `${o.jobright_job_id}=${o.status}`).join(", ") || "nothing to mark"}`,
+                );
+              }
+            } catch (markErr) {
+              report.notes.push(
+                `jobright ${appId}: already-applied failed — ${markErr instanceof Error ? markErr.message.slice(0, 120) : String(markErr)}`,
+              );
+            }
+          }
         }
         if (appResult.submitted && input.deferGmail) {
           // The parallel outreach worker picks this up from the VERIFIED

@@ -35,6 +35,27 @@ export const jobrightSelectorsV1 = {
     /** Card-level apply CTA visible on feed cards */
     applyWithAutofillRole: /apply with autofill/i,
     askOrionRole: /ask orion/i,
+    /**
+     * A feed card's root. It carries the JobRight job id as its own `id`
+     * (capture 2026-07-18), which is how a card is addressed by job.
+     */
+    jobCard: '.job-card-flag-classname, [class*="index_job-card__"]',
+    /** The card's "…" overflow control (an Ant Design dropdown trigger). */
+    jobMoreTrigger: '[class*="job-more-button"] .ant-dropdown-trigger, img[alt="more-options"]',
+    /**
+     * Items of the open overflow menu. Ant renders the menu in a portal
+     * outside the card, so it is matched page-wide but only while visible.
+     * UNVERIFIED_SELECTOR: authored from the Ant markup and the operator's
+     * screenshot (2026-10-10); the captures hold the trigger, not the
+     * opened menu.
+     */
+    openMenuItems:
+      '.ant-dropdown:not(.ant-dropdown-hidden) [role="menuitem"], .ant-dropdown:not(.ant-dropdown-hidden) li',
+    /**
+     * Exact name only. "Remove From List" sits beside it in the same menu
+     * and is a different statement about the job — never a fallback.
+     */
+    alreadyAppliedMenuItem: /^\s*already applied\s*$/i,
   },
 
   jobDetail: {
