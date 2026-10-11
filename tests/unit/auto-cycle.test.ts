@@ -51,10 +51,19 @@ describe("auto-cycle (UNIT_CONFIRMED)", () => {
     throw new Error(`unexpected exec in test: ${cmd} ${args.join(" ")}`);
   };
 
+  // Every cycle persists its report (and re-renders the timeline) under the
+  // configured artifacts dir. Without this, each gate run wrote its fake
+  // cycles — "browser exploded", refusals against a temp database — into the
+  // repo's own artifacts/console/auto-cycle, where the operator's status
+  // tools counted them as real runs: 318 such files by 2026-10-11.
+  let artifactsDir: string;
+
   beforeEach(() => {
     applySafeFillEnv();
     dbPath = path.join(os.tmpdir(), `jaa-autocycle-${randomUUID()}.sqlite`);
     process.env.DATABASE_PATH = dbPath;
+    artifactsDir = fs.mkdtempSync(path.join(os.tmpdir(), "jaa-autocycle-art-"));
+    process.env.ARTIFACTS_DIR = artifactsDir;
     resetConfigCache();
     db = openDatabase(dbPath);
     migrate(db);
@@ -63,9 +72,11 @@ describe("auto-cycle (UNIT_CONFIRMED)", () => {
   afterEach(() => {
     closeDatabase(db);
     delete process.env.SUBMIT_REQUIRES_LOCAL_CONFIRMATION;
+    delete process.env.ARTIFACTS_DIR;
     for (const p of [dbPath, `${dbPath}-wal`, `${dbPath}-shm`]) {
       if (fs.existsSync(p)) fs.rmSync(p, { force: true });
     }
+    fs.rmSync(artifactsDir, { recursive: true, force: true });
     resetConfigCache();
   });
 

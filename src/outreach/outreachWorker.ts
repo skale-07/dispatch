@@ -76,9 +76,19 @@ export type OutreachWorkerPassReport = {
     generated: number;
     drafted: number;
     error: string | null;
+    /**
+     * The pipeline's own reasons, last few (night35, 2026-10-11): two board
+     * submits ended "generated 0, drafted 0" with nothing in the worker's
+     * log to say that one insider was dropped as another company's domain
+     * (#248) and the other twin page had no insider panel at all.
+     */
+    notes: string[];
   }>;
   notes: string[];
 };
+
+/** How many of a tail's notes the worker carries into its record and log line. */
+export const WORKER_TAIL_NOTES_KEPT = 8;
 
 const TERMINAL_ERROR = /has no JobRight job id|Malformed jobright job id|no jobright session/i;
 
@@ -259,6 +269,7 @@ export async function runOutreachWorkerPass(input: {
       generated: result.generated,
       drafted: result.drafted,
       error: result.error,
+      notes: result.notes.slice(-WORKER_TAIL_NOTES_KEPT),
     });
     logger.info("outreach worker: gmail tail end", {
       service: "outreach",
@@ -271,6 +282,7 @@ export async function runOutreachWorkerPass(input: {
         drafted: result.drafted,
         error: result.error,
         terminal_reason: record.terminal_reason,
+        notes: result.notes.slice(-WORKER_TAIL_NOTES_KEPT).map((n) => n.slice(0, 200)),
       },
     });
   }
