@@ -392,6 +392,35 @@ describe("runAtsBoardDiscovery (UNIT_CONFIRMED)", () => {
     expect(report.notes.join(" ")).toMatch(/greenhouse:appian: 2 posting\(s\) outside role terms skipped/);
   });
 
+  // Night35 (2026-10-11): the registry refresh writes include terms such as
+  // "new grad" and "graduate"; Chalk "Software Engineer - New Grad" and
+  // Graphcore "Graduate Firmware Engineer" reached the queue for a
+  // candidate who graduates in 2029. The JobRight path always required the
+  // internship signal; the board path now does too.
+  it("a role-fit title that is not an internship is skipped, by count, like the JobRight path", async () => {
+    applyControlledFillEnv({ ATS_DISCOVERY_ENABLED: "true" });
+    const deps = {
+      fetchBoard: async (ref: AtsBoardRef): Promise<BoardFetchResult> =>
+        stubFetch(
+          ["Software Engineer - New Grad", "Graduate Firmware Engineer", "Software Engineer Intern", "Data Science Co-op"].map(
+            (t, i) => ({ title: t, url: `https://job-boards.greenhouse.io/${ref.token}/jobs/${i + 1}` }),
+          ),
+        )(ref),
+    };
+    const report = await runAtsBoardDiscovery({
+      db,
+      entries: [entry({ include: ["intern", "new grad", "graduate", "co-op"] })],
+      roleTerms: ["software", "engineer", "data"],
+      maxNewApplications: 10,
+      deps,
+    });
+    expect(report.applications.filter((a) => a.outcome === "enqueued").map((a) => a.role)).toEqual([
+      "Software Engineer Intern",
+      "Data Science Co-op",
+    ]);
+    expect(report.notes.join(" ")).toMatch(/greenhouse:appian: 2 posting\(s\) not an internship skipped/);
+  });
+
   // #251 (night30, live): NISC posts each job once on `nisc` and once per
   // city on the mirror board `testnisc`; all share one internal_job_id.
   // The first sweep enqueued "Intern - Information Security" three times.
@@ -680,7 +709,7 @@ describe("runAtsBoardDiscovery (UNIT_CONFIRMED)", () => {
       deps: {
         fetchBoard: stubFetch(
           [1, 2, 3, 4].map((n) => ({
-            title: `Role ${n}`,
+            title: `Intern Role ${n}`,
             url: `https://job-boards.greenhouse.io/appian/jobs/${n}`,
           })),
         ),
@@ -739,7 +768,7 @@ describe("runAtsBoardDiscovery (UNIT_CONFIRMED)", () => {
       entries: [entry()],
       deps: {
         fetchBoard: stubFetch([
-          { title: "Evil", url: "https://greenhouse.io.evil.test/x/jobs/1" },
+          { title: "Evil Intern", url: "https://greenhouse.io.evil.test/x/jobs/1" },
         ]),
       },
     });
@@ -777,13 +806,13 @@ describe("runAtsBoardDiscovery (UNIT_CONFIRMED)", () => {
             boardJob({
               // gh_jid disagreeing with the payload's own id stays refused.
               external_id: "999",
-              title: "Mismatched",
+              title: "Mismatched Intern",
               url: "https://stripe.example/jobs/search?gh_jid=123",
             }),
             boardJob({
               // No gh_jid — the original anomaly path, still refused.
               external_id: "777",
-              title: "Anomalous",
+              title: "Anomalous Intern",
               url: "https://stripe.example/jobs/search",
             }),
           ],

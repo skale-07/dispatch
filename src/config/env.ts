@@ -63,6 +63,15 @@ const envSchema = z.object({
    * the feed on every cycle, as before. A read cache, not a capability.
    */
   JOBRIGHT_FEED_QUEUE_TTL_HOURS: z.coerce.number().min(0).max(24).default(8),
+  /**
+   * The posting-age cap (#199, operator directive 2026-09-08: 24 h). One
+   * number for every discovery source and the pick: a posting published
+   * longer ago, or an application queued longer ago, is not applied to.
+   * Night35 (2026-10-11): the boards registry offered 257 role-matching
+   * postings on allowlisted ATSes and every one was older than 24 h, so the
+   * cap was made a setting; the default is unchanged.
+   */
+  POSTING_MAX_AGE_HOURS: z.coerce.number().int().min(1).max(720).default(24),
   /** Gmail readonly OTP/magic-link retrieval during navigation. Fail closed. */
   GMAIL_VERIFICATION_ENABLED: boolFromEnv.default(false),
   /**
@@ -348,6 +357,8 @@ export type AppConfig = {
   navigationEnabled: boolean;
   jobrightMarkAppliedEnabled: boolean;
   jobrightFeedQueueTtlHours: number;
+  /** Hours; see POSTING_MAX_AGE_HOURS. */
+  postingMaxAgeHours: number;
   gmailVerificationEnabled: boolean;
   outlookVerificationEnabled: boolean;
   essayRequiredGateEnabled: boolean;
@@ -498,6 +509,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     navigationEnabled: parsed.NAVIGATION_ENABLED,
     jobrightMarkAppliedEnabled: parsed.JOBRIGHT_MARK_APPLIED_ENABLED,
     jobrightFeedQueueTtlHours: parsed.JOBRIGHT_FEED_QUEUE_TTL_HOURS,
+    postingMaxAgeHours: parsed.POSTING_MAX_AGE_HOURS,
     gmailVerificationEnabled: parsed.GMAIL_VERIFICATION_ENABLED,
     outlookVerificationEnabled: parsed.OUTLOOK_VERIFICATION_ENABLED,
     essayRequiredGateEnabled: parsed.ESSAY_REQUIRED_GATE_ENABLED,

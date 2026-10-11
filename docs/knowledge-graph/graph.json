@@ -196,7 +196,8 @@
         "src/jobright"
       ],
       "key_files": {
-        "src/jobright/discoveryRun.ts": "runJobRightDiscovery — feed to QUEUED apps; fails loud on empty feed",
+        "src/jobright/discoveryRun.ts": "runJobRightDiscovery — feed to QUEUED apps; fails loud on empty feed; reads the detail page's external apply hrefs in the same visit and, with an ATS_ALLOWLIST, filters a card whose apply link is outside it at discovery (eligibility check ats_allowlist, job.json apply_href_hint/apply_ats_hint)",
+        "src/jobright/discoveryAllowlist.ts": "judgeApplyLinkAgainstAllowlist(hrefs, allowlist) — pure: the navigation's own candidate selection + family detection on the detail page's apply links; allowed / outside (reason names host and family) / unknown (no apply-shaped link: the navigation decides); no list ⇒ allowed",
         "src/jobright/feedQueue.ts": "the loop's cached feed: one scrape kept as an ordered queue, replaced when dry or past JOBRIGHT_FEED_QUEUE_TTL_HOURS",
         "src/jobright/markApplied.ts": "click a verified-submitted job's own \"Already Applied\" in the feed (JOBRIGHT_MARK_APPLIED_ENABLED); marked only after the card leaves",
         "src/jobright/enqueueJobs.ts": "enqueue by id; validates employer URL at ingestion",

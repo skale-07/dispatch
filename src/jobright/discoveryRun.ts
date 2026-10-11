@@ -42,6 +42,8 @@ import { loadApplicationEducationPolicy, selectEducationPolicy } from "../candid
 import { feedQueueSize, readFeedQueue, removeFromFeedQueue, replaceFeedQueue } from "./feedQueue.js";
 import { MAX_FEED_SCROLLS, scrollFeedToLoadMore } from "./feedScroll.js";
 import { sweepMarkAppliedOnFeedPage, type MarkAppliedOutcome } from "./markApplied.js";
+import { judgeApplyLinkAgainstAllowlist } from "./discoveryAllowlist.js";
+import { readExternalApplyHrefs } from "./navigateToEmployer.js";
 
 export type DiscoveryOptions = {
   feedHtmlPath?: string;
@@ -53,6 +55,8 @@ export type DiscoveryOptions = {
   headless?: boolean;
   /** Synthetic detail seam; callers using fixture HTML never access the network. */
   detailReader?: (card: ParsedJobCard) => Promise<string>;
+  /** Synthetic seam for the detail page's external apply hrefs (fixture runs only). */
+  applyHrefReader?: (card: ParsedJobCard) => Promise<string[]>;
   /**
    * Reuse one feed scrape across runs for this long (see feedQueue.ts).
    * Fresh mode only; unset or 0 reads the feed on every run. The loop sets
@@ -198,13 +202,13 @@ export async function runJobRightDiscovery(
       // SUBMITTED — the same candidate applying twice to one job. Checked
       // before the detail read (saves a page), and never against a posting
       // we already hold, so a re-seen card still reuses its own row.
+      const held = db
+        .prepare(
+          `SELECT 1 AS hit FROM jobs j JOIN applications a ON a.job_id = j.id
+            WHERE j.jobright_job_id = ? LIMIT 1`,
+        )
+        .get(card.jobright_job_id) as { hit: number } | undefined;
       {
-        const held = db
-          .prepare(
-            `SELECT 1 AS hit FROM jobs j JOIN applications a ON a.job_id = j.id
-              WHERE j.jobright_job_id = ? LIMIT 1`,
-          )
-          .get(card.jobright_job_id) as { hit: number } | undefined;
         if (!held && card.company) {
           const near = isNearDuplicateRole(card.role, existingRolesForCompany(db, card.company));
           if (near.duplicate) {
@@ -217,14 +221,20 @@ export async function runJobRightDiscovery(
         }
       }
       let description: string;
+      // The detail page's external apply links, read in the same visit the
+      // requirements are (night35): the allowlist verdict below needs them.
+      let applyHrefs: string[] = [];
       if (options.detailReader) {
         description = await options.detailReader(card);
+        applyHrefs = options.applyHrefReader ? await options.applyHrefReader(card) : [];
       } else if (options.freshOnly && !options.feedHtmlPath) {
         // A flaky detail page (timeout, auth blip, id mismatch) must cost
         // one CARD, not the whole discovery run — in fresh mode an aborted
         // discovery ends the entire cycle as no_fresh_candidate.
         try {
-          description = await readDiscoveryDescription(card, options.headless ?? false);
+          const detail = await readDiscoveryDetail(card, options.headless ?? false);
+          description = detail.description;
+          applyHrefs = detail.applyHrefs;
         } catch (err) {
           const detail = err instanceof Error ? err.message.slice(0, 160) : String(err);
           (report.notes ??= []).push(
@@ -239,6 +249,24 @@ export async function runJobRightDiscovery(
           });
           report.jobs_filtered_out += 1;
           continue;
+        }
+      } else if (!options.feedHtmlPath && !held) {
+        // Night35 (2026-10-11): the loop's periodic `discover --max-jobs N`
+        // ran here with the role as the whole description — no posting
+        // text, so the age policy could not see "3 days ago", the hard
+        // exclusions saw nothing, and the allowlist verdict had no link.
+        // A NEW card costs one detail page, like the fresh path; a card we
+        // already hold costs nothing, as before. A failed read falls back
+        // to the role (fail-open), never skips the card.
+        try {
+          const detail = await readDiscoveryDetail(card, options.headless ?? false);
+          description = detail.description;
+          applyHrefs = detail.applyHrefs;
+        } catch (err) {
+          description = card.role;
+          (report.notes ??= []).push(
+            `detail read failed for ${card.jobright_job_id} — judged on the card alone: ${err instanceof Error ? err.message.slice(0, 120) : String(err)}`,
+          );
         }
       } else {
         description = card.role;
@@ -355,20 +383,48 @@ export async function runJobRightDiscovery(
           reason: "phase55_discovery",
         });
 
-        const eligibility = evaluateEligibility({
+        let eligibility = evaluateEligibility({
           role: card.role,
           employmentType: card.employment_type,
           description,
           alreadySubmitted,
           location: card.location,
           education: selectEducationPolicy(loadApplicationEducationPolicy(), { role: card.role, description }),
+          maxPostingAgeHours: getConfig().postingMaxAgeHours,
         });
+
+        // The ATS allowlist, from the apply link already on the detail page
+        // (night35, 2026-10-11): a posting this build refuses is filtered
+        // here instead of after a full navigation. No link ⇒ the navigation
+        // decides, as before. Unlisted (a checkout) ⇒ nothing changes.
+        const allowlistVerdict = judgeApplyLinkAgainstAllowlist(applyHrefs, getConfig().atsAllowlist);
+        if (allowlistVerdict.verdict === "outside") {
+          eligibility = {
+            ...eligibility,
+            eligible: false,
+            checks: [
+              ...eligibility.checks,
+              { name: "ats_allowlist", result: false, evidence: allowlistVerdict.reason },
+            ],
+          };
+          (report.notes ??= []).push(
+            `${card.company || "?"} "${card.role.slice(0, 60)}": ${allowlistVerdict.reason} — filtered at discovery`,
+          );
+          logger.info("jobright discovery: apply link outside the ATS allowlist — filtered", {
+            service: "jobright",
+            action: "discovery_allowlist",
+            metadata: { jobright_job_id: card.jobright_job_id, ats: allowlistVerdict.ats, href: allowlistVerdict.href },
+          });
+        }
 
         const dirs = ensureApplicationArtifactDirs(app.id);
         writeJsonAtomic(path.join(dirs.root, "job.json"), {
           ...card,
           description_text: description,
           job_db_id: job.id,
+          ...(allowlistVerdict.href
+            ? { apply_href_hint: allowlistVerdict.href, apply_ats_hint: allowlistVerdict.ats }
+            : {}),
         });
         writeJsonAtomic(path.join(dirs.root, "eligibility.json"), eligibility);
 
@@ -443,7 +499,11 @@ export async function runJobRightDiscovery(
   return report;
 }
 
-async function readDiscoveryDescription(card: ParsedJobCard, headless: boolean): Promise<string> {
+/** The requirements text and the external apply links, from one visit to the detail page. */
+async function readDiscoveryDetail(
+  card: ParsedJobCard,
+  headless: boolean,
+): Promise<{ description: string; applyHrefs: string[] }> {
   const session = new PlaywrightServiceSession({ service: "jobright", headless, slowMoMs: 40 });
   try {
     await session.open();
@@ -456,7 +516,10 @@ async function readDiscoveryDescription(card: ParsedJobCard, headless: boolean):
       if (snapshot.jobright_job_id !== card.jobright_job_id || !snapshot.description_text?.trim()) {
         throw new Error(`JobRight requirements unavailable for ${card.jobright_job_id}`);
       }
-      return snapshot.description_text;
+      // Read-only, like the navigation's phase A; a failure here costs the
+      // verdict (unknown), never the card.
+      const applyHrefs = await readExternalApplyHrefs(page).catch(() => [] as string[]);
+      return { description: snapshot.description_text, applyHrefs };
     } finally { await page.close().catch(() => undefined); }
   } finally { await session.close(); }
 }

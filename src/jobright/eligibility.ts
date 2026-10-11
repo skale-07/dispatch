@@ -15,6 +15,9 @@ export type EligibilityDecision = {
   warnings: string[];
 };
 
+/** The words that make a title an internship; shared with the board discovery's gate. */
+export const INTERNSHIP_SIGNAL_RE = /intern|internship|co-?op/i;
+
 export const candidateEligibilityDefaults = {
   graduationYear: 2029,
   graduationMonth: "May",
@@ -55,6 +58,8 @@ export function evaluateEligibility(input: {
   location?: string | null;
   /** Test seam for the posting-age clock (#199). */
   now?: Date;
+  /** The posting-age cap in hours; unset = the policy default (24). */
+  maxPostingAgeHours?: number;
 }): EligibilityDecision {
   const text = [input.role, input.employmentType ?? "", input.description ?? ""]
     .join("\n")
@@ -63,8 +68,8 @@ export function evaluateEligibility(input: {
   const warnings: string[] = [];
 
   const internship =
-    /intern|internship|co-?op/i.test(input.role) ||
-    /intern|internship|co-?op/i.test(input.employmentType ?? "") ||
+    INTERNSHIP_SIGNAL_RE.test(input.role) ||
+    INTERNSHIP_SIGNAL_RE.test(input.employmentType ?? "") ||
     /\binternship\b/i.test(input.description ?? "");
 
   checks.push({
@@ -130,12 +135,14 @@ export function evaluateEligibility(input: {
   }
 
   // #199 (operator directive 2026-09-08): a posting published more than
-  // 24h ago is not worth applying to. JobRight's "N hours ago" text is
-  // read at discovery time, so the posting's age IS that text.
+  // the cap ago (24h unless POSTING_MAX_AGE_HOURS says otherwise) is not
+  // worth applying to. JobRight's "N hours ago" text is read at discovery
+  // time, so the posting's age IS that text.
   const age = judgePostingAge({
     descriptionText: input.description ?? null,
     jobCreatedAt: input.now ?? new Date(),
     now: input.now ?? new Date(),
+    ...(input.maxPostingAgeHours !== undefined ? { maxAgeHours: input.maxPostingAgeHours } : {}),
   });
   checks.push({
     name: "posting_age",

@@ -149,6 +149,39 @@ describe("nav-starved requeue (UNIT_CONFIRMED)", () => {
       ).toEqual([]);
     });
 
+    it("night35: a family outside the ATS allowlist stays parked, without the once-per-app marker", () => {
+      const prev = process.env.ATS_ALLOWLIST;
+      process.env.ATS_ALLOWLIST = "greenhouse,lever,ashby,workday";
+      resetConfigCache();
+      try {
+        const generic = seedUnsupportedApp("https://delta.avature.net/careers/JobDetail?jobId=33706");
+        const lever = seedUnsupportedApp("https://jobs.lever.co/example/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/apply");
+        const r = reviveUnsupportedAtsApplications(db);
+        expect(r.revived).toBe(1);
+        expect(getApplication(db, generic)?.state).toBe("UNSUPPORTED_ATS");
+        expect(getApplication(db, lever)?.state).toBe("APPLICATION_OPENING");
+        // No marker on the refused one: a wider list later may still revive it.
+        const v = JSON.parse(getApplication(db, generic)!.versions_json) as Record<string, unknown>;
+        expect(v["unsupported_ats_revived"]).toBeUndefined();
+      } finally {
+        if (prev === undefined) delete process.env.ATS_ALLOWLIST;
+        else process.env.ATS_ALLOWLIST = prev;
+        resetConfigCache();
+      }
+    });
+
+    it("night35: a row older than the posting cap is not revived, and the note says why", () => {
+      const old = seedUnsupportedApp("https://careers.acme-example.com/apply/1");
+      db.prepare(`UPDATE applications SET created_at = ? WHERE id = ?`).run(
+        new Date(Date.now() - 13 * 24 * 3_600_000).toISOString(),
+        old,
+      );
+      const r = reviveUnsupportedAtsApplications(db);
+      expect(r.revived).toBe(0);
+      expect(getApplication(db, old)?.state).toBe("UNSUPPORTED_ATS");
+      expect(r.notes.join(" ")).toMatch(/left parked — queued \d+(\.\d+)?h ago/);
+    });
+
     it("runs once per app, and leaves genuinely unsupported URLs parked", () => {
       const revivable = seedUnsupportedApp("https://careers.acme-example.com/apply/1");
       // A non-https URL cannot be seeded through setEmployerApplicationUrl

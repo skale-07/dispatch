@@ -97,3 +97,32 @@ describe("posting-age policy (#199, UNIT_CONFIRMED)", () => {
     expect(v.stale).toBe(false); // exactly 4h is not > 4h
   });
 });
+
+describe("the posting-age cap is one setting for every caller (night35, UNIT_CONFIRMED)", () => {
+  it("evaluateEligibility honours maxPostingAgeHours: a 48h-old posting is stale at 24 and not at 72", async () => {
+    const { evaluateEligibility } = await import("../../src/jobright/eligibility.js");
+    const now = new Date("2026-10-11T05:00:00Z");
+    const base = { role: "Software Engineer Intern", employmentType: "Internship", description: "Internship for undergraduates. Posted 2 days ago", location: "Remote, USA", now };
+    const at24 = evaluateEligibility(base);
+    const at72 = evaluateEligibility({ ...base, maxPostingAgeHours: 72 });
+    expect(at24.checks.find((c) => c.name === "posting_age")?.result).toBe(false);
+    expect(at72.checks.find((c) => c.name === "posting_age")?.result).toBe(true);
+  });
+
+  it("POSTING_MAX_AGE_HOURS is parsed as a bounded integer with the policy default", async () => {
+    const { resetConfigCache, getConfig } = await import("../../src/config/index.js");
+    const prev = process.env.POSTING_MAX_AGE_HOURS;
+    try {
+      delete process.env.POSTING_MAX_AGE_HOURS;
+      resetConfigCache();
+      expect(getConfig().postingMaxAgeHours).toBe(24);
+      process.env.POSTING_MAX_AGE_HOURS = "72";
+      resetConfigCache();
+      expect(getConfig().postingMaxAgeHours).toBe(72);
+    } finally {
+      if (prev === undefined) delete process.env.POSTING_MAX_AGE_HOURS;
+      else process.env.POSTING_MAX_AGE_HOURS = prev;
+      resetConfigCache();
+    }
+  });
+});

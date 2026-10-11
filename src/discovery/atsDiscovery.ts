@@ -27,6 +27,7 @@ import { atsAllowed } from "../ats/shared/atsAllowlist.js";
 import { findApplicationsWithEmployerUrl } from "../navigation/congruence.js";
 import { classifyLocation } from "../jobs/locationEligibility.js";
 import { judgePostingAge, MAX_POSTING_AGE_HOURS } from "../jobs/postingAge.js";
+import { INTERNSHIP_SIGNAL_RE as INTERNSHIP_TITLE_RE, candidateEligibilityDefaults } from "../jobright/eligibility.js";
 import { existingRolesForCompany, isNearDuplicateRole } from "../jobs/nearDuplicateRole.js";
 import {
   fetchBoardJobs,
@@ -257,11 +258,29 @@ export async function runAtsBoardDiscovery(input: {
       roleTerms.length > 0
         ? filterBoardJobs(first.kept, { include: roleTerms, exclude: [] })
         : { kept: first.kept, dropped: 0 };
-    const titleKept = roleFit.kept;
-    const dropped = first.dropped + roleFit.dropped;
+    // Night35 (2026-10-11): the registry refresh writes include terms such
+    // as "new grad" and "graduate", so "Software Engineer - New Grad" and
+    // "Graduate Firmware Engineer" reached the queue for a candidate who
+    // graduates in 2029 and seeks internships. The JobRight path has always
+    // required the internship signal (evaluateEligibility); the board path
+    // now does too, with the same words.
+    const internFit =
+      candidateEligibilityDefaults.seeking === "internship"
+        ? {
+            kept: roleFit.kept.filter((j) => INTERNSHIP_TITLE_RE.test(j.title)),
+            dropped: roleFit.kept.filter((j) => !INTERNSHIP_TITLE_RE.test(j.title)).length,
+          }
+        : { kept: roleFit.kept, dropped: 0 };
+    const titleKept = internFit.kept;
+    const dropped = first.dropped + roleFit.dropped + internFit.dropped;
     if (roleFit.dropped > 0) {
       report.notes.push(
         `${formatBoardRef(entry.ref)}: ${roleFit.dropped} posting(s) outside role terms skipped (#209)`,
+      );
+    }
+    if (internFit.dropped > 0) {
+      report.notes.push(
+        `${formatBoardRef(entry.ref)}: ${internFit.dropped} posting(s) not an internship skipped (the candidate seeks internships)`,
       );
     }
     let enqueuedThisBoard = 0;
@@ -305,6 +324,7 @@ export async function runAtsBoardDiscovery(input: {
         descriptionText: null,
         jobCreatedAt: null,
         postedAt: job.posted_at,
+        maxAgeHours: getConfig().postingMaxAgeHours,
       });
       if (age.stale) {
         stale += 1;
@@ -425,7 +445,7 @@ export async function runAtsBoardDiscovery(input: {
     if (stale > 0) {
       report.stale += stale;
       report.notes.push(
-        `${formatBoardRef(entry.ref)}: ${stale} posting(s) older than ${MAX_POSTING_AGE_HOURS}h skipped (operator policy 2026-09-08)`,
+        `${formatBoardRef(entry.ref)}: ${stale} posting(s) older than ${getConfig().postingMaxAgeHours}h skipped (operator policy 2026-09-08; POSTING_MAX_AGE_HOURS)`,
       );
     }
   }

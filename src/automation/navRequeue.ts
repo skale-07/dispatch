@@ -2,6 +2,9 @@ import type { Db } from "../storage/db/client.js";
 import { transitionApplication } from "../queue/stateMachine.js";
 import { detectAtsFromUrl } from "../ats/shared/urlValidationDispatch.js";
 import { resolveReviewItem } from "../queue/reviewItems.js";
+import { atsAllowed } from "../ats/shared/atsAllowlist.js";
+import { getConfig } from "../config/index.js";
+import { judgePostingAge } from "../jobs/postingAge.js";
 
 /**
  * Second-chance navigation for agent-starved apps. Session edc4d38f
@@ -111,14 +114,14 @@ export function reviveUnsupportedAtsApplications(
 
   const candidates = db
     .prepare(
-      `SELECT a.id, a.versions_json,
+      `SELECT a.id, a.versions_json, a.created_at,
               json_extract(j.raw_json, '$.employer_application_url') AS employer_url
        FROM applications a JOIN jobs j ON a.job_id = j.id
        WHERE a.state = 'UNSUPPORTED_ATS'
          AND json_extract(j.raw_json, '$.employer_application_url') IS NOT NULL
        ORDER BY a.created_at ASC`,
     )
-    .all() as Array<{ id: string; versions_json: string; employer_url: string }>;
+    .all() as Array<{ id: string; versions_json: string; created_at: string; employer_url: string }>;
 
   for (const row of candidates) {
     if (revived >= cap) {
@@ -141,6 +144,25 @@ export function reviveUnsupportedAtsApplications(
 
     const detected = detectAtsFromUrl(row.employer_url);
     if (detected.ats === null) continue; // still genuinely unsupported
+    // Night35 (2026-10-11): a 13-day-old Delta/Avature park was revived
+    // under the four-family allowlist ("generic now claims the URL"),
+    // ran a generic fill, and was refused — twice over what the build
+    // would never apply to. A family outside the allowlist stays parked
+    // (no marker: a wider list later may still revive it), and a row
+    // older than the posting cap is not revived into a state the pick's
+    // age check never sees.
+    const cfg = getConfig();
+    if (!atsAllowed(cfg.atsAllowlist, detected.ats)) continue;
+    const age = judgePostingAge({
+      descriptionText: null,
+      jobCreatedAt: null,
+      appCreatedAt: row.created_at,
+      maxAgeHours: cfg.postingMaxAgeHours,
+    });
+    if (age.stale) {
+      notes.push(`unsupported-ATS revival: ${row.id.slice(0, 8)} left parked — ${age.reason}`);
+      continue;
+    }
 
     versions["unsupported_ats_revived"] = true;
     db.prepare(`UPDATE applications SET versions_json = ? WHERE id = ?`).run(

@@ -483,6 +483,7 @@ function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): st
           jobCreatedAt: row.job_created_at,
           appCreatedAt: row.app_created_at,
           postedAt: postedAtOf(row.raw_json),
+          maxAgeHours: getConfig().postingMaxAgeHours,
         });
         if (age.stale) {
           seen.add(row.id);

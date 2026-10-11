@@ -271,6 +271,23 @@ drift (true) from auth/render trouble (false).
 Level: fixture `FIXTURE_CONFIRMED`; live discovery currently `UNVERIFIED`
 (§2.6b).
 
+### 2b. The ATS allowlist is applied at discovery (2026-10-11)
+
+With `ATS_ALLOWLIST` set (the desktop build's four families, or the
+loop's command line), the JobRight discovery reads the external apply
+links off the detail page it already opens for the requirements and judges
+them the way the navigation's phase A does (`src/jobright/discoveryAllowlist.ts`).
+A card whose best apply-shaped link is a family the build refuses is
+`FILTERED_OUT` right there, with an `ats_allowlist` check in its
+`eligibility.json` naming the host and family and a note in the discovery
+report ("… is generic — not in this build's ATS allowlist (…) — filtered at
+discovery"); `job.json` carries `apply_href_hint` / `apply_ats_hint`. A
+page with no apply-shaped link is left to the navigation, as before.
+Why: on night35 five of the first seven loop cycles discovered a card,
+navigated to a company-hosted form and only then refused it — about 100 s
+each. Unset (a checkout with every family) nothing changes.
+`FIXTURE_CONFIRMED`; live `UNVERIFIED` until a discovery pass shows the note.
+
 ### 2a. The loop's cached feed
 
 A one-off `npm run discover` always loads the feed. The automation loop
