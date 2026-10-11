@@ -131,9 +131,9 @@ check_env_file() {
   [ -f "$ENV_FILE" ] || die "missing deploy/aws/.env.proxy - copy deploy/aws/proxy.env.example and fill it (it is gitignored)"
   local upstream; upstream="$(env_value UPSTREAM)"
   case "$upstream" in
+    openai) [ -n "$(env_value OPENAI_API_KEY)" ] || die ".env.proxy needs OPENAI_API_KEY when UPSTREAM=openai" ;;
     anthropic) [ -n "$(env_value ANTHROPIC_API_KEY)" ] || die ".env.proxy needs ANTHROPIC_API_KEY when UPSTREAM=anthropic" ;;
-    bedrock) ;;
-    *) die ".env.proxy needs UPSTREAM=anthropic or UPSTREAM=bedrock" ;;
+    *) die ".env.proxy needs UPSTREAM=openai or UPSTREAM=anthropic (the function accepts exactly these)" ;;
   esac
   case "$(env_value SUPABASE_URL)" in https://*) ;; *) die ".env.proxy needs SUPABASE_URL=https://..." ;; esac
   [ -n "$(env_value SUPABASE_SERVICE_ROLE_KEY)" ] || die ".env.proxy needs SUPABASE_SERVICE_ROLE_KEY"

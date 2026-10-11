@@ -71,6 +71,12 @@ export type UpstreamResponse = {
   status: number;
   headers: Record<string, string>;
   body: string;
+  /**
+   * The model the call actually ran on, when the adapter translated the
+   * routed tier to another provider's model (OpenAI upstream). Absent ⇒
+   * the routed tier itself ran.
+   */
+  model?: string;
 };
 
 export type AdmitResult = AdmitDecision;
@@ -87,8 +93,8 @@ export type UsageRow = {
   userId: string;
   applicationId: string | null;
   surface: ProxySurface;
-  /** The model the call actually ran on. */
-  model: AllowedModel;
+  /** The model the call actually ran on: a routed tier, or the upstream's own model id. */
+  model: string;
   inputTokens: number;
   outputTokens: number;
   cacheReadInputTokens: number;
@@ -106,7 +112,8 @@ export type ProxyLogEntry = {
   surface: ProxySurface | null;
   application_id: string | null;
   model_requested: string | null;
-  model_used: AllowedModel | null;
+  /** The routed tier until the upstream answers; then the model that ran. */
+  model_used: string | null;
   input_tokens: number;
   output_tokens: number;
   cache_read_input_tokens: number;
@@ -343,6 +350,10 @@ async function handle(
     clearTimeout(timer);
   }
   entry.upstream_status = upstream.status;
+  // The model that ran: the routed tier, or what the upstream mapped it to.
+  const ran: string = upstream.model ?? model;
+  entry.model_used = ran;
+  dispatchHeaders[HEADER_MODEL] = ran;
 
   // 8. Provider trouble is ONE answer to the client: 503, retry-after kept.
   if (upstream.status === 429 || upstream.status >= 500) {
@@ -380,7 +391,7 @@ async function handle(
     cache_read_input_tokens: 0,
     cache_creation_input_tokens: 0,
   };
-  const estimatedMicroUsd = estimateMicroUsd(model, counted);
+  const estimatedMicroUsd = estimateMicroUsd(ran, counted);
   entry.input_tokens = counted.input_tokens;
   entry.output_tokens = counted.output_tokens;
   entry.cache_read_input_tokens = counted.cache_read_input_tokens;
@@ -392,7 +403,7 @@ async function handle(
       userId,
       applicationId,
       surface,
-      model,
+      model: ran,
       inputTokens: counted.input_tokens,
       outputTokens: counted.output_tokens,
       cacheReadInputTokens: counted.cache_read_input_tokens,

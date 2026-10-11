@@ -2885,6 +2885,24 @@ success rate. A checkout with its own key is not affected
 (`ANTHROPIC_LLM_MODEL`). To move a surface, change its line in the map,
 then `proxy-push` and `proxy-stack`.
 
+**The proxy runs on OpenAI (operator directive 2026-10-10).** The
+secret's `UPSTREAM=openai` with `OPENAI_API_KEY` (the same key the
+checkout's `.env` carries) selects `src/cloud/llmProxy/openaiUpstream.ts`:
+the admitted Anthropic-shaped request becomes one chat completion (system
+blocks folded into one system message, the one image as a data URL,
+`response_format: json_object`, `reasoning_effort` from the client's
+effort or `low`), and the completion comes back as an Anthropic-shaped
+Message, cached tokens taken out of `input_tokens`, so the desktop SDK,
+its ledger and the proxy's meter are unchanged. The two tiers above map
+to `OPENAI_MODEL_CHOOSE` / `OPENAI_MODEL_WRITE` (default `gpt-5-mini`,
+the checkout's `EMAIL_LLM_MODEL`); the model that ran is what
+`x-dispatch-model`, the ledger and `proxy_record_usage` carry, priced
+from `OPENAI_MODEL_PRICES` (list prices as of 2026-10 — check the
+invoice). `UPSTREAM=anthropic` (or unset) with `ANTHROPIC_API_KEY` is the
+previous behaviour. Why: the proxy's Anthropic key died on 2026-10-10
+(every desktop call answered 503, upstream 401) while the checkout had
+already moved to OpenAI.
+
 | Setting | Meaning |
 | --- | --- |
 | `LLM_PROVIDER=proxy` | use the proxy; never chosen by key presence |

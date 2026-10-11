@@ -2,7 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { buildProxyDeps, loadProxyConfig, REQUIRED_PROXY_CONFIG_KEYS } from "../../src/cloud/llmProxy/lambdaAdapter.js";
+import {
+  buildProxyDeps,
+  loadProxyConfig,
+  REQUIRED_PROXY_CONFIG_KEYS,
+  UPSTREAM_KEY_NAME,
+} from "../../src/cloud/llmProxy/lambdaAdapter.js";
 import type { ProxyLogEntry } from "../../src/cloud/llmProxy/handler.js";
 
 /**
@@ -85,6 +90,8 @@ describe("adapter ↔ infra: the secret and the log line", () => {
       .filter((l) => /^[A-Z_]+=/.test(l))
       .map((l) => l.slice(0, l.indexOf("=")));
     for (const key of REQUIRED_PROXY_CONFIG_KEYS) expect(names, key).toContain(key);
+    // The provider key of EACH upstream the function accepts, and the switch itself.
+    for (const key of [...Object.values(UPSTREAM_KEY_NAME), "UPSTREAM"]) expect(names, key).toContain(key);
     for (const line of example.split("\n").filter((l) => /^[A-Z_]+=/.test(l))) {
       const value = line.slice(line.indexOf("=") + 1).trim();
       expect(["", "anthropic"], line).toContain(value);

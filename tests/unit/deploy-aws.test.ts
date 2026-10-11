@@ -567,13 +567,16 @@ describe("deploy script, deployer policy and runbook (UNIT_CONFIRMED)", () => {
     expect(script).toContain("cloudfront create-invalidation");
   });
 
-  it("the example env file carries the six names and empty values only", () => {
+  it("the example env file carries the nine names and empty values only", () => {
     const lines = read("deploy/aws/proxy.env.example")
       .split("\n")
       .filter((l) => l.trim() !== "" && !l.startsWith("#"));
     for (const l of lines) expect(l).toMatch(/^[A-Z][A-Z0-9_]*=$/);
     expect(lines.map((l) => l.slice(0, -1))).toEqual([
       "ANTHROPIC_API_KEY",
+      "OPENAI_API_KEY",
+      "OPENAI_MODEL_CHOOSE",
+      "OPENAI_MODEL_WRITE",
       "SUPABASE_URL",
       "SUPABASE_SERVICE_ROLE_KEY",
       "ORIGIN_VERIFY_SECRET",

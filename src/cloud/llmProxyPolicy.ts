@@ -378,6 +378,35 @@ export const MODEL_PRICES: Readonly<Record<AllowedModel, ModelPrice>> = {
   "claude-haiku-4-5": { input: 1, output: 5, cacheRead: 0.1, cacheWrite: 1.25 },
 };
 
+/**
+ * USD per million tokens for the OpenAI models the proxy may run on when
+ * its upstream is OpenAI (src/cloud/llmProxy/openaiUpstream.ts). OpenAI
+ * has no billed cache write, so cacheWrite equals input. Figures are the
+ * published list prices as of 2026-10 — verify against the invoice; they
+ * drive the daily caps, not the bill.
+ */
+export const OPENAI_MODEL_PRICES: Readonly<Record<string, ModelPrice>> = {
+  "gpt-5": { input: 1.25, output: 10, cacheRead: 0.125, cacheWrite: 1.25 },
+  "gpt-5-mini": { input: 0.25, output: 2, cacheRead: 0.025, cacheWrite: 0.25 },
+  "gpt-5-nano": { input: 0.05, output: 0.4, cacheRead: 0.005, cacheWrite: 0.05 },
+};
+
+/**
+ * The price of the model a call RAN on: an Anthropic tier, an OpenAI
+ * model, or — for a model neither table knows (a dated alias such as
+ * `gpt-5-mini-2026-08-07`) — the longest known prefix, else the default
+ * tier's price so an unknown model is never metered at zero.
+ */
+export function priceForModel(model: string): ModelPrice {
+  if (isAllowedModel(model)) return MODEL_PRICES[model];
+  const exact = OPENAI_MODEL_PRICES[model];
+  if (exact !== undefined) return exact;
+  const prefix = Object.keys(OPENAI_MODEL_PRICES)
+    .filter((known) => model.startsWith(`${known}-`))
+    .sort((a, b) => b.length - a.length)[0];
+  return prefix !== undefined ? OPENAI_MODEL_PRICES[prefix]! : MODEL_PRICES[DEFAULT_MODEL];
+}
+
 /** A 1-hour cache write bills at twice the input price. */
 export const CACHE_WRITE_1H_INPUT_MULTIPLE = 2;
 
@@ -404,8 +433,8 @@ function tokenCount(value: number | undefined): number {
  * nano-USD per token (price × 1000) to keep 0.1 / 0.3 out of float drift.
  * An estimate, not the invoice: it drives the daily caps.
  */
-export function estimateMicroUsd(model: AllowedModel, usage: ProxyUsage): number {
-  const price = MODEL_PRICES[model];
+export function estimateMicroUsd(model: string, usage: ProxyUsage): number {
+  const price = priceForModel(model);
   const nano = (usdPerMillion: number): number => Math.round(usdPerMillion * 1000);
   const writes = tokenCount(usage.cache_creation_input_tokens);
   const writes1h = Math.min(tokenCount(usage.cache_creation_1h_input_tokens), writes);

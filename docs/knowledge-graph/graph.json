@@ -917,7 +917,8 @@
         "src/cloud/supabaseJwt.ts": "pure Supabase Auth JWT primitives (ES256/RS256 JWS verification over node:crypto, JwksCache with bounded refresh, issuer helper) used by the LLM proxy",
         "src/cloud/llmProxyPolicy.ts": "LLM proxy policy, pure (no I/O): PROXY_SURFACES, model routing (choosing surfaces -> claude-haiku-4-5, writing surfaces -> claude-sonnet-5; the requested model is ignored), admitted request shape (one user turn, <=1 base64 image, no tools/stream/thinking/betas), upstream body that passes system/messages through by reference, price table + estimateMicroUsd, admitDecision (quota and caps in plan order), Anthropic error envelope",
         "src/cloud/llmProxy/handler.ts": "createProxyHandler(deps): (ProxyRequest) => Promise<ProxyResponse>; origin-verify -> bearer -> shape -> surface -> client version -> admit -> upstream (55 s) -> verbatim response + x-dispatch-model/x-dispatch-remaining -> recordUsage; one structured log entry per call (hashed user id, never prompt or response text)",
-        "src/cloud/llmProxy/lambdaAdapter.ts": "AWS Lambda Function URL (payload 2.0) adapter; lazy cold start reads the PROXY_SECRET_NAME env-file secret via the runtime-provided AWS SDK v3; real deps: JWKS verification, proxy_admit / proxy_record_usage RPCs (service role), api.anthropic.com upstream with no client-supplied beta header",
+        "src/cloud/llmProxy/lambdaAdapter.ts": "AWS Lambda Function URL (payload 2.0) adapter; lazy cold start reads the PROXY_SECRET_NAME env-file secret via the runtime-provided AWS SDK v3; real deps: JWKS verification, proxy_admit / proxy_record_usage RPCs (service role), and the upstream the secret's UPSTREAM names: openai (operator 2026-10-10, OPENAI_API_KEY) or anthropic (api.anthropic.com, no client-supplied beta header)",
+        "src/cloud/llmProxy/openaiUpstream.ts": "OpenAI as the proxy's provider: the admitted Anthropic-shaped body -> one chat completion (system blocks folded, one image as a data URL, json_object, reasoning_effort for gpt-5/o-series, low by default) and the completion -> an Anthropic-shaped Message (cached tokens taken out of input_tokens) so the desktop SDK, ledger and meter are unchanged; the two routing tiers map to OPENAI_MODEL_CHOOSE / OPENAI_MODEL_WRITE (default gpt-5-mini); the model that ran rides UpstreamResponse.model",
         "src/cloud/llmProxy/localServer.ts": "node:http adapter on 127.0.0.1 only for local testing; config from process env, same handler",
         "src/cloud/session.ts": "the signed-in user's session for the engine: the desktop shell's (single refresher) or a session file in a checkout",
         "src/cloud/materializeLocal.ts": "the signed-in user's own profile onto their own device: own-row reads with the user's token only, the pure materializer, bytes under <private>/candidate; self-identification is not pulled and a learned screener bank is kept",
@@ -980,6 +981,12 @@
           "ProxyDeps",
           "AdmitResult",
           "UsageRow"
+        ],
+        "src/cloud/llmProxy/openaiUpstream.ts": [
+          "buildOpenAiUpstream",
+          "toOpenAiRequest",
+          "fromOpenAiResponse",
+          "openAiModelForTier"
         ],
         "src/cloud/llmProxy/lambdaAdapter.ts": [
           "handler",

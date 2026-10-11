@@ -10,6 +10,7 @@ import {
   type UsageRow,
 } from "./handler.js";
 import { errorEnvelope, isAdmitRefusalReason, type UpstreamRequestBody } from "../llmProxyPolicy.js";
+import { DEFAULT_OPENAI_MODEL, buildOpenAiUpstream } from "./openaiUpstream.js";
 import {
   JwksCache,
   decodeJwtUnverified,
@@ -107,8 +108,19 @@ export function parseEnvFile(text: string): Record<string, string> {
   return out;
 }
 
+/** Where model calls go. `UPSTREAM` in the secret; unset means anthropic. */
+export const PROXY_UPSTREAMS = ["anthropic", "openai"] as const;
+export type ProxyUpstream = (typeof PROXY_UPSTREAMS)[number];
+
 export type ProxyConfig = {
+  upstream: ProxyUpstream;
+  /** Present when upstream is anthropic. */
   anthropicApiKey: string;
+  /** Present when upstream is openai. */
+  openaiApiKey: string;
+  /** OpenAI models behind the two routing tiers (openai upstream only). */
+  openaiChooseModel: string;
+  openaiWriteModel: string;
   supabaseUrl: string;
   supabaseServiceRoleKey: string;
   originVerifySecret: string;
@@ -116,23 +128,43 @@ export type ProxyConfig = {
 };
 
 export const REQUIRED_PROXY_CONFIG_KEYS = [
-  "ANTHROPIC_API_KEY",
   "SUPABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
   "ORIGIN_VERIFY_SECRET",
 ] as const;
 
+/** The provider key each upstream needs; the other provider's key may be absent. */
+export const UPSTREAM_KEY_NAME: Readonly<Record<ProxyUpstream, string>> = {
+  anthropic: "ANTHROPIC_API_KEY",
+  openai: "OPENAI_API_KEY",
+};
+
 /** Refuses to build a config with a hole in it; names the KEYS, never a value. */
 export function loadProxyConfig(values: Record<string, string | undefined>): ProxyConfig {
   const read = (key: string): string => (values[key] ?? "").trim();
-  const missing = REQUIRED_PROXY_CONFIG_KEYS.filter((key) => read(key) === "");
+  const upstreamRaw = read("UPSTREAM") || "anthropic";
+  if (!(PROXY_UPSTREAMS as readonly string[]).includes(upstreamRaw)) {
+    throw new Error(`UPSTREAM must be one of ${PROXY_UPSTREAMS.join(", ")}`);
+  }
+  const upstream = upstreamRaw as ProxyUpstream;
+  const required = [UPSTREAM_KEY_NAME[upstream], ...REQUIRED_PROXY_CONFIG_KEYS];
+  const missing = required.filter((key) => read(key) === "");
   if (missing.length > 0) {
     throw new Error(`LLM proxy config is missing: ${missing.join(", ")}`);
   }
   const supabaseUrl = read("SUPABASE_URL").replace(/\/+$/, "");
   if (!/^https:\/\//.test(supabaseUrl)) throw new Error("SUPABASE_URL must be an https URL");
+  const modelId = (key: string, fallback: string): string => {
+    const value = read(key) || fallback;
+    if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value)) throw new Error(`${key} must be a model id`);
+    return value;
+  };
   return {
+    upstream,
     anthropicApiKey: read("ANTHROPIC_API_KEY"),
+    openaiApiKey: read("OPENAI_API_KEY"),
+    openaiChooseModel: modelId("OPENAI_MODEL_CHOOSE", DEFAULT_OPENAI_MODEL),
+    openaiWriteModel: modelId("OPENAI_MODEL_WRITE", DEFAULT_OPENAI_MODEL),
     supabaseUrl,
     supabaseServiceRoleKey: read("SUPABASE_SERVICE_ROLE_KEY"),
     originVerifySecret: read("ORIGIN_VERIFY_SECRET"),
@@ -251,7 +283,7 @@ export function buildProxyDeps(config: ProxyConfig, fetchImpl: FetchLike = fetch
     });
   };
 
-  const callUpstream = async (
+  const callAnthropic = async (
     body: UpstreamRequestBody,
     signal: AbortSignal,
   ): Promise<UpstreamResponse> => {
@@ -273,6 +305,14 @@ export function buildProxyDeps(config: ProxyConfig, fetchImpl: FetchLike = fetch
     });
     return { status: response.status, headers, body: await response.text() };
   };
+
+  const callUpstream =
+    config.upstream === "openai"
+      ? buildOpenAiUpstream(
+          { apiKey: config.openaiApiKey, chooseModel: config.openaiChooseModel, writeModel: config.openaiWriteModel },
+          fetchImpl,
+        )
+      : callAnthropic;
 
   return {
     verifyToken,

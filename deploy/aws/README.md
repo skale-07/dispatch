@@ -160,6 +160,7 @@ Decide per stage.
 | New desktop release | `updates-push <dir> <channel>` — installers and blockmaps first, manifests last. |
 | New proxy code | `proxy-push <zip>` then `proxy-stack <key>` |
 | New key / kill-switch value | edit `.env.proxy`, `bootstrap --update`; takes effect at the function's next cold start (`proxy-stack` with a new zip forces one) |
+| Switch the model provider | set `UPSTREAM=openai` (+ `OPENAI_API_KEY`, optional `OPENAI_MODEL_CHOOSE` / `OPENAI_MODEL_WRITE`) or `UPSTREAM=anthropic` (+ `ANTHROPIC_API_KEY`) in `.env.proxy`, then `bootstrap --update` and a cold start. The desktop never changes: the proxy translates (`src/cloud/llmProxy/openaiUpstream.ts`). |
 | New origin-verify value | edit `.env.proxy`, `bootstrap --update`, then `proxy-stack` (both sides must change together) |
 | Look | `status`, `logs`, `cert-status` |
 

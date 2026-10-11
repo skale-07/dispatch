@@ -626,7 +626,11 @@ describe("Lambda adapter mapping (UNIT_CONFIRMED)", () => {
       "SUPABASE_URL",
     ]);
     expect(loadProxyConfig(parsed)).toEqual({
+      upstream: "anthropic",
       anthropicApiKey: upstreamKey,
+      openaiApiKey: "",
+      openaiChooseModel: "gpt-5-mini",
+      openaiWriteModel: "gpt-5-mini",
       supabaseUrl: SUPABASE_URL,
       supabaseServiceRoleKey: serviceKey,
       originVerifySecret: ORIGIN_SECRET,
