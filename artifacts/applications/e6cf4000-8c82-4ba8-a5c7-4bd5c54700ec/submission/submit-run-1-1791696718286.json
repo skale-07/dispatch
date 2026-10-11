@@ -1,0 +1,17 @@
+{
+  "outcome": "SUBMITTED_VERIFIED",
+  "application_id": "e6cf4000-8c82-4ba8-a5c7-4bd5c54700ec",
+  "submission_id": "cc9d3275-6a27-44f8-8621-e84c124e053e",
+  "attempt": 1,
+  "receipt": {
+    "submitted": true,
+    "submitted_at": "2026-10-11T05:31:58.282Z",
+    "confirmation_url": "https://job-boards.greenhouse.io/graphcore/jobs/8841941002/confirmation",
+    "confirmation_text": "Thank you for applying",
+    "application_identifier": null,
+    "screenshot_path": "C:\\dev\\jobright-application-agent\\artifacts\\applications\\e6cf4000-8c82-4ba8-a5c7-4bd5c54700ec\\submission\\receipt-attempt-1.png"
+  },
+  "review_item_id": null,
+  "reason": "Thank you for applying",
+  "artifact_path": null
+}

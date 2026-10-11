@@ -1,0 +1,79 @@
+{
+  "application_id": "b0924428-8366-4db9-8675-4b8bd443db71",
+  "people_checked": 6,
+  "found": 6,
+  "not_found": 0,
+  "skipped_reason": null,
+  "emails_redacted": [
+    "e***@arcesium.com",
+    "y***@arcesium.com",
+    "k***@arcesium.com",
+    "j***@arcesium.com",
+    "g***@arcesium.com",
+    "i***@arcesium.com"
+  ],
+  "contacts_redacted": [
+    {
+      "name": "Wesley E.",
+      "email": "e***@arcesium.com"
+    },
+    {
+      "name": "Yu P.",
+      "email": "y***@arcesium.com"
+    },
+    {
+      "name": "Bradley K.",
+      "email": "k***@arcesium.com"
+    },
+    {
+      "name": "Jingxuan Z.",
+      "email": "j***@arcesium.com"
+    },
+    {
+      "name": "George F.",
+      "email": "g***@arcesium.com"
+    },
+    {
+      "name": "Iuliu B.",
+      "email": "i***@arcesium.com"
+    }
+  ],
+  "per_person": [
+    {
+      "category": "school",
+      "index": 0,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 0,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 1,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 2,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 3,
+      "outcome": "email_found"
+    },
+    {
+      "category": "beyond",
+      "index": 4,
+      "outcome": "email_found"
+    }
+  ],
+  "notes": [
+    "school: 1 people to check",
+    "beyond: 5 people to check",
+    "insider triage ran in the dedicated outreach Chrome (http://127.0.0.1:9223)"
+  ],
+  "registry": "insider-v1"
+}
