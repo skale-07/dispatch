@@ -28,13 +28,39 @@ export async function waitForWorkdayPagePaint(
   timeoutMs = WORKDAY_PAINT_WAIT_MS,
 ): Promise<{ waited_ms: number; found: string | null }> {
   const started = Date.now();
-  const first = page.locator(WORKDAY_PAINTED_SELECTOR).first();
-  const name = async (): Promise<string | null> =>
-    first.getAttribute("data-automation-id").then((v) => v ?? "input").catch(() => null);
-  if ((await first.count().catch(() => 0)) > 0) return { waited_ms: 0, found: await name() };
-  await first.waitFor({ state: "attached", timeout: timeoutMs }).catch(() => undefined);
-  const waited = Date.now() - started;
-  return { waited_ms: waited, found: (await first.count().catch(() => 0)) > 0 ? await name() : null };
+  // Painted means VISIBLE, and for a container (the sign-in box, the
+  // apply-manually panel) holding a control. Live Workday early-careers
+  // night35 (2026-10-11): an attached, empty `signInContent` box with a
+  // loading spinner satisfied an "attached" wait after 840 ms, the page
+  // read unknown, and the run parked "nothing to fill". No named function
+  // inside the page callback (tsx renames them away).
+  type El = {
+    getBoundingClientRect: () => { width: number; height: number };
+    getAttribute: (name: string) => string | null;
+    querySelector: (s: string) => unknown;
+  };
+  const read = async (): Promise<string | null> =>
+    page
+      .locator(WORKDAY_PAINTED_SELECTOR)
+      .evaluateAll((els: El[]) => {
+        for (const el of els) {
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) continue;
+          const id = el.getAttribute("data-automation-id") ?? "input";
+          if ((id === "signInContent" || id === "applyManually") && !el.querySelector("input, button, a")) continue;
+          return id;
+        }
+        return null;
+      })
+      .catch(() => null);
+  let found = await read();
+  if (found !== null) return { waited_ms: 0, found };
+  while (Date.now() - started < timeoutMs) {
+    await page.waitForTimeout(250);
+    found = await read();
+    if (found !== null) break;
+  }
+  return { waited_ms: Date.now() - started, found };
 }
 import { workdaySelectorsV1 } from "../ats/workday/selectors.js";
 import { closeWorkdayHeaderMenus } from "../ats/workday/fill.js";

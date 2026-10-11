@@ -37,6 +37,31 @@ describe("waitForWorkdayPagePaint", () => {
     });
   }, 30_000);
 
+  it("an attached, empty sign-in box is not painted until it holds a control (live Workday early-careers, night35)", async () => {
+    const LATE_SIGN_IN = `<!DOCTYPE html><html><body>
+      <div data-automation-id="signInContent" style="border:1px solid #999;height:120px"><span class="spinner">• •</span></div>
+      <script>
+        setTimeout(() => {
+          document.querySelector('[data-automation-id="signInContent"]').innerHTML =
+            '<input type="email" data-automation-id="email"><input type="password"><button>Sign In</button>';
+        }, 1500);
+      </script>
+    </body></html>`;
+    await withFixtureHtmlPage(LATE_SIGN_IN, async (page) => {
+      const r = await waitForWorkdayPagePaint(page, 8_000);
+      expect(r.found).toBe("signInContent");
+      expect(r.waited_ms).toBeGreaterThan(800);
+      expect(r.waited_ms).toBeLessThan(8_000);
+    });
+  }, 30_000);
+
+  it("an attached but hidden marker does not count as painted", async () => {
+    await withFixtureHtmlPage(`<html><body><div data-automation-id="progressBar" style="display:none">My Information</div></body></html>`, async (page) => {
+      const r = await waitForWorkdayPagePaint(page, 1_200);
+      expect(r.found).toBeNull();
+    });
+  }, 30_000);
+
   it("gives up at the bound on a page that never paints, without throwing", async () => {
     await withFixtureHtmlPage(`<html><body><div style="border:1px solid #999;height:120px"></div></body></html>`, async (page) => {
       const r = await waitForWorkdayPagePaint(page, 1_200);
