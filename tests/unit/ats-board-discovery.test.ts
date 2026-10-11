@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { resetConfigCache } from "../../src/config/index.js";
 import {
   boardEndpoint,
   fetchBoardJobs,
@@ -473,6 +474,38 @@ describe("runAtsBoardDiscovery (UNIT_CONFIRMED)", () => {
       expect(bare.maxNewPerBoard).toBeNull();
     } finally {
       fs.unlinkSync(p);
+    }
+  });
+
+  // Milestone 35: a board on a family this build does not apply through is
+  // not swept — its postings would only be marked UNSUPPORTED_ATS later.
+  it("skips a board whose ATS family is outside ATS_ALLOWLIST without fetching it", async () => {
+    applyControlledFillEnv({ ATS_DISCOVERY_ENABLED: "true" });
+    const prev = process.env.ATS_ALLOWLIST;
+    process.env.ATS_ALLOWLIST = "greenhouse,lever,ashby,workday";
+    resetConfigCache();
+    try {
+      const fetched: string[] = [];
+      const deps = {
+        fetchBoard: async (ref: BoardRegistryEntry["ref"]) => {
+          fetched.push(`${ref.ats}:${ref.token}`);
+          return { ok: true, ref, jobs: [], error: null };
+        },
+      };
+      const report = await runAtsBoardDiscovery({
+        db,
+        entries: [
+          { ref: { ats: "workable", token: "acme" }, company: "Acme", include: [], exclude: [] },
+          { ref: { ats: "lever", token: "ramp" }, company: "Ramp", include: [], exclude: [] },
+        ],
+        deps,
+      });
+      expect(fetched).toEqual(["lever:ramp"]);
+      expect(report.notes.join(" ")).toMatch(/workable:acme: workable is not in this build's ATS allowlist — board skipped/);
+    } finally {
+      if (prev === undefined) delete process.env.ATS_ALLOWLIST;
+      else process.env.ATS_ALLOWLIST = prev;
+      resetConfigCache();
     }
   });
 

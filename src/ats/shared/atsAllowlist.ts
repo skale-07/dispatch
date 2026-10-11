@@ -34,6 +34,22 @@ export function parseAtsAllowlist(raw: string | undefined): ReadonlySet<AtsFamil
   return new Set(names as AtsFamily[]);
 }
 
+const ATS_DISPLAY_NAMES: Record<AtsFamily, string> = {
+  greenhouse: "Greenhouse",
+  lever: "Lever",
+  ashby: "Ashby",
+  workable: "Workable",
+  workday: "Workday",
+  generic: "company-hosted forms",
+};
+
+/** "Greenhouse, Lever, Ashby and Workday" — the list as a person reads it. */
+export function describeAtsFamilies(families: Iterable<AtsFamily>): string {
+  const names = [...families].map((f) => ATS_DISPLAY_NAMES[f]);
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 /** No list ⇒ everything is allowed. */
 export function atsAllowed(allowlist: ReadonlySet<AtsFamily> | undefined, ats: string): boolean {
   return allowlist === undefined || allowlist.has(ats as AtsFamily);

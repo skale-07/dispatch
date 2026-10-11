@@ -1,4 +1,5 @@
 import type { ReviewItemView } from "../api/types";
+import { SUPPORTED_PLATFORMS_SENTENCE } from "./supportedPlatforms";
 
 /**
  * Plain-language layer for non-technical users: every review item becomes
@@ -58,7 +59,7 @@ export function describeReviewItem(item: ReviewItemView): PlainItem {
     case "UNSUPPORTED_ATS":
       return {
         action: "Paste the application link",
-        why: "This employer uses a job site Dispatch can't fill automatically yet.",
+        why: `This employer uses a job site Dispatch can't fill automatically yet. This release applies on ${SUPPORTED_PLATFORMS_SENTENCE}.`,
         weight: 40,
       };
     case "AMBIGUOUS_FIELD":

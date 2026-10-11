@@ -75,6 +75,7 @@ export const FLAG_LABELS: Record<string, { label: string; detail: string }> = {
   FORM_FILL_ENABLED: { label: "Fill forms", detail: "Type your details into application forms." },
   SUBMIT_ENABLED: { label: "Submit applications", detail: "Press Submit once a form is complete. Off means every application stops for you to review." },
   MATERIALS_DOWNLOAD_ENABLED: { label: "Download tailored resumes", detail: "Fetch the resume JobRight prepared for a job." },
+  JOBRIGHT_MARK_APPLIED_ENABLED: { label: "Mark applied jobs in JobRight", detail: "After a confirmed submission, click the job's own \"Already Applied\" so it leaves your JobRight list." },
   NATIVE_AUTOFILL_ENABLED: { label: "Use the form's own autofill", detail: "Let a form read your resume first, then complete what it missed." },
   SCREENER_LLM_MATCH_ENABLED: { label: "Match answers to a form's options", detail: "Choose from the options a form offers. Never invents an option." },
   SCREENER_PREDICT_LLM_ENABLED: { label: "Answer new questions", detail: "Answer a question it has not seen, from what you told it about yourself." },

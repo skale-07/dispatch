@@ -23,6 +23,7 @@ import { normalizeApplicationUrl } from "../jobs/fingerprint.js";
 import { getOrCreateApplicationForJob } from "../jobs/applicationDedupe.js";
 import { transitionApplication } from "../queue/stateMachine.js";
 import { detectAtsFromUrl } from "../ats/shared/urlValidationDispatch.js";
+import { atsAllowed } from "../ats/shared/atsAllowlist.js";
 import { findApplicationsWithEmployerUrl } from "../navigation/congruence.js";
 import { classifyLocation } from "../jobs/locationEligibility.js";
 import { judgePostingAge, MAX_POSTING_AGE_HOURS } from "../jobs/postingAge.js";
@@ -234,6 +235,15 @@ export async function runAtsBoardDiscovery(input: {
   }
 
   for (const entry of entries) {
+    // A family this build does not apply through (ATS_ALLOWLIST) is not
+    // swept at all: every posting on it would only be marked
+    // UNSUPPORTED_ATS by the pipeline one cycle later.
+    if (!atsAllowed(cfg.atsAllowlist, entry.ref.ats)) {
+      report.notes.push(
+        `${formatBoardRef(entry.ref)}: ${entry.ref.ats} is not in this build's ATS allowlist — board skipped`,
+      );
+      continue;
+    }
     const fetched: BoardFetchResult = await fetchBoard(entry.ref);
     const merged: DiscoveryTitleFilter = {
       include: [...entry.include, ...(input.globalFilter?.include ?? [])],

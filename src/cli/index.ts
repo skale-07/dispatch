@@ -95,6 +95,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { liveCapturesRoot } from "../recorder/workflows.js";
 import { runJobRightDiscovery } from "../jobright/discoveryRun.js";
+import { clearFeedQueue, feedQueueStatus, readFeedQueue } from "../jobright/feedQueue.js";
+import { pendingMarkAppliedIds, runJobRightMarkApplied } from "../jobright/markApplied.js";
 import { enqueueJobRightJobs } from "../jobright/enqueueJobs.js";
 import {
   loadBoardRegistry,
@@ -149,6 +151,8 @@ Commands:
   record-jobright [--workflow <name>] [--all] [--derive-fixtures]
   recorder:promote --run <runId> --workflow <name> [--force]
   discover [--fixture] [--max-jobs N] [--probe-detail]
+  jobright:feed-queue [--clear]   — show (or drop) the loop's cached JobRight feed
+  jobright:mark-applied [--headless]   — click "Already Applied" for verified submissions still in the feed (JOBRIGHT_MARK_APPLIED_ENABLED)
   discover:ats --board <ats:token>[,...] | --registry <boards.json> [--match a,b] [--drop x,y] [--limit N]   — enqueue from public ATS board APIs (ATS_DISCOVERY_ENABLED)
   enqueue --jobright <url|id> [--jobright ...] [--file path] [--employer-url <ats-apply-url (greenhouse|lever|ashby)>]
   inspect --job <jobright_job_id> [--application <uuid>] [--fixture] [--save-diagnostics]
@@ -392,6 +396,63 @@ async function cmdDiscover(
     headless: false,
   });
   console.log(JSON.stringify(report, null, 2));
+}
+
+/** The loop's cached feed: what is in it, how old, and `--clear` to force a reload. */
+function cmdJobrightFeedQueue(flags: Record<string, string | boolean>): void {
+  const db = openDatabase();
+  migrate(db);
+  try {
+    if (flags["clear"]) clearFeedQueue(db);
+    const status = feedQueueStatus(db);
+    const ttlHours = getConfig().jobrightFeedQueueTtlHours;
+    const ageMinutes = status.fetched_at
+      ? Math.round((Date.now() - Date.parse(status.fetched_at)) / 60_000)
+      : null;
+    // Read with an unbounded TTL: showing the queue must not expire it.
+    const cards = readFeedQueue(db, Number.MAX_SAFE_INTEGER);
+    console.log(
+      JSON.stringify(
+        {
+          cleared: Boolean(flags["clear"]),
+          ttl_hours: ttlHours,
+          size: status.size,
+          scraped_at: status.fetched_at,
+          age_minutes: ageMinutes,
+          next: cards.slice(0, 10).map((c) => ({
+            jobright_job_id: c.jobright_job_id,
+            company: c.company,
+            role: c.role,
+          })),
+        },
+        null,
+        2,
+      ),
+    );
+  } finally {
+    closeDatabase(db);
+  }
+}
+
+/**
+ * Mark every verified-submitted JobRight job whose card is still in the
+ * feed. The same gated runner the loop uses after a submit; with the gate
+ * closed it opens no browser and says why.
+ */
+async function cmdJobrightMarkApplied(flags: Record<string, string | boolean>): Promise<void> {
+  const db = openDatabase();
+  migrate(db);
+  let pending: string[];
+  try {
+    pending = pendingMarkAppliedIds(db);
+  } finally {
+    closeDatabase(db);
+  }
+  const report = await runJobRightMarkApplied({
+    jobrightJobIds: pending,
+    headless: Boolean(flags["headless"]),
+  });
+  console.log(JSON.stringify({ pending: pending.length, ...report }, null, 2));
 }
 
 /**
@@ -1909,6 +1970,12 @@ async function main(): Promise<void> {
       return;
     case "discover:ats":
       await cmdDiscoverAts(flags);
+      return;
+    case "jobright:feed-queue":
+      cmdJobrightFeedQueue(flags);
+      return;
+    case "jobright:mark-applied":
+      await cmdJobrightMarkApplied(flags);
       return;
     case "enqueue":
       cmdEnqueue();

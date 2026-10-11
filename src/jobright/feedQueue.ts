@@ -63,6 +63,14 @@ export function clearFeedQueue(db: Db): void {
   db.prepare(`DELETE FROM jobright_feed_queue`).run();
 }
 
+/** What is cached and when it was scraped — for the operator's `jobright:feed-queue`. */
+export function feedQueueStatus(db: Db): { size: number; fetched_at: string | null } {
+  const row = db
+    .prepare(`SELECT COUNT(*) AS n, MIN(fetched_at) AS fetched_at FROM jobright_feed_queue`)
+    .get() as { n: number; fetched_at: string | null };
+  return { size: row.n, fetched_at: row.fetched_at };
+}
+
 export function feedQueueSize(db: Db): number {
   const row = db.prepare(`SELECT COUNT(*) AS n FROM jobright_feed_queue`).get() as { n: number };
   return row.n;

@@ -16,6 +16,9 @@ export const AUTOMATION_RUN_BODY = {
     NAVIGATION_ENABLED: true,
     NATIVE_AUTOFILL_ENABLED: true,
     MATERIALS_DOWNLOAD_ENABLED: true,
+    // After a verified submit, click the job's own "Already Applied" in the
+    // JobRight feed. Granted only if the shell ceiling carries it.
+    JOBRIGHT_MARK_APPLIED_ENABLED: true,
     GMAIL_VERIFICATION_ENABLED: true,
     // Navigation agent (phase C): without this opt-in the armed child gets
     // AGENT_FALLBACK_ENABLED=false and every nav wall dies as "budget".

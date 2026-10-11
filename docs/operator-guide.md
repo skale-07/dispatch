@@ -286,8 +286,10 @@ queue runs out or is older than `JOBRIGHT_FEED_QUEUE_TTL_HOURS` (default
 - A posting that appears in your stream after a scrape is not seen until
   the next one. Lower the hours if that matters more than speed;
   `JOBRIGHT_FEED_QUEUE_TTL_HOURS=0` restores a feed load on every cycle.
-- To force a reload now: `sqlite3 data/<db> "DELETE FROM jobright_feed_queue"`.
-  It is a read cache — deleting it costs one feed load, nothing else.
+- `npm run cli -- jobright:feed-queue` shows what is cached, when it was
+  scraped and the next ten cards; add `--clear` to drop it and force a
+  reload on the next cycle. It is a read cache — clearing it costs one feed
+  load, nothing else.
 
 Level: `UNIT_CONFIRMED` (queue order, expiry, no feed read on a cached
 run); the time saved on a live loop is `UNVERIFIED`.
@@ -310,10 +312,19 @@ whose card is on screen whenever discovery loads the feed.
   ATS board with no JobRight id) is left alone.
 - A failure never stops the loop; it is a line in the session notes
   (`jobright <app>: already-applied <id>=<status>`).
+- `npm run cli -- jobright:mark-applied` runs the same sweep by hand for
+  every verified submission still pending — the way to catch up on jobs
+  submitted before the flag was on. With the flag off it opens no browser
+  and prints why.
+- In the desktop app the flag is the Settings switch "Mark applied jobs in
+  JobRight"; a session started from the app asks for it, and it is granted
+  only when that switch is on.
 
-Level: `FIXTURE_CONFIRMED` against a synthetic feed. The opened menu's
-live markup has not been captured, so the live click is `UNVERIFIED` until
-one session note reads `=marked`.
+Level: the click is `FIXTURE_CONFIRMED` against a synthetic feed. The
+selectors are `LIVE_READ_ONLY_CONFIRMED` (2026-10-10: one card's menu
+opened on the live feed, exactly one "Already Applied" item matched, the
+menu was closed again, nothing clicked). The click itself is
+`UNVERIFIED` live until one session note reads `=marked`.
 
 ## 3. Inspect
 

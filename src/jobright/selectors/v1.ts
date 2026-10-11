@@ -40,14 +40,20 @@ export const jobrightSelectorsV1 = {
      * (capture 2026-07-18), which is how a card is addressed by job.
      */
     jobCard: '.job-card-flag-classname, [class*="index_job-card__"]',
-    /** The card's "…" overflow control (an Ant Design dropdown trigger). */
-    jobMoreTrigger: '[class*="job-more-button"] .ant-dropdown-trigger, img[alt="more-options"]',
+    /**
+     * The card's "…" overflow control (an Ant Design dropdown trigger). An
+     * <img alt> in the 2026-07-18 capture, an <svg aria-label> live on
+     * 2026-10-10 — the class is what stayed.
+     */
+    jobMoreTrigger:
+      '[class*="job-more-button"] .ant-dropdown-trigger, [aria-label="more-options"], img[alt="more-options"]',
     /**
      * Items of the open overflow menu. Ant renders the menu in a portal
      * outside the card, so it is matched page-wide but only while visible.
-     * UNVERIFIED_SELECTOR: authored from the Ant markup and the operator's
-     * screenshot (2026-10-10); the captures hold the trigger, not the
-     * opened menu.
+     * LIVE_READ_ONLY_CONFIRMED 2026-10-10: on the live feed the menu opened
+     * on click (not hover) and listed Remove From List / Already Applied /
+     * Share / Report Issue as li[role=menuitem]; Escape closed it. The
+     * click on the item itself has not been made live.
      */
     openMenuItems:
       '.ant-dropdown:not(.ant-dropdown-hidden) [role="menuitem"], .ant-dropdown:not(.ant-dropdown-hidden) li',
