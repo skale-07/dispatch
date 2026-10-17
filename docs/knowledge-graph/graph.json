@@ -222,6 +222,94 @@
       }
     },
     {
+      "id": "sitemap",
+      "label": "JobRight site map",
+      "layer": "ingress",
+      "purpose": "A deterministic, read-only map of the logged-in jobright.ai app: routes as templates, per-route structural digests, control inventories, stable hashed-class prefixes and overlays, keyed by sha256(template|digest). Built by a zero-token tab fan-out in the operator's own session (never Start Email / Apply / Already Applied), annotated once by a bounded subagent pass, and read by navigation, the sidecar and dev sessions so no model re-explores JobRight.",
+      "paths": [
+        "src/sitemap"
+      ],
+      "key_files": {
+        "src/sitemap/routes.ts": "versioned route registry (templates + patterns + seeds + per-template instance caps); normalizeToRouteTemplate canonicalises any URL; routeKey is the cache key",
+        "src/sitemap/selectors/v1.ts": "click policy as data: denyNames/denySelectors always win, allowTriggers (feed card menu, insider expander, tabs, account menu) are the only clickable shapes; classifyClickTarget",
+        "src/sitemap/digest.ts": "structuralDigest: same across instances of a route, different when the page's shape changes; digestInput is the canonical string a second runner can compare",
+        "src/sitemap/frontier.ts": "RouteFrontier: dedupe, instance/page/unmapped caps, MAX_ROUTE_ATTEMPTS",
+        "src/sitemap/types.ts": "PageStructure and OverlayRecord shapes (no HTML, no text, no screenshots)",
+        "src/sitemap/store.ts": "SQLite store (migration 013): crawls + routes keyed by routeKey; upsertRouteCapture merges same-shape instances and records drifted_from; readLatestSitemap flags TTL staleness; entries never auto-expire",
+        "src/sitemap/diff.ts": "diffSitemap: added / removed / changed (control, selector, overlay deltas) / unchanged between two snapshots",
+        "src/sitemap/export.ts": "trimSitemapJson / trimToBudget: the committed docs/jobright-sitemap/sitemap.json kept under SITEMAP_EXPORT_TOKEN_BUDGET",
+        "src/sitemap/exportDocs.ts": "renderSitemapMarkdown / exportSitemapDocs: README.md + routes.md (one section per route with a Notes slot) + sitemap.json, deterministic",
+        "src/sitemap/capture.ts": "capturePageStructure: one page -> PageStructure (landmarks, controls with policy verdicts, hashed-class prefixes, external hrefs, a11y outline, auth state), sanitised by the recorder's scrubber",
+        "src/sitemap/captureScript.ts": "browser-side extractor strings (invoked as (FN)(args)); HARVEST_LINKS_FN feeds the frontier",
+        "src/sitemap/explore.ts": "the ONLY click call in src/sitemap (safeClick: zero_click refuses, denied beats allowed); dismissOnboarding (4 passes); exploreOverlays opens allowlisted triggers, inventories items, closes, detects navigated_away",
+        "src/sitemap/crawl.ts": "crawlPages: N tabs over one frontier + one politeness clock, caps on pages/budget/attempts/triggers; stops on auth loss or checkpoint without persisting"
+      },
+      "key_exports": {
+        "src/sitemap/routes.ts": [
+          "sitemapRoutesV1",
+          "normalizeToRouteTemplate",
+          "routeKey",
+          "seedList"
+        ],
+        "src/sitemap/selectors/v1.ts": [
+          "sitemapClickPolicyV1",
+          "classifyClickTarget",
+          "hashedClassPrefix"
+        ],
+        "src/sitemap/digest.ts": [
+          "structuralDigest",
+          "digestInput",
+          "overlayDigest"
+        ],
+        "src/sitemap/frontier.ts": [
+          "RouteFrontier",
+          "MAX_ROUTE_ATTEMPTS"
+        ],
+        "src/sitemap/store.ts": [
+          "insertCrawl",
+          "finishCrawl",
+          "upsertRouteCapture",
+          "latestForTemplate",
+          "readLatestSitemap",
+          "isRouteFresh",
+          "listCrawls",
+          "DEFAULT_SITEMAP_TTL_HOURS"
+        ],
+        "src/sitemap/diff.ts": [
+          "diffSitemap",
+          "hasDrift"
+        ],
+        "src/sitemap/export.ts": [
+          "trimSitemapJson",
+          "trimToBudget",
+          "estimateTokens",
+          "SITEMAP_EXPORT_TOKEN_BUDGET"
+        ],
+        "src/sitemap/exportDocs.ts": [
+          "renderSitemapMarkdown",
+          "exportSitemapDocs"
+        ],
+        "src/sitemap/capture.ts": [
+          "capturePageStructure",
+          "sanitizePageStructure",
+          "readAuthState"
+        ],
+        "src/sitemap/explore.ts": [
+          "dismissOnboarding",
+          "exploreOverlays",
+          "SitemapPolicyViolation",
+          "MAX_ONBOARDING_PASSES"
+        ],
+        "src/sitemap/crawl.ts": [
+          "crawlPages",
+          "MAX_SITEMAP_CONCURRENCY",
+          "MAX_SITEMAP_PAGES",
+          "MAX_SITEMAP_BUDGET_MINUTES"
+        ]
+      },
+      "gates": []
+    },
+    {
       "id": "navigation",
       "label": "Navigation (employer-URL resolution)",
       "layer": "resolve",
@@ -1321,6 +1409,36 @@
       "to": "discovery",
       "kind": "calls",
       "why": "discover:ats sweeps operator-listed boards (ATS_DISCOVERY_ENABLED)"
+    },
+    {
+      "from": "sitemap",
+      "to": "jobright",
+      "kind": "uses",
+      "why": "jobrightSelectorsV1 (feed menu trigger, modal close control) and the company-search URL shape seed the click policy and routes"
+    },
+    {
+      "from": "sitemap",
+      "to": "outreach",
+      "kind": "uses",
+      "why": "insiderSelectorsV1 expander / onboarding overlays / forbidden Start Email are the data the policy allows and denies"
+    },
+    {
+      "from": "sitemap",
+      "to": "observability",
+      "kind": "uses",
+      "why": "recorder's defaultJobRightStartUrl seeds the feed route; capture reuses its sanitiser and a11y extractor"
+    },
+    {
+      "from": "sitemap",
+      "to": "storage",
+      "kind": "writes",
+      "why": "jobright_sitemap_crawls / jobright_sitemap_routes (migration 013), the drift history; codeVersion stamps every row"
+    },
+    {
+      "from": "sitemap",
+      "to": "auth-browser",
+      "kind": "uses",
+      "why": "capture reads auth loss / checkpoint through the jobright service registry; the live crawl (sitemap:crawl) opens tabs in one PlaywrightServiceSession"
     }
   ],
   "flags": {
