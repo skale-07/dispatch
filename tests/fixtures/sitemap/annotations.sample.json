@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "crawl_captured_at": "2026-10-17T03:50:00.000Z",
+  "crawl_code_version": "abc1234",
+  "annotations": [
+    {
+      "route_template": "/jobs/info/{id}",
+      "crawl_digest": "feedfacefeedface",
+      "purpose": "One posting: title, company, requirements text, the external apply CTA, resume and cover-letter tools, Insider Connection panels.",
+      "reach": [{ "from": "/jobs/recommend", "via": "Intern role 0" }],
+      "key_controls": [
+        { "role": "button", "name": "APPLY WITH AUTOFILL", "safe": false, "why": "carries the external application link; navigation reads its href zero-mutation" },
+        { "role": "link", "name": "Apply on company site", "safe": false, "why": "opens the employer form in a new tab" },
+        { "role": "button", "name": "View", "safe": true, "why": "expands an Insider Connection panel in place" }
+      ],
+      "pitfalls": [
+        { "kind": "interstitial", "text": "Customize Your Resume may interpose; Apply Without Customizing is the proceed, the X is never used." },
+        { "kind": "closed_banner", "text": "This job has closed appears in the header for dead postings." }
+      ],
+      "engine_coverage": [
+        { "file": "src/jobright/navigateToEmployer.ts", "symbol": "readAutofillCtaHref", "what": "reads the CTA href without clicking" },
+        { "file": "src/jobright/navigateToEmployer.ts", "symbol": "detectClosedJobBanner", "what": "ends the run on a closed banner" }
+      ],
+      "agent_hints": "You are on a JobRight posting page, not an employer form. Do not fill anything here. The control 'APPLY WITH AUTOFILL' carries the employer link: open https://boards.greenhouse.io/acme/jobs/1 directly. If a Customize Your Resume dialog appears, choose Apply Without Customizing. If the header says the job has closed, stop and report wall=none with reason closed.",
+      "confidence": "high",
+      "annotated_by": "slice-2"
+    },
+    {
+      "route_template": "/jobs/recommend",
+      "crawl_digest": "cafebabecafebabe",
+      "purpose": "The recommended-jobs feed: one card per posting with a per-card overflow menu.",
+      "reach": [],
+      "key_controls": [
+        { "role": "div", "name": "more-options", "safe": true, "why": "opens the card menu; items are read, never clicked" }
+      ],
+      "pitfalls": [
+        { "kind": "overlay", "text": "First-run Orion tour overlays swallow clicks; dismiss with EXIT only.", "modal": "feed.card_more_menu" }
+      ],
+      "engine_coverage": [
+        { "file": "src/jobright/markApplied.ts", "symbol": "markCardAlreadyApplied", "what": "the only code that ever clicks Already Applied, behind JOBRIGHT_MARK_APPLIED_ENABLED" }
+      ],
+      "agent_hints": "This is the JobRight feed. Never operate here; navigate to the posting URL you were given.",
+      "confidence": "medium",
+      "annotated_by": "slice-1"
+    }
+  ]
+}

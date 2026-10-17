@@ -17,7 +17,7 @@ Mirror of `.cursor/rules/house-rules.mdc` — keep both files identical when edi
   `SUPABASE_SYNC_ENABLED`, `CONSOLE_HOSTED_MODE_ENABLED`,
   `TRIAGE_LLM_ENABLED`, `TRIAGE_ACT_ENABLED`, `NAV_LLM_ASSIST_ENABLED`, `JEV_ENABLED`,
   `TENANT_ENGINE_ENABLED`, `REMOTE_BROWSER_ENABLED`,
-  `BROWSER_USE_ENABLED`, `BROWSER_USE_AGENT_ENABLED`.
+  `BROWSER_USE_ENABLED`, `BROWSER_USE_AGENT_ENABLED`, `SITEMAP_CRAWL_ENABLED`.
   Flags are enabled in the operator's `.env` (copy `.env.example`) for a
   guarded run — never hardcoded, never defaulted on, never enabled inside
   tests. The process loads that file as the source of truth; do not require
@@ -95,6 +95,10 @@ verified by a deterministic read-back. Demote claims on counter-evidence.
   It is VALIDATED by `tests/unit/knowledge-graph.test.ts` — adding a subsystem,
   renaming a listed export, or adding a flag fails the gate until the graph is updated.
 - Attempt caps on every retry loop; no unbounded polling or healing loops.
+- `docs/jobright-sitemap/` is the verified map of the logged-in jobright.ai app (routes, controls with
+  click policy, stable selectors, pitfalls, what the engine already does per page). Answer JobRight
+  page-structure questions from it (`/jobright-page <route>`) before any live read; `npm run sitemap:drift`
+  compares it with the selector registry.
 
 # Frontend aesthetics
 

@@ -67,6 +67,9 @@ export const DESKTOP_FORCED_SETTINGS: Readonly<Record<string, string>> = {
   REMOTE_BROWSER_ENABLED: "false",
   BROWSER_USE_ENABLED: "false",
   BROWSER_USE_AGENT_ENABLED: "false",
+  // The site-map crawl is an operator/dev tool (checkout only); the desktop
+  // app ships the committed map under docs/ instead.
+  SITEMAP_CRAWL_ENABLED: "false",
   // This flag gates the OPERATOR's sync, which needs the service-role key,
   // and that key never ships. The desktop app's own mirror uses the
   // person's session and is switched by their setting (share_status),

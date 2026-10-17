@@ -242,7 +242,15 @@
         "src/sitemap/capture.ts": "capturePageStructure: one page -> PageStructure (landmarks, controls with policy verdicts, hashed-class prefixes, external hrefs, a11y outline, auth state), sanitised by the recorder's scrubber",
         "src/sitemap/captureScript.ts": "browser-side extractor strings (invoked as (FN)(args)); HARVEST_LINKS_FN feeds the frontier",
         "src/sitemap/explore.ts": "the ONLY click call in src/sitemap (safeClick: zero_click refuses, denied beats allowed); dismissOnboarding (4 passes); exploreOverlays opens allowlisted triggers, inventories items, closes, detects navigated_away",
-        "src/sitemap/crawl.ts": "crawlPages: N tabs over one frontier + one politeness clock, caps on pages/budget/attempts/triggers; stops on auth loss or checkpoint without persisting"
+        "src/sitemap/crawl.ts": "crawlPages: N tabs over one frontier + one politeness clock, caps on pages/budget/attempts/triggers; stops on auth loss or checkpoint without persisting",
+        "src/sitemap/runCrawl.ts": "runSitemapCrawl: the SITEMAP_CRAWL_ENABLED live entry (one PlaywrightServiceSession, store seams, artifacts/sitemap/crawl-<id>.json); planSitemapCrawl for --dry-run",
+        "src/sitemap/schema.ts": "zod schemas of the committed export (sitemap.json) and the reviewed annotations (annotations.json); AGENT_HINTS_MAX_CHARS + ASCII rule",
+        "src/sitemap/read.ts": "loadSitemap / loadAnnotations: the committed export as the runtime map (memoised; null = behave as before); findRoute / routeTemplateFor",
+        "src/sitemap/validateAnnotations.ts": "the hallucination guard: every control, modal, route, file, symbol and URL an annotation names must exist in the crawl or the repo; stale when the digest moved",
+        "src/sitemap/annotationNotes.ts": "renders a reviewed annotation as the Notes block under a route in routes.md",
+        "docs/jobright-sitemap/README.md": "the map itself (exported, committed); routes.md one section per route; sitemap.json for code; annotations.json reviewed notes",
+        ".claude/commands/sitemap-annotate.md": "the one-pass annotation swarm runbook + subagent brief (partition -> <=6 subagents -> sitemap:merge -> sitemap:export)",
+        ".claude/commands/jobright-page.md": "dev-session consumer: answer page-structure questions from routes.md; one live probe only when stale"
       },
       "key_exports": {
         "src/sitemap/routes.ts": [
@@ -305,9 +313,39 @@
           "MAX_SITEMAP_CONCURRENCY",
           "MAX_SITEMAP_PAGES",
           "MAX_SITEMAP_BUDGET_MINUTES"
+        ],
+        "src/sitemap/runCrawl.ts": [
+          "runSitemapCrawl",
+          "planSitemapCrawl",
+          "assertSitemapCrawlAllowed"
+        ],
+        "src/sitemap/schema.ts": [
+          "sitemapExportSchema",
+          "sitemapAnnotationsSchema",
+          "sitemapRouteAnnotationSchema",
+          "AGENT_HINTS_MAX_CHARS"
+        ],
+        "src/sitemap/read.ts": [
+          "loadSitemap",
+          "loadAnnotations",
+          "findRoute",
+          "findAnnotation",
+          "routeTemplateFor",
+          "sitemapAgeDays",
+          "resetSitemapCache"
+        ],
+        "src/sitemap/validateAnnotations.ts": [
+          "validateAnnotations",
+          "symbolIsExported"
+        ],
+        "src/sitemap/annotationNotes.ts": [
+          "renderAnnotationNotes",
+          "notesByRoute"
         ]
       },
-      "gates": []
+      "gates": [
+        "SITEMAP_CRAWL_ENABLED"
+      ]
     },
     {
       "id": "navigation",
@@ -1439,6 +1477,12 @@
       "to": "auth-browser",
       "kind": "uses",
       "why": "capture reads auth loss / checkpoint through the jobright service registry; the live crawl (sitemap:crawl) opens tabs in one PlaywrightServiceSession"
+    },
+    {
+      "from": "cli",
+      "to": "sitemap",
+      "kind": "calls",
+      "why": "sitemap:crawl / sitemap:export / sitemap:diff; scripts sitemap:check / sitemap:partition / sitemap:merge"
     }
   ],
   "flags": {
@@ -1471,7 +1515,8 @@
     "TRIAGE_LLM_ENABLED": "LLM failure triage may decide + record remediations (enumerated action set, deterministically validated). Decide-only without TRIAGE_ACT_ENABLED. Fail closed.",
     "TRIAGE_ACT_ENABLED": "Triage may EXECUTE validated decisions through existing state-machine primitives (abandon class promoted 2026-09-06 after the read-back sweep validated live; executors keep evidence preconditions + abandonApplication's edge guard). Inert without TRIAGE_LLM_ENABLED. Fail closed.",
     "JEV_ENABLED": "Jev (TypeSafe) context refinement for navigation: Jev ranks the page's own controls/frames, the model is shown fewer and still decides; needs JEV_API_KEY and JEV_NAVIGATION_MODE (shadow records, refine applies). Scaffold 2026-10-03; desktop forced off.",
-    "NAV_LLM_ASSIST_ENABLED": "Navigation LLM assist: promote ONE already-harvested apply candidate when both deterministic phases miss (verbatim set membership; every downstream gate unchanged), and record same-job/different-job evidence on duplicate parks (verdicts never unblock). Fail closed."
+    "NAV_LLM_ASSIST_ENABLED": "Navigation LLM assist: promote ONE already-harvested apply candidate when both deterministic phases miss (verbatim set membership; every downstream gate unchanged), and record same-job/different-job evidence on duplicate parks (verdicts never unblock). Fail closed.",
+    "SITEMAP_CRAWL_ENABLED": "Deterministic read-only crawl of the logged-in JobRight app into the site map (tabs in the operator's own session; opens/closes allowlisted menus, panels and tabs only when DRY_RUN=false; never Apply / Already Applied / Start Email). Fail closed."
   },
   "invariants": [
     "Every mutation capability is behind a fail-closed env flag; never defaulted on, never enabled in tests.",
