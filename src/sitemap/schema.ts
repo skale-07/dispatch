@@ -23,6 +23,15 @@ export const sitemapExportModalSchema = z.object({
   items: z.array(z.string()),
 });
 
+export const sitemapExportSectionSchema = z.object({
+  id: z.string(),
+  found: z.boolean(),
+  selector: z.string().nullable(),
+  tag: z.string().nullable(),
+  order: z.number().nullable(),
+  label_seen: z.string().nullable(),
+});
+
 export const sitemapExportRouteSchema = z.object({
   route_template: z.string().min(1),
   route_key: z.string().min(1),
@@ -38,6 +47,7 @@ export const sitemapExportRouteSchema = z.object({
   controls: z.array(sitemapExportControlSchema),
   stable_prefix_selectors: z.array(z.string()),
   modals: z.array(sitemapExportModalSchema),
+  sections: z.array(sitemapExportSectionSchema).default([]),
   external_hrefs: z.array(z.string()),
   auth_state: z.string(),
   known_not_explored: z.array(z.string()),

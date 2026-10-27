@@ -11,7 +11,8 @@ import type { OverlayItem, PageStructure, SitemapControl } from "./types.js";
  * name) — the name kept ONLY when the click policy recognised it (allowed
  * or denied vocabulary such as "Apply with Autofill"); an unknown name is a
  * job title or a company and would make every instance unique — overlay
- * trigger ids with their item names, and the iframe count.
+ * trigger ids with their item names, the iframe count, and the schema
+ * sections found (id + stable prefix, in order).
  *
  * Excluded on purpose: url, title, heading text, hrefs, a11y text, and the
  * COUNT of unknown-named links (the feed shows a different number of cards
@@ -44,6 +45,8 @@ export function digestInput(s: PageStructure): string {
       .map((o) => [o.trigger_id, overlayItemsKey(o.items)])
       .sort(([a], [b]) => (String(a) < String(b) ? -1 : 1)),
     iframes: s.iframes.length,
+    // The page schema: which sections exist and in what order (never their text).
+    sections: s.sections.filter((x) => x.found).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((x) => [x.id, x.selector]),
   };
   return JSON.stringify(canonical);
 }

@@ -139,3 +139,67 @@ export const HARVEST_LINKS_FN = `() => {
   out.sort((x, y) => (y.includes("/jobs/info/") ? 1 : 0) - (x.includes("/jobs/info/") ? 1 : 0));
   return Array.from(new Set(out));
 }`;
+
+/**
+ * Locate the route's schema sections (src/sitemap/sections.ts) and report
+ * where each sat: found, the stable hashed prefix on the element or its
+ * nearest ancestor, the tag, and the DOM order among the sections found.
+ * Only a heading's own short label is kept (it is UI copy, not content).
+ */
+export type RawSection = { id: string; found: boolean; prefix: string | null; tag: string | null; order: number | null; label_seen: string | null; count: number };
+
+export const EXTRACT_SECTIONS_FN = `(args) => {
+  const hashed = new RegExp(args.hashedSrc);
+  const visible = (el) => el.getClientRects && el.getClientRects().length > 0;
+  const prefixOf = (el) => {
+    for (let node = el, hops = 0; node && hops < 6; node = node.parentElement, hops += 1) {
+      const cls = typeof node.className === "string" ? node.className : (node.getAttribute("class") || "");
+      for (const token of cls.split(/[ \\t\\n]+/)) { const m = hashed.exec(token); if (m) return m[1]; }
+    }
+    return null;
+  };
+  const textOf = (el) => ((el.getAttribute("aria-label") || el.innerText || el.textContent || "") + "").replace(/[ \\t\\n\\r]+/g, " ").trim();
+  const roleMatches = (el, role) => {
+    const r = el.getAttribute("role");
+    const t = el.tagName.toLowerCase();
+    if (role === "button") return r === "button" || t === "button" || (t === "input" && /submit|button/.test(el.getAttribute("type") || ""));
+    if (role === "link") return r === "link" || t === "a";
+    if (role === "heading") return r === "heading" || /^h[1-6]$/.test(t);
+    return false;
+  };
+  const hits = [];
+  for (const def of args.sections) {
+    let el = null;
+    let count = 0;
+    let label = null;
+    if (def.selector) {
+      let nodes = [];
+      try { nodes = Array.from(document.querySelectorAll(def.selector)).filter(visible); } catch (e) {}
+      count = nodes.length;
+      el = nodes[0] || null;
+    }
+    if (!el && def.headingSrc) {
+      const re = new RegExp(def.headingSrc, "i");
+      const carriers = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6, [role=heading], span, div, p")).filter((n) => {
+        if (!visible(n)) return false;
+        const t = textOf(n);
+        return t.length > 0 && t.length <= 80 && re.test(t) && n.children.length <= 3;
+      });
+      el = carriers[0] || null;
+      count = carriers.length;
+      if (el) label = textOf(el).slice(0, 80);
+    }
+    if (!el && def.role && def.nameSrc) {
+      const re = new RegExp(def.nameSrc, "i");
+      const nodes = Array.from(document.querySelectorAll('button, a, input, [role="button"], [role="link"], [role="heading"], h1, h2, h3')).filter((n) => visible(n) && roleMatches(n, def.role) && re.test(textOf(n)));
+      el = nodes[0] || null;
+      count = nodes.length;
+      if (el) label = textOf(el).slice(0, 80);
+    }
+    hits.push({ id: def.id, found: !!el, prefix: el ? prefixOf(el) : null, tag: el ? el.tagName.toLowerCase() : null, el, label_seen: label, count });
+  }
+  const present = hits.filter((h) => h.el);
+  present.sort((a, b) => (a.el === b.el ? 0 : (a.el.compareDocumentPosition(b.el) & 4) ? -1 : 1));
+  present.forEach((h, i) => { h.order = i + 1; });
+  return hits.map((h) => ({ id: h.id, found: h.found, prefix: h.prefix, tag: h.tag, order: h.order == null ? null : h.order, label_seen: h.label_seen, count: h.count }));
+}`;

@@ -267,7 +267,12 @@
         "src/sitemap/annotationNotes.ts": "renders a reviewed annotation as the Notes block under a route in routes.md",
         "docs/jobright-sitemap/README.md": "the map itself (exported, committed); routes.md one section per route; sitemap.json for code; annotations.json reviewed notes",
         ".claude/commands/sitemap-annotate.md": "the one-pass annotation swarm runbook + subagent brief (partition -> <=6 subagents -> sitemap:merge -> sitemap:export)",
-        ".claude/commands/jobright-page.md": "dev-session consumer: answer page-structure questions from routes.md; one live probe only when stale"
+        ".claude/commands/jobright-page.md": "dev-session consumer: answer page-structure questions from routes.md; one live probe only when stale",
+        "src/sitemap/siteHints.ts": "phase C: buildJobRightSiteHints (reviewed hints as a separate bounded task field) and chooseAgentStartUrl (start on the ATS-known employer link when the map proves the job page holds no form)",
+        "src/sitemap/pageRead.ts": "phase A2: readHrefViaSitemapControl reads the href behind the map's apply-shaped control by its stable selector (zero mutation, drift-tolerant)",
+        "src/sitemap/supervisorHandoff.ts": "renderSupervisorHandoffBlock: byte-stable first context block for the navigation supervisor (prompt-cache read after the first call)",
+        "src/sitemap/drift.ts": "compareRegistryToSitemap: registry + jobFeed.ts inline regexes vs the latest crawl; propose-only (SelectorProposal, UNVERIFIED); route_not_crawled is never drift",
+        "src/sitemap/sections.ts": "the page SCHEMA per route (title, company, location, metadata, apply CTA, description, skills, tools, Insider Connection panels; card fields on the feed): located by registry selector / heading / role+name, recorded with stable prefix and DOM order, part of the digest"
       },
       "key_exports": {
         "src/sitemap/routes.ts": [
@@ -358,6 +363,29 @@
         "src/sitemap/annotationNotes.ts": [
           "renderAnnotationNotes",
           "notesByRoute"
+        ],
+        "src/sitemap/siteHints.ts": [
+          "buildJobRightSiteHints",
+          "chooseAgentStartUrl",
+          "routeHoldsNoForm"
+        ],
+        "src/sitemap/pageRead.ts": [
+          "readHrefViaSitemapControl",
+          "applyControlsWithSelectors"
+        ],
+        "src/sitemap/supervisorHandoff.ts": [
+          "renderSupervisorHandoffBlock"
+        ],
+        "src/sitemap/drift.ts": [
+          "compareRegistryToSitemap",
+          "REGISTRY_EXPECTATIONS",
+          "cssStems",
+          "exactNamePattern"
+        ],
+        "src/sitemap/sections.ts": [
+          "sitemapSectionsV1",
+          "sectionDefsFor",
+          "sectionArgs"
         ]
       },
       "gates": [
@@ -1500,6 +1528,24 @@
       "to": "sitemap",
       "kind": "calls",
       "why": "sitemap:crawl / sitemap:export / sitemap:diff; scripts sitemap:check / sitemap:partition / sitemap:merge"
+    },
+    {
+      "from": "navigation",
+      "to": "sitemap",
+      "kind": "reads",
+      "why": "phase A2 href-behind-control, phase C start-URL move + site_hints on the navigate task, the supervisor's cached handoff block; a missing map changes nothing"
+    },
+    {
+      "from": "agent-sidecar",
+      "to": "sitemap",
+      "kind": "reads",
+      "why": "contract.ts site_hints (ASCII, bounded) + jobright_steps / usage on the result; navigate.py prepends the hints only when the turn starts on jobright.ai"
+    },
+    {
+      "from": "sitemap",
+      "to": "storage",
+      "kind": "writes",
+      "why": "migration 014: agent_jobright_steps / start_moved / tokens / site_hints on navigation_attempts (sitemap:savings scores the predictions)"
     }
   ],
   "flags": {

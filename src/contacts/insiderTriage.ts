@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { humanPause, jitterMs, paceProfile } from "../browser/humanPace.js";
 import path from "node:path";
 import type { Page } from "playwright";
 import type { Db } from "../storage/db/client.js";
@@ -491,8 +492,9 @@ export async function triageInsiderEmails(
         }`)
         .catch(() => true);
       if (outbound) continue;
+      await humanPause(paceProfile(), 0.15);
       await c.click({ timeout: 2_000 }).catch(() => undefined);
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(jitterMs(500, 1_400));
       break;
     }
   }
@@ -545,6 +547,8 @@ export async function triageInsiderEmails(
         .first()
         .getAttribute(NAME_ATTR, { timeout: 2_000 })
         .catch(() => null);
+      // One lookup per person at a human cadence (2026-10-19 pacing).
+      await humanPause(paceProfile(), 0.3);
       await btn.first().click({ timeout: 3_000 }).catch(() => undefined);
 
       const found = visibleText(page, insiderSelectorsV1.foundPopup).first();

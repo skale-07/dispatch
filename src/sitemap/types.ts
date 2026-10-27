@@ -45,6 +45,20 @@ export type StableSelector = { prefix: string; selector: string; count: number }
 
 export type SitemapIframe = { name: string | null; src: string | null };
 
+/** One schema section of a route (src/sitemap/sections.ts) as the crawl found it. */
+export type PageSection = {
+  id: string;
+  found: boolean;
+  /** Stable hashed-class prefix on the element or its nearest ancestor. */
+  selector: string | null;
+  tag: string | null;
+  /** 1-based DOM order among the sections found on this instance. */
+  order: number | null;
+  /** A heading's or control's own short label (UI copy, never content). */
+  label_seen: string | null;
+  count: number;
+};
+
 export type AuthState = "ok" | "auth_lost" | "checkpoint";
 
 export type PageStructure = {
@@ -65,6 +79,8 @@ export type PageStructure = {
   /** ariaSnapshot text, truncated. */
   a11y_outline: string;
   overlays: OverlayRecord[];
+  /** The route's schema sections in the order they appeared. */
+  sections: PageSection[];
   auth_state: AuthState;
   /** Things the crawl deliberately did not open, with the reason. */
   known_not_explored: string[];

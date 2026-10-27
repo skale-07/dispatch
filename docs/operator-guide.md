@@ -381,7 +381,13 @@ to re-explore or re-read a JobRight page to know what is on it. Routes
 are templates (`/jobs/info/{id}`); each carries a structural digest that
 is the same for every instance and changes when the page's shape does,
 its visible controls with a click-policy verdict, the stable hashed-class
-prefixes, and the menus / panels the crawl opened and closed.
+prefixes, the menus / panels the crawl opened and closed, and the page
+SCHEMA every instance shares (`src/sitemap/sections.ts`: on a job page the
+title, company, location, metadata chips, Apply CTA, requirements text,
+skills, resume and cover-letter tools and the Insider Connection panels in
+page order; on the feed the card fields), each with the stable prefix that
+carried it, so a consumer knows where the description or the contacts live
+without reading the page again.
 
 ```text
 SITEMAP_CRAWL_ENABLED=true   # in .env; the crawl drives tabs in YOUR session
@@ -418,6 +424,22 @@ npm run sitemap:diff -- --fail-on-drift                                   # late
 Level: the crawl loop is `FIXTURE_CONFIRMED` (synthetic pages, forbidden
 controls proven unclicked); live selectors stay `UNVERIFIED_SELECTOR`
 until a crawl of your own session promotes them.
+
+**Annotation, consumers and measurement.** `/sitemap-annotate` (a Claude
+Code command) partitions the export into route families, briefs one
+subagent per slice and merges only what `npm run sitemap:check` accepts
+(`sitemap:partition`, `sitemap:merge`). With a committed map the engine
+uses it in three places, each inert without it: phase A2 reads the href
+behind the map's apply control by its stable selector before the Apply
+click; phase C starts the agent on the ATS-known employer link when the
+map proves the job page holds no form, and otherwise sends the reviewed
+`site_hints` with the task; the navigation supervisor's first cached
+context block is the map's JobRight handoff. `npm run sitemap:drift
+[--review]` compares the selector registry with the latest crawl and
+proposes (never applies) fixes; `npm run sitemap:savings -- --split-at
+<iso>` scores the before/after predictions from `navigation_attempts`
+(migration 014) and the LLM ledger. `/jobright-page <route>` answers
+page-structure questions from `docs/jobright-sitemap/routes.md`.
 
 ## 3. Inspect
 

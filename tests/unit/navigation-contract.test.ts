@@ -26,6 +26,19 @@ const BASE_RESULT = {
 };
 
 describe("navigate contract (N1, UNIT_CONFIRMED)", () => {
+  it("carries site-map hints as a separate bounded ASCII field, and usage + jobright_steps on the result", () => {
+    const hints = { route_template: "/jobs/info/{id}", captured_at: "2026-10-17T03:50:00.000Z", text: "Open the employer link directly. Never fill here." };
+    expect(agentNavigateTaskSchema.parse({ ...BASE_TASK, site_hints: hints }).site_hints?.route_template).toBe("/jobs/info/{id}");
+    expect(agentNavigateTaskSchema.parse(BASE_TASK).site_hints).toBeUndefined();
+    expect(() => agentNavigateTaskSchema.parse({ ...BASE_TASK, site_hints: { ...hints, text: "x".repeat(2401) } })).toThrow();
+    expect(() => agentNavigateTaskSchema.parse({ ...BASE_TASK, site_hints: { ...hints, text: "an em dash — kills the task" } })).toThrow();
+    const result = agentNavigateResultSchema.parse({ ...BASE_RESULT, jobright_steps: 2, usage: { input_tokens: 1200, output_tokens: 80, cache_read_input_tokens: 900 } });
+    expect(result.jobright_steps).toBe(2);
+    expect(result.usage?.cache_read_input_tokens).toBe(900);
+    expect(agentNavigateResultSchema.parse(BASE_RESULT).usage).toBeUndefined();
+    expect(() => agentNavigateResultSchema.parse({ ...BASE_RESULT, usage: { input_tokens: -1, output_tokens: 0 } })).toThrow();
+  });
+
   it("accepts a minimal task with credentials defaulting closed", () => {
     const task = agentNavigateTaskSchema.parse(BASE_TASK);
     expect(task.credentials.available).toBe(false);

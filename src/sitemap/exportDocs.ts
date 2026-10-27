@@ -30,6 +30,14 @@ function renderRoute(r: SitemapExportRoute, notes: RouteNotes): string {
     }
     if (r.truncated.controls > 0) lines.push(`| … | +${r.truncated.controls} more | | |`);
   }
+  const found = r.sections.filter((x) => x.found);
+  if (r.sections.length > 0) {
+    lines.push("");
+    lines.push(`**Page structure** (${found.length} of ${r.sections.length} schema sections found, in page order):`);
+    for (const x of found) lines.push(`${x.order ?? "?"}. \`${x.id}\`${x.label_seen ? ` "${x.label_seen}"` : ""} → ${x.selector ?? `<${x.tag ?? "?"}>`}`);
+    const missing = r.sections.filter((x) => !x.found).map((x) => x.id);
+    if (missing.length > 0) lines.push(`- not on this instance: ${missing.join(", ")}`);
+  }
   if (r.stable_prefix_selectors.length > 0) {
     lines.push("");
     lines.push(`- stable selectors: ${r.stable_prefix_selectors.map((s) => `\`${s}\``).join(", ")}${r.truncated.prefixes > 0 ? ` (+${r.truncated.prefixes})` : ""}`);

@@ -34,6 +34,7 @@
  * when the operator has said so for that run (2026-10-03: up to 10).
  */
 import fs from "node:fs";
+import { parseLedgerLines, renderLedgerSummary, summarizeLlmLedger } from "../src/contacts/llmLedgerSummary.js";
 import path from "node:path";
 import { chromium, type Page } from "playwright";
 import { DEFAULT_EXE, sleep, startApp, type RunningApp } from "./desktop-driver.js";
@@ -222,45 +223,14 @@ async function windowStep(page: Page, kind: Kind): Promise<boolean> {
 type Supervisor = { state?: string; cycles?: number; submits_used?: number; recent?: unknown[]; error?: string | null };
 const getJson = async <T>(page: Page, route: string): Promise<T> => (await page.evaluate(`fetch(${JSON.stringify(route)}).then((r) => r.json())`)) as T;
 
-const PRICES: Record<string, { input: number; output: number; read: number; write: number }> = {
-  opus: { input: 5, output: 25, read: 0.5, write: 6.25 },
-  sonnet: { input: 3, output: 15, read: 0.3, write: 3.75 },
-  haiku: { input: 1, output: 5, read: 0.1, write: 1.25 },
-};
 function ledgerReport(dataDir: string): string {
   const dir = path.join(dataDir, "artifacts", "llm");
   if (!fs.existsSync(dir)) return "no model calls recorded";
-  const by: Record<string, { calls: number; cost: number; model: string }> = {};
-  let calls = 0;
-  let total = 0;
-  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".jsonl"))) {
-    for (const line of fs.readFileSync(path.join(dir, f), "utf8").split(/\r?\n/)) {
-      if (!line.trim()) continue;
-      let r: { proxy_surface?: string; surface?: string; model?: string; usage?: Record<string, number> };
-      try {
-        r = JSON.parse(line);
-      } catch {
-        continue;
-      }
-      const model = /haiku/.test(r.model ?? "") ? "haiku" : /sonnet/.test(r.model ?? "") ? "sonnet" : "opus";
-      const p = PRICES[model] as (typeof PRICES)[string];
-      const u = r.usage ?? {};
-      const oneHour = (u as { cache_creation?: { ephemeral_1h_input_tokens?: number } }).cache_creation?.ephemeral_1h_input_tokens ?? 0;
-      const writes = u["cache_creation_input_tokens"] ?? 0;
-      const cost =
-        ((u["input_tokens"] ?? 0) * p.input + (u["output_tokens"] ?? 0) * p.output + (u["cache_read_input_tokens"] ?? 0) * p.read + (writes - oneHour) * p.write + oneHour * p.input * 2) / 1e6;
-      const key = r.proxy_surface ?? (r.surface ?? "?").slice(0, 32);
-      const b = (by[key] ??= { calls: 0, cost: 0, model });
-      b.calls += 1;
-      b.cost += cost;
-      calls += 1;
-      total += cost;
-    }
-  }
-  const lines = Object.entries(by)
-    .sort((a, z) => z[1].cost - a[1].cost)
-    .map(([k, b]) => `    ${k.padEnd(28)} ${String(b.calls).padStart(4)} calls  $${b.cost.toFixed(3)}  (${b.model})`);
-  return `${calls} model calls, $${total.toFixed(3)} at list prices (the proxy's own metering is the invoice):\n${lines.join("\n")}`;
+  const lines = fs
+    .readdirSync(dir)
+    .filter((n) => n.endsWith(".jsonl"))
+    .flatMap((f) => parseLedgerLines(fs.readFileSync(path.join(dir, f), "utf8")));
+  return renderLedgerSummary(summarizeLlmLedger(lines));
 }
 
 function verificationEvents(dataDir: string): string[] {

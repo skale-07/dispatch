@@ -4,7 +4,8 @@ import { sanitizeText } from "../recorder/sanitize.js";
 import { getServiceAuthConfig } from "../auth/serviceRegistry.js";
 import { detectAuthLossOnPage } from "../auth/authLossDetect.js";
 import { classifyClickTarget, sitemapClickPolicyV1 } from "./selectors/v1.js";
-import { EXTRACT_STRUCTURE_FN, type CaptureScriptArgs, type RawStructure } from "./captureScript.js";
+import { EXTRACT_SECTIONS_FN, EXTRACT_STRUCTURE_FN, type CaptureScriptArgs, type RawSection, type RawStructure } from "./captureScript.js";
+import { sectionArgs } from "./sections.js";
 import { PAGE_STRUCTURE_CAPS, type AuthState, type PageStructure, type SitemapControl } from "./types.js";
 
 /**
@@ -54,6 +55,9 @@ export async function capturePageStructure(page: Page, routeTemplate: string): P
       ...(c.trigger_id ? { triggerId: c.trigger_id } : {}),
     }).verdict,
   }));
+  const sectionsRaw = (await page
+    .evaluate(`(${EXTRACT_SECTIONS_FN})(${JSON.stringify({ hashedSrc: args.hashedSrc, sections: sectionArgs(routeTemplate) })})`)
+    .catch(() => [])) as RawSection[];
   const a11y = await extractA11ySnapshot(page).catch(() => "");
   const iframes = await extractIframes(page).catch(() => []);
   return sanitizePageStructure({
@@ -73,6 +77,15 @@ export async function capturePageStructure(page: Page, routeTemplate: string): P
     iframes: iframes.map((f) => ({ name: f.name, src: f.src })),
     a11y_outline: a11y.slice(0, PAGE_STRUCTURE_CAPS.a11y_outline_chars),
     overlays: [],
+    sections: sectionsRaw.map((x) => ({
+      id: x.id,
+      found: x.found,
+      selector: x.prefix ? `[class*="${x.prefix}"]` : null,
+      tag: x.tag,
+      order: x.order,
+      label_seen: x.label_seen,
+      count: x.count,
+    })),
     auth_state: await readAuthState(page),
     known_not_explored: [],
   });
@@ -99,6 +112,7 @@ export function sanitizePageStructure(s: PageStructure): PageStructure {
     external_hrefs: s.external_hrefs.map(clean),
     iframes: s.iframes.map((f) => ({ name: f.name ? clean(f.name) : null, src: f.src ? clean(f.src) : null })),
     a11y_outline: clean(s.a11y_outline),
+    sections: s.sections.map((x) => ({ ...x, label_seen: x.label_seen ? clean(x.label_seen) : null })),
     overlays: s.overlays.map((o) => ({
       ...o,
       trigger_name: clean(o.trigger_name),

@@ -106,6 +106,16 @@ describe("sitemap crawl over fixture pages (FIXTURE_CONFIRMED)", () => {
       expect(detail.overlays.map((o) => o.trigger_id)).toEqual(expect.arrayContaining(["detail.insider_panel_expander", "any.tab"]));
       expect(detail.overlays.every((o) => !o.navigated_away)).toBe(true);
       expect(detail.auth_state).toBe("ok");
+      // The page schema: every posting lays out the same sections in the same order.
+      const found = detail.sections.filter((x) => x.found).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      // DOM order: the description REGION is the container here (the fixture's <main> is the job-detail region), so it precedes the title it wraps.
+      expect(found.map((x) => x.id)).toEqual(["description", "title", "company", "location", "apply_cta", "resume_tools", "insider_connection", "panel_school"]);
+      expect(found.find((x) => x.id === "description")?.selector).toBe('[class*="index_job-detail__"]');
+      expect(found.find((x) => x.id === "title")?.selector).toBe('[class*="index_job-title__"]');
+      expect(found.find((x) => x.id === "insider_connection")?.label_seen).toBe("Insider Connection");
+      expect(detail.sections.find((x) => x.id === "cover_letter")?.found).toBe(false);
+      const feedFound = feed.sections.filter((x) => x.found).map((x) => x.id);
+      expect(feedFound).toEqual(expect.arrayContaining(["card", "card_title", "card_company", "card_more_menu", "card_apply_cta"]));
       expect(JSON.stringify(detail)).not.toMatch(/<html|<body/);
     });
   }, 90_000);

@@ -38,6 +38,7 @@ function jobPage(over: Partial<PageStructure> = {}): PageStructure {
     iframes: [],
     a11y_outline: "- heading \"Data Science Intern\"",
     overlays: [],
+    sections: [],
     auth_state: "ok",
     known_not_explored: [],
     ...over,

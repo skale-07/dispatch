@@ -9,6 +9,8 @@ import { crawlPages, DEFAULT_POLITENESS_MS, MAX_SITEMAP_BUDGET_MINUTES, MAX_SITE
 import { seedList } from "./routes.js";
 import { finishCrawl, insertCrawl, isRouteFresh, upsertRouteCapture } from "./store.js";
 import { sitemapClickPolicyV1 } from "./selectors/v1.js";
+import { humanPause, humanReadPage, paceProfile, takeJobRightLoadSlot } from "../browser/humanPace.js";
+import { jobRightCooldownActive } from "../jobright/botBlock.js";
 
 /**
  * The live entry behind SITEMAP_CRAWL_ENABLED: tabs in the operator's own
@@ -38,6 +40,8 @@ export function assertSitemapCrawlAllowed(): void {
       "SITEMAP_CRAWL_ENABLED is not enabled: the crawl drives tabs in your signed-in JobRight session. Set it in .env for a guarded run.",
     );
   }
+  const cooldown = jobRightCooldownActive();
+  if (cooldown) throw new Error(`${cooldown} — the crawl stays closed; clear it with jobright:cooldown --clear once the block is lifted`);
 }
 
 export type SitemapCrawlPlan = {
@@ -49,17 +53,21 @@ export type SitemapCrawlPlan = {
   politeness_ms: number;
   ttl_hours: number;
   session_mode: "CDP_ATTACH" | "default";
+  human_pace: { min_ms: number; max_ms: number; max_pages_per_hour: number } | null;
   deny_names: string;
   allow_triggers: string[];
 };
 
 export function planSitemapCrawl(opts: SitemapCrawlCliOptions): SitemapCrawlPlan {
   const cfg = getConfig();
+  const pace = paceProfile();
   return {
     seeds: seedList({ ...(opts.routes ? { routes: opts.routes } : {}), ...(opts.seedJobIds ? { seedJobIds: opts.seedJobIds } : {}) }),
     mode: cfg.dryRun ? "zero_click" : "explore",
     max_pages: Math.min(opts.maxPages ?? 60, MAX_SITEMAP_PAGES),
-    concurrency: Math.min(opts.concurrency ?? 2, MAX_SITEMAP_CONCURRENCY),
+    // Human pacing means ONE tab: a person does not read four job pages at once.
+    concurrency: pace.enabled ? 1 : Math.min(opts.concurrency ?? 2, MAX_SITEMAP_CONCURRENCY),
+    human_pace: pace.enabled ? { min_ms: pace.minMs, max_ms: pace.maxMs, max_pages_per_hour: pace.maxPagesPerHour } : null,
     budget_minutes: Math.min(opts.budgetMinutes ?? 20, MAX_SITEMAP_BUDGET_MINUTES),
     politeness_ms: DEFAULT_POLITENESS_MS,
     ttl_hours: cfg.sitemapTtlHours,
@@ -73,6 +81,7 @@ export async function runSitemapCrawl(opts: SitemapCrawlCliOptions): Promise<{ r
   assertSitemapCrawlAllowed();
   const cfg = getConfig();
   const plan = planSitemapCrawl(opts);
+  const pace = paceProfile();
   const crawlId = `sitemap-${new Date().toISOString().replace(/[:.]/g, "-")}-${randomUUID().slice(0, 8)}`;
   const session = new PlaywrightServiceSession({
     service: "jobright",
@@ -105,6 +114,17 @@ export async function runSitemapCrawl(opts: SitemapCrawlCliOptions): Promise<{ r
         isFresh: (template) => isRouteFresh(db, template, cfg.sitemapTtlHours),
         persist: ({ url, capture }) => upsertRouteCapture(db, { crawl_id: crawlId, url, capture }),
         onNote: (note) => logger.info("sitemap crawl note", { service: "sitemap", action: "crawl_note", metadata: { crawl_id: crawlId, note } }),
+        ...(pace.enabled
+          ? {
+              pace: {
+                takeSlot: () => takeJobRightLoadSlot(pace).ok,
+                beforeNavigation: async () => {
+                  await humanPause(pace);
+                },
+                readPage: (page) => humanReadPage(page, pace),
+              },
+            }
+          : {}),
       },
     );
     finishCrawl(db, crawlId, { pages_visited: report.pages_visited, pages_failed: report.pages_failed, stop_reason: report.stop_reason });

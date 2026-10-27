@@ -41,6 +41,8 @@
     "sitemap:check": "tsx scripts/sitemap-annotations-check.ts",
     "sitemap:partition": "tsx scripts/sitemap-partition.ts",
     "sitemap:merge": "tsx scripts/sitemap-merge-annotations.ts",
+    "sitemap:savings": "tsx scripts/sitemap-savings.ts",
+    "sitemap:drift": "tsx scripts/sitemap-drift.ts",
     "gmail:auth": "tsx src/cli/index.ts gmail:auth",
     "gmail:check": "tsx src/cli/index.ts gmail:check",
     "verify:mailbox": "tsx src/cli/index.ts verify:mailbox",

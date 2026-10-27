@@ -30,12 +30,24 @@ export type CrawlOptions = {
 
 export type PersistResult = { route_key: string; structural_digest: string; drifted_from: string | null };
 
+/**
+ * Human pacing (src/browser/humanPace.ts): a slot per page load (false =
+ * the hourly cap is spent, stop with "budget"), a pause before each
+ * navigation, and a read of the page before it is captured.
+ */
+export type CrawlPace = {
+  takeSlot: () => boolean;
+  beforeNavigation: () => Promise<void>;
+  readPage: (page: Page) => Promise<void>;
+};
+
 /** What the crawler needs from the outside: a tab, the store, and nothing else. */
 export type CrawlSeams = {
   openPage: (purpose: string) => Promise<Page>;
   isFresh: (template: string) => boolean;
   persist: (input: { url: string; template: string; capture: PageStructure }) => PersistResult;
   onNote?: (note: string) => void;
+  pace?: CrawlPace;
 };
 
 export type CrawlReport = {
@@ -92,8 +104,10 @@ export async function crawlPages(opts: CrawlOptions, seams: CrawlSeams): Promise
     const wait = nextNavigationAt - now();
     nextNavigationAt = Math.max(now(), nextNavigationAt) + opts.politenessMs;
     if (wait > 0) await sleep(wait);
+    await seams.pace?.beforeNavigation();
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: GOTO_TIMEOUT_MS });
     await page.waitForTimeout(opts.settleMs ?? 1_500);
+    await seams.pace?.readPage(page);
     const landed = normalizeToRouteTemplate(page.url(), { allowUnmapped: true });
     const dismissed = await dismissOnboarding(page, opts.mode);
     if (dismissed.length > 0) note(`${template}: dismissed onboarding overlay(s) ${dismissed.join(" / ")}`);
@@ -137,6 +151,12 @@ export async function crawlPages(opts: CrawlOptions, seams: CrawlSeams): Promise
           report.pages_skipped_fresh += 1;
           frontier.done(item.url);
           continue;
+        }
+        if (seams.pace && !seams.pace.takeSlot()) {
+          note(`${item.template}: hourly JobRight page-load cap reached; crawl stops here (human pacing)`);
+          frontier.retry(item.url);
+          stop = "budget";
+          break;
         }
         try {
           await processOne(page, item.url, item.template);

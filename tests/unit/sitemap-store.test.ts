@@ -42,6 +42,7 @@ function page(template: string, url: string, over: Partial<PageStructure> = {}):
     iframes: [],
     a11y_outline: "- main",
     overlays: [],
+    sections: [],
     auth_state: "ok",
     known_not_explored: [],
     ...over,

@@ -35,6 +35,8 @@ export type SitemapExportModal = {
   items: string[];
 };
 
+export type SitemapExportSection = { id: string; found: boolean; selector: string | null; tag: string | null; order: number | null; label_seen: string | null };
+
 export type SitemapExportRoute = {
   route_template: string;
   route_key: string;
@@ -50,6 +52,8 @@ export type SitemapExportRoute = {
   controls: SitemapExportControl[];
   stable_prefix_selectors: string[];
   modals: SitemapExportModal[];
+  /** The route's page schema in DOM order (found first), src/sitemap/sections.ts. */
+  sections: SitemapExportSection[];
   external_hrefs: string[];
   auth_state: string;
   known_not_explored: string[];
@@ -102,6 +106,9 @@ function trimRoute(r: SitemapSnapshotRoute, caps: ExportCaps): SitemapExportRout
       closed_by: o.closed_by,
       items: o.items.slice(0, caps.overlay_items).map((i) => i.name),
     })),
+    sections: [...c.sections]
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+      .map((x) => ({ id: x.id, found: x.found, selector: x.selector, tag: x.tag, order: x.order, label_seen: x.label_seen })),
     external_hrefs: c.external_hrefs.slice(0, caps.hrefs),
     auth_state: c.auth_state,
     known_not_explored: c.known_not_explored,

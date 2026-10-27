@@ -42,7 +42,7 @@ export function feedPage(): string {
 
 export function detailPage(id: string): string {
   return SHELL(
-    `<main class="index_job-detail__Qq1Ww"><h1>Intern role ${id.slice(0, 2)}</h1><h2>Acme</h2>
+    `<main class="index_job-detail__Qq1Ww"><h1 class="index_job-title__Tt1Uu">Intern role ${id.slice(0, 2)}</h1><h2 class="index_company-name__Cc2Dd">Acme</h2><span class="index_primary-location__Ll3Mm">Remote</span>
       <button class="index_apply-button__Ee4Rr" onclick="hit('APPLY WITH AUTOFILL')">APPLY WITH AUTOFILL ↗</button>
       <button onclick="hit('Improve my resume for this job')">Improve my resume for this job</button>
       <a target="_blank" href="https://boards.greenhouse.io/acme/jobs/${id.slice(0, 4)}" onclick="hit('external'); return false;">Apply on company site</a>

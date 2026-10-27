@@ -21,6 +21,7 @@ import {
 import { createApplication } from "../../src/queue/stateMachine.js";
 import { upsertJobByFingerprint } from "../../src/jobs/repository.js";
 import { resetConfigCache } from "../../src/config/index.js";
+import { resetSitemapCache } from "../../src/sitemap/read.js";
 import {
   applyControlledFillEnv,
   applySafeFillEnv,
@@ -36,6 +37,45 @@ function fakeSidecar(result: unknown): { command: string; args: string[] } {
     command: "node",
     args: ["-e", `console.log(${JSON.stringify(JSON.stringify(result))})`],
   };
+}
+
+/**
+ * Fake sidecar that reads the task from stdin and echoes what the site-map
+ * wiring put on it (start_url, site_hints) into the result notes.
+ */
+function echoSidecar(finalUrl: string): { command: string; args: string[] } {
+  const script = [
+    "let d='';",
+    "process.stdin.on('data',(c)=>{d+=c;});",
+    "process.stdin.on('end',()=>{",
+    "  const t=JSON.parse(d);",
+    "  const notes=['start:'+t.start_url, t.site_hints?('hints:'+t.site_hints.route_template+':'+t.site_hints.text.length):'hints:none'];",
+    `  console.log(JSON.stringify({status:'ok',final_url:${JSON.stringify(finalUrl)},wall:'none',steps_used:1,jobright_steps:0,domains_visited:['jobs.lever.co'],notes,usage:{input_tokens:1000,output_tokens:50,cache_read_input_tokens:900}}));`,
+    "});",
+  ].join("");
+  return { command: "node", args: ["-e", script] };
+}
+
+/** A committed-looking site map in a temp resource root (src/config/paths.ts sitemapDocsDir). */
+function withFixtureSitemap<T>(fn: () => Promise<T>): Promise<T> {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "jaa-sitemap-root-"));
+  const docs = path.join(root, "docs", "jobright-sitemap");
+  fs.mkdirSync(docs, { recursive: true });
+  // The resource root also locates the sidecar's working directory (agentDir): give the fake sidecar one.
+  fs.mkdirSync(path.join(root, "agent"), { recursive: true });
+  fs.mkdirSync(path.join(root, "prompts"), { recursive: true });
+  const fixtures = path.join(process.cwd(), "tests", "fixtures", "sitemap");
+  fs.copyFileSync(path.join(fixtures, "sitemap.sample.json"), path.join(docs, "sitemap.json"));
+  fs.copyFileSync(path.join(fixtures, "annotations.sample.json"), path.join(docs, "annotations.json"));
+  const previous = process.env.DISPATCH_RESOURCE_ROOT;
+  process.env.DISPATCH_RESOURCE_ROOT = root;
+  resetSitemapCache();
+  return fn().finally(() => {
+    if (previous === undefined) delete process.env.DISPATCH_RESOURCE_ROOT;
+    else process.env.DISPATCH_RESOURCE_ROOT = previous;
+    resetSitemapCache();
+    fs.rmSync(root, { recursive: true, force: true });
+  });
 }
 
 function okResult(finalUrl: string) {
@@ -566,5 +606,73 @@ describe("navigation agent phase (N3)", () => {
     expect(result.final_url).toBeNull();
     expect(result.reason).toMatch(/jobright-hosted/);
     expect(result.notes.join(" ")).toMatch(/final_url rejected/);
+  });
+
+  describe("site map consumers (FIXTURE_CONFIRMED)", () => {
+    const LEVER_OTHER = "https://jobs.lever.co/zeta/0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b/apply";
+
+    async function runWithHtml(appId: string, html: string, sidecar: { command: string; args: string[] }) {
+      applyControlledFillEnv({ NAVIGATION_ENABLED: "true" });
+      resetConfigCache();
+      try {
+        return await withFixtureHtmlPage("<html><body></body></html>", async (page: Page) => {
+          await page.context().route("**/*", (route) => route.fulfill({ body: html, contentType: "text/html" }));
+          const session: NavSession = { open: async () => {}, newPage: async () => page, getContext: () => page.context(), close: async () => {} };
+          return runNavigation({ db: db!, applicationId: appId, sessionOverride: session, skipAuthLossCheck: true, agentPhaseOverride: true, agentCommandOverride: sidecar });
+        });
+      } finally {
+        applySafeFillEnv();
+      }
+    }
+
+    it("the agent task carries the reviewed hints for a JobRight start page, and the row records them", async () => {
+      await withFixtureSitemap(async () => {
+        const appId = seedApp();
+        const report = await runWithHtml(appId, "<html><body><h1>Some job</h1><p>description text</p></body></html>", echoSidecar(LEVER_URL));
+        const why = `${report.notes.join(" | ")} || ${JSON.stringify(report.phase_trace)}`;
+        expect(report.resolved_url, why).toBe(LEVER_URL);
+        expect(report.notes.join(" ")).toMatch(/agent\[1\]: hints:\/jobs\/info\/\{id\}:\d+/);
+        expect(report.notes.join(" ")).toMatch(/agent task carries \/jobs\/info\/\{id\} hints/);
+        expect(report.agent).toMatchObject({ site_hints: true, start_moved: false, jobright_steps: 0, usage: { input_tokens: 1000, output_tokens: 50, cache_read_input_tokens: 900 } });
+        const row = db!.prepare(`SELECT agent_site_hints, agent_start_moved, agent_jobright_steps, agent_input_tokens, agent_cache_read_tokens FROM navigation_attempts WHERE application_id = ? ORDER BY created_at DESC LIMIT 1`).get(appId) as Record<string, number>;
+        expect(row).toMatchObject({ agent_site_hints: 1, agent_start_moved: 0, agent_jobright_steps: 0, agent_input_tokens: 1000, agent_cache_read_tokens: 900 });
+      });
+    }, 60_000);
+
+    it("without a map the task carries no hints and nothing else changes", async () => {
+      const appId = seedApp();
+      const report = await runWithHtml(appId, "<html><body><h1>Some job</h1><p>description text</p></body></html>", echoSidecar(LEVER_URL));
+      expect(report.resolved_url).toBe(LEVER_URL);
+      expect(report.notes.join(" ")).toMatch(/agent\[1\]: hints:none/);
+      expect(report.notes.join(" ")).toMatch(/agent\[1\]: start:https:\/\/jobright\.ai\/jobs\/info\//);
+      expect(report.agent?.site_hints).toBe(false);
+    }, 60_000);
+
+    it("starts the agent on the ATS-known employer link when the map proves the job page holds no form", async () => {
+      await withFixtureSitemap(async () => {
+        const appId = seedApp();
+        // A non-congruent (zeta, not Acme) Lever link: phase A defers, there is no Apply control for phase B, and the map's apply selector is absent, so phase C decides the start.
+        const html = `<html><body><h1>Some job</h1><a target="_blank" href="${LEVER_OTHER}">Careers</a></body></html>`;
+        const report = await runWithHtml(appId, html, echoSidecar(LEVER_OTHER));
+        const why = `${report.notes.join(" | ")} || ${JSON.stringify(report.phase_trace)}`;
+        expect(report.notes.join(" "), why).toMatch(/agent start moved off jobright\.ai to jobs\.lever\.co/);
+        expect(report.notes.join(" ")).toMatch(/agent\[1\]: start:https:\/\/jobs\.lever\.co\/zeta/);
+        expect(report.notes.join(" ")).toMatch(/agent\[1\]: hints:none/);
+        expect(report.agent).toMatchObject({ start_moved: true, site_hints: false });
+        expect(report.phase_trace.some((t) => t.phase === "C_agent" && /moved off jobright/.test(t.outcome))).toBe(true);
+      });
+    }, 60_000);
+
+    it("phase A2 resolves the href behind the map's apply control by stable selector when the registry name misses", async () => {
+      await withFixtureSitemap(async () => {
+        const appId = seedApp();
+        const html = `<html><body><h1>Some job</h1><div class="index_apply-button__Ee4Rr"><a href="${LEVER_OTHER}">Go!</a></div></body></html>`;
+        const report = await runWithHtml(appId, html, fakeSidecar(okResult(LEVER_URL)));
+        expect(report.resolved_url).toBe(LEVER_OTHER);
+        expect(report.method).toBe("anchor_href");
+        expect(report.phase_trace.some((t) => t.phase === "A2_sitemap_control" && /^resolved via sitemap control/.test(t.outcome))).toBe(true);
+        expect(report.agent).toBeNull();
+      });
+    }, 60_000);
   });
 });
