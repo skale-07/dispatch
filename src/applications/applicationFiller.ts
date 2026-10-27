@@ -27,7 +27,8 @@ import {
   generateEssayAnswers,
   mergePostingContext,
 } from "./essayAutofill.js";
-import { essayFieldsOnly } from "./essayDetector.js";
+import {
+  isYesNoDisclosureQuestion, essayFieldsOnly } from "./essayDetector.js";
 import { postSandboxTrace } from "../sandbox/trace.js";
 import { logger } from "../logging/logger.js";
 import type { EmailLlmClient } from "../contacts/emailLlm.js";
@@ -73,6 +74,7 @@ import {
   tryLoadScreenerBank,
 } from "../candidate/screenersIO.js";
 import {
+  isIdentityFieldLabel,
   matchScreenerKey,
   findCustomScreenerMatch,
   normalizeScreenerLabel,
@@ -321,8 +323,14 @@ export async function planApplicationFill(input: {
   const candidates = mapped.filter(
     (f) =>
       !f.canonical_field &&
-      f.type !== "textarea" &&
+      // Night36: a Yes/No disclosure rendered as a textarea ("… If yes,
+      // explain. If no, type N/A.") is a screener — registry, bank and
+      // predict tiers all apply. Real essay prompts keep the essay path.
+      (f.type !== "textarea" || isYesNoDisclosureQuestion(f.label)) &&
       f.type !== "file" &&
+      // Night36 (Northrop Workday): a bare name/contact label is profile
+      // data — never a screener candidate for any tier.
+      !isIdentityFieldLabel(f.label) &&
       !screenerIsDemographic(f) &&
       !isApplicationConsentField(f) &&
       isCaptureWorthyQuestion(f),
@@ -338,6 +346,7 @@ export async function planApplicationFill(input: {
         (f) =>
           !f.canonical_field &&
           f.type === "textarea" &&
+          !isIdentityFieldLabel(f.label) &&
           !screenerIsDemographic(f) &&
           !isApplicationConsentField(f) &&
           isCaptureWorthyQuestion(f),

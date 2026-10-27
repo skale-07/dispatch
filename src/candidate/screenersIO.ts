@@ -3,10 +3,12 @@ import path from "node:path";
 import { getConfig } from "../config/index.js";
 import {
   parseScreenerBank,
+  screenerDef,
   type ScreenerAnswerBank,
 } from "./screeners.js";
 import {
   findCustomScreenerMatch,
+  isIdentityFieldLabel,
   isPageWidgetLabel,
   screenerKeyLabelIncompatible,
 } from "./screenerMatch.js";
@@ -41,16 +43,35 @@ export function tryLoadScreenerBank(filePath?: string): ScreenerAnswerBank | nul
  * and overwrites the answer — callers that must not clobber should use
  * {@link rememberPredictedScreenerAnswer}.
  */
+/**
+ * A custom key may never be a registry key: parseScreenerBank rejects the
+ * whole bank on that collision, and every fill plan dies with it (night36,
+ * 2026-10-19: an entry promoted as `salary_expectations` on 10-11 collided
+ * once the registry grew that key, and 60 cycles failed before a form was
+ * touched). Suffix the key instead so the stored pair keeps working.
+ */
+export function safeCustomScreenerKey(key: string): string {
+  if (!screenerDef(key)) return key;
+  return `${key.slice(0, 53)}_custom`;
+}
+
 export function addCustomScreenerAnswer(input: {
   key: string;
   answer: string;
   label: string;
 }): { path: string; key: string } {
   const { bankPath } = screenerBankPaths();
+  const key = safeCustomScreenerKey(input.key);
   if (isPageWidgetLabel(input.label)) {
     // Page chrome is not a question (2026-08-30 "Search roles" poisoning).
     throw new Error(
       `refusing to store "${input.label.slice(0, 60)}" — a page search/filter widget, not a screener question`,
+    );
+  }
+  if (isIdentityFieldLabel(input.label)) {
+    // A name/contact/address label is profile data (night36 "Legal Name" poisoning).
+    throw new Error(
+      `refusing to store "${input.label.slice(0, 60)}" — an identity field, not a screener question`,
     );
   }
   if (screenerKeyLabelIncompatible(input.key, input.label)) {
@@ -64,15 +85,15 @@ export function addCustomScreenerAnswer(input: {
   const existing = tryLoadScreenerBank();
   const bank: ScreenerAnswerBank =
     existing ?? { version: 1, answers: {}, custom: {} };
-  const prior = bank.custom[input.key];
-  bank.custom[input.key] = {
+  const prior = bank.custom[key];
+  bank.custom[key] = {
     answer: input.answer,
     labels: [...new Set([...(prior?.labels ?? []), input.label])],
     promoted_at: new Date().toISOString(),
   };
   fs.mkdirSync(path.dirname(bankPath), { recursive: true });
   fs.writeFileSync(bankPath, `${JSON.stringify(bank, null, 2)}\n`, "utf8");
-  return { path: bankPath, key: input.key };
+  return { path: bankPath, key };
 }
 
 /**
@@ -87,7 +108,7 @@ export function rememberPredictedScreenerAnswer(input: {
   label: string;
 }): { path: string; key: string; wrote: boolean } {
   const { bankPath } = screenerBankPaths();
-  if (isPageWidgetLabel(input.label) || screenerKeyLabelIncompatible(input.key, input.label)) {
+  if (isPageWidgetLabel(input.label) || isIdentityFieldLabel(input.label) || screenerKeyLabelIncompatible(input.key, input.label)) {
     return { path: bankPath, key: input.key, wrote: false };
   }
   const existing = tryLoadScreenerBank();
@@ -109,7 +130,7 @@ export function rememberPredictedScreenerAnswer(input: {
 
 /** Record a paraphrase on an existing custom entry so the next hit is exact. */
 export function attachCustomScreenerLabel(key: string, label: string): void {
-  if (isPageWidgetLabel(label) || screenerKeyLabelIncompatible(key, label)) return;
+  if (isPageWidgetLabel(label) || isIdentityFieldLabel(label) || screenerKeyLabelIncompatible(key, label)) return;
   const existing = tryLoadScreenerBank();
   const prior = existing?.custom[key];
   if (!prior) return;
