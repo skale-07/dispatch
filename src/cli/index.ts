@@ -100,6 +100,8 @@ import { pendingMarkAppliedIds, runJobRightMarkApplied } from "../jobright/markA
 import { enqueueJobRightJobs } from "../jobright/enqueueJobs.js";
 import { planSitemapCrawl, runSitemapCrawl } from "../sitemap/runCrawl.js";
 import { sitemapDocsDir } from "../config/paths.js";
+import { clearJobRightCooldown, cooldownPath, readJobRightCooldown, setJobRightCooldown } from "../jobright/botBlock.js";
+import { jobRightLoadsInLastHour, paceProfile } from "../browser/humanPace.js";
 import { listCrawls as listSitemapCrawls, readLatestSitemap } from "../sitemap/store.js";
 import { exportSitemapDocs } from "../sitemap/exportDocs.js";
 import { loadAnnotations, resetSitemapCache } from "../sitemap/read.js";
@@ -159,6 +161,7 @@ Commands:
   recorder:promote --run <runId> --workflow <name> [--force]
   discover [--fixture] [--max-jobs N] [--probe-detail]
   jobright:feed-queue [--clear]   — show (or drop) the loop's cached JobRight feed
+  jobright:cooldown [--hours N] [--reason text] [--clear]   — close (or reopen) every JobRight entry point after a bot block; no flags prints the status + the hourly pace ledger
   sitemap:crawl [--max-pages N] [--concurrency N] [--routes a,b|all] [--seed-job <id>[,<id>]] [--cdp [url]] [--refresh] [--budget-minutes N] [--headed] [--dry-run]   — read-only crawl of the logged-in JobRight app into the site map (SITEMAP_CRAWL_ENABLED; DRY_RUN=false opens allowlisted menus)
   sitemap:export [--out docs/jobright-sitemap] [--crawl <id>] [--include-stale]   — write the committed map (sitemap.json, routes.md, README.md) from the store
   sitemap:diff [--from <crawl_id>] [--to <crawl_id>] [--fail-on-drift]   — what changed between two crawls (default: the latest two); exit 3 on drift with --fail-on-drift
@@ -423,6 +426,34 @@ function flagNum(flags: Record<string, string | boolean>, key: string): number |
     process.exit(2);
   }
   return n;
+}
+
+function cmdJobrightCooldown(flags: Record<string, string | boolean>): void {
+  if (flags["clear"]) {
+    clearJobRightCooldown();
+    console.log(JSON.stringify({ cleared: true, file: cooldownPath() }, null, 2));
+    return;
+  }
+  const hours = flagNum(flags, "hours");
+  if (hours !== undefined) {
+    const reason = flagStr(flags, "reason") ?? "operator-set cooldown";
+    const record = setJobRightCooldown({ hours, reason });
+    console.log(JSON.stringify({ set: record, file: cooldownPath() }, null, 2));
+    return;
+  }
+  const pace = paceProfile();
+  console.log(
+    JSON.stringify(
+      {
+        cooldown: readJobRightCooldown(),
+        active: readJobRightCooldown() ? Date.parse(readJobRightCooldown()!.until) > Date.now() : false,
+        pace: { ...pace, loads_last_hour: jobRightLoadsInLastHour() },
+        file: cooldownPath(),
+      },
+      null,
+      2,
+    ),
+  );
 }
 
 async function cmdSitemapCrawl(flags: Record<string, string | boolean>): Promise<void> {
@@ -2060,6 +2091,9 @@ async function main(): Promise<void> {
       return;
     case "jobright:feed-queue":
       cmdJobrightFeedQueue(flags);
+      return;
+    case "jobright:cooldown":
+      cmdJobrightCooldown(flags);
       return;
     case "sitemap:crawl":
       await cmdSitemapCrawl(flags);

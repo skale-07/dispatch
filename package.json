@@ -34,6 +34,7 @@
     "materials:register": "tsx src/cli/index.ts materials:register",
     "submit": "tsx src/cli/index.ts submit",
     "nav:resolve": "tsx src/cli/index.ts nav:resolve",
+    "jobright:cooldown": "tsx src/cli/index.ts jobright:cooldown",
     "sitemap:crawl": "tsx src/cli/index.ts sitemap:crawl",
     "sitemap:export": "tsx src/cli/index.ts sitemap:export",
     "sitemap:diff": "tsx src/cli/index.ts sitemap:diff",

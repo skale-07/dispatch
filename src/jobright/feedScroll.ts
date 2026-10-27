@@ -1,4 +1,5 @@
 import type { Page } from "playwright";
+import { jitterMs } from "../browser/humanPace.js";
 
 /** Attempt cap on feed scrolling (#179): each scroll costs ~1.5 s. */
 export const MAX_FEED_SCROLLS = 6;
@@ -30,5 +31,6 @@ export async function scrollFeedToLoadMore(page: Page): Promise<void> {
       else g.scrollTo(0, g.document.documentElement.scrollHeight);
     })
     .catch(() => undefined);
-  await page.waitForTimeout(1500);
+  // A person pauses a little differently after every scroll (2026-10-19 pacing).
+  await page.waitForTimeout(jitterMs(1_200, 3_500));
 }

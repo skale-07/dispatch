@@ -3,6 +3,7 @@ import type { Db } from "../storage/db/client.js";
 import { logger } from "../logging/logger.js";
 import { upsertJobByFingerprint } from "../jobs/repository.js";
 import { findCompanyTwinJob } from "./storedJobTarget.js";
+import { humanPause, humanReadPage, jitterMs, paceProfile } from "../browser/humanPace.js";
 
 /**
  * #242 — a contact source for board-discovered applications.
@@ -198,7 +199,9 @@ export async function searchJobRightForCompany(
     waitUntil: "domcontentloaded",
     timeout: 45_000,
   });
-  await page.waitForTimeout(options.settleMs ?? 7_000);
+  await page.waitForTimeout(options.settleMs ?? jitterMs(5_000, 9_000));
+  await humanReadPage(page, paceProfile());
+  await humanPause(paceProfile(), 0.2);
   const cards = await page.evaluate(() => {
     type El = { href?: string; textContent: string | null; parentElement: El | null };
     const g = globalThis as unknown as {

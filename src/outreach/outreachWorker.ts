@@ -2,6 +2,7 @@ import type { Db } from "../storage/db/client.js";
 import { getConfig } from "../config/index.js";
 import { logger } from "../logging/logger.js";
 import { runPostSubmitGmail, type OutreachPipelineJobResult } from "./outreachPipeline.js";
+import { jobRightCooldownActive } from "../jobright/botBlock.js";
 
 /**
  * Parallel post-submit outreach worker (operator directive 2026-09-09:
@@ -229,6 +230,8 @@ export async function runOutreachWorkerPass(input: {
   /** Test seam: replaces runPostSubmitGmail. */
   runner?: (args: { db: Db; applicationId: string; headless?: boolean }) => Promise<OutreachPipelineJobResult>;
   now?: () => Date;
+  /** Test seam: the JobRight cooldown reason (null = none). Live passes read the cooldown file. */
+  cooldown?: () => string | null;
 }): Promise<OutreachWorkerPassReport> {
   const now = input.now ?? (() => new Date());
   const since =
@@ -246,6 +249,22 @@ export async function runOutreachWorkerPass(input: {
   }
   const pending = listPendingGmailTail(input.db, { since, ...(input.limit !== undefined ? { limit: input.limit } : {}) });
   report.pending = pending.length;
+  // Every tail reads its people off jobright.ai (insider panel, or the
+  // company twin search for a board row). Under the bot-block cooldown
+  // (src/jobright/botBlock.ts) nothing is attempted and NOTHING is
+  // recorded, so no tail spends its attempts on a door that is closed;
+  // they stay pending for a pass after the cooldown (`--since` must then
+  // reach back far enough). Tests see only the cooldown they inject.
+  const cooldown = input.cooldown ? input.cooldown() : input.runner ? null : jobRightCooldownActive();
+  if (cooldown && pending.length > 0) {
+    report.notes.push(`${pending.length} tail(s) deferred: ${cooldown}`);
+    logger.warn("outreach worker: tails deferred by the JobRight cooldown", {
+      service: "outreach",
+      action: "worker_cooldown_deferred",
+      metadata: { pending: pending.length, reason: cooldown },
+    });
+    return report;
+  }
   const run = input.runner ?? runPostSubmitGmail;
   for (const item of pending) {
     logger.info("outreach worker: gmail tail begin", {

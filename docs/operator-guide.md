@@ -345,6 +345,33 @@ opened on the live feed, exactly one "Already Applied" item matched, the
 menu was closed again, nothing clicked). The click itself is
 `UNVERIFIED` live until one session note reads `=marked`.
 
+### 2b′. Human pacing on JobRight and the bot-block cooldown (2026-10-19)
+
+JobRight banned the operator's account for seven days after fixed-interval,
+zero-dwell page loads. Every JobRight page the engine opens now behaves
+like a person reading it: a jittered pause of `JOBRIGHT_PACE_MIN_MS`–
+`JOBRIGHT_PACE_MAX_MS` (4–11 s) before each navigation, the page scrolled
+in three to five smooth steps with short pauses and a little mouse drift,
+one lookup at a time, and at most `JOBRIGHT_PACE_MAX_PAGES_PER_HOUR` (40)
+page loads per hour across every cycle process
+(`artifacts/jobright-pace.json`). A spent cap is a skip (the card or the
+feed waits for a later cycle), never a long sleep. The site-map crawl runs
+one tab under the same rules. `JOBRIGHT_PACE_ENABLED=false` turns it off;
+do not.
+
+A page that reads as a bot block (unusual / suspicious / automated
+activity, temporarily restricted, verify you are human, too many
+requests — `navigation.botBlockMarkers` in the registry) sets
+`artifacts/jobright-cooldown.json` for `JOBRIGHT_BLOCK_COOLDOWN_HOURS`
+(168) and every JobRight entry point refuses until it lapses; ATS-board
+discovery and employer fills continue. Set or lift it by hand:
+
+```text
+npm run jobright:cooldown                                  # status + loads in the last hour
+npm run jobright:cooldown -- --hours 168 --reason "7-day ban 2026-10-19"
+npm run jobright:cooldown -- --clear                       # once JobRight has lifted the block
+```
+
 ### 2c. The JobRight site map (`sitemap:*`)
 
 A deterministic, read-only map of the logged-in jobright.ai app, kept

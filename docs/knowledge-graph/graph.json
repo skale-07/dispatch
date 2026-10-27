@@ -157,7 +157,8 @@
         "src/accounts/vault.ts": "per-host ATS account vault (operator-seeded)",
         "src/browser/liveHtml.ts": "readLiveHtml (#150) — page HTML with LIVE control state (value / selected / checked) written onto a detached clone; script-bound forms hold values in properties page.content() never sees. Plan reads use this.",
         "src/auth/cdpPolicy.ts": "assertCdpUrlAllowed: loopback (127.0.0.1 / localhost / [::1]) and nothing else, refused by name (hostname only, never a key in the query). No setting widens it. Called once in serviceSession before connectOverCDP; isLoopbackCdpUrl is also the desktop debug-Chrome manager's check",
-        "src/browser/chromeLocator.ts": "where the user own Chrome or Edge is installed on Windows, macOS and Linux (pure, injectable existence check) and the debug launch flags"
+        "src/browser/chromeLocator.ts": "where the user own Chrome or Edge is installed on Windows, macOS and Linux (pure, injectable existence check) and the debug launch flags",
+        "src/browser/humanPace.ts": "human pacing for every JobRight page (2026-10-19 bot ban): jittered pauses, pages read by scrolling in steps, idle mouse drift, and a file-backed sliding-window cap on page loads per hour shared across cycle processes (a spent cap is a skip, never a sleep)"
       },
       "gates": [],
       "key_exports": {
@@ -184,6 +185,14 @@
           "findAnyBrowser",
           "browserCandidates",
           "chromeCdpLaunchArgs"
+        ],
+        "src/browser/humanPace.ts": [
+          "paceProfile",
+          "jitterMs",
+          "humanPause",
+          "humanReadPage",
+          "takeJobRightLoadSlot",
+          "jobRightLoadsInLastHour"
         ]
       }
     },
@@ -206,7 +215,8 @@
         "src/jobright/selectors/v1.ts": "versioned JobRight selectors (house rule: selectors live in registries)",
         "src/jobright/extension/selectors.ts": "JobRight browser-extension selector registry (autofillTrigger ships empty until ext-capture promotes; presence markers for the preflight DOM probe)",
         "src/jobright/extension/autofill.ts": "attemptExtensionAutofill — clicks only promoted trigger selectors, value-fingerprint settle detection, bounded",
-        "src/jobright/extension/capture.ts": "headed ext-capture: operator activates, before/after diff + selector candidates, classed values only"
+        "src/jobright/extension/capture.ts": "headed ext-capture: operator activates, before/after diff + selector candidates, classed values only",
+        "src/jobright/botBlock.ts": "detectJobRightBotBlock (registry botBlockMarkers on the visible body) + the cooldown file every JobRight entry point honours (discovery, crawl); jobright:cooldown sets / clears it"
       },
       "key_exports": {
         "src/jobright/navigateToEmployer.ts": [
@@ -218,6 +228,13 @@
         ],
         "src/jobright/enqueueJobs.ts": [
           "enqueueJobRightJobs"
+        ],
+        "src/jobright/botBlock.ts": [
+          "detectJobRightBotBlock",
+          "jobRightCooldownActive",
+          "setJobRightCooldown",
+          "clearJobRightCooldown",
+          "readJobRightCooldown"
         ]
       }
     },

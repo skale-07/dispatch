@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import { attachDialogGuard } from "../browser/dialogGuard.js";
 import { browserLaunchOptions } from "../browser/launchOptions.js";
 import { getConfig } from "../config/index.js";
+import { jobRightCooldownActive } from "../jobright/botBlock.js";
 import { logger } from "../logging/logger.js";
 import { validateAuthFromPage } from "./authValidation.js";
 import { assertCdpUrlAllowed } from "./cdpPolicy.js";
@@ -15,6 +16,16 @@ import type {
   ServiceSessionOptions,
   SessionPersistenceMode,
 } from "./types.js";
+
+/**
+ * Every request a "jobright" session's page would send to jobright.ai
+ * (any subdomain, any path). While the bot-block cooldown is in force
+ * (src/jobright/botBlock.ts) such requests are aborted at the page, so no
+ * caller — navigation, the outreach tail, mark-applied, materials — can
+ * knock on the banned account even by accident. Employer pages in the
+ * same Chrome are untouched.
+ */
+export const JOBRIGHT_REQUEST_PATTERN = /^https?:\/\/([a-z0-9-]+\.)*jobright\.ai(\/|$)/i;
 
 export interface ServiceSession {
   readonly service: ServiceName;
@@ -47,6 +58,8 @@ export class PlaywrightServiceSession implements ServiceSession {
    * another session owns.
    */
   private readonly ownedPages = new Set<Page>();
+  /** The cooldown reason, logged once per session, not once per page. */
+  private cooldownWarned = false;
 
   constructor(options: ServiceSessionOptions) {
     const cfg = getServiceAuthConfig(options.service);
@@ -165,6 +178,21 @@ export class PlaywrightServiceSession implements ServiceSession {
     this.assertOpen();
     const page = await this.context!.newPage();
     if (this.mode === "CDP_ATTACH") this.trackOwned(page);
+    const cooldown = this.service === "jobright" ? jobRightCooldownActive() : null;
+    if (cooldown) {
+      // Installed BEFORE the page is handed out: the first goto already
+      // meets it. Aborting (not fulfilling) keeps the failure visible to
+      // the caller as a navigation error naming the client block.
+      await page.route(JOBRIGHT_REQUEST_PATTERN, (route) => route.abort("blockedbyclient"));
+      if (!this.cooldownWarned) {
+        this.cooldownWarned = true;
+        logger.warn("jobright.ai requests blocked on this session's pages", {
+          service: this.service,
+          action: "jobright_cooldown_route_guard",
+          metadata: { reason: cooldown, purpose: options?.purpose ?? null },
+        });
+      }
+    }
     if (options?.purpose) {
       logger.debug("page created", {
         service: this.service,
@@ -178,6 +206,20 @@ export class PlaywrightServiceSession implements ServiceSession {
   async validate(): Promise<AuthValidationResult> {
     this.assertOpen();
     const cfg = getServiceAuthConfig(this.service);
+    const cooldown = this.service === "jobright" ? jobRightCooldownActive() : null;
+    if (cooldown) {
+      // Validation itself loads jobright.ai. During the cooldown the
+      // answer is UNKNOWN, and the session stays usable for the employer
+      // pages and Gmail reads that share this Chrome; the route guard in
+      // newPage() keeps its pages off jobright.ai.
+      return {
+        ok: true,
+        status: "UNKNOWN",
+        url: cfg.validateUrl,
+        reason: `validation skipped: ${cooldown}`,
+        checkedAt: new Date().toISOString(),
+      };
+    }
     const page = await this.context!.newPage();
     try {
       await page.goto(cfg.validateUrl, {

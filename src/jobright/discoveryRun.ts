@@ -41,6 +41,8 @@ import { existingRolesForCompany, isNearDuplicateRole } from "../jobs/nearDuplic
 import { loadApplicationEducationPolicy, selectEducationPolicy } from "../candidate/applicationEducation.js";
 import { feedQueueSize, readFeedQueue, removeFromFeedQueue, replaceFeedQueue } from "./feedQueue.js";
 import { MAX_FEED_SCROLLS, scrollFeedToLoadMore } from "./feedScroll.js";
+import { humanPause, humanReadPage, paceProfile, takeJobRightLoadSlot } from "../browser/humanPace.js";
+import { detectJobRightBotBlock, jobRightCooldownActive, setJobRightCooldown } from "./botBlock.js";
 import { sweepMarkAppliedOnFeedPage, type MarkAppliedOutcome } from "./markApplied.js";
 import { judgeApplyLinkAgainstAllowlist } from "./discoveryAllowlist.js";
 import { readExternalApplyHrefs } from "./navigateToEmployer.js";
@@ -504,14 +506,26 @@ async function readDiscoveryDetail(
   card: ParsedJobCard,
   headless: boolean,
 ): Promise<{ description: string; applyHrefs: string[] }> {
+  const cooldown = jobRightCooldownActive();
+  if (cooldown) throw new Error(`JOBRIGHT_COOLDOWN: ${cooldown}`);
+  const pace = paceProfile();
+  const slot = takeJobRightLoadSlot(pace);
+  if (!slot.ok) throw new Error(`JOBRIGHT_PACE: hourly JobRight page-load cap reached (${slot.used}/${slot.cap}); the card waits for a later cycle`);
   const session = new PlaywrightServiceSession({ service: "jobright", headless, slowMoMs: 40 });
   try {
     await session.open();
     const page = await session.newPage({ purpose: "discovery_requirements" });
     try {
+      await humanPause(pace);
       await page.goto(card.job_url, { waitUntil: "domcontentloaded", timeout: 45_000 });
       await page.locator(jobrightSelectorsV1.feed.jobTitle).first().waitFor({ timeout: 15_000 });
       if (await detectAuthLossOnPage(page, "jobright")) throw new Error("AUTH_REQUIRED: JobRight detail session expired");
+      const block = await detectJobRightBotBlock(page);
+      if (block.blocked) {
+        setJobRightCooldown({ hours: getConfig().jobrightBlockCooldownHours, reason: `bot block on a job page: ${block.evidence ?? "?"}` });
+        throw new Error(`JOBRIGHT_BOT_BLOCK: ${block.evidence ?? "block page"} — cooldown set, every JobRight entry point closed`);
+      }
+      await humanReadPage(page, pace);
       const snapshot = await readJobDetailSnapshot(page);
       if (snapshot.jobright_job_id !== card.jobright_job_id || !snapshot.description_text?.trim()) {
         throw new Error(`JobRight requirements unavailable for ${card.jobright_job_id}`);
@@ -537,10 +551,16 @@ async function scrapeFeedCardsLive(options: {
   });
   const db = openDatabase();
   migrate(db);
+  const cooldown = jobRightCooldownActive();
+  if (cooldown) throw new Error(`JOBRIGHT_COOLDOWN: ${cooldown}`);
+  const pace = paceProfile();
+  const slot = takeJobRightLoadSlot(pace);
+  if (!slot.ok) throw new Error(`JOBRIGHT_PACE: hourly JobRight page-load cap reached (${slot.used}/${slot.cap}); the feed waits for a later cycle`);
   try {
     await session.open();
     const page = await session.newPage({ purpose: "jobright_feed" });
     try {
+      await humanPause(pace, 0.5);
       await page.goto(options.feedUrl, {
         waitUntil: "domcontentloaded",
         timeout: 60_000,
@@ -564,6 +584,12 @@ async function scrapeFeedCardsLive(options: {
         });
         throw new Error("AUTH_REQUIRED: JobRight session expired during discovery");
       }
+      const block = await detectJobRightBotBlock(page);
+      if (block.blocked) {
+        setJobRightCooldown({ hours: getConfig().jobrightBlockCooldownHours, reason: `bot block on the feed: ${block.evidence ?? "?"}` });
+        throw new Error(`JOBRIGHT_BOT_BLOCK: ${block.evidence ?? "block page"} — cooldown set, every JobRight entry point closed`);
+      }
+      await humanReadPage(page, pace);
       // #179 (night26): the recommend feed renders ~8 cards and lazy-loads
       // the rest on scroll; a single content() read starved fresh
       // discovery for 30h+ (same 8 cards every cycle). Scroll, bounded,
