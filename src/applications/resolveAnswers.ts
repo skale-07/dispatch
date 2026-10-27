@@ -1,6 +1,6 @@
 import type { DiscoveredField, ResolvedApplicationAnswers } from "../ats/adapter.js";
 import type { MappedField } from "./fieldNormalization.js";
-import { essayFieldsOnly, isConditionalYesFollowUp } from "./essayDetector.js";
+import { essayFieldsOnly, isConditionalYesFollowUp, labelAsksForNaOnNo } from "./essayDetector.js";
 import { isDemographicsField } from "./essayDetector.js";
 import {
   getProfileValue,
@@ -287,6 +287,24 @@ export function buildFillPlan(
       isConditionalYesFollowUp(field.label) &&
       precedingYesNo(entries) === "no"
     ) {
+      // Night36 (Voloridge/Greenhouse 2026-10-19): the follow-up was
+      // skipped correctly, but the page marked it required and the submit
+      // gate refused "1 required question(s) unanswered". A required
+      // "If yes, …" text whose parent is No takes the literal N/A — the
+      // page's own completeness scan decides submittability, and N/A is
+      // the truthful answer to a question that does not apply.
+      if (field.required && !["select", "radio", "checkbox"].includes(field.type)) {
+        entries.push({
+          field_id: field.id,
+          label: field.label,
+          type: field.type,
+          canonical_field: field.canonical_field,
+          action: "fill",
+          value: "N/A",
+          reason: "conditional follow-up — parent answer is No, page requires a value (N/A)",
+        });
+        continue;
+      }
       entries.push({
         field_id: field.id,
         label: field.label,
@@ -529,14 +547,25 @@ export function buildFillPlan(
         if (screener.status === "fill") {
           // Unique canonical per field: two fields may share a key.
           const unique = canonical in answers ? `${canonical}:${field.id}` : canonical;
-          answers[unique] = screener.value;
+          // Night36 (National Life): a free-text disclosure whose label
+          // says "If no … type N/A" takes the literal the page asked for
+          // when the held answer is No — the page's own instruction wins
+          // over the bank's spelling of the same fact.
+          const screenerValue =
+            (field.type === "textarea" || field.type === "text") &&
+            !field.options?.length &&
+            /^no$/i.test(String(screener.value).trim()) &&
+            labelAsksForNaOnNo(field.label)
+              ? "N/A"
+              : screener.value;
+          answers[unique] = screenerValue;
           entries.push({
             field_id: field.id,
             label: field.label,
             type: field.type,
             canonical_field: unique,
             action: "fill",
-            value: screener.value,
+            value: screenerValue,
             reason:
               screener.basis === "llm_predict" || screener.basis === "other_option"
                 ? `Predicted from operator context (${screener.basis})${

@@ -60,8 +60,10 @@ export function recordNavigationAttempt(
          method, wall, resolved, resolved_ats, start_host, end_host,
          phase_trace_json, agent_turns, agent_steps, agent_domains_json,
          gmail_polls, duration_ms, report_artifact_relpath,
-         code_version, congruence_verdict, trace_relpath
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         code_version, congruence_verdict, trace_relpath,
+         agent_jobright_steps, agent_start_moved, agent_input_tokens, agent_output_tokens,
+         agent_cache_read_tokens, agent_site_hints
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       id,
       new Date().toISOString(),
@@ -85,6 +87,12 @@ export function recordNavigationAttempt(
       codeVersion(),
       r.congruence?.verdict ?? null,
       input.traceRelpath ?? null,
+      r.agent?.jobright_steps ?? null,
+      r.agent ? (r.agent.start_moved ? 1 : 0) : null,
+      r.agent?.usage?.input_tokens ?? null,
+      r.agent?.usage?.output_tokens ?? null,
+      r.agent?.usage?.cache_read_input_tokens ?? null,
+      r.agent ? (r.agent.site_hints ? 1 : 0) : null,
     );
     return { id };
   } catch (err) {

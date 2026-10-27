@@ -345,6 +345,102 @@ opened on the live feed, exactly one "Already Applied" item matched, the
 menu was closed again, nothing clicked). The click itself is
 `UNVERIFIED` live until one session note reads `=marked`.
 
+### 2b′. Human pacing on JobRight and the bot-block cooldown (2026-10-19)
+
+JobRight banned the operator's account for seven days after fixed-interval,
+zero-dwell page loads. Every JobRight page the engine opens now behaves
+like a person reading it: a jittered pause of `JOBRIGHT_PACE_MIN_MS`–
+`JOBRIGHT_PACE_MAX_MS` (4–11 s) before each navigation, the page scrolled
+in three to five smooth steps with short pauses and a little mouse drift,
+one lookup at a time, and at most `JOBRIGHT_PACE_MAX_PAGES_PER_HOUR` (40)
+page loads per hour across every cycle process
+(`artifacts/jobright-pace.json`). A spent cap is a skip (the card or the
+feed waits for a later cycle), never a long sleep. The site-map crawl runs
+one tab under the same rules. `JOBRIGHT_PACE_ENABLED=false` turns it off;
+do not.
+
+A page that reads as a bot block (unusual / suspicious / automated
+activity, temporarily restricted, verify you are human, too many
+requests — `navigation.botBlockMarkers` in the registry) sets
+`artifacts/jobright-cooldown.json` for `JOBRIGHT_BLOCK_COOLDOWN_HOURS`
+(168) and every JobRight entry point refuses until it lapses; ATS-board
+discovery and employer fills continue. Set or lift it by hand:
+
+```text
+npm run jobright:cooldown                                  # status + loads in the last hour
+npm run jobright:cooldown -- --hours 168 --reason "7-day ban 2026-10-19"
+npm run jobright:cooldown -- --clear                       # once JobRight has lifted the block
+```
+
+### 2c. The JobRight site map (`sitemap:*`)
+
+A deterministic, read-only map of the logged-in jobright.ai app, kept
+under `docs/jobright-sitemap/` so that no model (the phase-C browser
+agent, the navigation supervisor, or an agent working in this repo) has
+to re-explore or re-read a JobRight page to know what is on it. Routes
+are templates (`/jobs/info/{id}`); each carries a structural digest that
+is the same for every instance and changes when the page's shape does,
+its visible controls with a click-policy verdict, the stable hashed-class
+prefixes, the menus / panels the crawl opened and closed, and the page
+SCHEMA every instance shares (`src/sitemap/sections.ts`: on a job page the
+title, company, location, metadata chips, Apply CTA, requirements text,
+skills, resume and cover-letter tools and the Insider Connection panels in
+page order; on the feed the card fields), each with the stable prefix that
+carried it, so a consumer knows where the description or the contacts live
+without reading the page again.
+
+```text
+SITEMAP_CRAWL_ENABLED=true   # in .env; the crawl drives tabs in YOUR session
+npm run sitemap:crawl -- --cdp --max-pages 25 --concurrency 2 --dry-run   # plan only
+npm run sitemap:crawl -- --cdp --max-pages 25 --concurrency 2             # DRY_RUN=true: capture, zero clicks
+npm run sitemap:crawl -- --cdp --refresh                                  # DRY_RUN=false: also open/close allowlisted menus
+npm run sitemap:export                                                    # docs/jobright-sitemap/{sitemap.json,routes.md,README.md}
+npm run sitemap:diff -- --fail-on-drift                                   # latest two crawls; exit 3 when a route's shape changed
+```
+
+- Read-only by construction: `src/sitemap/selectors/v1.ts` is the click
+  policy as data. A denied name (Apply, Autofill, Already Applied, Remove
+  From List, Start Email, Connect, Save, Submit, Share, Report, Sign out,
+  …) or a denied shape (submit input, new-tab or outbound link) is never
+  clicked, in any mode; only the allowlisted triggers (a feed card's "…"
+  menu, the Insider Connection panel expander, an unselected tab, the
+  account menu) are opened, and their items are inventoried, never
+  clicked. The one click call in `src/sitemap/` is pinned by a test.
+- `DRY_RUN=true` (the default) captures only; `DRY_RUN=false` adds the
+  open-and-close exploration. `--dry-run` prints the plan and opens nothing.
+- Prefer `--cdp`: a launched browser is throttled by JobRight's anti-bot
+  layer; the tabs appear in your debug Chrome and are closed afterwards.
+- Caps: 4 tabs, 150 pages, 30 minutes, 2 attempts per URL, 6 triggers per
+  page, 1.5 s between navigations. A login wall or checkpoint stops the
+  crawl without storing the page.
+- The store is SQLite (`jobright_sitemap_crawls`, `jobright_sitemap_routes`,
+  migration 013); a route older than `SITEMAP_TTL_HOURS` (72) is still
+  served but flagged stale and re-crawled unless `--refresh` is off.
+  Each crawl writes `artifacts/sitemap/crawl-<id>.json`.
+- Commit the export: `docs/jobright-sitemap/` is what the engine and the
+  `/jobright-page` command read; `routes.md` renders the reviewed notes
+  from `annotations.json` under each route.
+
+Level: the crawl loop is `FIXTURE_CONFIRMED` (synthetic pages, forbidden
+controls proven unclicked); live selectors stay `UNVERIFIED_SELECTOR`
+until a crawl of your own session promotes them.
+
+**Annotation, consumers and measurement.** `/sitemap-annotate` (a Claude
+Code command) partitions the export into route families, briefs one
+subagent per slice and merges only what `npm run sitemap:check` accepts
+(`sitemap:partition`, `sitemap:merge`). With a committed map the engine
+uses it in three places, each inert without it: phase A2 reads the href
+behind the map's apply control by its stable selector before the Apply
+click; phase C starts the agent on the ATS-known employer link when the
+map proves the job page holds no form, and otherwise sends the reviewed
+`site_hints` with the task; the navigation supervisor's first cached
+context block is the map's JobRight handoff. `npm run sitemap:drift
+[--review]` compares the selector registry with the latest crawl and
+proposes (never applies) fixes; `npm run sitemap:savings -- --split-at
+<iso>` scores the before/after predictions from `navigation_attempts`
+(migration 014) and the LLM ledger. `/jobright-page <route>` answers
+page-structure questions from `docs/jobright-sitemap/routes.md`.
+
 ## 3. Inspect
 
 Read-only, safe-env. JobRight detail (from SQLite, no feed search):
@@ -862,6 +958,7 @@ contract rather than trusted.
 | `AGENT_FALLBACK_ENABLED` | `false` | Sidecar escalation in the fill healer (6a′) + nav agent phase |
 | `NAVIGATION_ENABLED` | `false` | Navigation: clicking Apply on JobRight (mutates applied-state) |
 | `JOBRIGHT_MARK_APPLIED_ENABLED` | `false` | After a verified submission, click the job card's "Already Applied" in the JobRight feed (§2b) |
+| `SITEMAP_CRAWL_ENABLED` | `false` | Read-only crawl of the logged-in JobRight app into the site map (`sitemap:crawl`, §2c); opens/closes allowlisted menus only with `DRY_RUN=false`, never Apply / Already Applied / Start Email |
 | `GMAIL_VERIFICATION_ENABLED` | `false` | Gmail verification retrieval during nav — browser mailbox scan primary (no token); REST only if a token exists |
 | `ESSAY_REQUIRED_GATE_ENABLED` | `false` | Hard-stop on heuristic essay detection (`ESSAY_REQUIRED`); off until heuristics are better |
 | `OUTLOOK_VERIFICATION_ENABLED` | `false` | Read-only Outlook mailbox scan for submit verification codes (§17) |

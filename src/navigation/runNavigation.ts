@@ -44,6 +44,9 @@ import { detectAtsFromUrl } from "../ats/shared/urlValidationDispatch.js";
 import { recordNavigationAttempt } from "../storage/navSubmitOutcomes.js";
 import { codeVersion } from "../storage/codeVersion.js";
 import { evaluateAgentHostPolicy } from "./hostPolicy.js";
+import { findRoute, loadAnnotations, loadSitemap } from "../sitemap/read.js";
+import { buildJobRightSiteHints, chooseAgentStartUrl } from "../sitemap/siteHints.js";
+import { readHrefViaSitemapControl } from "../sitemap/pageRead.js";
 import { writeWallEvidence } from "./wallEvidence.js";
 import { consumeAgentLegOverride } from "../triage/agentLegOverride.js";
 import { adjudicateAnchorCandidates } from "./anchorLlmAdjudicate.js";
@@ -183,7 +186,18 @@ export type NavigationReport = {
   resolved_ats: string | null;
   wall: NavigationWall;
   phase_trace: NavigationPhaseTrace[];
-  agent: { turns_used: number; steps_used: number; domains_visited: string[] } | null;
+  agent: {
+    turns_used: number;
+    steps_used: number;
+    domains_visited: string[];
+    /** Steps the sidecar observed on jobright.ai (site-map measurement). */
+    jobright_steps?: number;
+    /** The agent was started on an employer link instead of the JobRight page (sitemap). */
+    start_moved?: boolean;
+    /** The task carried reviewed site-map hints for its start page. */
+    site_hints?: boolean;
+    usage?: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number };
+  } | null;
   gmail: { polls_used: number; matched_message_id: string | null } | null;
   /** Present when the agent paused on an email-verification wall. */
   need: AgentNavigateResult["need"] | null;
@@ -534,6 +548,28 @@ export async function runNavigation(
         : {}),
     });
 
+    // Phase A2 — zero mutation, map-guided (src/sitemap): read the href
+    // behind the map's apply-shaped control by its STABLE selector. A
+    // registry name regex that drifted still resolves while the map is
+    // fresh; no map, no record, or nothing behind the control ⇒ phase B as
+    // before. Congruence stays evidence (resolveAndPersist records it).
+    {
+      const sitemapRoute = findRoute(loadSitemap(), page.url()) ?? findRoute(loadSitemap(), resolved.target.jobUrl);
+      if (sitemapRoute) {
+        const a2 = await readHrefViaSitemapControl(page, sitemapRoute);
+        if (a2.href && looksLikeApplicationUrl(a2.href)) {
+          trace({
+            phase: "A2_sitemap_control",
+            outcome: `resolved via sitemap control "${a2.control ?? "?"}" (captured ${sitemapRoute.captured_at.slice(0, 10)})`,
+            evidence: new URL(a2.href).hostname,
+          });
+          report.notes.push(`phase A2: href read behind sitemap control "${a2.control ?? "?"}" (${sitemapRoute.route_template}, captured ${sitemapRoute.captured_at.slice(0, 10)})`);
+          return await resolveAndPersist(report, db, applicationId, a2.href, "anchor_href");
+        }
+        trace({ phase: "A2_sitemap_control", outcome: a2.note ?? "sitemap control href was not application-shaped" });
+      }
+    }
+
     if (Date.now() > deadline) {
       report.wall = "budget";
       return await persist(report);
@@ -729,8 +765,29 @@ export async function runNavigation(
       return await persist(report);
     }
 
-    const startUrl =
+    const startUrlBeforeSitemap =
       finalUrl && finalUrl !== "about:blank" ? finalUrl : resolved.target.jobUrl;
+    // The job page's own external links are the strongest leads — the run
+    // that resolved navigated DIRECTLY; the runs that thrashed scrolled
+    // jobright hunting for a control that isn't there. Name the links.
+    const candidateLinks = selectCandidateApplyLinks(hrefs);
+    // Site map (src/sitemap): when the map proves the JobRight job page
+    // holds no employer form and the first candidate link is an ATS we
+    // know, the agent STARTS on that link — zero jobright steps instead of
+    // up to eight. Host policy then keys on the employer host, which is
+    // the host it should learn. No map ⇒ exactly the old start.
+    const sitemapForAgent = loadSitemap();
+    const startChoice = chooseAgentStartUrl({
+      startUrl: startUrlBeforeSitemap,
+      candidateLinks,
+      route: findRoute(sitemapForAgent, startUrlBeforeSitemap),
+      isAtsKnown: (u) => detectAtsFromUrl(u).ats !== null,
+    });
+    const startUrl = startChoice.startUrl;
+    report.notes.push(startChoice.note);
+    if (startChoice.moved) trace({ phase: "C_agent", outcome: startChoice.note });
+    const siteHintsBuilt = buildJobRightSiteHints({ sitemap: sitemapForAgent, annotations: loadAnnotations(), startUrl });
+    report.notes.push(siteHintsBuilt.note);
 
     // Deterministic-first host policy: telemetry says whether the agent has
     // ever cleared this host. A host with repeated all-fail agent runs
@@ -807,6 +864,9 @@ export async function runNavigation(
       input.gmailWaiterOverride !== undefined || emailVerificationAvailable();
     let turns = 0;
     let totalSteps = 0;
+    let totalJobrightSteps = 0;
+    const usageTotals = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0 };
+    let usageSeen = false;
     const visited = new Set<string>();
     let turnStartUrl = startUrl;
     let resume: AgentNavigateTask["resume"];
@@ -816,10 +876,6 @@ export async function runNavigation(
     const targetLabel = jobIdentity
       ? `the posting "${jobIdentity.role}" at ${jobIdentity.company}`
       : "this posting";
-    // The job page's own external links are the strongest leads — the run
-    // that resolved navigated DIRECTLY; the runs that thrashed scrolled
-    // jobright hunting for a control that isn't there. Name the links.
-    const candidateLinks = selectCandidateApplyLinks(hrefs);
     // ASCII ONLY. The task rides stdin into Python; a single non-ASCII
     // character (this string used to carry an em dash) made browser-use
     // reject the whole task on Windows. The encoding is fixed on both
@@ -882,16 +938,30 @@ export async function runNavigation(
             credentials,
             gmail_available: gmailAvailable,
             ...(resume ? { resume } : {}),
+            // Hints describe the FIRST turn's start page; a continuation
+            // starts on the employer's prior_final_url and gets none.
+            ...(siteHintsBuilt.hints && !resume ? { site_hints: siteHintsBuilt.hints } : {}),
           },
           ...(engineOverride ? { commandOverride: engineOverride } : {}),
         });
         turns++;
         totalSteps += agentResult.steps_used;
+        totalJobrightSteps += agentResult.jobright_steps ?? 0;
+        if (agentResult.usage) {
+          usageTotals.input_tokens += agentResult.usage.input_tokens;
+          usageTotals.output_tokens += agentResult.usage.output_tokens;
+          usageTotals.cache_read_input_tokens += agentResult.usage.cache_read_input_tokens ?? 0;
+          usageSeen = true;
+        }
         for (const d of agentResult.domains_visited) visited.add(d);
         report.agent = {
           turns_used: turns,
           steps_used: totalSteps,
           domains_visited: [...visited],
+          jobright_steps: totalJobrightSteps,
+          start_moved: startChoice.moved,
+          site_hints: siteHintsBuilt.hints !== null,
+          ...(usageSeen ? { usage: { ...usageTotals } } : {}),
         };
         // Turn summary streams even on zero-step failures — the live case
         // this exists for (a wedged CDP attach dies before the first step,

@@ -280,6 +280,8 @@ describe("workday wizard walk (FIXTURE_CONFIRMED)", () => {
       expect(fillerCalls).toBe(0);
       expect(walk.verifyFailed).toBe(true);
       expect(walk.notes.join(" ")).toMatch(/flagged errors/);
+      // Night35 (live Booz Allen): the page's own banner names the blocker; the walk carries it.
+      expect(walk.notes.join(" ")).toMatch(/page refused Next — page error: .*Please fix the errors below/);
     });
   }, 45_000);
 });

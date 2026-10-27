@@ -14,6 +14,27 @@ const ESSAY_LABEL_HINTS =
   /why (do )?you (want|are)|cover letter|tell us about|describe|essay|statement of|motivation|what interests you|additional information|anything else/i;
 
 /** "If you said yes above, tell us about X" is a follow-up, not a cover letter. */
+/**
+ * A Yes/No disclosure rendered as a textarea — "Have you executed any
+ * agreement … (e.g. non-compete)? If yes, please explain. If no, type
+ * N/A." — is a screener question, not an essay prompt. Night36 (National
+ * Life / Greenhouse, 2026-10-19): two such required textareas were
+ * skip_essay'd on every plan and the submit gate refused them unanswered,
+ * while the bank held the non-compete answer all along.
+ */
+export function isYesNoDisclosureQuestion(label: string): boolean {
+  const l = label.trim();
+  return (
+    /^(?:have|has|are|is|do|does|did|were|was|will|would|can|could)\s+(?:you|anyone|any|there|your)\b/i.test(l) &&
+    /\bif\s+(?:yes|no|so|not)\b/i.test(l)
+  );
+}
+
+/** The label itself asks for a literal N/A when the answer is No. */
+export function labelAsksForNaOnNo(label: string): boolean {
+  return /\b(?:type|enter|write|put|indicate|respond(?:\s+with)?|answer(?:\s+with)?)\s+["'“”]?n\s*\/?\s*a["'“”]?/i.test(label);
+}
+
 export function isConditionalYesFollowUp(label: string): boolean {
   // "If yes, select your most recent proprietary trading firm experience"
   // (live DV Trading 2026-08-30) — the submit-path re-plan predicted "N/A"
@@ -134,6 +155,20 @@ export function isDemographicsField(field: DiscoveredField): boolean {
     /selfIdentifiedDisabilityData--(?:name|dateSignedOn|employeeId)\b|dateSignedOn/i.test(
       `${field.name ?? ""} ${field.inputId ?? ""} ${field.id ?? ""}`,
     )
+  ) {
+    return false;
+  }
+  // Night35 (live Palantir/Lever, 2026-10-11): "Which university are you
+  // currently attending or did you last attend?" — a REQUIRED school select
+  // — was deferred to the sensitive-profile path (its hundreds of options,
+  // concatenated below, carry words the regex reads as self-ID) and the
+  // submit was refused "1 required question(s) unanswered". A question
+  // about the school, college or university is an education fact, never
+  // a demographic, unless its own label names one.
+  const labelOnly = normalizeFieldLabel(field.label);
+  if (
+    /\b(?:university|college|school|institution)\b/.test(labelOnly) &&
+    !/gender|race|ethnic|veteran|disabilit|disabled|hispanic|latino|transgender|sexual orientation|pronouns?\b/.test(labelOnly)
   ) {
     return false;
   }

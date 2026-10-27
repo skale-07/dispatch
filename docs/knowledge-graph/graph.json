@@ -157,7 +157,8 @@
         "src/accounts/vault.ts": "per-host ATS account vault (operator-seeded)",
         "src/browser/liveHtml.ts": "readLiveHtml (#150) — page HTML with LIVE control state (value / selected / checked) written onto a detached clone; script-bound forms hold values in properties page.content() never sees. Plan reads use this.",
         "src/auth/cdpPolicy.ts": "assertCdpUrlAllowed: loopback (127.0.0.1 / localhost / [::1]) and nothing else, refused by name (hostname only, never a key in the query). No setting widens it. Called once in serviceSession before connectOverCDP; isLoopbackCdpUrl is also the desktop debug-Chrome manager's check",
-        "src/browser/chromeLocator.ts": "where the user own Chrome or Edge is installed on Windows, macOS and Linux (pure, injectable existence check) and the debug launch flags"
+        "src/browser/chromeLocator.ts": "where the user own Chrome or Edge is installed on Windows, macOS and Linux (pure, injectable existence check) and the debug launch flags",
+        "src/browser/humanPace.ts": "human pacing for every JobRight page (2026-10-19 bot ban): jittered pauses, pages read by scrolling in steps, idle mouse drift, and a file-backed sliding-window cap on page loads per hour shared across cycle processes (a spent cap is a skip, never a sleep)"
       },
       "gates": [],
       "key_exports": {
@@ -184,6 +185,14 @@
           "findAnyBrowser",
           "browserCandidates",
           "chromeCdpLaunchArgs"
+        ],
+        "src/browser/humanPace.ts": [
+          "paceProfile",
+          "jitterMs",
+          "humanPause",
+          "humanReadPage",
+          "takeJobRightLoadSlot",
+          "jobRightLoadsInLastHour"
         ]
       }
     },
@@ -206,7 +215,8 @@
         "src/jobright/selectors/v1.ts": "versioned JobRight selectors (house rule: selectors live in registries)",
         "src/jobright/extension/selectors.ts": "JobRight browser-extension selector registry (autofillTrigger ships empty until ext-capture promotes; presence markers for the preflight DOM probe)",
         "src/jobright/extension/autofill.ts": "attemptExtensionAutofill — clicks only promoted trigger selectors, value-fingerprint settle detection, bounded",
-        "src/jobright/extension/capture.ts": "headed ext-capture: operator activates, before/after diff + selector candidates, classed values only"
+        "src/jobright/extension/capture.ts": "headed ext-capture: operator activates, before/after diff + selector candidates, classed values only",
+        "src/jobright/botBlock.ts": "detectJobRightBotBlock (registry botBlockMarkers on the visible body) + the cooldown file every JobRight entry point honours (discovery, crawl); jobright:cooldown sets / clears it"
       },
       "key_exports": {
         "src/jobright/navigateToEmployer.ts": [
@@ -218,8 +228,169 @@
         ],
         "src/jobright/enqueueJobs.ts": [
           "enqueueJobRightJobs"
+        ],
+        "src/jobright/botBlock.ts": [
+          "detectJobRightBotBlock",
+          "jobRightCooldownActive",
+          "setJobRightCooldown",
+          "clearJobRightCooldown",
+          "readJobRightCooldown"
         ]
       }
+    },
+    {
+      "id": "sitemap",
+      "label": "JobRight site map",
+      "layer": "ingress",
+      "purpose": "A deterministic, read-only map of the logged-in jobright.ai app: routes as templates, per-route structural digests, control inventories, stable hashed-class prefixes and overlays, keyed by sha256(template|digest). Built by a zero-token tab fan-out in the operator's own session (never Start Email / Apply / Already Applied), annotated once by a bounded subagent pass, and read by navigation, the sidecar and dev sessions so no model re-explores JobRight.",
+      "paths": [
+        "src/sitemap"
+      ],
+      "key_files": {
+        "src/sitemap/routes.ts": "versioned route registry (templates + patterns + seeds + per-template instance caps); normalizeToRouteTemplate canonicalises any URL; routeKey is the cache key",
+        "src/sitemap/selectors/v1.ts": "click policy as data: denyNames/denySelectors always win, allowTriggers (feed card menu, insider expander, tabs, account menu) are the only clickable shapes; classifyClickTarget",
+        "src/sitemap/digest.ts": "structuralDigest: same across instances of a route, different when the page's shape changes; digestInput is the canonical string a second runner can compare",
+        "src/sitemap/frontier.ts": "RouteFrontier: dedupe, instance/page/unmapped caps, MAX_ROUTE_ATTEMPTS",
+        "src/sitemap/types.ts": "PageStructure and OverlayRecord shapes (no HTML, no text, no screenshots)",
+        "src/sitemap/store.ts": "SQLite store (migration 013): crawls + routes keyed by routeKey; upsertRouteCapture merges same-shape instances and records drifted_from; readLatestSitemap flags TTL staleness; entries never auto-expire",
+        "src/sitemap/diff.ts": "diffSitemap: added / removed / changed (control, selector, overlay deltas) / unchanged between two snapshots",
+        "src/sitemap/export.ts": "trimSitemapJson / trimToBudget: the committed docs/jobright-sitemap/sitemap.json kept under SITEMAP_EXPORT_TOKEN_BUDGET",
+        "src/sitemap/exportDocs.ts": "renderSitemapMarkdown / exportSitemapDocs: README.md + routes.md (one section per route with a Notes slot) + sitemap.json, deterministic",
+        "src/sitemap/capture.ts": "capturePageStructure: one page -> PageStructure (landmarks, controls with policy verdicts, hashed-class prefixes, external hrefs, a11y outline, auth state), sanitised by the recorder's scrubber",
+        "src/sitemap/captureScript.ts": "browser-side extractor strings (invoked as (FN)(args)); HARVEST_LINKS_FN feeds the frontier",
+        "src/sitemap/explore.ts": "the ONLY click call in src/sitemap (safeClick: zero_click refuses, denied beats allowed); dismissOnboarding (4 passes); exploreOverlays opens allowlisted triggers, inventories items, closes, detects navigated_away",
+        "src/sitemap/crawl.ts": "crawlPages: N tabs over one frontier + one politeness clock, caps on pages/budget/attempts/triggers; stops on auth loss or checkpoint without persisting",
+        "src/sitemap/runCrawl.ts": "runSitemapCrawl: the SITEMAP_CRAWL_ENABLED live entry (one PlaywrightServiceSession, store seams, artifacts/sitemap/crawl-<id>.json); planSitemapCrawl for --dry-run",
+        "src/sitemap/schema.ts": "zod schemas of the committed export (sitemap.json) and the reviewed annotations (annotations.json); AGENT_HINTS_MAX_CHARS + ASCII rule",
+        "src/sitemap/read.ts": "loadSitemap / loadAnnotations: the committed export as the runtime map (memoised; null = behave as before); findRoute / routeTemplateFor",
+        "src/sitemap/validateAnnotations.ts": "the hallucination guard: every control, modal, route, file, symbol and URL an annotation names must exist in the crawl or the repo; stale when the digest moved",
+        "src/sitemap/annotationNotes.ts": "renders a reviewed annotation as the Notes block under a route in routes.md",
+        "docs/jobright-sitemap/README.md": "the map itself (exported, committed); routes.md one section per route; sitemap.json for code; annotations.json reviewed notes",
+        ".claude/commands/sitemap-annotate.md": "the one-pass annotation swarm runbook + subagent brief (partition -> <=6 subagents -> sitemap:merge -> sitemap:export)",
+        ".claude/commands/jobright-page.md": "dev-session consumer: answer page-structure questions from routes.md; one live probe only when stale",
+        "src/sitemap/siteHints.ts": "phase C: buildJobRightSiteHints (reviewed hints as a separate bounded task field) and chooseAgentStartUrl (start on the ATS-known employer link when the map proves the job page holds no form)",
+        "src/sitemap/pageRead.ts": "phase A2: readHrefViaSitemapControl reads the href behind the map's apply-shaped control by its stable selector (zero mutation, drift-tolerant)",
+        "src/sitemap/supervisorHandoff.ts": "renderSupervisorHandoffBlock: byte-stable first context block for the navigation supervisor (prompt-cache read after the first call)",
+        "src/sitemap/drift.ts": "compareRegistryToSitemap: registry + jobFeed.ts inline regexes vs the latest crawl; propose-only (SelectorProposal, UNVERIFIED); route_not_crawled is never drift",
+        "src/sitemap/sections.ts": "the page SCHEMA per route (title, company, location, metadata, apply CTA, description, skills, tools, Insider Connection panels; card fields on the feed): located by registry selector / heading / role+name, recorded with stable prefix and DOM order, part of the digest"
+      },
+      "key_exports": {
+        "src/sitemap/routes.ts": [
+          "sitemapRoutesV1",
+          "normalizeToRouteTemplate",
+          "routeKey",
+          "seedList"
+        ],
+        "src/sitemap/selectors/v1.ts": [
+          "sitemapClickPolicyV1",
+          "classifyClickTarget",
+          "hashedClassPrefix"
+        ],
+        "src/sitemap/digest.ts": [
+          "structuralDigest",
+          "digestInput",
+          "overlayDigest"
+        ],
+        "src/sitemap/frontier.ts": [
+          "RouteFrontier",
+          "MAX_ROUTE_ATTEMPTS"
+        ],
+        "src/sitemap/store.ts": [
+          "insertCrawl",
+          "finishCrawl",
+          "upsertRouteCapture",
+          "latestForTemplate",
+          "readLatestSitemap",
+          "isRouteFresh",
+          "listCrawls",
+          "DEFAULT_SITEMAP_TTL_HOURS"
+        ],
+        "src/sitemap/diff.ts": [
+          "diffSitemap",
+          "hasDrift"
+        ],
+        "src/sitemap/export.ts": [
+          "trimSitemapJson",
+          "trimToBudget",
+          "estimateTokens",
+          "SITEMAP_EXPORT_TOKEN_BUDGET"
+        ],
+        "src/sitemap/exportDocs.ts": [
+          "renderSitemapMarkdown",
+          "exportSitemapDocs"
+        ],
+        "src/sitemap/capture.ts": [
+          "capturePageStructure",
+          "sanitizePageStructure",
+          "readAuthState"
+        ],
+        "src/sitemap/explore.ts": [
+          "dismissOnboarding",
+          "exploreOverlays",
+          "SitemapPolicyViolation",
+          "MAX_ONBOARDING_PASSES"
+        ],
+        "src/sitemap/crawl.ts": [
+          "crawlPages",
+          "MAX_SITEMAP_CONCURRENCY",
+          "MAX_SITEMAP_PAGES",
+          "MAX_SITEMAP_BUDGET_MINUTES"
+        ],
+        "src/sitemap/runCrawl.ts": [
+          "runSitemapCrawl",
+          "planSitemapCrawl",
+          "assertSitemapCrawlAllowed"
+        ],
+        "src/sitemap/schema.ts": [
+          "sitemapExportSchema",
+          "sitemapAnnotationsSchema",
+          "sitemapRouteAnnotationSchema",
+          "AGENT_HINTS_MAX_CHARS"
+        ],
+        "src/sitemap/read.ts": [
+          "loadSitemap",
+          "loadAnnotations",
+          "findRoute",
+          "findAnnotation",
+          "routeTemplateFor",
+          "sitemapAgeDays",
+          "resetSitemapCache"
+        ],
+        "src/sitemap/validateAnnotations.ts": [
+          "validateAnnotations",
+          "symbolIsExported"
+        ],
+        "src/sitemap/annotationNotes.ts": [
+          "renderAnnotationNotes",
+          "notesByRoute"
+        ],
+        "src/sitemap/siteHints.ts": [
+          "buildJobRightSiteHints",
+          "chooseAgentStartUrl",
+          "routeHoldsNoForm"
+        ],
+        "src/sitemap/pageRead.ts": [
+          "readHrefViaSitemapControl",
+          "applyControlsWithSelectors"
+        ],
+        "src/sitemap/supervisorHandoff.ts": [
+          "renderSupervisorHandoffBlock"
+        ],
+        "src/sitemap/drift.ts": [
+          "compareRegistryToSitemap",
+          "REGISTRY_EXPECTATIONS",
+          "cssStems",
+          "exactNamePattern"
+        ],
+        "src/sitemap/sections.ts": [
+          "sitemapSectionsV1",
+          "sectionDefsFor",
+          "sectionArgs"
+        ]
+      },
+      "gates": [
+        "SITEMAP_CRAWL_ENABLED"
+      ]
     },
     {
       "id": "navigation",
@@ -1321,6 +1492,60 @@
       "to": "discovery",
       "kind": "calls",
       "why": "discover:ats sweeps operator-listed boards (ATS_DISCOVERY_ENABLED)"
+    },
+    {
+      "from": "sitemap",
+      "to": "jobright",
+      "kind": "uses",
+      "why": "jobrightSelectorsV1 (feed menu trigger, modal close control) and the company-search URL shape seed the click policy and routes"
+    },
+    {
+      "from": "sitemap",
+      "to": "outreach",
+      "kind": "uses",
+      "why": "insiderSelectorsV1 expander / onboarding overlays / forbidden Start Email are the data the policy allows and denies"
+    },
+    {
+      "from": "sitemap",
+      "to": "observability",
+      "kind": "uses",
+      "why": "recorder's defaultJobRightStartUrl seeds the feed route; capture reuses its sanitiser and a11y extractor"
+    },
+    {
+      "from": "sitemap",
+      "to": "storage",
+      "kind": "writes",
+      "why": "jobright_sitemap_crawls / jobright_sitemap_routes (migration 013), the drift history; codeVersion stamps every row"
+    },
+    {
+      "from": "sitemap",
+      "to": "auth-browser",
+      "kind": "uses",
+      "why": "capture reads auth loss / checkpoint through the jobright service registry; the live crawl (sitemap:crawl) opens tabs in one PlaywrightServiceSession"
+    },
+    {
+      "from": "cli",
+      "to": "sitemap",
+      "kind": "calls",
+      "why": "sitemap:crawl / sitemap:export / sitemap:diff; scripts sitemap:check / sitemap:partition / sitemap:merge"
+    },
+    {
+      "from": "navigation",
+      "to": "sitemap",
+      "kind": "reads",
+      "why": "phase A2 href-behind-control, phase C start-URL move + site_hints on the navigate task, the supervisor's cached handoff block; a missing map changes nothing"
+    },
+    {
+      "from": "agent-sidecar",
+      "to": "sitemap",
+      "kind": "reads",
+      "why": "contract.ts site_hints (ASCII, bounded) + jobright_steps / usage on the result; navigate.py prepends the hints only when the turn starts on jobright.ai"
+    },
+    {
+      "from": "sitemap",
+      "to": "storage",
+      "kind": "writes",
+      "why": "migration 014: agent_jobright_steps / start_moved / tokens / site_hints on navigation_attempts (sitemap:savings scores the predictions)"
     }
   ],
   "flags": {
@@ -1353,7 +1578,8 @@
     "TRIAGE_LLM_ENABLED": "LLM failure triage may decide + record remediations (enumerated action set, deterministically validated). Decide-only without TRIAGE_ACT_ENABLED. Fail closed.",
     "TRIAGE_ACT_ENABLED": "Triage may EXECUTE validated decisions through existing state-machine primitives (abandon class promoted 2026-09-06 after the read-back sweep validated live; executors keep evidence preconditions + abandonApplication's edge guard). Inert without TRIAGE_LLM_ENABLED. Fail closed.",
     "JEV_ENABLED": "Jev (TypeSafe) context refinement for navigation: Jev ranks the page's own controls/frames, the model is shown fewer and still decides; needs JEV_API_KEY and JEV_NAVIGATION_MODE (shadow records, refine applies). Scaffold 2026-10-03; desktop forced off.",
-    "NAV_LLM_ASSIST_ENABLED": "Navigation LLM assist: promote ONE already-harvested apply candidate when both deterministic phases miss (verbatim set membership; every downstream gate unchanged), and record same-job/different-job evidence on duplicate parks (verdicts never unblock). Fail closed."
+    "NAV_LLM_ASSIST_ENABLED": "Navigation LLM assist: promote ONE already-harvested apply candidate when both deterministic phases miss (verbatim set membership; every downstream gate unchanged), and record same-job/different-job evidence on duplicate parks (verdicts never unblock). Fail closed.",
+    "SITEMAP_CRAWL_ENABLED": "Deterministic read-only crawl of the logged-in JobRight app into the site map (tabs in the operator's own session; opens/closes allowlisted menus, panels and tabs only when DRY_RUN=false; never Apply / Already Applied / Start Email). Fail closed."
   },
   "invariants": [
     "Every mutation capability is behind a fail-closed env flag; never defaulted on, never enabled in tests.",

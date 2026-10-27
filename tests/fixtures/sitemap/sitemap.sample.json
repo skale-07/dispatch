@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "generated_at": "2026-10-17T04:00:00.000Z",
+  "crawl_id": "sitemap-sample",
+  "captured_at": "2026-10-17T03:50:00.000Z",
+  "selector_registry_version": 1,
+  "route_registry_version": 1,
+  "routes": [
+    {
+      "route_template": "/jobs/info/{id}",
+      "route_key": "0123456789abcdef",
+      "structural_digest": "feedfacefeedface",
+      "captured_at": "2026-10-17T03:50:00.000Z",
+      "code_version": "abc1234",
+      "stale": false,
+      "drifted_from": null,
+      "url_example": "https://jobright.ai/jobs/info/6a76b1c2d3e4f5061728394a",
+      "title": "Intern role | JobRight",
+      "landmarks": ["banner", "navigation:primary", "main"],
+      "heading_levels": [1, 2, 3],
+      "controls": [
+        { "role": "button", "name": "APPLY WITH AUTOFILL", "stable_selector": "[class*=\"index_apply-button__\"]", "allowed_click": false, "policy": "denied" },
+        { "role": "button", "name": "Improve my resume for this job", "allowed_click": false, "policy": "denied" },
+        { "role": "link", "name": "Apply on company site", "href": "https://boards.greenhouse.io/acme/jobs/1", "allowed_click": false, "policy": "denied" },
+        { "role": "button", "name": "View", "allowed_click": true, "policy": "allowed" },
+        { "role": "tab", "name": "Details", "allowed_click": true, "policy": "allowed" }
+      ],
+      "stable_prefix_selectors": ["[class*=\"index_job-detail__\"]", "[class*=\"index_apply-button__\"]"],
+      "modals": [
+        { "trigger_id": "detail.insider_panel_expander", "name": "View", "kind": "panel", "closed_by": "none", "items": ["email", "Start Email"] }
+      ],
+      "external_hrefs": ["https://boards.greenhouse.io/acme/jobs/1"],
+      "auth_state": "ok",
+      "known_not_explored": ["connect-via-email modal (credit-spending trigger)"],
+      "truncated": { "controls": 0, "prefixes": 0, "hrefs": 0 }
+    },
+    {
+      "route_template": "/jobs/recommend",
+      "route_key": "fedcba9876543210",
+      "structural_digest": "cafebabecafebabe",
+      "captured_at": "2026-10-17T03:49:00.000Z",
+      "code_version": "abc1234",
+      "stale": false,
+      "drifted_from": null,
+      "url_example": "https://jobright.ai/jobs/recommend",
+      "title": "Recommended | JobRight",
+      "landmarks": ["banner", "navigation:primary", "main"],
+      "heading_levels": [1],
+      "controls": [
+        { "role": "link", "name": "Intern role 0", "href": "https://jobright.ai/jobs/info/6a76b1c2d3e4f5061728394a", "stable_selector": "[class*=\"index_job-title__\"]", "allowed_click": false, "policy": "unknown" },
+        { "role": "div", "name": "more-options", "stable_selector": "[class*=\"index_job-more-button__\"]", "allowed_click": true, "policy": "allowed" },
+        { "role": "button", "name": "Apply with Autofill", "allowed_click": false, "policy": "denied" }
+      ],
+      "stable_prefix_selectors": ["[class*=\"index_job-card__\"]", "[class*=\"index_job-title__\"]"],
+      "modals": [
+        { "trigger_id": "feed.card_more_menu", "name": "more-options", "kind": "menu", "closed_by": "escape", "items": ["Remove From List", "Already Applied", "Share"] }
+      ],
+      "external_hrefs": [],
+      "auth_state": "ok",
+      "known_not_explored": [],
+      "truncated": { "controls": 0, "prefixes": 0, "hrefs": 0 }
+    },
+    {
+      "route_template": "/orion",
+      "route_key": "1111222233334444",
+      "structural_digest": "0000111122223333",
+      "captured_at": "2026-10-17T03:48:00.000Z",
+      "code_version": "abc1234",
+      "stale": false,
+      "drifted_from": null,
+      "url_example": "https://jobright.ai/orion",
+      "title": "Orion | JobRight",
+      "landmarks": ["main"],
+      "heading_levels": [],
+      "controls": [],
+      "stable_prefix_selectors": [],
+      "modals": [],
+      "external_hrefs": [],
+      "auth_state": "ok",
+      "known_not_explored": [],
+      "truncated": { "controls": 0, "prefixes": 0, "hrefs": 0 }
+    }
+  ]
+}

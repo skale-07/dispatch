@@ -27,8 +27,13 @@ export const candidateEligibilityDefaults = {
 
 const HARD_EXCLUSION_PATTERNS: Array<{ name: string; re: RegExp }> = [
   {
+    // Night36 (2026-10-19): the old pattern matched the bare word
+    // "master" anywhere, so "pursuing a bachelor's or master's degree"
+    // rejected Anduril, Stryker, Fox and PDT Partners in one evening
+    // (7 of 17 rejections). Graduate-ONLY wording only: an "only" /
+    // "required" / "must be enrolled in" clause around a graduate degree.
     name: "grad_students_only",
-    re: /\b(ph\.?d|masters?|graduate students? only|current (ms|phd) students?)\b/i,
+    re: /\b(graduate students? only|(?:masters?|ms|m\.s\.|ph\.?d|doctoral|graduate)(?:'s)?(?: (?:students?|candidates?|degree))? (?:only|required)|(?:must be|currently) (?:enrolled|pursuing|a (?:student|candidate)) (?:in |a |an )*(?:masters?|ms|m\.s\.|ph\.?d|doctoral|graduate)(?:'s)? (?:program|degree|student)|current (?:ms|phd) students?)\b/i,
   },
   {
     name: "seniors_only_explicit",
@@ -100,12 +105,20 @@ export function evaluateEligibility(input: {
         : "Description appears graduate-only",
   });
 
+  // A posting that also names an undergraduate degree accepts undergrads,
+  // whatever else it says about graduate programs.
+  const undergradAccepted = /\b(bachelor|undergraduate|undergrad|b\.?s\.?|b\.?a\.?)\b/i.test(text);
   for (const pattern of HARD_EXCLUSION_PATTERNS) {
-    const match = text.match(pattern.re);
+    const raw = text.match(pattern.re);
+    const match = pattern.name === "grad_students_only" && raw && undergradAccepted ? null : raw;
     checks.push({
       name: `hard_exclusion:${pattern.name}`,
       result: !match,
-      evidence: match ? `Matched: ${match[0]}` : "No match",
+      evidence: match
+        ? `Matched: ${match[0]}`
+        : raw
+          ? `Graduate wording ("${raw[0]}") but the posting also accepts undergraduates`
+          : "No match",
     });
   }
 

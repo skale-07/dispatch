@@ -13,6 +13,8 @@ import { makeLlmClient, hasLlmKey, type EmailLlmClient } from "../contacts/email
 import { isLlmProxyRefusal, type LlmGenerateOutput } from "../contacts/emailLlm.js";
 import { redactObject } from "../logging/redaction.js";
 import { jevNavigationClient, jevNavigationMode } from "../jev/config.js";
+import { renderSupervisorHandoffBlock } from "../sitemap/supervisorHandoff.js";
+import { loadAnnotations } from "../sitemap/read.js";
 import { refineNavigationObservation, shadowAgreement, type JevRanking, type RefinableObservation } from "../jev/navigationRefiner.js";
 import { supervisorSelectorsV1 as selectors } from "./supervisorSelectors.js";
 import type { SupervisorJobContext } from "./supervisorContext.js";
@@ -146,6 +148,7 @@ export async function superviseApplicationNavigation(input: {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), Math.max(1, deadline - Date.now()));
   let client = input.client;
+  const handoffBlock = renderSupervisorHandoffBlock(loadAnnotations());
   let jevClient: ReturnType<typeof jevNavigationClient> | undefined;
   // Cost model (ledger 2026-09-08: 56 calls, 500K uncached input tokens,
   // 1 of 5 live runs reached a form, a third of the calls decided `wait`
@@ -226,8 +229,10 @@ export async function superviseApplicationNavigation(input: {
           try {
           decision = await client.generateJson({
             system: SYSTEM,
-            // Identical on every step of a run — the cacheable prefix.
-            context: [JSON.stringify({ job: input.job })],
+            // Identical on every step of a run — the cacheable prefix. The
+            // site-map handoff block comes FIRST and is byte-identical across
+            // every application, so it is a cache read after the first call.
+            context: [...(handoffBlock ? [handoffBlock] : []), JSON.stringify({ job: input.job })],
             user: JSON.stringify({ observation: shownObservation, history: report.steps.slice(-16), remaining_steps: cap - step, remaining_ms: deadline - Date.now(),
               ...(prevWentNowhere ? { note: "the previous action produced no progress; prefer a different approach or stop" } : {}) }),
             // Pick-one-of-N re-validated below; deeper reasoning only after a dead step.

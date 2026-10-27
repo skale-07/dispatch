@@ -1,4 +1,5 @@
 import type { Page } from "playwright";
+import { humanPause, paceProfile } from "../browser/humanPace.js";
 import { PlaywrightServiceSession } from "../auth/serviceSession.js";
 import { detectAuthLossOnPage } from "../auth/authLossDetect.js";
 import { getConfig } from "../config/index.js";
@@ -153,6 +154,7 @@ export async function markCardAlreadyApplied(
   // configured them. Hover first: a click on a hover-opened menu is inert,
   // while a click on a click-opened one would close it again.
   await trigger.hover({ timeout: 5_000 }).catch(() => undefined);
+  await humanPause(paceProfile(), 0.15);
   let open = await item
     .waitFor({ state: "visible", timeout: 1_500 })
     .then(() => true)

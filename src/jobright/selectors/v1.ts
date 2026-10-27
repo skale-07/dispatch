@@ -149,6 +149,13 @@ export const jobrightSelectorsV1 = {
       /^skip( and)? (apply|continue)$/i,
       /^apply anyway$/i,
     ] as RegExp[],
+    /**
+     * JobRight's bot-activity block (operator 2026-10-19, 7-day ban).
+     * Matched on visible body text; every JobRight entry point stops and
+     * sets the cooldown file when it reads one of these.
+     */
+    botBlockMarkers:
+      /(unusual|suspicious|automated|bot)[\s-]+(activity|traffic|behavi(?:o|ou)r)|(temporarily|account)[\s\w]{0,20}(blocked|suspended|restricted|banned|disabled)|access (denied|restricted)|verify (that )?you(?:'| a)re (a )?human|too many requests/i,
     modalCloseControl:
       '[role="dialog"] [aria-label="Close" i], [role="dialog"] button.ant-modal-close, .ant-modal-close, [class*="modal"] [aria-label="close" i]',
     status: "UNVERIFIED_SELECTOR" as const,

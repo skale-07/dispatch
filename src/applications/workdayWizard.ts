@@ -9,6 +9,19 @@ import { scrubHtmlForSnapshot } from "./htmlScrub.js";
 import { scanRequiredCompleteness } from "../ats/shared/requiredCompleteness.js";
 import { performTransition } from "../browser/transition.js";
 import { recordTransitionOutcome } from "../storage/transitionOutcomes.js";
+import { readPageValidationErrors } from "./pageErrors.js";
+
+/**
+ * The page's own validation banner, as notes, when the walk stops on a
+ * page that refuses Next (#278). Bounded; a page that cannot be read gives
+ * no note. The wording is Workday's, so it names the exact question.
+ */
+async function refusedPageErrors(page: Page): Promise<string[]> {
+  const errors = await readPageValidationErrors(page, {
+    extraSelectors: [...workdaySelectorsV1.errorContainers],
+  }).catch(() => [] as string[]);
+  return errors.slice(0, 4).map((e) => `wizard: page refused Next — page error: ${e.slice(0, 220)}`);
+}
 
 /**
  * Workday multi-page wizard walk (Crowe live 2026-08-14: a 7-step wizard
@@ -281,6 +294,11 @@ export async function walkWorkdayWizard(
             `(heading "${headingOf(html).slice(0, 40)}") — stopping the walk; ` +
             `the page is refusing Next, so its unanswered fields park for review (#278)`,
         );
+        // Night35 (live Booz Allen bah.wd1): the walk parked on "Application
+        // Questions 1 of 2" and the review item said "No open field issues"
+        // — the page's own banner named the blocker ("The field 7. … is
+        // required and must have a value") and nothing read it. Name it.
+        notes.push(...(await refusedPageErrors(page)));
         verifyFailed = true;
         break;
       }
@@ -295,6 +313,7 @@ export async function walkWorkdayWizard(
       notes.push(
         `wizard: Workday flagged errors on page ${extra} — stopping the walk (fields park for review)`,
       );
+      notes.push(...(await refusedPageErrors(page)));
       verifyFailed = true;
       break;
     }

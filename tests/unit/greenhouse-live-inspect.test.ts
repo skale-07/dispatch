@@ -425,6 +425,22 @@ describe("Greenhouse blocking-CAPTCHA detection (UNIT_CONFIRMED)", () => {
     expect(r.signals).toContain("no_readable_form_behind_challenge");
   });
 
+  it("an Arkose drag-the-letter challenge over a readable form is HIGH (night35, live SoloPulse/Lever)", () => {
+    const r = detectBlockingCaptcha({
+      finalUrl: "https://jobs.lever.co/solopulseco/1b36afea/apply",
+      html:
+        '<html><body><form class="application-form"><input name="name" /></form>' +
+        '<iframe src="https://client-api.arkoselabs.com/fc/gc/?token=abc"></iframe>' +
+        "<p>Drag the letter to the place where it fits</p><button>Skip</button></body></html>",
+      title: "Software Engineer Intern/Co-op - Spring 2027",
+      formDetected: true,
+      fieldCount: 13,
+    });
+    expect(r.detected).toBe(true);
+    expect(r.signals).toContain("challenge_iframe_rendered");
+    expect(r.signals).toContain("human_verification_prompt");
+  });
+
   it("the bare word captcha is never enough on its own", () => {
     const r = detectBlockingCaptcha({
       finalUrl: "https://boards.greenhouse.io/acme/jobs/12345",

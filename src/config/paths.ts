@@ -73,6 +73,11 @@ export function agentDir(env: Env = process.env): string {
   return path.join(resourceBase(env), "agent");
 }
 
+/** The committed JobRight site map (docs/jobright-sitemap): read by navigation, the sidecar and dev sessions. */
+export function sitemapDocsDir(env: Env = process.env): string {
+  return path.join(resourceBase(env), "docs", "jobright-sitemap");
+}
+
 /**
  * The env file: an explicit DOTENV_PATH wins; a data root carries its own
  * (normally absent, so process env seeded by the shell is what loads);

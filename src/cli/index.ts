@@ -98,6 +98,15 @@ import { runJobRightDiscovery } from "../jobright/discoveryRun.js";
 import { clearFeedQueue, feedQueueStatus, readFeedQueue } from "../jobright/feedQueue.js";
 import { pendingMarkAppliedIds, runJobRightMarkApplied } from "../jobright/markApplied.js";
 import { enqueueJobRightJobs } from "../jobright/enqueueJobs.js";
+import { planSitemapCrawl, runSitemapCrawl } from "../sitemap/runCrawl.js";
+import { sitemapDocsDir } from "../config/paths.js";
+import { clearJobRightCooldown, cooldownPath, readJobRightCooldown, setJobRightCooldown } from "../jobright/botBlock.js";
+import { jobRightLoadsInLastHour, paceProfile } from "../browser/humanPace.js";
+import { listCrawls as listSitemapCrawls, readLatestSitemap } from "../sitemap/store.js";
+import { exportSitemapDocs } from "../sitemap/exportDocs.js";
+import { loadAnnotations, resetSitemapCache } from "../sitemap/read.js";
+import { notesByRoute } from "../sitemap/annotationNotes.js";
+import { diffSitemap, hasDrift } from "../sitemap/diff.js";
 import {
   loadBoardRegistry,
   runAtsBoardDiscovery,
@@ -152,6 +161,10 @@ Commands:
   recorder:promote --run <runId> --workflow <name> [--force]
   discover [--fixture] [--max-jobs N] [--probe-detail]
   jobright:feed-queue [--clear]   — show (or drop) the loop's cached JobRight feed
+  jobright:cooldown [--hours N] [--reason text] [--clear]   — close (or reopen) every JobRight entry point after a bot block; no flags prints the status + the hourly pace ledger
+  sitemap:crawl [--max-pages N] [--concurrency N] [--routes a,b|all] [--seed-job <id>[,<id>]] [--cdp [url]] [--refresh] [--budget-minutes N] [--headed] [--dry-run]   — read-only crawl of the logged-in JobRight app into the site map (SITEMAP_CRAWL_ENABLED; DRY_RUN=false opens allowlisted menus)
+  sitemap:export [--out docs/jobright-sitemap] [--crawl <id>] [--include-stale]   — write the committed map (sitemap.json, routes.md, README.md) from the store
+  sitemap:diff [--from <crawl_id>] [--to <crawl_id>] [--fail-on-drift]   — what changed between two crawls (default: the latest two); exit 3 on drift with --fail-on-drift
   jobright:mark-applied [--headless]   — click "Already Applied" for verified submissions still in the feed (JOBRIGHT_MARK_APPLIED_ENABLED)
   discover:ats --board <ats:token>[,...] | --registry <boards.json> [--match a,b] [--drop x,y] [--limit N]   — enqueue from public ATS board APIs (ATS_DISCOVERY_ENABLED)
   enqueue --jobright <url|id> [--jobright ...] [--file path] [--employer-url <ats-apply-url (greenhouse|lever|ashby)>]
@@ -399,6 +412,111 @@ async function cmdDiscover(
 }
 
 /** The loop's cached feed: what is in it, how old, and `--clear` to force a reload. */
+function flagStr(flags: Record<string, string | boolean>, key: string): string | undefined {
+  const v = flags[key];
+  return typeof v === "string" ? v : undefined;
+}
+
+function flagNum(flags: Record<string, string | boolean>, key: string): number | undefined {
+  const v = flagStr(flags, key);
+  if (v === undefined) return undefined;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) {
+    console.error(`--${key} expects a positive number, got ${v}`);
+    process.exit(2);
+  }
+  return n;
+}
+
+function cmdJobrightCooldown(flags: Record<string, string | boolean>): void {
+  if (flags["clear"]) {
+    clearJobRightCooldown();
+    console.log(JSON.stringify({ cleared: true, file: cooldownPath() }, null, 2));
+    return;
+  }
+  const hours = flagNum(flags, "hours");
+  if (hours !== undefined) {
+    const reason = flagStr(flags, "reason") ?? "operator-set cooldown";
+    const record = setJobRightCooldown({ hours, reason });
+    console.log(JSON.stringify({ set: record, file: cooldownPath() }, null, 2));
+    return;
+  }
+  const pace = paceProfile();
+  console.log(
+    JSON.stringify(
+      {
+        cooldown: readJobRightCooldown(),
+        active: readJobRightCooldown() ? Date.parse(readJobRightCooldown()!.until) > Date.now() : false,
+        pace: { ...pace, loads_last_hour: jobRightLoadsInLastHour() },
+        file: cooldownPath(),
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+async function cmdSitemapCrawl(flags: Record<string, string | boolean>): Promise<void> {
+  const opts = {
+    ...(flagNum(flags, "max-pages") !== undefined ? { maxPages: flagNum(flags, "max-pages")! } : {}),
+    ...(flagNum(flags, "concurrency") !== undefined ? { concurrency: flagNum(flags, "concurrency")! } : {}),
+    ...(flagNum(flags, "budget-minutes") !== undefined ? { budgetMinutes: flagNum(flags, "budget-minutes")! } : {}),
+    ...(flagStr(flags, "routes") ? { routes: flagStr(flags, "routes")!.split(",").map((r) => r.trim()).filter(Boolean) } : {}),
+    ...(flagStr(flags, "seed-job") ? { seedJobIds: flagStr(flags, "seed-job")!.split(",").map((r) => r.trim()).filter(Boolean) } : {}),
+    ...(flags["cdp"] !== undefined ? { cdp: flags["cdp"] as boolean | string } : {}),
+    ...(flags["refresh"] ? { refresh: true } : {}),
+    ...(flags["headed"] ? { headed: true } : {}),
+  };
+  if (flags["dry-run"]) {
+    console.log(JSON.stringify({ dry_run: true, plan: planSitemapCrawl(opts) }, null, 2));
+    return;
+  }
+  const { report, artifact } = await runSitemapCrawl(opts);
+  console.log(JSON.stringify({ artifact, stop_reason: report.stop_reason, pages_visited: report.pages_visited, pages_failed: report.pages_failed, pages_skipped_fresh: report.pages_skipped_fresh, routes: report.routes, notes: report.notes }, null, 2));
+}
+
+function cmdSitemapExport(flags: Record<string, string | boolean>): void {
+  const db = openDatabase();
+  migrate(db);
+  try {
+    const crawlId = flagStr(flags, "crawl");
+    const snapshot = readLatestSitemap(db, { ttlHours: getConfig().sitemapTtlHours, ...(crawlId ? { crawlId } : {}) });
+    if (!flags["include-stale"]) {
+      for (const [template, route] of Object.entries(snapshot.routes)) if (route.stale) console.error(`sitemap:export note: ${template} is stale (captured ${route.captured_at}); exported anyway, run sitemap:crawl --refresh`);
+    }
+    if (Object.keys(snapshot.routes).length === 0) {
+      console.error("sitemap:export: the store is empty — run sitemap:crawl first");
+      process.exit(2);
+    }
+    const outDir = flagStr(flags, "out") ?? sitemapDocsDir();
+    // The reviewed notes (annotations.json beside the export) render under each route; absent ⇒ the empty slot.
+    resetSitemapCache();
+    const result = exportSitemapDocs(snapshot, outDir, { notes: notesByRoute(loadAnnotations(outDir)) });
+    console.log(JSON.stringify({ out: outDir, routes: Object.keys(snapshot.routes).length, crawl_id: snapshot.crawl?.crawl_id ?? null, stale_any: snapshot.stale_any, tokens: result.tokens, files: result.files }, null, 2));
+  } finally {
+    closeDatabase(db);
+  }
+}
+
+function cmdSitemapDiff(flags: Record<string, string | boolean>): void {
+  const db = openDatabase();
+  migrate(db);
+  try {
+    const crawls = listSitemapCrawls(db, 2);
+    const to = flagStr(flags, "to") ?? crawls[0]?.crawl_id;
+    const from = flagStr(flags, "from") ?? crawls[1]?.crawl_id;
+    if (!from || !to) {
+      console.error("sitemap:diff needs two crawls in the store (or --from/--to)");
+      process.exit(2);
+    }
+    const diff = diffSitemap(readLatestSitemap(db, { crawlId: from }), readLatestSitemap(db, { crawlId: to }));
+    console.log(JSON.stringify(diff, null, 2));
+    if (flags["fail-on-drift"] && hasDrift(diff)) process.exit(3);
+  } finally {
+    closeDatabase(db);
+  }
+}
+
 function cmdJobrightFeedQueue(flags: Record<string, string | boolean>): void {
   const db = openDatabase();
   migrate(db);
@@ -1973,6 +2091,18 @@ async function main(): Promise<void> {
       return;
     case "jobright:feed-queue":
       cmdJobrightFeedQueue(flags);
+      return;
+    case "jobright:cooldown":
+      cmdJobrightCooldown(flags);
+      return;
+    case "sitemap:crawl":
+      await cmdSitemapCrawl(flags);
+      return;
+    case "sitemap:export":
+      cmdSitemapExport(flags);
+      return;
+    case "sitemap:diff":
+      cmdSitemapDiff(flags);
       return;
     case "jobright:mark-applied":
       await cmdJobrightMarkApplied(flags);

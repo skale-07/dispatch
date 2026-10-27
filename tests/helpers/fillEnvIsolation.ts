@@ -35,6 +35,9 @@ export const CONTROLLED_FILL_ENV_KEYS = [
   // Clicks "Already Applied" in the operator's JobRight feed; an ambient
   // "true" would let a fixture discovery run reach for a live card menu.
   "JOBRIGHT_MARK_APPLIED_ENABLED",
+  // Drives tabs in the operator's JobRight session; an ambient "true" would
+  // let a test's sitemap run open the live site.
+  "SITEMAP_CRAWL_ENABLED",
   // Standing portal creds: if these leak, isRecognizedAtsAuthHost treats
   // every https host as authorized (workday/vault tests then fail).
   "PORTAL_LOGIN_EMAIL",

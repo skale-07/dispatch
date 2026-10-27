@@ -361,6 +361,17 @@ describe("#148 contact twins, address line 2, hispanic id hint", () => {
     expect(matchCanonicalField(text("AddressLine2", "Address 2"), aliases)).toBe("address.line2");
     expect(matchCanonicalField(text("a2", "Street Address Line 2"), aliases)).toBe("address.line2");
   });
+  it("night35: the Hispanic/Latinx origin QUESTION maps by its wording when the id says nothing", () => {
+    const q = (label: string, id = "question_33012093003") => ({ id, label, type: "select" as const, required: true, name: id });
+    expect(matchCanonicalField(q("Are you of Hispanic, Latinx or Spanish origin?*"), {})).toBe("hispanic_latino");
+    expect(matchCanonicalField(q("Are you Hispanic or Latino?"), {})).toBe("hispanic_latino");
+    expect(matchCanonicalField(q("Hispanic/Latino?"), {})).toBe("hispanic_latino");
+    // A race question that lists Hispanic among its options is not the origin question (#213).
+    expect(
+      matchCanonicalField(q("Please indicate your Ethnicity/Race (mark all that apply): White (not Hispanic or Latino)"), {}),
+    ).not.toBe("hispanic_latino");
+  });
+
   it("a HispanicOrigin id/name maps the 'Ethnic Origin' select to hispanic_latino", () => {
     expect(
       matchCanonicalField(
@@ -612,5 +623,26 @@ describe("Workday CC-305 self-identification page (live Intel 2026-09-15, e52e20
     expect(matchCanonicalField({ ...boxes, id: "q_7" }, {})).toBe("disability_status");
     // A generic two-option checkbox group with no disability wording is untouched.
     expect(matchCanonicalField({ ...boxes, id: "q_8", options: ["Yes", "No"] }, {})).not.toBe("disability_status");
+  });
+});
+
+// Night35 (live Palantir/Lever): the REQUIRED university select was deferred to
+// the sensitive-profile path because its hundreds of options, concatenated into
+// the demographics read, carried self-ID words; the submit was refused.
+describe("a school question is an education fact, never a demographic (night35)", () => {
+  it("university/college/school selects are not demographics whatever their options say", () => {
+    const schoolSelect = {
+      id: "cards[x][field1]",
+      label: 'Which university are you currently attending or did you last attend? Please select "Other (School Not Listed)" if yours is missing.',
+      type: "select" as const,
+      required: true,
+      name: "cards[x][field1]",
+      options: ["Johns Hopkins University", "Rice University", "Veterans University of Latino Studies", "Other (School Not Listed)"],
+    };
+    expect(isDemographicsFieldTop(schoolSelect)).toBe(false);
+    // A self-ID question that happens to mention a school is still a demographic.
+    expect(
+      isDemographicsFieldTop({ ...schoolSelect, label: "Gender identity (University Diversity Survey)", options: ["Male", "Female", "Decline to self-identify"] }),
+    ).toBe(true);
   });
 });

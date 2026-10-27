@@ -126,6 +126,7 @@ Armed sessions run sweeps that un-park what has become fillable
 | Add an ATS vendor | Copy `src/ats/workable/` shape: urlValidation + selectors + v1 + submission; register in `atsBindings.ts` + `urlValidationDispatch.ts`; adapter contract in `src/ats/adapter.ts` |
 | Add a capability flag | `src/config/env.ts` + `flagCeiling.ts` + `fillEnvIsolation.ts` + CLAUDE.md **and** `.cursor/rules/house-rules.mdc` (keep identical) + `.env.example` |
 | Change CLI / console behavior | Update `docs/operator-guide.md` in the same commit (operator contract) |
+| Need JobRight page structure? | `docs/jobright-sitemap/routes.md` first (`/jobright-page <route>`); a live read only when the route is STALE; `npm run sitemap:crawl` rebuilds it |
 | What may I never do? | `graph.json` → `invariants`; CLAUDE.md safety section |
 
 ## Trust model (why the gates are where they are)

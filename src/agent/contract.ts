@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AGENT_HINTS_MAX_CHARS, ASCII_TEXT } from "../sitemap/schema.js";
 
 /**
  * The stdin/stdout JSON contract with the Python authoring sidecar
@@ -76,6 +77,19 @@ export const agentNavigateTaskSchema = z.object({
     .default({ available: false }),
   /** Whether the orchestrator can service a verification_email request. */
   gmail_available: z.boolean().default(false),
+  /**
+   * Reviewed JobRight route knowledge for a jobright-hosted start page
+   * (src/sitemap/siteHints.ts). Text only, ASCII only, bounded: the task
+   * rides stdin into Python. A SEPARATE field because `goal` is capped at
+   * 2000 chars and zod strips keys it does not know.
+   */
+  site_hints: z
+    .object({
+      route_template: z.string().min(1).max(120),
+      captured_at: z.string().min(10),
+      text: z.string().min(1).max(AGENT_HINTS_MAX_CHARS).regex(ASCII_TEXT, "ASCII only"),
+    })
+    .optional(),
   /** Continuation micro-turn: reattach and inject the verification input. */
   resume: z
     .object({
@@ -129,6 +143,16 @@ export const agentNavigateResultSchema = z
          * not a reason to scan the operator's inbox.
          */
         evidence: z.string().max(600).optional(),
+      })
+      .optional(),
+    /** Steps whose observed host stayed on jobright.ai (the sidecar's own counter). */
+    jobright_steps: z.number().int().nonnegative().optional(),
+    /** Best-effort model usage from the browser-use history; absent on older releases. */
+    usage: z
+      .object({
+        input_tokens: z.number().int().nonnegative(),
+        output_tokens: z.number().int().nonnegative(),
+        cache_read_input_tokens: z.number().int().nonnegative().optional(),
       })
       .optional(),
   })

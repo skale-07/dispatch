@@ -50,9 +50,10 @@ export async function recoverEmailVerification(
     // Split-box widget (live 2026-08-29, Greenhouse security code: 8
     // one-char inputs). fill() on one box strands the other 7; focusing
     // the first box and TYPING lets the widget auto-advance per keystroke.
-    await input.click({ timeout: 5_000 });
-    await page.keyboard.type(fetched.code, { delay: 60 });
-    notes.push("verification code typed across split boxes");
+    const typed = await typeIntoSplitBoxes(page, inputSelector, fetched.code, notes);
+    if (!typed) {
+      return { entered: false, submitEnabled: false, notes };
+    }
   } else {
     await input.fill(fetched.code);
     // Some forms validate on blur/keyup — nudge both.
@@ -82,4 +83,98 @@ export async function recoverEmailVerification(
       : `submit control still disabled ${enableTimeoutMs}ms after code entry`,
   );
   return { entered: true, submitEnabled: enabled, notes };
+}
+
+/**
+ * Night36 (Graviton / Greenhouse 2026-10-19): the code was in hand but
+ * `click()` on the first cell timed out (the locator resolved, Playwright's
+ * actionability wait did not) and the whole recovery threw — UNCERTAIN,
+ * code never typed. Three rungs, each verified by reading the cells back:
+ * actionable click + type; JS focus + type; per-cell fill with input
+ * events. Nothing here is Greenhouse-specific — every split-box OTP widget
+ * is N one-char inputs that share an id/name prefix.
+ */
+async function typeIntoSplitBoxes(
+  page: Page,
+  inputSelector: string,
+  code: string,
+  notes: string[],
+): Promise<boolean> {
+  const first = page.locator(inputSelector).first();
+  const cellsSelector = await splitBoxCellsSelector(first, inputSelector);
+  const cells = page.locator(cellsSelector);
+  const readBack = async (): Promise<string> => {
+    const values = await cells.evaluateAll((els) =>
+      els.map((el) => (el as unknown as { value?: string }).value ?? ""),
+    );
+    return values.join("");
+  };
+  const typedOk = async (): Promise<boolean> => (await readBack()).replace(/\s+/g, "") === code;
+
+  // Rung 1: the actionable click, as before.
+  try {
+    await first.click({ timeout: 5_000 });
+    await page.keyboard.type(code, { delay: 60 });
+    if (await typedOk()) {
+      notes.push("verification code typed across split boxes");
+      return true;
+    }
+  } catch (err) {
+    notes.push(
+      `split-box click did not take (${err instanceof Error ? (err.message.split("\n")[0] ?? "").slice(0, 80) : String(err)}) — focusing by script`,
+    );
+  }
+  // Rung 2: focus without the actionability wait, then type.
+  try {
+    await first.evaluate((el) => (el as unknown as { focus: () => void }).focus());
+    await page.keyboard.type(code, { delay: 60 });
+    if (await typedOk()) {
+      notes.push("verification code typed across split boxes (script focus)");
+      return true;
+    }
+  } catch {
+    // fall through to the per-cell write
+  }
+  // Rung 3: one character per cell, with the events a controlled input listens for.
+  const count = await cells.count();
+  if (count < code.length) {
+    notes.push(`split-box has ${count} cell(s) for a ${code.length}-digit code — not entered`);
+    return false;
+  }
+  for (let i = 0; i < code.length; i++) {
+    const ch = code[i]!;
+    await cells.nth(i).evaluate((el, value) => {
+      type InputLike = { value: string; focus: () => void; dispatchEvent: (e: unknown) => void };
+      const input = el as unknown as InputLike;
+      const g = globalThis as unknown as {
+        HTMLInputElement?: { prototype: object };
+        Event: new (type: string, init: { bubbles: boolean }) => unknown;
+      };
+      input.focus();
+      const proto = g.HTMLInputElement?.prototype;
+      const setter = proto ? Object.getOwnPropertyDescriptor(proto, "value")?.set : undefined;
+      if (setter) setter.call(input, value);
+      else input.value = value;
+      input.dispatchEvent(new g.Event("input", { bubbles: true }));
+      input.dispatchEvent(new g.Event("change", { bubbles: true }));
+    }, ch);
+    await page.waitForTimeout(40);
+  }
+  if (await typedOk()) {
+    notes.push("verification code written cell by cell");
+    return true;
+  }
+  notes.push("verification code could not be entered into the split-box widget");
+  return false;
+}
+
+/** All cells of the widget the first cell belongs to: same id/name prefix, else every one-char input. */
+async function splitBoxCellsSelector(first: Page["locator"] extends (...args: never[]) => infer L ? L : never, fallback: string): Promise<string> {
+  const id = (await first.getAttribute("id").catch(() => null)) ?? "";
+  const idPrefix = id.match(/^(.*?)\d+$/)?.[1];
+  if (idPrefix && /[A-Za-z]/.test(idPrefix)) return `input[id^="${idPrefix}"][maxlength="1"]`;
+  const name = (await first.getAttribute("name").catch(() => null)) ?? "";
+  const namePrefix = name.match(/^(.*?)\d*$/)?.[1];
+  if (namePrefix && /[A-Za-z]/.test(namePrefix)) return `input[name^="${namePrefix}"][maxlength="1"]`;
+  return fallback === 'input[maxlength="1"]' ? fallback : 'input[maxlength="1"]';
 }

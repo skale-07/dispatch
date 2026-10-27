@@ -403,6 +403,16 @@ async function pollGmailOnLiveContext(
     const floor = freshnessFloor({ requestedAt, accept });
     for (let poll = 0; poll < 6; poll++) {
       await tab.goto(GMAIL_URL, { waitUntil: "domcontentloaded", timeout: 60_000 });
+      if (!/^https:\/\/mail\.google\.com\//.test(tab.url())) {
+        // Signed out: Gmail redirects to a sign-in or marketing page. No
+        // amount of polling makes a cookie-less context an inbox.
+        logger.warn("gmail live-context is not signed in — skipping", {
+          service: "gmail",
+          action: "verification_code_web_empty",
+          metadata: { final_url: tab.url().slice(0, 120), session: "live_context" },
+        });
+        return null;
+      }
       const ranked = await rankGmailInboxHits(tab, {
         requestedAt,
         accept,
@@ -451,6 +461,11 @@ export function gmailWebCodeProvider(options?: {
 }): FetchVerificationCode {
   const headless = options?.headless ?? true;
   return async ({ requestedAt, browserPage }) => {
+    // Night36 (Graviton 2026-10-19): the live context can be a cookie-less
+    // Playwright context inside the applier's Chrome — Gmail bounces it to
+    // a sign-in/marketing page. The scan below now bails on that first
+    // landing (seconds, not six polls), and the dedicated outreach Chrome
+    // takes over.
     if (browserPage) {
       const live = await pollGmailOnLiveContext(browserPage, requestedAt, "code");
       if (live?.kind === "code") {

@@ -4,7 +4,7 @@ Canonical application states live in SQLite (`applications.state`). Every transi
 
 ## States (V1)
 
-`DISCOVERED` → `DUPLICATE_CHECK` → `ELIGIBILITY_CHECK` → (`FILTERED_OUT` | `QUEUED`) → materials → application inspection → (`ESSAY_REQUIRED` | `AUTH_REQUIRED` | `CAPTCHA_REQUIRED` | `AMBIGUOUS_FIELD` | `UNSUPPORTED_ATS` | `READY_TO_SUBMIT`) → `SUBMITTING` → (`SUBMITTED` | `SUBMISSION_VERIFICATION_FAILED`) → contacts/LinkedIn/email/drafts → `COMPLETED`
+`DISCOVERED` → `DUPLICATE_CHECK` → `ELIGIBILITY_CHECK` → (`FILTERED_OUT` | `QUEUED`) → materials → application inspection → (`ESSAY_REQUIRED` | `AUTH_REQUIRED` | `CAPTCHA_REQUIRED` | `AMBIGUOUS_FIELD` | `UNSUPPORTED_ATS` | `READY_TO_SUBMIT`) → `SUBMITTING` → (`SUBMITTED` | `SUBMISSION_VERIFICATION_FAILED` | `CAPTCHA_REQUIRED`) → contacts/LinkedIn/email/drafts → `COMPLETED`
 
 Failure terminals: `FAILED_RETRYABLE`, `FAILED_FINAL`.
 

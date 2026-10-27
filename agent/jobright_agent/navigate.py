@@ -337,6 +337,23 @@ async def _navigate(task: dict) -> dict:
     resume = task.get("resume")
     start_url = task["start_url"]
     goal = _goal_prompt(task)
+    # Reviewed site-map hints (src/sitemap): only when this turn STARTS on
+    # jobright.ai, so the agent spends none of its jobright steps exploring
+    # a page the map already describes. ASCII and bounded by the contract.
+    hints = task.get("site_hints")
+    if (
+        isinstance(hints, dict)
+        and isinstance(hints.get("text"), str)
+        and hints["text"].strip()
+        and _host(start_url).endswith("jobright.ai")
+    ):
+        goal = (
+            goal
+            + "\nSITE HINTS for " + str(hints.get("route_template", "?"))
+            + " (verified map, captured " + str(hints.get("captured_at", ""))[:10] + "). "
+            + "Follow these before exploring:\n" + hints["text"][:2400] + "\n"
+        )
+        _progress("site_hints_applied", route=str(hints.get("route_template", "?")))
     if resume:
         injected = resume["injected"]
         start_url = resume["prior_final_url"]
@@ -398,7 +415,7 @@ async def _navigate(task: dict) -> dict:
     # is version-sensitive, and without the step callback there is no
     # counter (the outer timeout still bounds the run either way).
     _JOBRIGHT_STUCK_LIMIT = 8
-    stuck = {"jobright_streak": 0, "stopped_early": False}
+    stuck = {"jobright_streak": 0, "stopped_early": False, "jobright_steps": 0}
     agent_ref: dict = {"agent": None}
 
     def _on_step(*cb_args, **cb_kwargs) -> None:  # noqa: ANN002, ANN003
@@ -430,6 +447,7 @@ async def _navigate(task: dict) -> dict:
             )
             if url_host.endswith("jobright.ai"):
                 stuck["jobright_streak"] += 1
+                stuck["jobright_steps"] += 1
             elif url_host:
                 stuck["jobright_streak"] = 0
             if (
@@ -524,6 +542,31 @@ async def _navigate(task: dict) -> dict:
             "jobright.ai with no host change — Apply is not reachable this way"
         )
     notes.append(f"elapsed {elapsed:.0f}s, steps {steps_used}")
+    # Model usage, best-effort: the history's usage summary differs across
+    # browser-use releases; a missing field means no usage, never a crash.
+    usage: dict | None = None
+    try:
+        summary = getattr(history, "usage", None)
+        if callable(summary):
+            summary = summary()
+        if summary is not None:
+            def _pick(*names: str) -> int | None:
+                for name in names:
+                    value = getattr(summary, name, None)
+                    if value is None and isinstance(summary, dict):
+                        value = summary.get(name)
+                    if isinstance(value, (int, float)) and not isinstance(value, bool):
+                        return int(value)
+                return None
+            inp = _pick("total_prompt_tokens", "total_input_tokens", "prompt_tokens", "input_tokens")
+            out = _pick("total_completion_tokens", "total_output_tokens", "completion_tokens", "output_tokens")
+            cached = _pick("total_prompt_cached_tokens", "total_cached_input_tokens", "cache_read_input_tokens")
+            if inp is not None and out is not None:
+                usage = {"input_tokens": max(0, inp), "output_tokens": max(0, out)}
+                if cached is not None:
+                    usage["cache_read_input_tokens"] = max(0, cached)
+    except Exception:  # noqa: BLE001 — telemetry never breaks the result
+        usage = None
     result: dict = {
         "status": status,
         # An error turn PROPOSES nothing: the live failure this fixes was a
@@ -535,7 +578,10 @@ async def _navigate(task: dict) -> dict:
         "steps_used": steps_used,
         "domains_visited": sorted({_host(u) for u in urls if u})[:50],
         "notes": notes[:20],
+        "jobright_steps": int(stuck["jobright_steps"]),
     }
+    if usage is not None:
+        result["usage"] = usage
     if status == "needs_input":
         # Evidence rides with the need: the mailbox is only scanned when
         # the page (per the agent's own final report) actually says a

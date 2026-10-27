@@ -461,6 +461,23 @@ export function isPageWidgetLabel(label: string): boolean {
   return n.length > 0 && PAGE_WIDGET_LABEL_RE.test(n);
 }
 
+/**
+ * Identity fields — a bare name, contact or address label — are profile
+ * data, never a screener question. Live Northrop Workday 2026-10-19
+ * (night36): the Yes/No entry "Have you added your full legal name…"
+ * matched the name section's "Legal Name" / "Full Name" labels by
+ * containment, the labels were compounded onto the entry, and the next
+ * plan typed "No" over the first name. A label of this shape never
+ * resolves to a custom entry and is never attached to one.
+ */
+const IDENTITY_FIELD_LABEL_RE =
+  /^(?:your\s+)?(?:(?:full|legal|first|last|given|family|middle|preferred)\s+)?(?:legal\s+)?(?:name|first\s+name|last\s+name|surname)(?:\s+optional)?$|^(?:your\s+)?(?:e-?mail(?:\s+address)?|(?:mobile|cell|phone)(?:\s+number)?|(?:street\s+)?address(?:\s+line\s*\d)?|city|state|zip(?:\s+code)?|postal\s+code|country|date\s+of\s+birth)(?:\s+optional)?$/i;
+
+export function isIdentityFieldLabel(label: string): boolean {
+  const n = normalizeScreenerLabel(label);
+  return n.length > 0 && IDENTITY_FIELD_LABEL_RE.test(n);
+}
+
 export function findCustomScreenerMatch(
   label: string,
   bank: ScreenerAnswerBank,
@@ -468,7 +485,7 @@ export function findCustomScreenerMatch(
 ): CustomScreenerMatch | null {
   const norm = normalizeScreenerLabel(label);
   if (!norm) return null;
-  if (isPageWidgetLabel(label)) return null;
+  if (isPageWidgetLabel(label) || isIdentityFieldLabel(label)) return null;
   let best: CustomScreenerMatch | null = null;
   let runnerUp = 0;
   for (const [key, e] of Object.entries(bank.custom)) {

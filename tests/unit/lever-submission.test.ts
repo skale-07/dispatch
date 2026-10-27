@@ -91,6 +91,17 @@ describe("Lever submission (M3)", () => {
       ).toBe("unknown");
     });
 
+    it("a blocking challenge rendered over the form after the click is captcha, not still_on_form (night35 SoloPulse)", () => {
+      const challenged = fixtureHtml("lever").replace(
+        "</body>",
+        '<div id="arkose"><iframe src="https://client-api.arkoselabs.com/fc/gc/?token=abc"></iframe>' +
+          "<p>Drag the letter to the place where it fits</p><button>Skip</button></div></body>",
+      );
+      expect(detectSubmissionUncertainty(challenged, APPLY_URL)).toBe("captcha");
+      // The same form without the challenge is still the form.
+      expect(detectSubmissionUncertainty(fixtureHtml("lever"), APPLY_URL)).toBe("still_on_form");
+    });
+
     it("classifies a blank page as unknown", () => {
       expect(
         detectSubmissionUncertainty("<html><body></body></html>", APPLY_URL),

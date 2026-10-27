@@ -18,7 +18,8 @@ describe("application navigation supervisor (FIXTURE_CONFIRMED)", () => {
           calls++;
           const context = JSON.parse(input.user);
           expect(input.effort).toBe("low");
-          expect(JSON.parse(input.context![0]!).job.company).toBe("Acme");
+          // The job block is the LAST cached context entry; a site-map handoff block may precede it.
+          expect(JSON.parse(input.context![input.context!.length - 1]!).job.company).toBe("Acme");
           expect(context.job).toBeUndefined();
           expect(input.image?.base64.length).toBeGreaterThan(10);
           expect(context.history[0].action).toBe("click");

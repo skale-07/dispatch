@@ -64,6 +64,29 @@ const envSchema = z.object({
    */
   JOBRIGHT_FEED_QUEUE_TTL_HOURS: z.coerce.number().min(0).max(24).default(8),
   /**
+   * Deterministic, read-only crawl of the logged-in JobRight app into the
+   * site map (src/sitemap, `sitemap:crawl`): tabs in the operator's own
+   * session. With DRY_RUN=false it opens and closes allowlisted menus /
+   * panels / tabs; it never clicks Apply, Already Applied, Start Email or
+   * anything else that changes the account. Fail closed.
+   */
+  SITEMAP_CRAWL_ENABLED: boolFromEnv.default(false),
+  /** Hours before a site-map route counts as stale (still served; re-crawled). */
+  SITEMAP_TTL_HOURS: z.coerce.number().min(1).max(720).default(72),
+  /**
+   * Human pacing for every JobRight page (operator 2026-10-19, after a
+   * 7-day bot ban): jittered pauses between actions, pages read by
+   * scrolling in steps, and a sliding-window cap on page loads per hour
+   * shared across cycle processes (artifacts/jobright-pace.json). ON by
+   * default; turning it off is a deliberate, documented choice.
+   */
+  JOBRIGHT_PACE_ENABLED: boolFromEnv.default(true),
+  JOBRIGHT_PACE_MIN_MS: z.coerce.number().min(0).max(120_000).default(4_000),
+  JOBRIGHT_PACE_MAX_MS: z.coerce.number().min(0).max(300_000).default(11_000),
+  JOBRIGHT_PACE_MAX_PAGES_PER_HOUR: z.coerce.number().int().min(1).max(600).default(40),
+  /** Hours a detected bot block keeps every JobRight entry point closed (artifacts/jobright-cooldown.json). */
+  JOBRIGHT_BLOCK_COOLDOWN_HOURS: z.coerce.number().min(1).max(720).default(168),
+  /**
    * The posting-age cap (#199, operator directive 2026-09-08: 24 h). One
    * number for every discovery source and the pick: a posting published
    * longer ago, or an application queued longer ago, is not applied to.
@@ -357,6 +380,14 @@ export type AppConfig = {
   navigationEnabled: boolean;
   jobrightMarkAppliedEnabled: boolean;
   jobrightFeedQueueTtlHours: number;
+  /** Read-only JobRight site-map crawl in the operator's session (fail closed). */
+  sitemapCrawlEnabled: boolean;
+  sitemapTtlHours: number;
+  jobrightPaceEnabled: boolean;
+  jobrightPaceMinMs: number;
+  jobrightPaceMaxMs: number;
+  jobrightPaceMaxPagesPerHour: number;
+  jobrightBlockCooldownHours: number;
   /** Hours; see POSTING_MAX_AGE_HOURS. */
   postingMaxAgeHours: number;
   gmailVerificationEnabled: boolean;
@@ -509,6 +540,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     navigationEnabled: parsed.NAVIGATION_ENABLED,
     jobrightMarkAppliedEnabled: parsed.JOBRIGHT_MARK_APPLIED_ENABLED,
     jobrightFeedQueueTtlHours: parsed.JOBRIGHT_FEED_QUEUE_TTL_HOURS,
+    sitemapCrawlEnabled: parsed.SITEMAP_CRAWL_ENABLED,
+    sitemapTtlHours: parsed.SITEMAP_TTL_HOURS,
+    jobrightPaceEnabled: parsed.JOBRIGHT_PACE_ENABLED,
+    jobrightPaceMinMs: parsed.JOBRIGHT_PACE_MIN_MS,
+    jobrightPaceMaxMs: parsed.JOBRIGHT_PACE_MAX_MS,
+    jobrightPaceMaxPagesPerHour: parsed.JOBRIGHT_PACE_MAX_PAGES_PER_HOUR,
+    jobrightBlockCooldownHours: parsed.JOBRIGHT_BLOCK_COOLDOWN_HOURS,
     postingMaxAgeHours: parsed.POSTING_MAX_AGE_HOURS,
     gmailVerificationEnabled: parsed.GMAIL_VERIFICATION_ENABLED,
     outlookVerificationEnabled: parsed.OUTLOOK_VERIFICATION_ENABLED,

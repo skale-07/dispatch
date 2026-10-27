@@ -255,13 +255,21 @@ export type AutomationSessionInput = {
 export function applicationAtsTier(row: {
   source_ats?: string | null;
   versions_json?: string | null;
+  /** The job's raw_json — where setEmployerApplicationUrl records the resolved apply URL. */
+  raw_json?: string | null;
 }): number {
   let ats = (row.source_ats ?? "").trim().toLowerCase();
-  if (!ats && row.versions_json) {
+  if (!ats && (row.versions_json || row.raw_json)) {
     try {
-      const v = JSON.parse(row.versions_json) as { employer_application_url?: unknown };
-      const url =
-        typeof v.employer_application_url === "string" ? v.employer_application_url : "";
+      const employerUrlIn = (json: string | null | undefined): string => {
+        if (!json) return "";
+        const v = JSON.parse(json) as { employer_application_url?: unknown };
+        return typeof v.employer_application_url === "string" ? v.employer_application_url : "";
+      };
+      // Night36: the pipeline writes the resolved employer URL onto the
+      // JOB's raw_json; a tier read off versions_json alone left every
+      // resolved JobRight row in the unresolved tier.
+      const url = employerUrlIn(row.versions_json) || employerUrlIn(row.raw_json);
       if (url) {
         // detectAtsFromUrl only names greenhouse and "generic", so the
         // vendor hosts are matched here directly — otherwise every Ashby,
@@ -352,7 +360,21 @@ function atsOf(row: {
  * a gate (e.g. submit not allowed → parks at READY_TO_SUBMIT) with no
  * review item, re-picking it would loop forever on the same result.
  */
-function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): string | null {
+/** The ATS tier (#228) of the row this picker handed out most recently, across every state. */
+export function lastPickedTier(db: Db): number | null {
+  const row = db
+    .prepare(
+      `SELECT j.source_ats, a.versions_json, j.raw_json
+       FROM applications a LEFT JOIN jobs j ON j.id = a.job_id
+       WHERE json_extract(a.versions_json, '$.${LAST_PICKED_KEY}') IS NOT NULL
+       ORDER BY json_extract(a.versions_json, '$.${LAST_PICKED_KEY}') DESC
+       LIMIT 1`,
+    )
+    .get() as { source_ats: string | null; versions_json: string; raw_json: string | null } | undefined;
+  return row ? applicationAtsTier(row) : null;
+}
+
+export function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): string | null {
   const standingPortalPassword = getConfig().portalLoginPassword;
   const now = new Date();
   const blockedByReview = new Set(
@@ -580,7 +602,20 @@ function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): st
   if (ready) return stampPick(ready);
   // Then QUEUED, then anything else the pipeline can still advance —
   // each set ordered easy-ATS-first (#228), recency deciding within a tier.
-  const queued = firstEligible(byAtsThenRecency(query("'QUEUED'")));
+  // Night36 (operator 2026-10-19: "why are you only applying to jobs on
+  // greenhouse? try applying to anduril, databricks"): board-discovered
+  // tier-0 rows arrive every 30 minutes and outranked every unresolved
+  // JobRight row all evening, so Databricks, SpaceX and Salesforce sat
+  // QUEUED behind a stream of board postings. Every second hand-out goes
+  // to the unresolved tier: when the last pick was a tier-0 row and an
+  // unresolved row is eligible, it takes this turn. #228's easy-first
+  // order still decides everything else.
+  const queuedRows = byAtsThenRecency(query("'QUEUED'"));
+  if (lastPickedTier(db) === 0) {
+    const unresolvedTurn = firstEligible(queuedRows.filter((r) => applicationAtsTier(r) === 1));
+    if (unresolvedTurn) return stampPick(unresolvedTurn);
+  }
+  const queued = firstEligible(queuedRows);
   if (queued) return stampPick(queued);
   return stampPick(firstEligible(byAtsThenRecency(query(ADVANCEABLE))));
 }
