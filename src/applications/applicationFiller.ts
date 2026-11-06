@@ -91,6 +91,7 @@ import {
 } from "./screenerPredictionLlm.js";
 import { isApplicationConsentField } from "./consentFields.js";
 import { isDemographicsField as screenerIsDemographic } from "./essayDetector.js";
+import { isSensitiveCanonical } from "./sensitiveCanonicals.js";
 import type { ApprovedFillPlan } from "./approvedFillPlan.js";
 import type { FieldMeta } from "../ats/greenhouse/fill.js";
 import { buildHumanEssayEntries } from "./essayFill.js";
@@ -164,6 +165,11 @@ export function releaseUnplaceableProfileMappings(
 ): void {
   for (const f of mapped) {
     if (!f.canonical_field) continue;
+    // A sensitive canonical is answered from the sensitive profile, never
+    // the public one — releasing it here (live Point72, VM lanes
+    // 2026-11-06) handed a veteran question to the predict tier, which
+    // rightly refuses self-ID, and the submit was withheld.
+    if (isSensitiveCanonical(f.canonical_field)) continue;
     if (screenerIsDemographic(f)) continue;
     const options = (f.options ?? []).filter(
       (o) => o.trim() !== "" && !/^select\b/i.test(o.trim()),

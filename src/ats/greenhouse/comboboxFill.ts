@@ -1,3 +1,4 @@
+import { consentAgreeOption } from "../../applications/consentFields.js";
 import type { Locator, Page } from "playwright";
 
 /**
@@ -641,6 +642,18 @@ export function pickOptionLabel(options: string[], expected: string): OptionPick
   // polarity, and on a bare Yes/No list that polarity IS the answer. Only
   // when the list is exactly yes/no-shaped — a statement list keeps the
   // statement matching above; nothing is inferred for a missing value.
+  // A planned consent ("I agree") lands on the page's own agree-shaped
+  // option — "I agree", "I accept", "Yes", "I acknowledge …" — never on a
+  // refusal row (live Point72 "Privacy *", VM lanes 2026-11-06).
+  if (/^i agree$/.test(strippedExp)) {
+    const agree = consentAgreeOption(options);
+    // No agree-shaped row ⇒ a named refusal, never the fuzzy tiers below
+    // (which would land "I agree" on "I do not agree" by substring).
+    return agree
+      ? { ok: true, label: agree, via: "synonym" }
+      : { ok: false, reason: `no agree-shaped option for the consent (options: ${options.slice(0, 6).join(", ")})` };
+  }
+
   const selfIdPolarity = selfIdStatementPolarity(strippedExp);
   if (selfIdPolarity && isPlainYesNoList(options)) {
     const polarityPick = pickYesNoOption(options, selfIdPolarity);

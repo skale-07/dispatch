@@ -4,6 +4,7 @@ import type { FillPlanEntry } from "./resolveAnswers.js";
 import { isWorkAuthorizationField } from "./resolveAnswers.js";
 import { screenerDef } from "../candidate/screeners.js";
 import { isConsentCanonical } from "./consentFields.js";
+import { SENSITIVE_FILL_CANONICALS } from "./sensitiveCanonicals.js";
 import { isHistoryCanonical } from "./historyRows.js";
 
 /** Canonical keys safe to auto-fill from the public profile (factual only). */
@@ -46,17 +47,7 @@ export const SAFE_FACTUAL_CANONICALS = new Set([
 ]);
 
 /** Operator-supplied EEO / self-ID values (sensitive profile), never invented. */
-export const SENSITIVE_FILL_CANONICALS = new Set([
-  "gender_identity",
-  "gender",
-  "race_ethnicity",
-  "sexual_orientation",
-  "hispanic_latino",
-  "transgender",
-  "veteran_status",
-  "disability_status",
-  "pronouns",
-]);
+export { SENSITIVE_FILL_CANONICALS } from "./sensitiveCanonicals.js";
 
 /**
  * screener:<key>[:<field_id>] canonicals are allowlisted iff the key's

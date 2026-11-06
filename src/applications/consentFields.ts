@@ -77,12 +77,27 @@ export function consentOptionFor(field: {
   inputId?: string | null;
   options?: readonly string[] | null;
 }): string | null {
-  if (field.type !== "select" && field.type !== "radio" && field.type !== "combobox") return null;
+  if (field.type !== "select" && field.type !== "radio" && field.type !== "combobox" && field.type !== "text") return null;
   const n = normalizeFieldLabel(
     decodeBasicHtmlEntities(`${field.label} ${field.name ?? ""} ${field.inputId ?? ""}`),
   );
   if (n.length < 4 || MARKETING_RE.test(n) || !CONSENT_RE.test(n)) return null;
   const options = (field.options ?? []).map((o) => o.trim()).filter((o) => o && !PLACEHOLDER_OPTION_RE.test(o));
+  if (options.length === 0) {
+    // Live Point72 / Greenhouse (VM lanes 2026-11-06): the "Privacy *"
+    // combobox is discovered as a text input and its options were not
+    // harvested before planning. The plan carries the agreement in plain
+    // words; the fill side's option picker matches it to the page's own
+    // agree-shaped option (consentAgreeOption) or refuses by name — a
+    // true text box gets the same two words, which IS the acknowledgement.
+    return field.type === "radio" ? null : "I agree";
+  }
   // A yes/no shaped list answers yes; a list of statements picks the agreeing one.
   return options.find((o) => AGREE_OPTION_RE.test(o)) ?? null;
+}
+
+/** The page's own agree-shaped option for a planned "I agree" (null = none offered). */
+export function consentAgreeOption(options: readonly string[]): string | null {
+  const real = options.map((o) => o.trim()).filter((o) => o && !PLACEHOLDER_OPTION_RE.test(o));
+  return real.find((o) => AGREE_OPTION_RE.test(o)) ?? null;
 }

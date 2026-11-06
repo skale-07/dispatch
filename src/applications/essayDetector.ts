@@ -1,6 +1,7 @@
 import type { DiscoveredField } from "../ats/adapter.js";
 import { getConfig } from "../config/index.js";
 import { normalizeFieldLabel } from "./fieldNormalization.js";
+import { isSensitiveCanonical } from "./sensitiveCanonicals.js";
 
 export type EssayClassification = {
   field_id: string;
@@ -136,7 +137,14 @@ export function essayFieldsOnly(fields: DiscoveredField[]): EssayClassification[
   return classifyEssayFields(fields).filter((c) => c.is_essay);
 }
 
-export function isDemographicsField(field: DiscoveredField): boolean {
+export function isDemographicsField(field: DiscoveredField & { canonical_field?: string | null }): boolean {
+  // Live Point72 / Greenhouse (VM lanes 2026-11-06): "Have you served in the
+  // military?" maps to veteran_status, but its label names no self-ID word,
+  // so the label-only reading below said "not demographic" — the mapping
+  // was then released against the PUBLIC profile (which never holds it)
+  // and the required question stayed unanswered on five rows. A field
+  // mapped to a sensitive canonical IS the demographic question.
+  if (isSensitiveCanonical(field.canonical_field)) return true;
   // #261 (live Palantir/Lever night30): the disability self-ID form's
   // SIGNATURE controls (eeo[disabilitySignature], …SignatureDate) appear
   // once the disability answer is given and are required. They carry no

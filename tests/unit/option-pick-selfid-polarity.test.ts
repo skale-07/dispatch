@@ -47,3 +47,12 @@ describe("a finer Asian self-identification answers a coarser race list (UNIT_CO
     expect(pickOptionLabel(["Black or African American", "White"], "South Asian").ok).toBe(false);
   });
 });
+
+describe("a planned 'I agree' lands on the page's agree-shaped option (UNIT_CONFIRMED)", () => {
+  it("picks agree / accept / yes, never a refusal", () => {
+    expect(pickOptionLabel(["Select...", "I agree", "I do not agree"], "I agree")).toMatchObject({ ok: true, label: "I agree" });
+    expect(pickOptionLabel(["I accept the privacy policy", "I decline"], "I agree")).toMatchObject({ ok: true, label: "I accept the privacy policy" });
+    expect(pickOptionLabel(["Yes", "No"], "I agree")).toMatchObject({ ok: true, label: "Yes" });
+    expect(pickOptionLabel(["I do not agree", "Decline"], "I agree").ok).toBe(false);
+  });
+});

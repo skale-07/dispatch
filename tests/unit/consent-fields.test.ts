@@ -187,3 +187,19 @@ describe("consent pick lists (UNIT_CONFIRMED)", () => {
     expect(entry(fields, "noagree")?.action).not.toBe("fill");
   });
 });
+
+describe("consent pick list with no options known at plan time (UNIT_CONFIRMED)", () => {
+  // Live Point72 / Greenhouse (VM lanes 2026-11-06): "Privacy *" is a
+  // text-typed combobox whose options were not harvested before planning.
+  it("plans the agreement in plain words; a radio without options stays unplanned", () => {
+    const fields = [
+      mapped({ id: "privacy", label: "Privacy *", type: "text", required: true }),
+      mapped({ id: "privacy_radio", label: "Privacy policy", type: "radio", required: true }),
+      mapped({ id: "notes", label: "Anything else?", type: "text", required: false }),
+    ];
+    expect(entry(fields, "privacy")?.action).toBe("fill");
+    expect(entry(fields, "privacy")?.value).toBe("I agree");
+    expect(entry(fields, "privacy_radio")?.action).not.toBe("fill");
+    expect(entry(fields, "notes")?.value).not.toBe("I agree");
+  });
+});

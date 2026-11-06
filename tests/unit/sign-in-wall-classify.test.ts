@@ -36,8 +36,18 @@ describe("a credentials-only form under a sign-in call to action is a login wall
     expect(classifyPage({ html: newsletter, url: "https://careers.acme.com/jobs/123" }).page_class).not.toBe("auth");
   });
 
-  it("isCredentialsOnlyForm is bounded to three credential fields", () => {
+  it("isCredentialsOnlyForm: a password-shaped field with no application identity beside it", () => {
     expect(isCredentialsOnlyForm([{ label: "Email", type: "text", name: "username" }, { label: "Password", type: "text", name: "pwd" }])).toBe(true);
+    // Site furniture beside the credentials (live Daiichi Sankyo / SuccessFactors) is still a sign-in page.
+    expect(
+      isCredentialsOnlyForm([
+        { label: "Search by Keyword", type: "unknown" },
+        { label: "Email Address:", type: "text" },
+        { label: "Password:", type: "unknown" },
+        { label: "Required Cookies", type: "checkbox" },
+        { label: "Cookies from provider SAP are required", type: "checkbox" },
+      ]),
+    ).toBe(true);
     expect(isCredentialsOnlyForm([{ label: "First name", type: "text", name: "first_name" }, { label: "Password", type: "password" }])).toBe(false);
     // An identifier alone (a job-alert box) is not a wall: a password-shaped field is required.
     expect(isCredentialsOnlyForm([{ label: "Email", type: "email", name: "email" }])).toBe(false);

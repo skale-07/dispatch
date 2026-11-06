@@ -76,14 +76,23 @@ const CREDENTIAL_FIELD_RE =
 export function isCredentialsOnlyForm(
   fields: Array<{ label: string; name?: string | undefined; inputId?: string | null | undefined; type: string }>,
 ): boolean {
-  if (fields.length === 0 || fields.length > 3) return false;
-  const credential = (f: { label: string; name?: string | undefined; inputId?: string | null | undefined; type: string }): boolean =>
-    f.type === "email" || f.type === "password" || CREDENTIAL_FIELD_RE.test(`${f.label} ${f.name ?? ""} ${f.inputId ?? ""}`);
-  const passwordShaped = (f: { label: string; name?: string | undefined; inputId?: string | null | undefined; type: string }): boolean =>
-    f.type === "password" || /password|passcode/i.test(`${f.label} ${f.name ?? ""} ${f.inputId ?? ""}`);
-  // A lone e-mail box under "Sign up for job alerts" is a newsletter widget,
-  // not a wall: the shape needs a password-shaped field beside the identifier.
-  return fields.every(credential) && fields.some(passwordShaped);
+  if (fields.length === 0 || fields.length > 8) return false;
+  const blob = (f: { label: string; name?: string | undefined; inputId?: string | null | undefined }): string =>
+    `${f.label} ${f.name ?? ""} ${f.inputId ?? ""}`;
+  const passwordShaped = fields.some((f) => f.type === "password" || /password|passcode/i.test(blob(f)));
+  if (!passwordShaped) return false;
+  // Site furniture beside the credentials (a keyword search box, cookie
+  // toggles — live Daiichi Sankyo / SuccessFactors) does not make it an
+  // application; a name, phone or resume field would.
+  const applicationIdentity = fields.some((f) => {
+    const b = blob(f).toLowerCase();
+    return (
+      /\bfirst[\s_-]*name\b|\blast[\s_-]*name\b|\bfull[\s_-]*name\b|\byour name\b/.test(b) ||
+      /\bphone\b|\bmobile number\b/.test(b) ||
+      f.type === "file"
+    );
+  });
+  return !applicationIdentity;
 }
 
 const APPLY_CTA_RE =
