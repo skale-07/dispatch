@@ -15,6 +15,7 @@ import { dismissPageObstructions } from "../browser/obstructions.js";
 import { getConfig } from "../config/index.js";
 import {
   EMAIL_INPUT_SELECTOR,
+  locateIdentifierBeforePassword,
   authScope,
   diagnoseLoginWall,
   passwordPolicyGaps,
@@ -323,12 +324,15 @@ async function locateAuthFields(page: Page): Promise<{
 }> {
   const sel = workdaySelectorsV1.auth;
   const root = await authScope(page);
-  const email =
-    (await firstVisible(root, sel.emailInput)) ??
-    (await firstVisible(root, EMAIL_INPUT_SELECTOR));
   const password =
     (await firstVisible(root, sel.passwordInput)) ??
     (await firstVisible(root, "input[type='password']"));
+  const email =
+    (await firstVisible(root, sel.emailInput)) ??
+    (await firstVisible(root, EMAIL_INPUT_SELECTOR)) ??
+    // SAP-style portals label the username box only by aria-labelledby
+    // (live Moody's / Daiichi Sankyo, VM lanes 2026-11-06).
+    (await locateIdentifierBeforePassword(root));
   return { email, password };
 }
 

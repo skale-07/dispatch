@@ -136,6 +136,27 @@ export function deriveCompliantPassword(pageText: string, standing: string): str
 export const EMAIL_INPUT_SELECTOR =
   "input[type='email'], input[name*='email' i], input[id*='email' i], input[autocomplete='username'], input[autocomplete='email'], input[name*='user' i], input[data-automation-id='email'], input[data-automation-id='userName'], input[aria-label*='email' i], input[placeholder*='email' i]";
 
+/**
+ * The sign-in identifier when nothing e-mail-shaped matches: the nearest
+ * visible text input BEFORE the password box. SAP SuccessFactors (live
+ * Moody's, Daiichi Sankyo — VM lanes 2026-11-06) renders its username box
+ * as a UI5 control (`__input0-inner`, labelled only by aria-labelledby),
+ * so the wall read `email=false password=true` and portal auth gave up
+ * with "no sign-in form on this page". A sign-in form's identifier is the
+ * text box above its password box; that holds across portals.
+ */
+export async function locateIdentifierBeforePassword(root: Page | Locator): Promise<Locator | null> {
+  const password = root.locator("input[type='password']").first();
+  if ((await password.count().catch(() => 0)) === 0) return null;
+  if (!(await password.isVisible().catch(() => false))) return null;
+  const candidate = password.locator(
+    "xpath=preceding::input[(not(@type) or @type='text' or @type='email') and not(@type='hidden')][1]",
+  );
+  if ((await candidate.count().catch(() => 0)) === 0) return null;
+  if (!(await candidate.isVisible().catch(() => false))) return null;
+  return candidate;
+}
+
 /** Honeypots a portal plants for robots; never read as a field, never filled. */
 export const HONEYPOT_INPUT_SELECTOR =
   "input[data-automation-id='beecatcher'], input[name='website']";
@@ -177,7 +198,8 @@ export async function diagnoseLoginWall(page: Page): Promise<LoginWallDiagnosis>
     );
   };
 
-  const email = await visible(EMAIL_INPUT_SELECTOR);
+  const email =
+    (await visible(EMAIL_INPUT_SELECTOR)) || (await locateIdentifierBeforePassword(root)) !== null;
   const passwordLocs = root.locator("input[type='password']");
   const passwordCount = await passwordLocs.count().catch(() => 0);
   const confirmPassword = passwordCount > 1;
