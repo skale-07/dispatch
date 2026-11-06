@@ -41,6 +41,10 @@ const TRACKING_PARAMS = [
   "trk",
 ];
 
+/** Where an apply-by-e-mail link lands (mail clients) and where sign-ins bounce (identity providers) — never an employer form. */
+const MAIL_OR_IDENTITY_HOST_RE =
+  /(^|\.)(?:workspace\.google\.com|mail\.google\.com|accounts\.google\.com|outlook\.live\.com|outlook\.office\.com|login\.microsoftonline\.com|login\.live\.com|mail\.yahoo\.com|login\.yahoo\.com|mail\.proton\.me|icloud\.com)$/i;
+
 /**
  * Hosts owned by a vendor whose own validator runs BEFORE this one. If
  * such a URL reaches here, that vendor REJECTED it (malformed posting id,
@@ -132,6 +136,22 @@ export function validateGenericApplicationUrl(
   // AMBIGUOUS_FIELD. A bare host is a homepage or a careers landing page —
   // never an application form; refusing here costs no page and no model
   // call, and the row parks UNSUPPORTED_ATS with the reason named.
+  // Live Colony Brands (VM lanes 2026-11-06): the posting's apply link was a
+  // mailto:, Chrome handed it to Gmail, and the navigation captured the
+  // tab it landed on — workspace.google.com's marketing page — as the
+  // employer URL; the fill refused "stored URL is for workspace" and triage
+  // reopened navigation, which found the same tab again. A mail client or
+  // identity provider is where an apply-by-e-mail link LANDS, never an
+  // application form; refused here so the row parks with the reason named
+  // instead of looping.
+  if (MAIL_OR_IDENTITY_HOST_RE.test(host)) {
+    return {
+      passed: false,
+      normalizedUrl: null,
+      warnings,
+      failureReason: `${host} is a mail client / identity provider — an apply-by-e-mail link's landing, not an application form`,
+    };
+  }
   if (normalized.pathname === "/" || normalized.pathname === "") {
     return {
       passed: false,

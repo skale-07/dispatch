@@ -648,3 +648,14 @@ describe("a school question is an education fact, never a demographic (night35)"
     ).toBe(true);
   });
 });
+
+describe("preferred first name maps to the preferred-name field (UNIT_CONFIRMED)", () => {
+  // Live Relay / Lila Sciences / Greenhouse (VM lanes 2026-11-06).
+  it("text boxes map; the Workday toggle and a question about having one do not", () => {
+    const f = (label: string, type = "text") => ({ id: "x", label, type, required: true }) as any;
+    expect(matchCanonicalField(f("Preferred First Name*"), {})).toBe("preferred_name");
+    expect(matchCanonicalField(f("Preferred given name"), {})).toBe("preferred_name");
+    expect(matchCanonicalField(f("I have a preferred name", "checkbox"), {})).toBeNull();
+    expect(matchCanonicalField(f("Do you have a preferred name?"), {})).not.toBe("preferred_name");
+  });
+});

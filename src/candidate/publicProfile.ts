@@ -160,7 +160,9 @@ export function getProfileValue(
   if (canonical === "relocation") return profile.relocation;
   if (canonical === "how_heard") return profile.how_heard;
   if (canonical === "restrictive_covenants") return profile.restrictive_covenants;
-  if (canonical === "preferred_name") return profile.preferred_name;
+  // A preferred first name defaults to the legal first name — the truthful
+  // answer when none is on file, never a reason to withhold a submit.
+  if (canonical === "preferred_name") return profile.preferred_name || profile.legal_name.first;
   if (canonical === "current_company") return profile.current_company ?? "";
   if (canonical === "skills") return profile.skills;
   // #226 (operator 2026-09-09: "it couldn't complete a question that asked

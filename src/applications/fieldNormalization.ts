@@ -226,6 +226,18 @@ function matchCanonicalFieldInner(
   if (field.type === "checkbox" && /\bpreferred name\b/.test(normalized)) {
     return null;
   }
+  // Live Relay and Lila Sciences / Greenhouse (VM lanes 2026-11-06): a
+  // REQUIRED "Preferred First Name" text box matched no alias phrase
+  // ("Preferred name", "Nickname") and the submit was withheld. The
+  // preferred first / given name IS the preferred-name field; a question
+  // ABOUT having one ("Do you have a preferred name?") stays a screener.
+  if (
+    field.type !== "checkbox" &&
+    /\bpreferred (?:first |given )?name\b/.test(normalized) &&
+    !/^(?:do|does|would|have|is)\b/.test(normalized)
+  ) {
+    return "preferred_name";
+  }
 
   // #204 (live cisco 2026-09-09, Phenom `referredBy`): "What's their name
   // or email address?" is the REFERRER's identity, not the candidate's.

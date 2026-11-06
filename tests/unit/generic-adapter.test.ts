@@ -78,6 +78,15 @@ describe("generic ATS URL validation (UNIT_CONFIRMED)", () => {
     expect(v.normalizedUrl).toBe("https://www.tesla.com/careers/apply?jobId=279763");
   });
 
+  it("refuses a mail client or identity provider as the employer URL (live Colony Brands mailto landing, VM lanes 2026-11-06)", () => {
+    for (const u of ["https://workspace.google.com/intl/en-US/gmail/", "https://mail.google.com/mail/u/0/#inbox", "https://login.microsoftonline.com/common/oauth2/authorize?x=1"]) {
+      const v = validateGenericApplicationUrl(u);
+      expect(v.passed, u).toBe(false);
+      expect(v.failureReason ?? "").toMatch(/mail client|identity provider/);
+    }
+    expect(validateGenericApplicationUrl("https://careers.acme.com/apply/123").passed).toBe(true);
+  });
+
   it("refuses a bare homepage / careers landing page (live Alexion, VM lanes 2026-11-06)", () => {
     const v = validateGenericApplicationUrl("https://www.tesla.com/");
     expect(v.passed).toBe(false);
