@@ -5,6 +5,7 @@ import { assertNavigationAllowed } from "../navigation/navigationGuards.js";
 import { isTrustedWorkdayHost } from "../ats/workday/urlValidation.js";
 import { workdaySelectorsV1 } from "../ats/workday/selectors.js";
 import { prepareCredentialsForHost } from "./accountCredentials.js";
+import { fillCreateAccountProfileFields } from "./createAccountProfile.js";
 import { getAccount, setAccount } from "../accounts/vault.js";
 import {
   authBudgetExhausted,
@@ -839,6 +840,15 @@ export async function authenticateAtsPortal(
     const checkbox = await firstVisible(page, sel.createAccountCheckbox);
     if (kind === "create" && checkbox) {
       await checkbox.check({ timeout: 3_000 }).catch(() => undefined);
+    }
+    if (kind === "create") {
+      // The rest of a create-account form — retyped e-mail, names, country,
+      // a required phone, the terms box — from the profile (live SAP
+      // SuccessFactors, VM lanes 2026-11-06).
+      const extra = await fillCreateAccountProfileFields(form ?? page, { email: username, settleMs: settle }).catch(
+        (e: unknown) => ({ filled: [], notes: [`create account: profile fill failed (${String(e).slice(0, 80)})`] }),
+      );
+      notes.push(...extra.notes.map((n) => `portal auth ${kind}: ${n}`));
     }
     // #64: a swallowed click (obstruction interception, detached target)
     // must leave evidence — a silent catch hid the TIAA banner for two
