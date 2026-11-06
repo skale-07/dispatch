@@ -5,6 +5,7 @@ import type { Page } from "playwright";
 import { PlaywrightServiceSession } from "../auth/serviceSession.js";
 import { handleAuthExpiry } from "../auth/authExpiry.js";
 import { getConfig } from "../config/index.js";
+import { laneForFamily, tagLane } from "../queue/workerLanes.js";
 import {
   getOrCreateApplicationForJob,
   jobHasVerifiedSubmission,
@@ -400,6 +401,9 @@ export async function runJobRightDiscovery(
         // here instead of after a full navigation. No link ⇒ the navigation
         // decides, as before. Unlisted (a checkout) ⇒ nothing changes.
         const allowlistVerdict = judgeApplyLinkAgainstAllowlist(applyHrefs, getConfig().atsAllowlist);
+        // Worker lanes: the apply link's family names the lane up front, so the
+        // portal worker gets its supply without the ats worker resolving it first.
+        if (allowlistVerdict.ats) tagLane(db, app.id, laneForFamily(allowlistVerdict.ats) ?? "portal");
         if (allowlistVerdict.verdict === "outside") {
           eligibility = {
             ...eligibility,

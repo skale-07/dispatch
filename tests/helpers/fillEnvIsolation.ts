@@ -65,6 +65,8 @@ export const CONTROLLED_FILL_ENV_KEYS = [
   // The desktop provider's key: ambient, it would decide which key a
   // fixture seals with.
   "DISPATCH_CANDIDATE_KEY",
+  // Worker lanes: an ambient lane would filter every fixture pick.
+  "WORKER_LANE",
 ] as const;
 
 export type ControlledFillEnvKey = (typeof CONTROLLED_FILL_ENV_KEYS)[number];

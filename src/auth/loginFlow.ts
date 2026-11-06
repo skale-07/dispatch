@@ -10,6 +10,7 @@ import {
   browserLaunchOptions,
 } from "../browser/launchOptions.js";
 import { getConfig } from "../config/index.js";
+import { laneProfileSuffix } from "../queue/workerLanes.js";
 import { validateAuthFromPage } from "./authValidation.js";
 import { getServiceAuthConfig } from "./serviceRegistry.js";
 import { upsertServiceSessionStatus } from "./sessionStore.js";
@@ -284,7 +285,8 @@ async function finishLoginInContext(options: {
 
 export function cdpUserDataDir(service: ServiceName): string {
   const cfg = getServiceAuthConfig(service);
-  return path.join(path.dirname(cfg.persistentProfilePath), `${service}-cdp`);
+  // The applier profile carries the worker lane (src/queue/workerLanes.ts) so two lanes never share one Chrome.
+  return path.join(path.dirname(cfg.persistentProfilePath), `${service}${service === "jobright" ? laneProfileSuffix() : ""}-cdp`);
 }
 
 export function defaultCdpUrl(): string {

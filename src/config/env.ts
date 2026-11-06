@@ -342,6 +342,8 @@ const envSchema = z.object({
    * Empty (default) = the standard ordering.
    */
   ATS_FOCUS: z.string().default(""),
+  /** Worker lane (src/queue/workerLanes.ts): ats | portal; unset = the single-lane loop. */
+  WORKER_LANE: z.string().default(""),
   /**
    * Which ATS families this build applies through at all (comma list of
    * greenhouse | lever | ashby | workable | workday | generic). Unset = every
@@ -438,6 +440,7 @@ export type AppConfig = {
   automationEnabled: boolean;
   /** Pick this ATS first (preference, never a filter). Empty = standard order. */
   atsFocus: string | undefined;
+  workerLane: "ats" | "portal" | undefined;
   /** Unset = every family. See src/ats/shared/atsAllowlist.ts. */
   atsAllowlist: ReadonlySet<AtsFamily> | undefined;
   agentCdpUrl: string;
@@ -587,6 +590,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     atsDiscoveryEnabled: parsed.ATS_DISCOVERY_ENABLED,
     automationEnabled: parsed.AUTOMATION_ENABLED,
     atsFocus: parsed.ATS_FOCUS.trim().toLowerCase() || undefined,
+    workerLane: parseWorkerLaneValue(parsed.WORKER_LANE),
     atsAllowlist: parseAtsAllowlist(parsed.ATS_ALLOWLIST),
     agentCdpUrl: parsed.AGENT_CDP_URL,
     outreachCdpUrl: parsed.OUTREACH_CDP_URL.trim(),
@@ -615,6 +619,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     gmailOauthRedirectUri: parsed.GMAIL_OAUTH_REDIRECT_URI?.trim() || undefined,
     emailSendEnabled: false,
   };
+}
+
+function parseWorkerLaneValue(raw: string): "ats" | "portal" | undefined {
+  const v = raw.trim().toLowerCase();
+  if (v === "") return undefined;
+  if (v === "ats" || v === "portal") return v;
+  throw new Error(`WORKER_LANE must be ats or portal (got "${raw}")`);
 }
 
 export function getConfig(): AppConfig {

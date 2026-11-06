@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { browserProcessEnv } from "../browser/launchOptions.js";
 import { getConfig } from "../config/index.js";
+import { laneProfileSuffix } from "../queue/workerLanes.js";
 import { cdpUserDataDir } from "../auth/loginFlow.js";
 import { getServiceAuthConfig } from "../auth/serviceRegistry.js";
 import { isLoopbackCdpUrl } from "../auth/cdpPolicy.js";
@@ -41,10 +42,10 @@ export function parseDebugChromeKind(value: unknown): DebugChromeKind | null {
   return value === "jobright" || value === "gmail" ? value : null;
 }
 
-const PROFILE_BASENAME: Record<DebugChromeKind, string> = {
-  jobright: "jobright-cdp",
-  gmail: "gmail-cdp",
-};
+/** The dedicated profile dir per kind; the applier's carries the worker lane (jobright-portal-cdp in the portal lane). */
+function profileBasename(kind: DebugChromeKind): string {
+  return kind === "jobright" ? `jobright${laneProfileSuffix()}-cdp` : "gmail-cdp";
+}
 
 const URL_SETTING: Record<DebugChromeKind, string> = {
   jobright: "AGENT_CDP_URL",
@@ -74,7 +75,7 @@ export function debugChromeProfile(kind: DebugChromeKind): DebugChromeProfile {
         : cfg.outreachCdpUrl || `http://127.0.0.1:${DEFAULT_PORT.gmail}`,
     setting: URL_SETTING[kind],
     userDataDir:
-      kind === "jobright" ? jobrightDir : path.join(path.dirname(jobrightDir), PROFILE_BASENAME.gmail),
+      kind === "jobright" ? jobrightDir : path.join(path.dirname(jobrightDir), profileBasename("gmail")),
     loginUrl: getServiceAuthConfig(kind).loginUrl,
   };
 }
@@ -90,9 +91,9 @@ export function debugChromeProfile(kind: DebugChromeKind): DebugChromeProfile {
 export function assertDebugProfileDir(userDataDir: string, kind: DebugChromeKind = "jobright"): void {
   const trimmed = (userDataDir ?? "").trim();
   const base = trimmed.split(/[\\/]/).filter(Boolean).pop() ?? "";
-  if (trimmed.length < 8 || base !== PROFILE_BASENAME[kind]) {
+  if (trimmed.length < 8 || base !== profileBasename(kind)) {
     throw new Error(
-      `refusing to manage Chrome profile "${trimmed}" — only the dedicated ${PROFILE_BASENAME[kind]} debug profile may be launched or killed by this process`,
+      `refusing to manage Chrome profile "${trimmed}" — only the dedicated ${profileBasename(kind)} debug profile may be launched or killed by this process`,
     );
   }
 }

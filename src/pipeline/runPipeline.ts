@@ -47,6 +47,7 @@ import { PlaywrightServiceSession } from "../auth/serviceSession.js";
 import type { Page } from "playwright";
 import { ATS_BINDINGS } from "../applications/atsBindings.js";
 import { atsAllowed } from "../ats/shared/atsAllowlist.js";
+import { handOffToLane, laneForFamily } from "../queue/workerLanes.js";
 import { detectAtsFromUrl } from "../ats/shared/urlValidationDispatch.js";
 import { greenhouseEmbedFallbackUrl } from "../ats/greenhouse/liveFill.js";
 import {
@@ -77,7 +78,9 @@ export type PipelineStop =
   | "terminal"
   | "submit_boundary"
   /** The operator pressed Skip on this application while it was running. */
-  | "skipped";
+  | "skipped"
+  /** Worker lanes: the employer form belongs to the other lane; the row was tagged and left for it. */
+  | "handoff";
 
 export type PipelineStepLog = {
   from: ApplicationState;
@@ -915,6 +918,24 @@ async function step(
           payload: { url, reason: detected.failureReason },
         });
         return { to: "UNSUPPORTED_ATS", note: "unsupported ATS", stop: "review" };
+      }
+      // Worker lanes (operator 2026-11-05): a row whose employer family belongs
+      // to the OTHER lane is handed over — tagged, its claim released, left in
+      // this re-pickable state — instead of being worked here. Decided by the
+      // page the navigation reached, not by any regex on the posting.
+      {
+        const myLane = getConfig().workerLane;
+        const rowLane = laneForFamily(detected.ats);
+        if (myLane && rowLane && rowLane !== myLane) {
+          handOffToLane(db, app.id, rowLane);
+          logger.info("pipeline: employer form belongs to the other worker lane — handed off", {
+            service: "pipeline",
+            action: "lane_handoff",
+            application_id: app.id,
+            metadata: { from_lane: myLane, to_lane: rowLane, ats: detected.ats },
+          });
+          return { to: null, note: `handed to the ${rowLane} lane (${detected.ats} employer form)`, stop: "handoff" };
+        }
       }
       // A family this build does not apply through (ATS_ALLOWLIST): marked before a page is
       // opened or a model call is paid for. No review item — nothing to do about it in this release.

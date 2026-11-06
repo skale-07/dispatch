@@ -372,6 +372,39 @@ npm run jobright:cooldown -- --hours 168 --reason "7-day ban 2026-10-19"
 npm run jobright:cooldown -- --clear                       # once JobRight has lifted the block
 ```
 
+### 2b″. Two worker lanes (2026-11-05)
+
+Two loop processes can share the one queue. `WORKER_LANE=ats` works the
+families with deterministic fillers (Greenhouse, Lever, Ashby, Workday) and
+resolves every fresh JobRight row through navigation; `WORKER_LANE=portal`
+works every other employer form (company-hosted, Workable, bespoke portals).
+Unset = the single-lane loop, unchanged. A row's lane is its hand-off tag
+(`versions_json.worker_lane`) when one exists, otherwise the family of its
+known employer URL or board; JobRight discovery tags the lane from the apply
+link's family up front. When the ats lane's navigation lands on a portal
+form (or the portal lane's on a Greenhouse one) the pipeline stops with
+`handoff`: the row is tagged for the other lane, its claim and #279 stamp
+dropped, and the other lane takes it on its next pick — decided by the page
+reached, never by a regex on the posting.
+
+The picker stamps an exclusive claim (`picked_by` / `picked_until`, 30 min)
+in the same transaction as the pick, so the two processes never work one
+row. Each lane arms its own session (`l3_session` and `l3_session:portal`)
+and drives its own applier Chrome: the portal lane's profile is
+`jobright-portal-cdp` and it must set `AGENT_CDP_URL` / `CDP_URL` to its own
+port (9224). Both lanes share the Gmail Chrome on `OUTREACH_CDP_URL`. Run
+discovery and the outreach worker from ONE lane's loop only; leave
+`ATS_ALLOWLIST` unset so discovery admits every family.
+
+```text
+WORKER_LANE=ats    npm run auto:cycle -- --backlog --headed --max-apps 1 --max-submits 1 --app-deadline 300 --defer-gmail
+WORKER_LANE=portal AGENT_CDP_URL=http://127.0.0.1:9224 CDP_URL=http://127.0.0.1:9224 npm run auto:cycle -- --backlog --headed --max-apps 1 --max-submits 1 --app-deadline 600 --defer-gmail
+```
+
+Level: `UNIT_CONFIRMED` (tests/unit/worker-lanes.test.ts: lane membership,
+claims, hand-off, per-lane arms and profiles); the two-process loop is
+`UNVERIFIED` until a lane run reads `lane_handoff` in the log.
+
 ### 2c. The JobRight site map (`sitemap:*`)
 
 A deterministic, read-only map of the logged-in jobright.ai app, kept

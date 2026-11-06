@@ -6,6 +6,8 @@ import {
   getLatestRunningByStage,
   type AutomationRunRow,
 } from "../queue/automationRuns.js";
+import { getConfig } from "../config/index.js";
+import { armStageFor } from "../queue/workerLanes.js";
 
 /**
  * An L3 "armed session" is an `automation_runs` row with stage
@@ -23,6 +25,10 @@ import {
  */
 
 export const L3_SESSION_STAGE = "l3_session";
+/** This process's arm stage: the portal lane arms beside the base stage (src/queue/workerLanes.ts). */
+function armStage(): string {
+  return armStageFor(getConfig().workerLane, L3_SESSION_STAGE);
+}
 
 const DURATION_MIN = 15;
 const DURATION_MAX = 240;
@@ -133,7 +139,7 @@ export function getActiveArmSession(
   db: Db,
   now: Date = new Date(),
 ): { row: AutomationRunRow; meta: ArmMetadata } | undefined {
-  const row = getLatestRunningByStage(db, L3_SESSION_STAGE);
+  const row = getLatestRunningByStage(db, armStage());
   if (!row) return undefined;
   const meta = parseMeta(row);
   if (!isLive(row, meta, now.getTime())) {
@@ -179,7 +185,7 @@ export function armSession(
     worker_pid: input.workerPid ?? null,
   };
   createAutomationRun(db, {
-    stage: L3_SESSION_STAGE,
+    stage: armStage(),
     maxUnattendedSubmissions: maxSubmits,
     metadata: meta as unknown as Record<string, unknown>,
   });
@@ -317,7 +323,7 @@ export function sweepAbandonedArmSessions(
 }> {
   const now = opts.now ?? new Date();
   const staleAfterMs = opts.staleAfterMs ?? ARM_HEARTBEAT_STALE_MS;
-  const row = getLatestRunningByStage(db, L3_SESSION_STAGE);
+  const row = getLatestRunningByStage(db, armStage());
   if (!row) return [];
   const meta = parseMeta(row);
   const lastSeen = Date.parse(meta.last_heartbeat_at ?? row.started_at);
@@ -396,8 +402,8 @@ export function sweepStaleArmSessions(db: Db): number {
   const result = db
     .prepare(
       `UPDATE automation_runs SET status = 'COMPLETED', ended_at = ?
-       WHERE stage = ? AND status = 'RUNNING'`,
+       WHERE stage IN (?, ?) AND status = 'RUNNING'`,
     )
-    .run(new Date().toISOString(), L3_SESSION_STAGE);
+    .run(new Date().toISOString(), L3_SESSION_STAGE, armStageFor("portal", L3_SESSION_STAGE));
   return result.changes;
 }

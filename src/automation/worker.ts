@@ -20,6 +20,7 @@ import {
   readyNoProgressStamp,
   stampReadyNoProgress,
 } from "../queue/rePickCooldown.js";
+import { claimLabel, claimedByOther, releaseClaim, rowBelongsToLane, stampClaim } from "../queue/workerLanes.js";
 import { judgePostingAge } from "../jobs/postingAge.js";
 import {
   isAdvisoryReviewItem,
@@ -252,12 +253,12 @@ export type AutomationSessionInput = {
  *
  * Recency still decides inside a tier, so the 24h policy is unaffected.
  */
-export function applicationAtsTier(row: {
+export function applicationAtsFamily(row: {
   source_ats?: string | null;
   versions_json?: string | null;
   /** The job's raw_json — where setEmployerApplicationUrl records the resolved apply URL. */
   raw_json?: string | null;
-}): number {
+}): string {
   let ats = (row.source_ats ?? "").trim().toLowerCase();
   if (!ats && (row.versions_json || row.raw_json)) {
     try {
@@ -293,6 +294,12 @@ export function applicationAtsTier(row: {
       ats = "";
     }
   }
+  return ats;
+}
+
+/** #228 tier of a row, from applicationAtsFamily (unresolved rows are tier 1). */
+export function applicationAtsTier(row: Parameters<typeof applicationAtsFamily>[0]): number {
+  const ats = applicationAtsFamily(row);
   if (!ats || ats === "unknown") return 1;
   if (ats === "greenhouse" || ats === "lever" || ats === "ashby" || ats === "workable") {
     return 0;
@@ -375,8 +382,17 @@ export function lastPickedTier(db: Db): number | null {
 }
 
 export function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<string>): string | null {
+  // Worker lanes: two processes share this queue, so the pick and its claim
+  // stamp happen in ONE immediate transaction — the other lane can never be
+  // handed the same row.
+  return db.transaction(() => pickNextApplicationUnlocked(db, seen, scope)).immediate();
+}
+
+function pickNextApplicationUnlocked(db: Db, seen: Set<string>, scope?: Set<string>): string | null {
   const standingPortalPassword = getConfig().portalLoginPassword;
   const now = new Date();
+  const myLane = getConfig().workerLane;
+  const me = claimLabel();
   const blockedByReview = new Set(
     listOpenReviewItems(db)
       .filter(
@@ -482,6 +498,9 @@ export function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<strin
       if (scope && !scope.has(row.id)) continue;
       if (seen.has(row.id)) continue;
       if (blockedByReview.has(row.id)) continue;
+      // Worker lanes: only this lane's rows, and never a row another worker holds.
+      if (myLane && !rowBelongsToLane({ versions_json: row.versions_json, family: applicationAtsFamily(row) || null }, myLane)) continue;
+      if (claimedByOther(row.versions_json, me, now)) continue;
       // #279: a row this picker handed out recently waits its turn.
       // A READY_TO_SUBMIT row that already spent one round going nowhere
       // loses its exemption and waits like everything else (livelock guard).
@@ -558,6 +577,7 @@ export function pickNextApplication(db: Db, seen: Set<string>, scope?: Set<strin
       versions = {};
     }
     versions[LAST_PICKED_KEY] = now.toISOString();
+    stampClaim(versions, me, now);
     db.prepare(`UPDATE applications SET versions_json = ? WHERE id = ?`).run(JSON.stringify(versions), id);
     return id;
   };
@@ -1274,6 +1294,10 @@ export async function runAutomationSession(
         }
       }
     }
+
+    // The row is this worker's no longer: whatever state it rests in, the
+    // other lane may take it the moment a hand-off tag says so.
+    releaseClaim(db, appId);
 
     if (networkDead) {
       stopForNetwork();

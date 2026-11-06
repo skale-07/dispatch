@@ -93,9 +93,21 @@
         "src/queue/automationRuns.ts": "arm rows; tryConsumeUnattendedSubmission is ONE atomic conditional UPDATE",
         "src/queue/idempotency.ts": "submit-once claims",
         "src/queue/leases.ts": "per-app leases",
-        "src/queue/submissionsRepo.ts": "submission records"
+        "src/queue/submissionsRepo.ts": "submission records",
+        "src/queue/workerLanes.ts": "worker lanes (2026-11-05): WORKER_LANE=ats|portal; a row's lane = its hand-off tag (versions_json.worker_lane), else its employer family (ats = greenhouse/lever/ashby/workday), unresolved rows to ats; picker claims (picked_by/picked_until) in one immediate transaction; handOffToLane tags + releases + clears the #279 stamp; per-lane arm stage and applier Chrome profile"
       },
       "key_exports": {
+        "src/queue/workerLanes.ts": [
+          "laneForFamily",
+          "rowBelongsToLane",
+          "claimedByOther",
+          "stampClaim",
+          "releaseClaim",
+          "tagLane",
+          "handOffToLane",
+          "armStageFor",
+          "laneProfileSuffix"
+        ],
         "src/queue/stateMachine.ts": [
           "transitionApplication",
           "createApplication",
