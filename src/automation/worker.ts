@@ -20,7 +20,7 @@ import {
   readyNoProgressStamp,
   stampReadyNoProgress,
 } from "../queue/rePickCooldown.js";
-import { claimLabel, claimedByOther, releaseClaim, rowBelongsToLane, stampClaim } from "../queue/workerLanes.js";
+import { claimLabel, claimedByOther, releaseClaim, rowBelongsToLane, stampClaim, unpick } from "../queue/workerLanes.js";
 import { judgePostingAge } from "../jobs/postingAge.js";
 import {
   isAdvisoryReviewItem,
@@ -1031,6 +1031,10 @@ export async function runAutomationSession(
     }
 
     if (!consumeArmApplication(db, armRunId)) {
+      // The pick already stamped this row's claim and cooldown; the session
+      // will not run it, so give it back (live VM lanes 2026-11-06: one
+      // fresh row per cycle was burned this way and waited 45 min unworked).
+      unpick(db, appId);
       report.stopped_reason = "apps_cap";
       logger.info("automation loop exit: apps cap", {
         service: "automation",

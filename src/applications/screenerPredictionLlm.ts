@@ -54,7 +54,7 @@ import { loadPublicProfile } from "../candidate/publicProfileIO.js";
 import { tryLoadAboutMe } from "./essayDraft.js";
 import { isApplicationConsentField } from "./consentFields.js";
 import { isDemographicsField } from "./essayDetector.js";
-import { SENSITIVE_QUESTION } from "./essayAutofill.js";
+import { isAgeEligibilityQuestion, SENSITIVE_QUESTION } from "./essayAutofill.js";
 import { findOtherOption } from "../ats/shared/optionHarvest.js";
 import { llmTraceEvent, postSandboxTrace } from "../sandbox/trace.js";
 import {
@@ -264,7 +264,9 @@ export function isCaptureWorthyQuestion(q: {
   // Authorization / compensation / criminal / demographic questions are
   // never model-answered (operator, standing) — the essay layer already
   // enforced it; the predict tier did not.
-  if (SENSITIVE_QUESTION.test(label)) return false;
+  // "18 years of age or older" is work eligibility with a bank answer, not
+  // a demographic — the bare "age" clause must not fence it (live 2026-11-06).
+  if (SENSITIVE_QUESTION.test(label) && !isAgeEligibilityQuestion(label)) return false;
   if (
     isDemographicsField({
       id: "_",

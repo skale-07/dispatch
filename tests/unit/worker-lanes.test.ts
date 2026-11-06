@@ -24,7 +24,9 @@ import {
   rowBelongsToLane,
   stampClaim,
   tagLane,
+  unpick,
 } from "../../src/queue/workerLanes.js";
+import { lastPickedAtOf } from "../../src/queue/rePickCooldown.js";
 
 /**
  * Worker lanes (operator 2026-11-05): two loop processes share the queue —
@@ -184,6 +186,21 @@ describe("worker lanes — the picker, hand-off tags and arm sessions (UNIT_CONF
     db.prepare(`UPDATE applications SET versions_json = ? WHERE id = ?`).run(JSON.stringify(lapsed), portal);
     expect(pickNextApplication(db, new Set())).toBe(portal);
     expect(versionsOf(portal)[CLAIM_BY_KEY]).toBe("portal");
+  });
+
+  it("a pick the session cannot run is given back: no claim, no cooldown (live 2026-11-06, one row burned per cycle)", () => {
+    setLane("ats");
+    const id = queued({ employerUrl: "https://boards.greenhouse.io/acme/jobs/1" });
+    expect(pickNextApplication(db, new Set())).toBe(id);
+    expect(versionsOf(id)[CLAIM_BY_KEY]).toBe("ats");
+    expect(lastPickedAtOf(JSON.stringify(versionsOf(id)))).not.toBeNull();
+    unpick(db, id);
+    const after = versionsOf(id);
+    expect(after[CLAIM_BY_KEY]).toBeUndefined();
+    expect(after[CLAIM_UNTIL_KEY]).toBeUndefined();
+    expect(lastPickedAtOf(JSON.stringify(after))).toBeNull();
+    // and the very next pick takes it again — no 45-minute wait
+    expect(pickNextApplication(db, new Set())).toBe(id);
   });
 
   it("without a lane every row is handed out, as before", () => {

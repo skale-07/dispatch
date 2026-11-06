@@ -70,6 +70,22 @@ describe("login wall diagnosis (FIXTURE_CONFIRMED)", () => {
     });
   }, 30_000);
 
+  it("finds the create route behind \"Don't have an account yet?\" (live BrassRing 2026-11-06)", async () => {
+    const html = `<!DOCTYPE html><html><body>
+      <h2>Choose your sign in option</h2>
+      <input type="text" id="loginField" name="loginField" />
+      <input type="password" id="password" name="password" />
+      <button>Sign in</button>
+      <a href="#0">Forgot Username or Password?</a>
+      <a href="#0">Don't have an account yet?</a>
+    </body></html>`;
+    await withFixtureHtmlPage(html, async (page) => {
+      const d = await diagnoseLoginWall(page);
+      expect(d.classification).toBe("sign_in_form");
+      expect(d.createAccountRoute).toMatch(/have an account/i);
+    });
+  }, 30_000);
+
   it("classifies a federated-only wall (no password field to fill)", async () => {
     const html = `<!DOCTYPE html><html><body>
       <button>Continue with Google</button>

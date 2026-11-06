@@ -36,6 +36,22 @@ export const SENSITIVE_QUESTION =
   /\b(rac(e|ial)|ethnic(ity)?|hispanic|latino|gender|sex|pronouns?|veteran|disabilit(y|ies)|disabled|sexual orientation|transgender|felony|convict(ed|ion)|criminal|date of birth|\bage\b)\b/i;
 
 /**
+ * "Are you 18 years of age or older?" / "at least 18" is a legal work-
+ * eligibility question with a deterministic bank answer (age_over_18), not
+ * a demographic: the bare "age" in SENSITIVE_QUESTION fenced it out of the
+ * screener candidates before the bank was consulted and it parked two
+ * Workday rows unanswered (live Danaher, Intel — VM lanes 2026-11-06).
+ * It names no other sensitive word, so only the age clause is lifted.
+ */
+export function isAgeEligibilityQuestion(label: string): boolean {
+  const l = label.replace(/\s+/g, " ");
+  return (
+    /\b(?:at least|over|minimum of|minimum age of)\s+(?:18|eighteen)\b|\b(?:18|eighteen)\s+years?\s+(?:of age|or older|old or older)|\b(?:18|eighteen)\s*\+/i.test(l) &&
+    !/\b(?:rac(?:e|ial)|ethnic|hispanic|latino|gender|sex|pronoun|veteran|disabilit|disabled|sexual orientation|transgender|felony|convict|criminal|date of birth)\b/i.test(l)
+  );
+}
+
+/**
  * Essay autofill (operator directive 2026-08-13: "Essays should be
  * autofilled since the LLM can generate it based on my context. EVERYTHING
  * should be filled on the application… that's a trade off I am willing to

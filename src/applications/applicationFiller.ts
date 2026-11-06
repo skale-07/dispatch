@@ -174,6 +174,29 @@ export function releaseUnplaceableProfileMappings(
     const options = (f.options ?? []).filter(
       (o) => o.trim() !== "" && !/^select\b/i.test(o.trim()),
     );
+    // Live Gem (VM lanes 2026-11-06): a citizenship radio GROUP was discovered
+    // as its members — "Non-citizen allowed to work for CURRENT employer
+    // only" alias-mapped to current_company, "Non-citizen seeking work
+    // authorization" to work_authorization — and the fill tried to pick
+    // "Summer Atlantic Capital" / "Yes" among radios that have no such
+    // option. A lone radio or checkbox member carries no option list; a
+    // profile TEXT fact can only land on it when the member's own label is
+    // that value. Otherwise the mapping is released and the group's
+    // question is answered by the screener tiers.
+    if (options.length === 0 && (f.type === "radio" || f.type === "checkbox")) {
+      const raw = getProfileValue(profile, f.canonical_field);
+      const label = (f.label ?? "").trim().toLowerCase();
+      const value = raw === undefined || raw === null ? "" : String(raw).trim().toLowerCase();
+      if (value !== "" && label !== "" && (label === value || label.includes(value) || value.includes(label))) continue;
+      if (value === "") continue;
+      // A yes/no-valued fact on a lone CHECKBOX ("I am authorized to work…")
+      // is the long-standing checkbox path — untouched here; a radio member
+      // takes a yes/no only when its own label is the Yes or the No.
+      if (/^(?:yes|no|true|false)$/i.test(value) && (f.type === "checkbox" || /^(?:yes|no)\b/i.test(label))) continue;
+      f.canonical_field = null;
+      f.mapping_confidence = "none";
+      continue;
+    }
     if (options.length < 2) continue;
     const raw = getProfileValue(profile, f.canonical_field);
     // An option control mapped to a profile canonical the profile does
@@ -393,8 +416,14 @@ export async function planApplicationFill(input: {
           undefined,
           profile,
         );
-        if (r) screenerResolutions.set(f.id, r);
-        continue;
+        if (r) {
+          screenerResolutions.set(f.id, r);
+          continue;
+        }
+        // The key matched but the registry fences it for THIS label (an
+        // exclude pattern, or a date question behind a yes/no key — live
+        // Intel 2026-11-06): the question is still open, so it goes on to
+        // the custom bank and the model tiers instead of silently skipping.
       }
       // Custom bank: exact or high-overlap question label. A hit
       // compounds the new wording onto the entry so the next form is exact.

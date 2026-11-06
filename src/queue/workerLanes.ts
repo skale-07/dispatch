@@ -141,6 +141,19 @@ export function handOffToLane(db: Db, applicationId: string, lane: WorkerLane): 
   clearPickStamp(db, applicationId);
 }
 
+/**
+ * Give a picked row back untouched. Live VM lanes 2026-11-06: every cycle
+ * runs one app (max_apps 1); the loop picked the NEXT row — stamping its
+ * claim and its #279 pick stamp — before asking the arm for a slot, the
+ * slot was refused, and the row then waited the full cooldown without
+ * ever being worked. Eleven fresh rows sat QUEUED while both lanes
+ * reported an empty queue. A pick the session cannot run is no pick.
+ */
+export function unpick(db: Db, applicationId: string): void {
+  releaseClaim(db, applicationId);
+  clearPickStamp(db, applicationId);
+}
+
 /** The arm-session stage a lane uses: the portal lane arms beside the base stage, never over it. */
 export function armStageFor(lane: WorkerLane | undefined, base: string): string {
   return lane === "portal" ? `${base}:portal` : base;

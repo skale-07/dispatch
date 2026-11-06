@@ -57,7 +57,9 @@ const LOCK_RE =
 const FEDERATED_RE =
   /(sign|log)\s?in with|continue with|login with|use your .{0,40}account/i;
 const CREATE_ROUTE_RE =
-  /create an? .{0,40}account|create account|sign up|new to /i;
+  // "Don't have an account yet?" — BrassRing TGnewUI (live Colony Brands
+  // 2026-11-06); "New user" / "Register" — iCIMS, Taleo.
+  /create an? .{0,40}account|create account|sign up|new to |don'?t have an account|no account\??|new user|\bregister\b/i;
 // Live huntington.wd12 (2026-08-30): Workday's rejection reads "You may
 // have entered the wrong email address or password or your account might
 // be locked." — "wrong password" never matched it, the wall "remained" and

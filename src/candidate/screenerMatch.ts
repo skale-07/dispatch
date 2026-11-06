@@ -616,6 +616,17 @@ export function learnedCustomAnswersFor(
 }
 
 /** One-call convenience used by the fill planner. */
+/** The label wants a calendar date (a start / availability / graduation date, or a MM/DD/YYYY hint), not a yes or no. */
+export function asksForDate(label: string): boolean {
+  const l = label.replace(/\s+/g, " ").trim();
+  return (
+    /\b(?:start|availab\w*|anticipat\w*|expect\w*|earliest|graduat\w*|complet\w*)\b[^.?]{0,60}\bdate\b/i.test(l) ||
+    /\bdate\b[^.?]{0,60}\b(?:available|availability|start|graduat\w*|complet\w*)\b/i.test(l) ||
+    /\bwhat date\b|\bon what date\b|\bby what date\b/i.test(l) ||
+    /\bmm\s*\/\s*dd\s*\/\s*yyyy\b/i.test(l)
+  );
+}
+
 export function resolveScreenerForField(
   field: { label: string; type: string; options?: string[] | undefined },
   bank: ScreenerAnswerBank,
@@ -624,6 +635,13 @@ export function resolveScreenerForField(
 ): ScreenerResolution | null {
   const def = keyOverride ? screenerDef(keyOverride) : matchScreenerKey(field.label);
   if (!def) return null;
+  // A question that asks for a DATE never takes a yes/no bank answer. Live
+  // Intel Workday (VM lanes 2026-11-06): "Please indicate the specific date
+  // you anticipate you'd be available to start a fulltime internship"
+  // matched availability_full_time and "Yes" went to a month/day/year
+  // widget, which refused it; the page then refused Next on every pass.
+  // Left unmapped, the field reaches the predict tier as a free answer.
+  if (def.kind === "yes_no" && asksForDate(field.label)) return null;
   // #113b: excludes bind every path to the key — an LLM/stored label
   // mapping must not resurrect a match the registry explicitly fences.
   if (def.excludePatterns) {
