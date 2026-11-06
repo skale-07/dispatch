@@ -195,7 +195,7 @@ export function buildCaptchaIncident(input: {
  * frame's src head (evidence) or null.
  */
 export const CHALLENGE_FRAME_SELECTOR =
-  'iframe[src*="recaptcha/api2/bframe"], iframe[src*="recaptcha/enterprise/bframe"], iframe[src*="hcaptcha.com"][src*="frame"], iframe[src*="arkoselabs.com"], iframe[src*="funcaptcha.com"], iframe[src*="challenges.cloudflare.com"]';
+  'iframe[src*="recaptcha/api2/bframe"], iframe[src*="recaptcha/enterprise/bframe"], iframe[src*="hcaptcha.com"][src*="frame"], iframe[src*="arkoselabs.com"], iframe[src*="funcaptcha.com"], iframe[src*="challenges.cloudflare.com"], iframe[src*="captcha-delivery.com"]';
 
 export async function challengeOpenOnPage(page: Page): Promise<string | null> {
   try {

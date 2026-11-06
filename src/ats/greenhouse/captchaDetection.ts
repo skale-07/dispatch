@@ -33,7 +33,7 @@ const INTERSTITIAL_TITLE =
  * the still-rendered form, and the post-click read said still_on_form).
  */
 const CHALLENGE_IFRAME =
-  /<iframe[^>]+src=["'][^"']*(?:recaptcha\/api2\/(?:bframe|anchor)|hcaptcha\.com\/captcha|challenges\.cloudflare\.com|arkoselabs\.com|funcaptcha\.com)[^"']*["']/i;
+  /<iframe[^>]+src=["'][^"']*(?:recaptcha\/api2\/(?:bframe|anchor)|hcaptcha\.com\/captcha|challenges\.cloudflare\.com|arkoselabs\.com|funcaptcha\.com|captcha-delivery\.com)[^"']*["']/i;
 
 /**
  * Invisible reCAPTCHA v2 (Ashby, live 2026-08-30: jobs.ashbyhq.com/composio
@@ -50,7 +50,7 @@ const RECAPTCHA_ANCHOR_IFRAME =
 const RECAPTCHA_INVISIBLE_ANCHOR_IFRAME =
   /<iframe[^>]+src=["'][^"']*recaptcha\/api2\/anchor[^"']*size=invisible[^"']*["']/i;
 const OTHER_CHALLENGE_IFRAME =
-  /<iframe[^>]+src=["'][^"']*(?:recaptcha\/api2\/bframe|hcaptcha\.com\/captcha|challenges\.cloudflare\.com|arkoselabs\.com|funcaptcha\.com)[^"']*["']/i;
+  /<iframe[^>]+src=["'][^"']*(?:recaptcha\/api2\/bframe|hcaptcha\.com\/captcha|challenges\.cloudflare\.com|arkoselabs\.com|funcaptcha\.com|captcha-delivery\.com)[^"']*["']/i;
 /** `<div class="g-recaptcha" data-size="invisible">` — never a visible widget. */
 const RECAPTCHA_WIDGET_INVISIBLE =
   /<[^>]+class=["'][^"']*\bg-recaptcha(?![\w-])[^"']*["'][^>]*data-size=["']invisible["']|<[^>]+data-size=["']invisible["'][^>]*class=["'][^"']*\bg-recaptcha(?![\w-])[^"']*["']/i;

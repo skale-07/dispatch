@@ -61,6 +61,19 @@ export function isGreenhouseEmbedUrl(url: string): boolean {
  */
 function isHopableFrameUrl(url: string): boolean {
   if (!url || url === "about:blank") return false;
+  if (isChallengeFrameUrl(url)) return false;
   if (url.startsWith("https://")) return true;
   return isLoopbackUrl(url);
+}
+
+/**
+ * Live Intuitive / SmartRecruiters (VM lanes 2026-11-06): the posting served
+ * a DataDome challenge in an iframe (geo.captcha-delivery.com); the hop saw
+ * six inputs in it and announced "application form found in an iframe",
+ * the fill planned the challenge's own boxes and the row parked
+ * AMBIGUOUS_FIELD instead of CAPTCHA_REQUIRED. A challenge provider's frame
+ * is the wall, never the form — whatever its field count.
+ */
+export function isChallengeFrameUrl(url: string): boolean {
+  return /(^|\/\/|\.)(captcha-delivery\.com|datadome\.co|hcaptcha\.com|recaptcha\.net|arkoselabs\.com|funcaptcha\.com|challenges\.cloudflare\.com)(\/|:|$)|google\.com\/recaptcha\//i.test(url);
 }

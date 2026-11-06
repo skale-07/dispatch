@@ -15,7 +15,10 @@ export function openDatabase(dbPath = getConfig().databasePath): Db {
   const db = new Database(dbPath);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
-  db.pragma("busy_timeout = 5000");
+  // Two lane workers share this file (src/queue/workerLanes.ts); live
+  // 2026-11-06 an ats cycle died "database is locked" while the portal
+  // lane held a write. Thirty seconds outlasts any single transaction here.
+  db.pragma("busy_timeout = 30000");
   return db;
 }
 
