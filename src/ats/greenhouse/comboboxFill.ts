@@ -250,6 +250,15 @@ function pickYesNoOption(
     ) {
       return true;
     }
+    // OFCCP disability statements that do not lead with Yes/No (live Nooks /
+    // Ashby, VM lanes 2026-11-06): "I do not have a disability and have not
+    // had one in the past" / "I have a disability, or have had one in the
+    // past" — the profile's "No" / "Yes" is that statement's polarity.
+    if (/\bdisabilit/.test(k)) {
+      const negative = /\b(?:do not|don t|dont|never)\b[^.]{0,20}\bdisabilit/.test(k) || /\bno disability\b/.test(k);
+      if (expYn === "no" && negative) return true;
+      if (expYn === "yes" && !negative && /\b(?:i have|have had|i am a person with|i have been)\b/.test(k)) return true;
+    }
     return false;
   });
   if (candidates.length === 1 && candidates[0] !== undefined) {
@@ -379,6 +388,24 @@ function locationParts(s: string): string[] {
     .map((p) => optionKey(p))
     .filter((p) => p.length > 0)
     .map((p) => COUNTRY_SYNONYMS[p] ?? US_STATE_ABBR[p] ?? p);
+}
+
+/**
+ * Live Lila Sciences / Greenhouse (VM lanes 2026-11-06): the places list
+ * under the filter "Baltimore" was read while it still showed "Moreno
+ * Valley, California, United States", the substring tier took it, and the
+ * committed city was wrong (verify caught it; the row parked). For a
+ * location-shaped expectation only a row naming the SAME first part (the
+ * city) may be picked at all — a bare label without parts is left to the
+ * ordinary tiers. Returns null when the expectation is not location-shaped.
+ */
+export function listedOptionAccepter(expected: string): ((label: string) => boolean) | null {
+  const expParts = locationParts(expected);
+  if (expParts.length < 2) return null;
+  return (label: string): boolean => {
+    const parts = locationParts(label);
+    return parts.length < 2 || parts[0] === expParts[0];
+  };
 }
 
 /**
@@ -1616,7 +1643,9 @@ async function listboxForControl(page: Page, loc: Locator): Promise<Locator> {
 async function clickListedOption(
   listbox: Locator,
   expected: string,
+  accept: ((label: string) => boolean) | null = null,
 ): Promise<{ label: string; via: Extract<OptionPick, { ok: true }>["via"] } | null> {
+  const admissible = (texts: string[]): string[] => (accept ? texts.filter(accept) : texts);
   // Length cap 200, not 80 (live tiaa 2026-08-31 #97): Workday consent
   // prompts offer SENTENCE options ("Yes, I hereby Consent and “Opt-in”
   // to …", ~150 chars) — the 80-char junk filter silently dropped the
@@ -1624,9 +1653,9 @@ async function clickListedOption(
   const clean = (texts: string[]) =>
     texts.map((t) => t.replace(/\s+/g, " ").trim()).filter((t) => t.length > 0 && t.length < 200);
 
-  const roleLabels = clean(
+  const roleLabels = admissible(clean(
     await listbox.locator(OPTION_SELECTOR).filter({ visible: true }).allTextContents(),
-  );
+  ));
   const rolePick = pickOptionLabel(roleLabels, expected);
   if (rolePick.ok) {
     const byRole = listbox
@@ -1654,9 +1683,9 @@ async function clickListedOption(
     return { label: expected, via: "exact" };
   }
   const loosePick = pickOptionLabel(
-    clean(
+    admissible(clean(
       await listbox.locator("div, li, button").filter({ visible: true }).allTextContents(),
-    ),
+    )),
     expected,
   );
   if (loosePick.ok) {
@@ -1824,6 +1853,7 @@ export async function fillComboboxControl(
 ): Promise<ComboboxFillResult> {
   const notes: string[] = [];
   const expectedText = String(expected);
+  const acceptListed = listedOptionAccepter(expectedText);
   // #72 (live tiaa #22u): the chip renders up to seconds after a drill
   // pick — a fixed double-read reported "not committed" while the page
   // itself showed the field satisfied. Bounded poll.
@@ -1905,7 +1935,7 @@ export async function fillComboboxControl(
     }
   }
 
-  const direct = await clickListedOption(listbox, expectedText);
+  const direct = await clickListedOption(listbox, expectedText, acceptListed);
   if (direct) {
     notes.push(`picked "${direct.label}" (${direct.via}) from open list`);
     await listbox
@@ -1993,7 +2023,7 @@ export async function fillComboboxControl(
       options = [];
       for (let i = 0; i < 18; i++) {
         await page.waitForTimeout(120);
-        const typed = await clickListedOption(listbox, expectedText);
+        const typed = await clickListedOption(listbox, expectedText, acceptListed);
         if (typed) {
           notes.push(
             `filter "${typeText}" then picked "${typed.label}" (${typed.via})`,
@@ -2095,7 +2125,7 @@ export async function fillComboboxControl(
       }
       await page.waitForTimeout(250);
       options = await collectOptions();
-      const afterOpen = await clickListedOption(listbox, expectedText);
+      const afterOpen = await clickListedOption(listbox, expectedText, acceptListed);
       if (afterOpen) {
         notes.push(`picked "${afterOpen.label}" (${afterOpen.via}) after reopen`);
         await page.keyboard.press("Escape").catch(() => undefined);
@@ -2237,7 +2267,7 @@ export async function fillComboboxControl(
           drilled.length > 0 &&
           drilled.join("|") !== level1.join("|");
         if (changed) {
-          const leaf = await clickListedOption(listbox, expectedText);
+          const leaf = await clickListedOption(listbox, expectedText, acceptListed);
           if (leaf) {
             notes.push(
               `drilled into "${catRow.label}" and picked leaf "${leaf.label}"`,

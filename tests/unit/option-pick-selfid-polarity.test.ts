@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isPlainYesNoList,
+  listedOptionAccepter,
   pickOptionLabel,
   selfIdStatementPolarity,
 } from "../../src/ats/greenhouse/comboboxFill.js";
@@ -54,5 +55,29 @@ describe("a planned 'I agree' lands on the page's agree-shaped option (UNIT_CONF
     expect(pickOptionLabel(["I accept the privacy policy", "I decline"], "I agree")).toMatchObject({ ok: true, label: "I accept the privacy policy" });
     expect(pickOptionLabel(["Yes", "No"], "I agree")).toMatchObject({ ok: true, label: "Yes" });
     expect(pickOptionLabel(["I do not agree", "Decline"], "I agree").ok).toBe(false);
+  });
+});
+
+describe("OFCCP disability statements answer a Yes/No from the profile (UNIT_CONFIRMED)", () => {
+  // Live Nooks / Ashby (VM lanes 2026-11-06): "No" had no row to land on.
+  const rows = ["I have a disability, or have had one in the past", "I do not have a disability and have not had one in the past", "I do not want to answer"];
+  it("No lands on the negative statement, Yes on the positive, never the decline", () => {
+    expect(pickOptionLabel(rows, "No")).toMatchObject({ ok: true, label: rows[1] });
+    expect(pickOptionLabel(rows, "Yes")).toMatchObject({ ok: true, label: rows[0] });
+  });
+});
+
+describe("a location-shaped expectation admits only rows naming the same city (UNIT_CONFIRMED)", () => {
+  // Live Lila Sciences / Greenhouse (VM lanes 2026-11-06): the places list
+  // still showed Moreno Valley under the filter "Baltimore".
+  it("accepts the same city, refuses another, leaves bare labels to the other tiers", () => {
+    const accept = listedOptionAccepter("Baltimore, Maryland, United States");
+    expect(accept).not.toBeNull();
+    expect(accept!("Baltimore, Maryland, United States")).toBe(true);
+    expect(accept!("Baltimore, MD, USA")).toBe(true);
+    expect(accept!("Moreno Valley, California, United States")).toBe(false);
+    expect(accept!("Baltimore")).toBe(true);
+    expect(listedOptionAccepter("Baltimore")).toBeNull();
+    expect(listedOptionAccepter("Yes")).toBeNull();
   });
 });
