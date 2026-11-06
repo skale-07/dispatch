@@ -168,6 +168,25 @@ function degreeBucket(key: string): number {
 }
 
 /** Entire-string yes/no only (profile short values + binary options). */
+/** The polarity of a veteran / disability self-ID STATEMENT (null = not one, or unreadable). */
+export function selfIdStatementPolarity(key: string): "yes" | "no" | null {
+  const k = key.trim().toLowerCase();
+  if (!/veteran|armed forces|disabilit|military/.test(k)) return null;
+  if (/\b(?:prefer not|do not wish|don t wish|decline|rather not)\b/.test(k)) return null;
+  if (/\b(?:not|no|don t|do not|never)\b/.test(k)) return "no";
+  if (/\b(?:i am|i identify|i have|yes|am a)\b/.test(k)) return "yes";
+  return null;
+}
+
+/** Exactly a Yes / No list (a placeholder or one decline row allowed). */
+export function isPlainYesNoList(options: readonly string[]): boolean {
+  const real = options
+    .map((o) => normalize(o))
+    .filter((o) => o && !/^(?:select|choose|-+|please)/.test(o));
+  const yn = real.filter((o) => o === "yes" || o === "no");
+  return yn.length === 2 && real.length <= 3;
+}
+
 function yesNoToken(v: string): "yes" | "no" | null {
   const n = normalize(v);
   if (["yes", "y", "true", "1"].includes(n)) return "yes";
@@ -616,6 +635,18 @@ export function pickOptionLabel(options: string[], expected: string): OptionPick
     }
   }
 
+  // VM lanes 2026-11-06 (live Point72 / Greenhouse): "Have you served in
+  // the military?" offers plain Yes / No while the profile holds the OFCCP
+  // statement ("I am not a protected veteran"). A self-ID statement has a
+  // polarity, and on a bare Yes/No list that polarity IS the answer. Only
+  // when the list is exactly yes/no-shaped — a statement list keeps the
+  // statement matching above; nothing is inferred for a missing value.
+  const selfIdPolarity = selfIdStatementPolarity(strippedExp);
+  if (selfIdPolarity && isPlainYesNoList(options)) {
+    const polarityPick = pickYesNoOption(options, selfIdPolarity);
+    if (polarityPick?.ok) return polarityPick;
+  }
+
   const expYn = yesNoToken(exp);
   if (expYn) {
     const ynPick = pickYesNoOption(options, expYn);
@@ -694,6 +725,19 @@ export function pickOptionLabel(options: string[], expected: string): OptionPick
     }
   }
 
+  // Live Raft / Greenhouse (VM lanes 2026-11-06): profile "South Asian"
+  // against a board that offers only the coarse "Asian" — the finer
+  // self-identification answers the coarser list; the page shows the
+  // operator's own category, never a different one. Only when the fine
+  // label is not offered and exactly one bare "Asian" option is.
+  if (/\b(?:south|east|southeast|central|west) asian\b/.test(strippedExp)) {
+    const fine = options.find((o) => optionKey(o) === strippedExp);
+    if (fine) return { ok: true, label: fine, via: "exact" };
+    const coarse = options.filter((o) => optionKey(o) === "asian");
+    if (coarse.length === 1 && coarse[0] !== undefined) {
+      return { ok: true, label: coarse[0], via: "synonym" };
+    }
+  }
   // Race: profile "Asian" — pick bare "Asian" or a single non-Hispanic Asian option.
   if (strippedExp === "asian") {
     const exact = options.find((o) => optionKey(o) === "asian");

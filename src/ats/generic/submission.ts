@@ -18,10 +18,13 @@ import {
 } from "../shared/submissionUncertain.js";
 
 export { SubmissionUncertainError } from "../shared/submissionUncertain.js";
+import { challengeOpenOnPage } from "../shared/captchaPause.js";
 
 export type SubmissionPageClassification =
   | "confirmed"
   | "still_on_form"
+  /** The click opened a blocking challenge over the still-rendered form (live probe). */
+  | "captcha"
   | "error_page"
   | "unknown";
 
@@ -184,7 +187,11 @@ export async function genericVerifySubmission(
     classification = classifyGenericSubmission(html, page.url(), {
       preClickFingerprint,
     });
-    if (classification === "confirmed" || classification === "error_page") {
+    // An invisible reCAPTCHA's challenge is only visible on the rendered page.
+    if (classification === "still_on_form" && (await challengeOpenOnPage(page))) {
+      classification = "captcha";
+    }
+    if (classification === "confirmed" || classification === "error_page" || classification === "captcha") {
       break;
     }
     // Fast fail: still on the form with a visible validation message —

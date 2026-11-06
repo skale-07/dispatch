@@ -270,3 +270,47 @@ describe("Ashby submission (M6)", () => {
     );
   });
 });
+
+describe("open CAPTCHA challenge after the submit click (FIXTURE_CONFIRMED)", () => {
+  // Live Aurora / Ashby (VM lanes 2026-11-06): the submit click raised a
+  // reCAPTCHA image grid over the form. The HTML regexes must discount the
+  // invisible reCAPTCHA's dormant frame, so only the rendered page can tell
+  // an open challenge from a quiet one.
+  const challenge = (style: string) =>
+    `<div style="${style}"><iframe src="/recaptcha/api2/bframe?k=test" style="width:400px;height:580px;border:0"></iframe></div>`;
+
+  it("a visible challenge frame over the still-rendered form classifies captcha, not an uncertain receipt", async () => {
+    const shot = path.join(os.tmpdir(), `ashby-captcha-${Date.now()}.png`);
+    const html = fixtureHtml("ashby").replace("<body>", `<body>${challenge("position:fixed;top:20px;left:20px;z-index:99;background:#fff")}`);
+    const started = Date.now();
+    await withFixtureHtmlPage(html, async (page) => {
+      let caught: unknown;
+      try {
+        await ashbyVerifySubmission(page, { screenshotPath: shot, timeoutMs: 8000 });
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(SubmissionUncertainError);
+      expect((caught as SubmissionUncertainError).evidence["classification"]).toBe("captcha");
+    });
+    // Seen on the first poll: no 8 s wait for a receipt that cannot come.
+    expect(Date.now() - started).toBeLessThan(7000);
+    fs.rmSync(shot, { force: true });
+  }, 30_000);
+
+  it("the dormant (hidden) frame of an invisible reCAPTCHA is not a wall", async () => {
+    const shot = path.join(os.tmpdir(), `ashby-captcha-dormant-${Date.now()}.png`);
+    const html = fixtureHtml("ashby").replace("<body>", `<body>${challenge("visibility:hidden;position:fixed;top:0;left:0")}`);
+    await withFixtureHtmlPage(html, async (page) => {
+      let caught: unknown;
+      try {
+        await ashbyVerifySubmission(page, { screenshotPath: shot, timeoutMs: 2500 });
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(SubmissionUncertainError);
+      expect((caught as SubmissionUncertainError).evidence["classification"]).toBe("still_on_form");
+    });
+    fs.rmSync(shot, { force: true });
+  }, 30_000);
+});

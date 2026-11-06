@@ -11,6 +11,30 @@ import {
  * posting (POSTING_MISMATCH) although the job id and every word matched.
  */
 describe("samePostingPath (UNIT_CONFIRMED)", () => {
+  it("a vendor canonicalising the id segment under the same long slug is the same posting (SuccessFactors, live Daiichi Sankyo 2026-11-06)", () => {
+    expect(
+      samePostingPath(
+        "/job/Basking-Ridge-Data-Scientist-and-AI-Developer-Intern-NJ-07920/2532-en_US",
+        "/job/Basking-Ridge-Data-Scientist-and-AI-Developer-Intern-NJ-07920/61333344",
+      ),
+    ).toBe(true);
+    // A short slug carries no identity: different ids under it are different postings.
+    expect(samePostingPath("/job/intern/2532-en_US", "/job/intern/61333344")).toBe(false);
+    // A different slug under the same shape is a different posting.
+    expect(
+      samePostingPath(
+        "/job/Basking-Ridge-Data-Scientist-and-AI-Developer-Intern-NJ-07920/2532-en_US",
+        "/job/Basking-Ridge-Software-Engineer-Intern-NJ-07920/61333344",
+      ),
+    ).toBe(false);
+    // A non-id tail (a different sub-page) is not canonicalisation.
+    expect(
+      samePostingPath(
+        "/job/Basking-Ridge-Data-Scientist-and-AI-Developer-Intern-NJ-07920/similar-jobs",
+        "/job/Basking-Ridge-Data-Scientist-and-AI-Developer-Intern-NJ-07920/61333344",
+      ),
+    ).toBe(false);
+  });
   it("case-only, encoding-only and trailing-slash differences are the same posting", () => {
     expect(
       samePostingPath(

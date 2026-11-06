@@ -8,6 +8,7 @@ import { CLICK_WITHHELD_NOTE } from "../adapter.js";
 import { assertSubmitAllowed } from "../../applications/formFillGuards.js";
 import { detectErrorPageSignals } from "../greenhouse/identityVerification.js";
 import { detectBlockingCaptcha } from "../greenhouse/captchaDetection.js";
+import { challengeOpenOnPage } from "../shared/captchaPause.js";
 import { leverSelectorsV1 } from "./selectors.js";
 import { renderedMarkup } from "../shared/pageClassify.js";
 import { resolveSubmitControl } from "../shared/submitControl.js";
@@ -153,6 +154,10 @@ export async function leverVerifySubmission(
       continue;
     }
     classification = detectSubmissionUncertainty(html, page.url());
+    // An invisible reCAPTCHA's challenge is only visible on the rendered page.
+    if (classification === "still_on_form" && (await challengeOpenOnPage(page))) {
+      classification = "captcha";
+    }
     if (classification === "confirmed" || classification === "error_page" || classification === "captcha") {
       break;
     }

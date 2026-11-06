@@ -57,3 +57,32 @@ export function isConsentCanonical(
     canonical.startsWith(`${APPLICATION_CONSENT_PREFIX}:`)
   );
 }
+
+/**
+ * VM lanes 2026-11-06 (live Point72 / Greenhouse): a REQUIRED "Privacy *"
+ * combobox — the privacy acknowledgement as a pick list instead of a
+ * checkbox — stayed unanswered and the submit was withheld. The same
+ * consent wording on a select / radio is answered with the page's OWN
+ * agree-shaped option, verbatim; nothing is invented. Marketing opt-ins
+ * are still never touched. Returns the option label, or null.
+ */
+const AGREE_OPTION_RE =
+  /^(?:i\s+)?(?:agree|accept|acknowledge|consent|confirm|have read|understand)\b|^yes\b/i;
+const PLACEHOLDER_OPTION_RE = /^(?:-+|select|choose|please (?:select|choose))\b/i;
+
+export function consentOptionFor(field: {
+  type: string;
+  label: string;
+  name?: string | null;
+  inputId?: string | null;
+  options?: readonly string[] | null;
+}): string | null {
+  if (field.type !== "select" && field.type !== "radio" && field.type !== "combobox") return null;
+  const n = normalizeFieldLabel(
+    decodeBasicHtmlEntities(`${field.label} ${field.name ?? ""} ${field.inputId ?? ""}`),
+  );
+  if (n.length < 4 || MARKETING_RE.test(n) || !CONSENT_RE.test(n)) return null;
+  const options = (field.options ?? []).map((o) => o.trim()).filter((o) => o && !PLACEHOLDER_OPTION_RE.test(o));
+  // A yes/no shaped list answers yes; a list of statements picks the agreeing one.
+  return options.find((o) => AGREE_OPTION_RE.test(o)) ?? null;
+}

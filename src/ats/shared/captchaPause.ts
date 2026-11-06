@@ -182,3 +182,36 @@ export function buildCaptchaIncident(input: {
     waited_ms: input.pause.waited_ms,
   };
 }
+
+/**
+ * Live-page probe: is a CAPTCHA challenge OPEN right now? HTML alone cannot
+ * tell (VM lanes 2026-11-06, Aurora / Ashby): an invisible reCAPTCHA keeps
+ * its challenge iframe in the DOM at all times, hidden, and shows it only
+ * when the submit click is challenged — the HTML regexes meet the dormant
+ * frame on every page and must discount it, so the open "Select all images
+ * with crosswalks" grid read as still_on_form for 15 s and parked
+ * UNCERTAIN. Visibility is a rendered property: a challenge frame with a
+ * real box is the operator's wall, not a receipt to chase. Returns the
+ * frame's src head (evidence) or null.
+ */
+export const CHALLENGE_FRAME_SELECTOR =
+  'iframe[src*="recaptcha/api2/bframe"], iframe[src*="recaptcha/enterprise/bframe"], iframe[src*="hcaptcha.com"][src*="frame"], iframe[src*="arkoselabs.com"], iframe[src*="funcaptcha.com"], iframe[src*="challenges.cloudflare.com"]';
+
+export async function challengeOpenOnPage(page: Page): Promise<string | null> {
+  try {
+    const frames = page.locator(CHALLENGE_FRAME_SELECTOR);
+    const n = Math.min(await frames.count(), 8);
+    for (let i = 0; i < n; i++) {
+      const frame = frames.nth(i);
+      if (!(await frame.isVisible().catch(() => false))) continue;
+      const box = await frame.boundingBox().catch(() => null);
+      if (box && box.width >= 120 && box.height >= 120) {
+        const src = (await frame.getAttribute("src").catch(() => null)) ?? "";
+        return src.slice(0, 80) || "challenge frame";
+      }
+    }
+  } catch {
+    // a page we cannot read is not a challenge we can see
+  }
+  return null;
+}

@@ -524,6 +524,8 @@ describe("demographic self-ID questions map by topic, not by one board's phrasin
     }
     for (const label of [
       "Are you a protected veteran?*",
+      // VM lanes 2026-11-06 (live Point72 / Greenhouse)
+      "Have you served in the military?*",
       "Veteran Status",
       "Have you served in the United States Armed Forces?",
     ]) {

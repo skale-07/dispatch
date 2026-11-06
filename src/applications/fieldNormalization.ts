@@ -495,6 +495,14 @@ function matchCanonicalFieldInner(
   // self-ID question. Read as veteran_status it was skipped (no sensitive
   // value) and the submit was withheld. Bare "military service" only means
   // self-ID when the label is not about entering employment history.
+  // VM lanes 2026-11-06 (live Point72 / Greenhouse): "Have you served in
+  // the military?" — no "veteran", no "armed forces", not "military
+  // service" — went unmapped and both submits were withheld. Serving in
+  // the military IS the veteran self-ID question. Sensitive-profile path
+  // only; no value on file still means skipped.
+  if (/\bserved in the (?:military|armed forces)\b|\bmilitary (?:status|veteran)\b|\bprotected veteran\b/.test(normalized)) {
+    return "veteran_status";
+  }
   if (/\bveterans?\b|\barmed forces\b/.test(normalized)) {
     return "veteran_status";
   }

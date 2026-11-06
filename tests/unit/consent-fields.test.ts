@@ -169,3 +169,21 @@ describe("application consent checkboxes (UNIT_CONFIRMED)", () => {
     expect(other?.action).toBe("skip_unmapped");
   });
 });
+
+describe("consent pick lists (UNIT_CONFIRMED)", () => {
+  // VM lanes 2026-11-06 (live Point72 / Greenhouse): "Privacy *" as a
+  // required combobox stayed unanswered and the submit was withheld.
+  it("a privacy / terms select is answered with the page's own agree option, verbatim", () => {
+    const fields = [
+      mapped({ id: "privacy", label: "Privacy *", type: "select", required: true, options: ["Select...", "I agree", "I do not agree"] }),
+      mapped({ id: "terms", label: "Do you agree to the terms and conditions?", type: "radio", required: true, options: ["Yes", "No"] }),
+      mapped({ id: "mkt", label: "Marketing emails", type: "select", required: false, options: ["Yes", "No"] }),
+      mapped({ id: "noagree", label: "Privacy policy", type: "select", required: true, options: ["Option A", "Option B"] }),
+    ];
+    expect(entry(fields, "privacy")?.action).toBe("fill");
+    expect(entry(fields, "privacy")?.value).toBe("I agree");
+    expect(entry(fields, "terms")?.value).toBe("Yes");
+    expect(entry(fields, "mkt")?.action).not.toBe("fill");
+    expect(entry(fields, "noagree")?.action).not.toBe("fill");
+  });
+});

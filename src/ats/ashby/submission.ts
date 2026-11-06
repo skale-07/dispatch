@@ -19,6 +19,7 @@ import {
 } from "../shared/submissionUncertain.js";
 
 export { SubmissionUncertainError } from "../shared/submissionUncertain.js";
+import { challengeOpenOnPage } from "../shared/captchaPause.js";
 
 export type SubmissionPageClassification =
   | "confirmed"
@@ -30,6 +31,8 @@ export type SubmissionPageClassification =
    * to FAILED_RETRYABLE instead of an operator-only UNCERTAIN park.
    */
   | "rejected"
+  /** The click opened a blocking challenge over the still-rendered form (live probe, not HTML). */
+  | "captcha"
   | "unknown";
 
 /**
@@ -143,7 +146,13 @@ export async function ashbyVerifySubmission(
       continue;
     }
     classification = detectSubmissionUncertainty(html, page.url());
-    if (classification === "confirmed" || classification === "error_page") {
+    // Aurora (VM lanes 2026-11-06): the submit click raised an image challenge
+    // over the form; the dormant invisible-reCAPTCHA frame is in every
+    // page's HTML, so only the rendered page can say the challenge is OPEN.
+    if (classification === "still_on_form" && (await challengeOpenOnPage(page))) {
+      classification = "captcha";
+    }
+    if (classification === "confirmed" || classification === "error_page" || classification === "captcha") {
       break;
     }
     if (classification === "rejected") {

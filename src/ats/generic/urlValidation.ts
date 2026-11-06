@@ -126,10 +126,19 @@ export function validateGenericApplicationUrl(
       normalized.searchParams.delete(key);
     }
   }
-  // A bare host with no path is a careers landing page, not a form. It is
-  // allowed through (the page gate decides on the real DOM), but say so.
+  // VM lanes 2026-11-06 (live Alexion): the apply link JobRight carried was
+  // the company HOMEPAGE; the page gate then read a site widget as a
+  // 3-field form, the fill "verified" nothing and the row parked
+  // AMBIGUOUS_FIELD. A bare host is a homepage or a careers landing page —
+  // never an application form; refusing here costs no page and no model
+  // call, and the row parks UNSUPPORTED_ATS with the reason named.
   if (normalized.pathname === "/" || normalized.pathname === "") {
-    warnings.push("URL has no path — this may be a careers landing page, not an application form");
+    return {
+      passed: false,
+      normalizedUrl: null,
+      warnings,
+      failureReason: "URL has no path — a company homepage or careers landing page is not an application form",
+    };
   }
   return {
     passed: true,

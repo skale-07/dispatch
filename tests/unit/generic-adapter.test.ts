@@ -78,10 +78,11 @@ describe("generic ATS URL validation (UNIT_CONFIRMED)", () => {
     expect(v.normalizedUrl).toBe("https://www.tesla.com/careers/apply?jobId=279763");
   });
 
-  it("warns (not refuses) on a bare careers landing page", () => {
+  it("refuses a bare homepage / careers landing page (live Alexion, VM lanes 2026-11-06)", () => {
     const v = validateGenericApplicationUrl("https://www.tesla.com/");
-    expect(v.passed).toBe(true);
-    expect(v.warnings.join(" ")).toMatch(/landing page/);
+    expect(v.passed).toBe(false);
+    expect(v.failureReason ?? "").toMatch(/homepage|landing page/);
+    expect(validateGenericApplicationUrl("https://www.tesla.com/careers/apply?jobId=1").passed).toBe(true);
   });
 
   it("same-employer-origin accepts subdomains, rejects a swapped host", () => {

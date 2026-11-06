@@ -61,7 +61,9 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const posix = (p: string): string => p.split(path.sep).join("/");
+// Windows separators are normalised on EVERY platform: the gate's own test
+// hands a backslash path to this on Linux too (first VM gate, 2026-11-06).
+const posix = (p: string): string => p.split(path.sep).join("/").replace(/\\/g, "/");
 
 /** Repo-relative posix paths of every test file, sorted. */
 export function allTestFiles(root = process.cwd()): string[] {

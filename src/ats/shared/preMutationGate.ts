@@ -74,7 +74,28 @@ export function samePostingPath(finalPath: string, expectedPath: string): boolea
   };
   const ia = idOf(a);
   const ib = idOf(b);
-  return ia !== null && ib !== null && ia === ib;
+  if (ia !== null && ib !== null && ia === ib) return true;
+  // VM lanes 2026-11-06 (live Daiichi Sankyo, SuccessFactors): the validated
+  // /job/<slug>/61333344/ redirected to its canonical /job/<slug>/2532-en_US/
+  // — every segment equal but the LAST, the shared slug a real title-and-
+  // location slug (long, many hyphens), and both tails id-shaped (digits,
+  // or digits + a locale tag). A vendor canonicalising the id segment
+  // under an identical descriptive slug is presentation, not identity; a
+  // short slug carries no identity, so differing ids under it still
+  // diverge.
+  const segsA = a.split("/").filter(Boolean);
+  const segsB = b.split("/").filter(Boolean);
+  if (segsA.length >= 2 && segsA.length === segsB.length) {
+    const headA = segsA.slice(0, -1);
+    const headB = segsB.slice(0, -1);
+    const sameHead = headA.every((seg, i) => seg === headB[i]);
+    const descriptiveSlug = headA.some((seg) => seg.length >= 20 && (seg.match(/-/g) ?? []).length >= 3);
+    const idShaped = (seg: string): boolean => /^\d+(?:-[a-z]{2}[-_][a-z]{2})?$/i.test(seg);
+    const tailA = segsA[segsA.length - 1] ?? "";
+    const tailB = segsB[segsB.length - 1] ?? "";
+    if (sameHead && descriptiveSlug && idShaped(tailA) && idShaped(tailB)) return true;
+  }
+  return false;
 }
 
 /**

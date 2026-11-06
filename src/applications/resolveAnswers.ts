@@ -16,6 +16,7 @@ import { historyGroupOf, normalizeFieldLabel } from "./fieldNormalization.js";
 import { historyOrdinals, historyRowAnswer } from "./historyRows.js";
 import {
   consentCanonicalFor,
+  consentOptionFor,
   isApplicationConsentField,
 } from "./consentFields.js";
 
@@ -493,6 +494,24 @@ export function buildFillPlan(
         reason: "Application terms/confirmation checkbox",
       });
       continue;
+    }
+    {
+      // The same consent as a pick list (live Point72 "Privacy *" combobox).
+      const agree = consentOptionFor(field);
+      if (agree !== null) {
+        const canonical = consentCanonicalFor(field.id);
+        answers[canonical] = agree;
+        entries.push({
+          field_id: field.id,
+          label: field.label,
+          type: field.type,
+          canonical_field: canonical,
+          action: "fill",
+          value: agree,
+          reason: "Application terms/privacy acknowledgement — the page's own agree option",
+        });
+        continue;
+      }
     }
 
     if (field.type === "checkbox") {
