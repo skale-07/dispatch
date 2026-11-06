@@ -10,6 +10,9 @@ import {
   resolveSubmitControl,
 } from "../ats/shared/submitControl.js";
 import { classifyPage } from "../ats/shared/pageClassify.js";
+import { diagnoseDisabledSubmit } from "../ats/shared/submitDiagnostics.js";
+import { recoverEmailVerification } from "../verification/recoverSubmitVerification.js";
+import { resolveVerificationCodeProvider, type FetchVerificationCode } from "../verification/codeProviders.js";
 import { readPageValidationErrors } from "./pageErrors.js";
 import {
   expandCollapsedSections,
@@ -238,7 +241,11 @@ export async function walkGenericFormPages(
     html: string;
     url: string;
   }) => Promise<{ fillable: number; filled: number; verifyPassed: boolean }>,
-  options: { settleMs?: number } = {},
+  options: {
+    settleMs?: number;
+    /** Test seam: the mailbox code fetcher (null = none configured). Live walks resolve the configured provider. */
+    fetchVerificationCode?: FetchVerificationCode | null;
+  } = {},
 ): Promise<GenericAdvanceWalkResult> {
   const notes: string[] = [];
   const pages: GenericAdvancePageResult[] = [];
@@ -246,6 +253,9 @@ export async function walkGenericFormPages(
   let current = page;
   const settleTimeoutMs =
     options.settleMs === 0 ? 0 : (options.settleMs ?? 10_000);
+  // Emailed-code walls met inside the walk; bounded so a rejected code can
+  // never loop (house rule: attempt caps on every retry loop).
+  let codeWalls = 0;
 
   for (let extra = 1; extra <= GENERIC_ADVANCE_PAGE_CAP; extra++) {
     const submit = await resolveSubmitControl(
@@ -274,6 +284,9 @@ export async function walkGenericFormPages(
       break;
     }
 
+    // The click that asks the portal to send a code: codes mailed before it
+    // are stale to the mailbox poll.
+    const advanceClickedAt = new Date().toISOString();
     const transition = await performTransition(current, advance.control, {
       settleTimeoutMs,
       sweepObstructions: true,
@@ -299,6 +312,57 @@ export async function walkGenericFormPages(
     // mounts.
     const expand = await expandCollapsedSections(current).catch(() => null);
     if (expand && expand.clicked > 0) notes.push(...expand.notes);
+
+    // Oracle HCM (live Tenet, JPMC, Honeywell, Navy Federal — VM lanes
+    // 2026-11-06, and every earlier Oracle row): the e-mail step's Next
+    // lands on "enter the six-digit code we sent you" — an emailed-code
+    // wall INSIDE the walk. The submit-stage recovery knew that wall; this
+    // walk did not, so page 2 "filled" nothing, verify failed and every
+    // Oracle application stopped one page in. Read the code from the
+    // mailbox (the same providers the submit stage uses), type it (split
+    // boxes included), and let the next iteration press Next. The wall
+    // page is not a form page: it neither counts against the page cap nor
+    // reaches the planner.
+    const wall = await diagnoseDisabledSubmit(current).catch(() => null);
+    if (wall?.verification.detected) {
+      codeWalls += 1;
+      if (codeWalls > 2) {
+        notes.push("form-advance: emailed-code wall seen again after a code was entered — stopping");
+        verifyFailed = true;
+        break;
+      }
+      const fetchCode =
+        options.fetchVerificationCode === undefined
+          ? resolveVerificationCodeProvider()
+          : options.fetchVerificationCode;
+      if (!fetchCode) {
+        notes.push("form-advance: emailed-code wall but no verification-code provider is configured — stopping");
+        verifyFailed = true;
+        break;
+      }
+      const recovered = await recoverEmailVerification(current, wall, {
+        fetchCode,
+        submitSelector: genericSelectorsV1.submit,
+        requestedAt: advanceClickedAt,
+        enableTimeoutMs: 1_000,
+      });
+      notes.push(...recovered.notes.map((n) => `form-advance: code wall — ${n}`));
+      if (!recovered.entered) {
+        verifyFailed = true;
+        notes.push("form-advance: emailed-code wall not cleared — stopping");
+        break;
+      }
+      pages.push({
+        page: extra + 1,
+        url: current.url(),
+        kind: "auth",
+        fillable: 0,
+        filled: 0,
+        verify_passed: true,
+      });
+      extra -= 1;
+      continue;
+    }
 
     // #142 (live UKG OpportunityApply 2026-09-01, same class as #138):
     // transition.html is captured at the FIRST DOM change — the landed

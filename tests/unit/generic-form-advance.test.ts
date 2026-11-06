@@ -511,3 +511,71 @@ describe("generic form-page advance (FIXTURE_CONFIRMED)", () => {
     });
   }, 30_000);
 });
+
+describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
+  useIsolatedFillEnv("safe");
+  // Oracle HCM shape (live Tenet / JPMC / Honeywell, VM lanes 2026-11-06):
+  // e-mail + Next → six one-digit boxes under "we sent a verification code"
+  // + Next → the application form.
+  const html = `<!DOCTYPE html><html><body>
+    <form id="f">
+      <div id="step">
+        <label>Email Address<input name="email" type="email" /></label>
+        <button type="submit">Next</button>
+      </div>
+    </form>
+    <script>
+      let stage = 0;
+      document.getElementById("f").addEventListener("submit", (e) => {
+        e.preventDefault();
+        stage += 1;
+        const step = document.getElementById("step");
+        if (stage === 1) {
+          step.innerHTML =
+            '<p>We sent a verification code to ada@example.com. Enter the code to continue.</p>' +
+            [1,2,3,4,5,6].map((i) => '<input id="otp-' + i + '" name="otp-' + i + '" maxlength="1" inputmode="numeric" aria-label="Enter verification code digit ' + i + ' of six." />').join("") +
+            '<button type="submit">Next</button>';
+        } else {
+          const typed = [1,2,3,4,5,6].map((i) => document.getElementById("otp-" + i).value).join("");
+          step.innerHTML =
+            '<p id="seen">code:' + typed + '</p>' +
+            '<label>First<input name="first_name" required /></label>' +
+            '<button type="submit">Submit application</button>';
+        }
+      });
+    </script>
+  </body></html>`;
+
+  it("reads the code, types it across the boxes, presses Next and fills the real form", async () => {
+    await withFixtureHtmlPage(html, async (page) => {
+      let fills = 0;
+      const walk = await walkGenericFormPages(
+        page,
+        async () => {
+          fills += 1;
+          return { fillable: 1, filled: 1, verifyPassed: true };
+        },
+        {
+          settleMs: 5_000,
+          fetchVerificationCode: async () => ({ code: "482913", source: "test-mailbox" }),
+        },
+      );
+      expect(walk.notes.join("\n")).toMatch(/code wall — verification code retrieved from test-mailbox/);
+      expect(await walk.page.locator("#seen").textContent()).toBe("code:482913");
+      expect(fills).toBe(1);
+      expect(walk.pages.map((p) => p.kind)).toEqual(["auth", "form"]);
+      expect(walk.verifyFailed).toBe(false);
+    });
+  }, 60_000);
+
+  it("stops by name when no code provider is configured", async () => {
+    await withFixtureHtmlPage(html, async (page) => {
+      const walk = await walkGenericFormPages(page, async () => ({ fillable: 1, filled: 1, verifyPassed: true }), {
+        settleMs: 5_000,
+        fetchVerificationCode: null,
+      });
+      expect(walk.verifyFailed).toBe(true);
+      expect(walk.notes.join("\n")).toMatch(/no verification-code provider/);
+    });
+  }, 60_000);
+});
