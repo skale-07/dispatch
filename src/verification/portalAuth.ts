@@ -5,7 +5,7 @@ import { assertNavigationAllowed } from "../navigation/navigationGuards.js";
 import { isTrustedWorkdayHost } from "../ats/workday/urlValidation.js";
 import { workdaySelectorsV1 } from "../ats/workday/selectors.js";
 import { prepareCredentialsForHost } from "./accountCredentials.js";
-import { fillCreateAccountProfileFields } from "./createAccountProfile.js";
+import { acceptRequiredTermsDialog, fillCreateAccountProfileFields, readVisibleValidationTexts } from "./createAccountProfile.js";
 import { getAccount, setAccount } from "../accounts/vault.js";
 import {
   authBudgetExhausted,
@@ -849,6 +849,13 @@ export async function authenticateAtsPortal(
         (e: unknown) => ({ filled: [], notes: [`create account: profile fill failed (${String(e).slice(0, 80)})`] }),
       );
       notes.push(...extra.notes.map((n) => `portal auth ${kind}: ${n}`));
+      // A required terms / data-privacy link that opens a dialog (SAP
+      // SuccessFactors): accept it before the Create click, or the click
+      // answers nothing.
+      const terms = await acceptRequiredTermsDialog(page, form ?? page).catch(
+        (e: unknown) => ({ opened: false, accepted: false, notes: [`terms dialog failed (${String(e).slice(0, 60)})`] }),
+      );
+      notes.push(...terms.notes.map((n) => `portal auth ${kind}: ${n}`));
     }
     // #64: a swallowed click (obstruction interception, detached target)
     // must leave evidence — a silent catch hid the TIAA banner for two
@@ -906,6 +913,11 @@ export async function authenticateAtsPortal(
         notes.push(
           `portal auth ${kind}: click answered nothing — retried with Enter from the password field`,
         );
+        // Say what the page itself says (live SAP: "The following fields
+        // require a valid input: …") — the wall diagnosis's errorText
+        // missed its validation banner and the parked row explained nothing.
+        const shown = await readVisibleValidationTexts(page).catch(() => [] as string[]);
+        if (shown.length > 0) notes.push(`portal auth ${kind}: page says: ${shown.join(" | ").slice(0, 300)}`);
         await settlePage(page, settle, 1_200);
         after = await diagnoseLoginWall(page);
         await pollResponse();
@@ -1331,7 +1343,11 @@ async function openWorkdayApplyChooser(
     const apply =
       (await firstVisible(page, sel.applyButton)) ??
       (await firstVisible(page, sel.auth.gatedEntry)) ??
-      (await visibleNamed(page, /^apply( now)?$/i));
+      // "Apply to job" (BrassRing TGnewUI, live Colony Brands 2026-11-06: the
+      // sign-in panel is in the DOM but hidden until this click), "Apply for
+      // this job", "Apply online" — any plain Apply that is not a method
+      // chooser ("Apply Manually", "Apply with …").
+      (await visibleNamed(page, /^apply(?: now| online| to (?:this )?job| for (?:this )?(?:job|position|role))?$/i));
     if (apply) {
       const label = ((await apply.textContent().catch(() => null)) ?? "Apply")
         .replace(/\s+/g, " ")

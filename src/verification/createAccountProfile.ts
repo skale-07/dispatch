@@ -145,3 +145,73 @@ export async function fillCreateAccountProfileFields(
   if (filled.length > 0) notes.push(`create account: filled ${filled.join(", ")} from the profile`);
   return { filled, notes };
 }
+
+/**
+ * SAP SuccessFactors create-account forms (live Daiichi Sankyo, VM lanes
+ * 2026-11-06, probed with the password boxes empty): "Please complete all
+ * required fields … Please open the data privacy agreement to accept terms
+ * of use." The terms link is a required step — it opens a dialog whose
+ * Accept button records the consent — and the Create click answers nothing
+ * until it has been taken. This opens such a link when it is an in-page
+ * control (href "#", javascript:, or a role=button; a link that would
+ * navigate away is never followed) and presses the dialog's agree button.
+ */
+export type TermsDialogResult = { opened: boolean; accepted: boolean; notes: string[] };
+
+const TERMS_LINK_RE = /terms of use|terms and conditions|terms & conditions|data privacy|privacy (?:agreement|statement|notice|policy)/i;
+const AGREE_BUTTON_RE = /^(?:i\s+)?(?:accept|agree|acknowledge|consent)\b|^ok$|^yes,? i (?:agree|accept)/i;
+
+export async function acceptRequiredTermsDialog(page: Page, scope: Page | Locator = page): Promise<TermsDialogResult> {
+  const notes: string[] = [];
+  const links = scope.locator("a, [role=button], button").filter({ hasText: TERMS_LINK_RE });
+  const n = Math.min(await links.count().catch(() => 0), 6);
+  for (let i = 0; i < n; i++) {
+    const link = links.nth(i);
+    if (!(await link.isVisible().catch(() => false))) continue;
+    const href = (await link.getAttribute("href").catch(() => null)) ?? "";
+    const role = (await link.getAttribute("role").catch(() => null)) ?? "";
+    const tag = await link.evaluate((el) => (el as { tagName: string }).tagName).catch(() => "");
+    const inPage = tag !== "A" || href === "" || href === "#" || /^javascript:/i.test(href) || role === "button";
+    if (!inPage) {
+      notes.push(`terms link would navigate (${href.slice(0, 60)}) — not followed`);
+      continue;
+    }
+    const urlBefore = page.url();
+    await link.click({ timeout: 3_000 }).catch(() => undefined);
+    await page.waitForTimeout(800);
+    if (page.url() !== urlBefore) {
+      await page.goBack().catch(() => undefined);
+      notes.push("terms link navigated away — went back; not accepted");
+      return { opened: true, accepted: false, notes };
+    }
+    const dialog = page.locator("[role=dialog], [aria-modal=true], .modal, .ui-dialog, .sapMDialog, dialog[open]").filter({ visible: true }).last();
+    if ((await dialog.count().catch(() => 0)) === 0) {
+      notes.push("terms link opened no dialog");
+      return { opened: true, accepted: false, notes };
+    }
+    const buttons = dialog.locator("button, [role=button], input[type=button], input[type=submit], a");
+    const m = Math.min(await buttons.count().catch(() => 0), 20);
+    for (let j = 0; j < m; j++) {
+      const b = buttons.nth(j);
+      const text = ((await b.textContent().catch(() => null)) ?? (await b.getAttribute("value").catch(() => null)) ?? "").trim();
+      if (!AGREE_BUTTON_RE.test(text)) continue;
+      await b.click({ timeout: 3_000 }).catch(() => undefined);
+      await page.waitForTimeout(600);
+      notes.push(`terms dialog accepted via "${text.slice(0, 30)}"`);
+      return { opened: true, accepted: true, notes };
+    }
+    notes.push("terms dialog has no agree button");
+    return { opened: true, accepted: false, notes };
+  }
+  return { opened: false, accepted: false, notes };
+}
+
+/** Visible validation / alert texts on the page (what a silent click actually said). */
+export async function readVisibleValidationTexts(page: Page): Promise<string[]> {
+  const texts = await page
+    .locator("[role=alert], .error, .errorMessage, .fieldError, .alert-danger, .alert-error, .validation-message, .sapMMessageStrip, .has-error, .invalid-feedback")
+    .filter({ visible: true })
+    .allTextContents()
+    .catch(() => [] as string[]);
+  return [...new Set(texts.map((t) => t.replace(/\s+/g, " ").trim()).filter((t) => t.length >= 8))].slice(0, 5);
+}
