@@ -372,7 +372,15 @@ export async function runAtsSubmission(input: {
             });
           }
         } else {
-          gate = await binding.gate(page, employerUrl, detected.normalizedUrl);
+          const expectation = submitGateExpectation({
+            bindingId: binding.id,
+            reuseFilledPage: Boolean(input.reuseFilledPage),
+            pageUrl: page.url(),
+            employerUrl,
+            normalizedUrl: detected.normalizedUrl ?? null,
+          });
+          if (expectation.note) landingNotes = [...landingNotes, expectation.note];
+          gate = await binding.gate(page, expectation.employerUrl, expectation.normalizedUrl ?? undefined);
         }
         // Live rb.wd5 2026-09-14 (c6977f58, cycle 148): the tenant resumed
         // the application at My Experience with EMPTY sections (the row the
@@ -1526,3 +1534,46 @@ export async function runAtsSubmission(input: {
 
 /** @deprecated Renamed — the run dispatches per ATS now. Kept for existing callers/tests. */
 export const runGreenhouseSubmission = runAtsSubmission;
+
+/**
+ * What the submit-stage identity gate measures a handed-over page against.
+ * Live Daiichi Sankyo / SuccessFactors (VM lanes 2026-11-06): the fill
+ * leg's Apply walk took the validated posting on careers.daiichisankyo.com
+ * to the form on career44.sapsf.com and filled it; the submit leg then
+ * gated that same held page against the POSTING's origin and refused
+ * UNTRUSTED_FINAL_HOST three times. A page the fill leg handed over
+ * (reuseFilledPage) is already proven by provenance — posting → the page's
+ * own Apply control → form — so a company-hosted form is gated against
+ * where it is. Vendor bindings keep their host allowlists; a cold entry
+ * (no handed page) is unchanged; a non-https or JobRight location never
+ * becomes the expectation.
+ */
+export function submitGateExpectation(input: {
+  bindingId: string;
+  reuseFilledPage: boolean;
+  pageUrl: string;
+  employerUrl: string;
+  normalizedUrl: string | null;
+}): { employerUrl: string; normalizedUrl: string | null; note: string | null } {
+  const unchanged = { employerUrl: input.employerUrl, normalizedUrl: input.normalizedUrl, note: null };
+  if (input.bindingId !== "generic" || !input.reuseFilledPage) return unchanged;
+  let page: URL;
+  try {
+    page = new URL(input.pageUrl);
+  } catch {
+    return unchanged;
+  }
+  if (page.protocol !== "https:" || /(^|\.)jobright\.ai$/i.test(page.hostname)) return unchanged;
+  let posting: URL | null = null;
+  try {
+    posting = new URL(input.normalizedUrl ?? input.employerUrl);
+  } catch {
+    posting = null;
+  }
+  if (posting && posting.hostname.toLowerCase() === page.hostname.toLowerCase()) return unchanged;
+  return {
+    employerUrl: page.toString(),
+    normalizedUrl: page.toString(),
+    note: `submit gate: handed-over form on ${page.hostname} (reached from the posting's own Apply control) is gated where it is`,
+  };
+}

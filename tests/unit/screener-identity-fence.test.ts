@@ -3,6 +3,7 @@ import {
   findCustomScreenerMatch,
   isIdentityFieldLabel,
 } from "../../src/candidate/screenerMatch.js";
+import { screenerKeyLabelIncompatible } from "../../src/candidate/screenerMatch.js";
 import type { ScreenerAnswerBank } from "../../src/candidate/screeners.js";
 
 /**
@@ -63,5 +64,15 @@ describe("identity field labels are never custom screeners (UNIT_CONFIRMED)", ()
       bank,
     );
     expect(real?.key).toBe("full_legal_name_added");
+  });
+});
+
+describe("clearance and work authorization never share a bank entry (UNIT_CONFIRMED)", () => {
+  // Live Raft / Greenhouse (VM lanes 2026-11-06).
+  it("refuses the clearance question on an authorization key, and the reverse", () => {
+    expect(screenerKeyLabelIncompatible("us_work_authorization_status", "What is your current or most recent security clearance status?")).toBe(true);
+    expect(screenerKeyLabelIncompatible("us_work_authorization_status", "What is your current U.S. work authorization status?")).toBe(false);
+    expect(screenerKeyLabelIncompatible("security_clearance", "Are you authorized to work in the United States?")).toBe(true);
+    expect(screenerKeyLabelIncompatible("security_clearance", "Do you hold an active security clearance?")).toBe(false);
   });
 });

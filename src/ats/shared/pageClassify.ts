@@ -59,6 +59,33 @@ export function renderedMarkup(html: string): string {
   );
 }
 
+/**
+ * Moody's / SuccessFactors (VM lanes 2026-11-06): the Apply click landed on
+ * "Sign in to apply at Moody's" — an e-mail box and a password box whose
+ * type the SPA toggles behind a "Show" button — so the password regex saw
+ * no wall and two fields read as an application form; the run "filled" a
+ * sign-in page and the submit refused for a missing resume input. A SHORT
+ * form made only of credential fields under a sign-in / register call to
+ * action is the wall, whatever the input types say.
+ */
+const SIGN_IN_CTA_RE =
+  /\b(?:sign|log)[\s-]?in\b|\bcreate (?:an |your )?account\b|\bregister\b|\bsign[\s-]?up\b/i;
+const CREDENTIAL_FIELD_RE =
+  /e-?mail|user[\s_-]*name|\buser\b|login|password|passcode|remember me/i;
+
+export function isCredentialsOnlyForm(
+  fields: Array<{ label: string; name?: string | undefined; inputId?: string | null | undefined; type: string }>,
+): boolean {
+  if (fields.length === 0 || fields.length > 3) return false;
+  const credential = (f: { label: string; name?: string | undefined; inputId?: string | null | undefined; type: string }): boolean =>
+    f.type === "email" || f.type === "password" || CREDENTIAL_FIELD_RE.test(`${f.label} ${f.name ?? ""} ${f.inputId ?? ""}`);
+  const passwordShaped = (f: { label: string; name?: string | undefined; inputId?: string | null | undefined; type: string }): boolean =>
+    f.type === "password" || /password|passcode/i.test(`${f.label} ${f.name ?? ""} ${f.inputId ?? ""}`);
+  // A lone e-mail box under "Sign up for job alerts" is a newsletter widget,
+  // not a wall: the shape needs a password-shaped field beside the identifier.
+  return fields.every(credential) && fields.some(passwordShaped);
+}
+
 const APPLY_CTA_RE =
   /\bapply(?:\s+now)?\b[^<]{0,40}<|data-automation-id=["']adventureButton["']|>\s*apply\s*</i;
 
@@ -255,6 +282,13 @@ export function classifyPage(input: {
   const hasCta = APPLY_CTA_RE.test(visibleHtml);
   const onApplyPath = isApplicationFormPath(url);
   if (fieldCount > 0) {
+    if (isCredentialsOnlyForm(fields) && SIGN_IN_CTA_RE.test(visibleHtml)) {
+      return {
+        page_class: "auth",
+        field_count: fieldCount,
+        evidence: `login wall: credentials-only form (${fieldCount} field(s)) under a sign-in call to action`,
+      };
+    }
     if (
       hasCta &&
       !hasApplicationIdentityFields(fields) &&

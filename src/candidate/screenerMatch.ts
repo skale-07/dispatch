@@ -438,6 +438,18 @@ export function screenerKeyLabelIncompatible(
   if (/season|term|cohort/.test(key)) {
     return /\b(length|duration|how (long|many weeks|many months))\b/.test(n);
   }
+  // Live Raft / Greenhouse (VM lanes 2026-11-06): "What is your current or
+  // most recent security clearance status?" was attached to the WORK
+  // AUTHORIZATION entry ("U.S. Citizen") — the two share the word "status"
+  // and a citizenship flavour, nothing else — and the submit refused on the
+  // mismatch. A clearance question is never an authorization / visa / legal
+  // status question, and the reverse.
+  if (/work_auth|authoriz|visa|sponsor|legal_status|right_to_work|citizen/.test(key)) {
+    return /\bclearance\b/.test(n);
+  }
+  if (/clearance/.test(key)) {
+    return /work authorization|authori[sz]ed to work|\bvisa\b|sponsorship|right to work|legal status|employment eligibility/.test(n);
+  }
   return false;
 }
 
