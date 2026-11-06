@@ -152,7 +152,14 @@ export function validateGenericApplicationUrl(
       failureReason: `${host} is a mail client / identity provider — an apply-by-e-mail link's landing, not an application form`,
     };
   }
-  if (normalized.pathname === "/" || normalized.pathname === "") {
+  // Live CACI / Radancy (VM lanes 2026-11-06): the posting lives at the
+  // bare host with the job in the QUERY — searchcareers.caci.com?pid=…
+  // &jr_id=… — and the bare-host refusal below parked it UNSUPPORTED_ATS.
+  // A root path whose query names a job id is a posting, not a homepage.
+  const idQuery = [...normalized.searchParams.keys()].some((k) =>
+    /^(?:pid|jobid|job_id|jid|jr_id|reqid|req_id|requisitionid|postingid|posting_id|id|job|positionid|position_id)$/i.test(k),
+  );
+  if ((normalized.pathname === "/" || normalized.pathname === "") && !idQuery) {
     return {
       passed: false,
       normalizedUrl: null,

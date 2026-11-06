@@ -32,6 +32,28 @@ describe("a sensitive canonical is demographic by mapping, not by label (UNIT_CO
     expect(mapped[1]?.canonical_field).toBeNull();
   });
 
+  it("a lone radio member never takes a profile text fact, nor a Yes unless its own label is the Yes (live Gem 2026-11-06)", () => {
+    const withJob = parsePublicProfile({
+      legal_name: { first: "Ada", last: "Lovelace" },
+      email: "ada@example.com",
+      current_company: "Summer Atlantic Capital",
+      work_authorization: "Yes",
+    });
+    const mapped = [
+      field({ id: "r1", type: "radio", options: [], label: "Non-citizen allowed to work for CURRENT employer only", canonical_field: "current_company" }),
+      field({ id: "r2", type: "radio", options: [], label: "Non-citizen seeking work authorization", canonical_field: "work_authorization" }),
+      field({ id: "r3", type: "radio", options: [], label: "Yes", canonical_field: "work_authorization" }),
+      field({ id: "r4", type: "text", options: [], label: "Current employer", canonical_field: "current_company" }),
+      field({ id: "c1", type: "checkbox", options: [], label: "I am authorized to work in the United States", canonical_field: "work_authorization" }),
+    ];
+    releaseUnplaceableProfileMappings(mapped, withJob);
+    expect(mapped[0]?.canonical_field).toBeNull();
+    expect(mapped[1]?.canonical_field).toBeNull();
+    expect(mapped[2]?.canonical_field).toBe("work_authorization");
+    expect(mapped[3]?.canonical_field).toBe("current_company");
+    expect(mapped[4]?.canonical_field).toBe("work_authorization");
+  });
+
   it("isDemographicsField reads the canonical before the label", () => {
     expect(isDemographicsField(field({}))).toBe(true);
     expect(isDemographicsField(field({ canonical_field: null, label: "Have you served in the military?" }))).toBe(false);

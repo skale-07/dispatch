@@ -45,6 +45,13 @@ describe("samePostingPath (UNIT_CONFIRMED)", () => {
     expect(samePostingPath("/jobs/27486/software-engineering-intern%2c-connected-systems/job", "/jobs/27486/software-engineering-intern,-connected-systems/job/")).toBe(true);
   });
 
+  it("the same job id under a different career-site segment is the same posting (Oracle HCM, live 2026-11-06); a different id or two differing segments is not", () => {
+    expect(samePostingPath("/hcmUI/CandidateExperience/en/sites/intern/job/2257", "/hcmUI/CandidateExperience/en/sites/pro/job/2257")).toBe(true);
+    expect(samePostingPath("/hcmUI/CandidateExperience/en/sites/intern/job/2258", "/hcmUI/CandidateExperience/en/sites/pro/job/2257")).toBe(false);
+    expect(samePostingPath("/hcmUI/CandidateExperience/fr/sites/intern/job/2257", "/hcmUI/CandidateExperience/en/sites/pro/job/2257")).toBe(false);
+    expect(samePostingPath("/sites/intern/posting/2257", "/sites/pro/job/2257")).toBe(false);
+  });
+
   it("a different job id or a different slug is still a mismatch", () => {
     expect(samePostingPath("/na/en/job/PHILUS590568ENNA/graduate-level-co-op", "/na/en/job/PHILUS590567ENNA/graduate-level-co-op")).toBe(false);
     expect(samePostingPath("/jobs/1/senior-engineer", "/jobs/1/intern")).toBe(false);

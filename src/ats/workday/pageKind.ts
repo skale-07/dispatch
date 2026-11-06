@@ -17,11 +17,16 @@ export function classifyWorkdayPage(html: string): WorkdayPageKind {
   // Script/template text is not the page: an SPA's own bundle mentions
   // form markup as string literals (a sign-in template kept classifying
   // the POST-sign-in page as auth). Same strip fieldDiscovery does.
+  // Strip FIRST, then bound. Live NVIDIA wd5 (VM lanes 2026-11-06): the
+  // tenant's branded shell (header, hero images, similar jobs, inline
+  // bundles) ran past the old 200k-character cut before the sign-in
+  // chooser, so the post-auth page read "unknown" with nothing to fill and
+  // the run parked one step from signing in.
   const h = html
-    .slice(0, 200_000)
     .replace(/<script\b[\s\S]*?<\/script>/gi, "")
     .replace(/<template\b[\s\S]*?<\/template>/gi, "")
-    .replace(/<!--[\s\S]*?-->/g, "");
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .slice(0, 3_000_000);
   // AUTH FIRST. Create Account / Sign In is step 1 OF the wizard and
   // renders the same progress bar as My Information — live 2026-08-14
   // (Crowe): the account form was classified "wizard", so the auth branch

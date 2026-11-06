@@ -53,9 +53,18 @@ const GENERIC_CONFIRMATION_RE =
  * Shared by the classifier and every ATS submit verifier.
  */
 export function renderedMarkup(html: string): string {
-  return html.replace(
-    /<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
-    "",
+  return (
+    html
+      .replace(/<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+      // Live Vizient / Eightfold (VM lanes 2026-11-06): the site's config
+      // ships as a JSON payload inside `<code id="pcsx-data"
+      // style="display:none">` — its notification template "Your
+      // application for {{position_title}} has been successfully submitted"
+      // read as a confirmation marker on an UNSUBMITTED job page, and the
+      // navigation supervisor stopped on "page is confirmation" with zero
+      // steps. A <code>/<pre> block holding a JSON document is data the
+      // page never shows as prose; it is no evidence of anything.
+      .replace(/<(code|pre)\b[^>]*>\s*[[{][\s\S]*?<\/\1\s*>/gi, "")
   );
 }
 

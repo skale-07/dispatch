@@ -62,6 +62,13 @@ describe("classifyWorkdayPage (UNIT_CONFIRMED)", () => {
     ).toBe("auth");
   });
 
+  it("a branded shell longer than 200k characters before the sign-in chooser is still auth (live NVIDIA wd5 2026-11-06)", () => {
+    const filler = `<div class="hero"><img src="/a.jpg" alt="Like no place you've ever worked"></div>`.repeat(3_000);
+    const html = `<html><body><header><button>Sign In</button></header>${filler}<div data-automation-id="signInContent"><button data-automation-id="SignInWithEmailButton">Sign in with email</button></div></body></html>`;
+    expect(html.length).toBeGreaterThan(200_000);
+    expect(classifyWorkdayPage(html)).toBe("auth");
+  });
+
   it("wizard: My Information first-name hook", () => {
     expect(
       classifyWorkdayPage(

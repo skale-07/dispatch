@@ -39,6 +39,14 @@ describe("confirmation markers read rendered markup only (#182, UNIT_CONFIRMED)"
     expect(renderedMarkup(`<template><p>application received</p></template><p>Apply</p>`)).toBe("<p>Apply</p>");
   });
 
+  it("a JSON payload in a hidden <code> block is data, not a confirmation (live Vizient / Eightfold 2026-11-06)", () => {
+    const html = `<html><body><h1>2027 Summer Internship</h1><a href="/careers/apply?pid=1">Apply Now</a>
+      <code id="pcsx-data" style="display:none;">{"notifications": {"APPLICATIONSubmitted": {"message": "Your application for {{position_title}} has been successfully submitted"}}}</code>
+      </body></html>`;
+    expect(renderedMarkup(html)).not.toMatch(/successfully submitted/);
+    expect(classifyPage({ html, url: "https://careers.example.com/careers/job/446721990525" }).page_class).not.toBe("confirmation");
+  });
+
   it("classifies the unsubmitted Greenhouse job-boards form as a form, not a confirmation", () => {
     const c = classifyPage({
       html: JOB_BOARDS_FORM,

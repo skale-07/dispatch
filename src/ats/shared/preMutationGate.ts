@@ -94,6 +94,19 @@ export function samePostingPath(finalPath: string, expectedPath: string): boolea
     const tailA = segsA[segsA.length - 1] ?? "";
     const tailB = segsB[segsB.length - 1] ?? "";
     if (sameHead && descriptiveSlug && idShaped(tailA) && idShaped(tailB)) return true;
+    // Live Oracle HCM (VM lanes 2026-11-06): the validated
+    // /CandidateExperience/en/sites/pro/job/2257 redirected to
+    // /CandidateExperience/en/sites/intern/job/2257 — the same job id
+    // under a different SITE (tenant career-site) segment. Same host, same
+    // shape, the id-bearing tail ("job/<id>") identical, and exactly ONE
+    // other segment differs: a site alias is presentation, the id is the
+    // identity. A different id, or two differing segments, still diverge.
+    const tailIdx = segsA.length - 1;
+    const idTail = /^\d{3,}$/.test(tailA) && tailA === tailB && segsA[tailIdx - 1] === segsB[tailIdx - 1] && /^(?:job|jobs|posting|postings|requisition|req)$/i.test(segsA[tailIdx - 1] ?? "");
+    if (idTail) {
+      const differing = segsA.filter((seg, i) => seg !== segsB[i]).length;
+      if (differing === 1) return true;
+    }
   }
   return false;
 }

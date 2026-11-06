@@ -1262,6 +1262,28 @@ export async function runAtsLiveFill(input: {
               return persist(report);
             }
             if (kind === "auth") {
+              // Live NVIDIA wd5 (VM lanes 2026-11-06): sign-in answered
+              // nothing, the account was CREATED, and Workday then painted
+              // its sign-in chooser (Google / LinkedIn / Sign in with
+              // email) for the brand-new account. The vault now holds the
+              // credentials, so one more portal-auth pass signs in through
+              // the e-mail path (operator directive 2026-08-30: never a
+              // third-party provider) and the wizard follows. Bounded: once.
+              const signInAgain = await authenticateAtsPortal(page);
+              void signInAgain.secrets;
+              report.notes.push(...signInAgain.notes.map((n) => `post-create ${n}`));
+              if (signInAgain.status === "signed_in" || signInAgain.status === "account_created") {
+                const settledAgain = await waitForWorkdayPagePaint(page);
+                if (settledAgain.waited_ms > 0) {
+                  report.notes.push(`workday: waited ${settledAgain.waited_ms} ms after the second sign-in (${settledAgain.found ?? "nothing"})`);
+                }
+                planHtml = await readLiveHtml(page);
+                planUrl = page.url();
+                kind = classifyWorkdayPage(planHtml);
+                report.notes.push(`workday page kind after the second sign-in: ${kind}`);
+              }
+            }
+            if (kind === "auth") {
               report.gate.ok = false;
               report.gate.failure_code = "AUTH_REQUIRED";
               report.gate.reason = "still on Workday sign-in after portal auth";
@@ -1321,9 +1343,20 @@ export async function runAtsLiveFill(input: {
               planHtml = again.html;
               planUrl = again.finalUrl;
               landing = applyGateToReport(report, again);
-            } else if (again.failureCode === "POSTING_MISMATCH") {
+            } else if (
+              again.failureCode === "POSTING_MISMATCH" ||
+              // Live Daiichi Sankyo / SuccessFactors (VM lanes 2026-11-06): the
+              // account was created on career44.sapsf.com and the apply flow
+              // stayed there, off the employer's own domain; the host gate
+              // refused the page portal auth had just signed into. A
+              // recognized ATS auth host we authenticated on IS the apply
+              // flow's host — plan the landed page like a path difference.
+              (again.failureCode === "UNTRUSTED_FINAL_HOST" && isRecognizedAtsAuthHost(page.url()))
+            ) {
               report.notes.push(
-                "post-auth path differs from posting URL — planning the landed page",
+                again.failureCode === "UNTRUSTED_FINAL_HOST"
+                  ? `post-auth host ${(() => { try { return new URL(page.url()).hostname; } catch { return "?"; } })()} is the ATS auth host just signed into — planning the landed page`
+                  : "post-auth path differs from posting URL — planning the landed page",
               );
               landing = classifyPage({ html: planHtml, url: planUrl });
               report.gate = {

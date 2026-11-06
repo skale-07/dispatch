@@ -87,6 +87,14 @@ describe("generic ATS URL validation (UNIT_CONFIRMED)", () => {
     expect(validateGenericApplicationUrl("https://careers.acme.com/apply/123").passed).toBe(true);
   });
 
+  it("accepts a bare host whose query names the job (live CACI / Radancy 2026-11-06), still refuses one that names nothing", () => {
+    const posting = validateGenericApplicationUrl("https://searchcareers.caci.com?pid=1443154261084&jr_id=6ae35c10eab1f96730973528");
+    expect(posting.passed).toBe(true);
+    const utm = validateGenericApplicationUrl("https://searchcareers.caci.com/?utm_source=jobright");
+    expect(utm.passed).toBe(false);
+    expect(utm.failureReason ?? "").toMatch(/homepage|landing page/);
+  });
+
   it("refuses a bare homepage / careers landing page (live Alexion, VM lanes 2026-11-06)", () => {
     const v = validateGenericApplicationUrl("https://www.tesla.com/");
     expect(v.passed).toBe(false);

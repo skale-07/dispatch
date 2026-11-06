@@ -244,6 +244,7 @@ async function checkRadioGroupMember(
 ): Promise<string> {
   const wanted = String(value).toLowerCase();
   const count = await group.count();
+  const labels: string[] = [];
   for (let i = 0; i < count; i++) {
     const opt = group.nth(i);
     const val = ((await opt.getAttribute("value")) ?? "").toLowerCase();
@@ -270,6 +271,20 @@ async function checkRadioGroupMember(
     if (val === wanted || labelText.toLowerCase().includes(wanted)) {
       await checkPaintedControl(page, opt);
       return labelText || val;
+    }
+    labels.push(labelText || val);
+  }
+  // Live Shield AI / Lever (VM lanes 2026-11-06): profile "South Asian"
+  // against a radio group offering only the coarse "Asian" — the same
+  // self-ID synonym ladder the list pickers use (finer answers the coarser
+  // category, decline vocabulary, yes/no statements); never a fuzzy guess.
+  const pick = pickOptionLabel(labels, String(value));
+  if (pick.ok) {
+    const at = labels.indexOf(pick.label);
+    if (at >= 0) {
+      const opt = group.nth(at);
+      await checkPaintedControl(page, opt);
+      return pick.label;
     }
   }
   throw new Error(`No radio option for "${String(value)}"`);
