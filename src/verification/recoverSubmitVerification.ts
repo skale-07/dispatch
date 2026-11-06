@@ -70,10 +70,44 @@ export async function recoverEmailVerification(
   const deadline = Date.now() + enableTimeoutMs;
   const control = page.locator(options.submitSelector).first();
   let enabled = false;
+  // Live Raft / Greenhouse (VM lanes 2026-11-06): the 8-char code read back
+  // as typed, then the widget CLEARED every box and Submit stayed disabled
+  // for the whole wait — the portal had rejected the code (a stale one,
+  // or keystrokes its widget did not register). An emptied widget is that
+  // rejection: fetch a code mailed AFTER this entry and type it once more,
+  // then stop. Bounded: one re-fetch.
+  const cellsEmptied = async (): Promise<boolean> => {
+    if (maxLen !== "1") return false;
+    const cells = page.locator(splitBoxCellsSelector(await input.getAttribute("id").catch(() => null), await input.getAttribute("name").catch(() => null), inputSelector));
+    const values = await cells.evaluateAll((els) => els.map((el) => (el as unknown as { value?: string }).value ?? "")).catch(() => [] as string[]);
+    return values.length > 0 && values.every((v) => v === "");
+  };
+  let refetched = false;
   while (Date.now() < deadline) {
     if ((await control.count()) > 0 && !(await control.isDisabled().catch(() => true))) {
       enabled = true;
       break;
+    }
+    if (!refetched && (await cellsEmptied())) {
+      refetched = true;
+      notes.push("verification widget cleared the typed code — rejected; fetching a code mailed after this entry");
+      const again = await options.fetchCode({
+        requestedAt: new Date(Date.now() - 5_000).toISOString(),
+        emailHint: diagnosis.verification.email_hint,
+        browserPage: page,
+      });
+      if (!again) {
+        notes.push("no fresher verification code found after the rejection");
+        break;
+      }
+      if (again.code === fetched.code) {
+        notes.push("the mailbox holds no code newer than the rejected one");
+        break;
+      }
+      notes.push(`fresher verification code retrieved from ${again.source} (${again.code.length} digits)`);
+      const typedAgain = await typeIntoSplitBoxes(page, inputSelector, again.code, notes);
+      if (!typedAgain) break;
+      continue;
     }
     await page.waitForTimeout(500);
   }
@@ -101,7 +135,7 @@ async function typeIntoSplitBoxes(
   notes: string[],
 ): Promise<boolean> {
   const first = page.locator(inputSelector).first();
-  const cellsSelector = await splitBoxCellsSelector(first, inputSelector);
+  const cellsSelector = await splitBoxCellsSelectorOf(first, inputSelector);
   const cells = page.locator(cellsSelector);
   const readBack = async (): Promise<string> => {
     const values = await cells.evaluateAll((els) =>
@@ -168,8 +202,17 @@ async function typeIntoSplitBoxes(
   return false;
 }
 
+/** Synchronous twin of the selector builder below, for callers that already hold the id / name. */
+function splitBoxCellsSelector(id: string | null, name: string | null, fallback: string): string {
+  const idPrefix = (id ?? "").match(/^(.*?)\d+$/)?.[1];
+  if (idPrefix && /[A-Za-z]/.test(idPrefix)) return `input[id^="${idPrefix}"][maxlength="1"]`;
+  const namePrefix = (name ?? "").match(/^(.*?)\d*$/)?.[1];
+  if (namePrefix && /[A-Za-z]/.test(namePrefix)) return `input[name^="${namePrefix}"][maxlength="1"]`;
+  return fallback === 'input[maxlength="1"]' ? fallback : 'input[maxlength="1"]';
+}
+
 /** All cells of the widget the first cell belongs to: same id/name prefix, else every one-char input. */
-async function splitBoxCellsSelector(first: Page["locator"] extends (...args: never[]) => infer L ? L : never, fallback: string): Promise<string> {
+async function splitBoxCellsSelectorOf(first: Page["locator"] extends (...args: never[]) => infer L ? L : never, fallback: string): Promise<string> {
   const id = (await first.getAttribute("id").catch(() => null)) ?? "";
   const idPrefix = id.match(/^(.*?)\d+$/)?.[1];
   if (idPrefix && /[A-Za-z]/.test(idPrefix)) return `input[id^="${idPrefix}"][maxlength="1"]`;

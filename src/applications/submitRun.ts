@@ -1347,6 +1347,16 @@ export async function runAtsSubmission(input: {
                       requestedAt: runStartedAt,
                     },
                   );
+                  logger.info("post-click code recovery result", {
+                    service: "submission",
+                    action: "post_click_code_recovery_result",
+                    application_id: applicationId,
+                    metadata: {
+                      entered: recovery.entered,
+                      submit_enabled: recovery.submitEnabled,
+                      notes: recovery.notes.slice(0, 12),
+                    },
+                  });
                   if (recovery.entered) {
                     const retry = await binding.submit(page, clickGate);
                     submitTelemetry.recoveryUsed = true;
