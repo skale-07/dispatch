@@ -39,6 +39,15 @@ export type PageClassification = {
 // "application for <role> has been received" — Gem's receipt card (live
 // nuvo 2026-08-31) names the role between the words; a bounded gap plus
 // optional "has been" covers that class without loosening the anchor words.
+/**
+ * A <form> whose own attributes (id / class / action / data-*) name a
+ * talent network, job alert, newsletter or "stay connected" signup — or a
+ * success message that thanks for a "submission"/"subscription" rather
+ * than an application. Marketing furniture on a posting page.
+ */
+const TALENT_FORM_RE =
+  /<form\b[^>]*(?:talent[-_ ]?(?:form|network|community|pool)|job[-_ ]?alerts?|alert[-_ ]?form|newsletter|subscribe|stay[-_ ]?connected|join[-_ ]?(?:our[-_ ]?)?(?:talent|network|community))[^>]*>|data-success-message=["'][^"']*(?:talent (?:community|network)|job alerts?|subscription)[^"']*["']/i;
+
 const GENERIC_CONFIRMATION_RE =
   /thank you for (applying|your application)|application (for .{1,80}? )?(has been |was )?(submitted|received|complete)|you(?:'ve| have) successfully (applied|submitted)/i;
 
@@ -316,6 +325,22 @@ export function classifyPage(input: {
         page_class: "posting",
         field_count: fieldCount,
         evidence: `Apply CTA present and none of the ${fieldCount} field(s) ask who you are — page furniture, not an application`,
+      };
+    }
+    // Live Moody's / Radancy and GTRI (VM lanes 2026-11-06): the posting
+    // page carries a "Join our talent community" / job-alert form — name,
+    // e-mail, even a resume box — beside a plain "Apply now" button. Those
+    // fields DO ask who you are, so the rule above read the page as the
+    // application; the fill typed the profile into the alert form and
+    // parked on its category filters. A form whose own markup names a
+    // talent network, job alert or newsletter is marketing furniture:
+    // with an Apply CTA on the page and the path not yet /apply, the page
+    // is still the posting and Apply is the next click.
+    if (hasCta && !onApplyPath && TALENT_FORM_RE.test(visibleHtml)) {
+      return {
+        page_class: "posting",
+        field_count: fieldCount,
+        evidence: `Apply CTA present; the ${fieldCount} field(s) belong to a talent-network / job-alert form, not the application`,
       };
     }
     return {

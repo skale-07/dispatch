@@ -100,6 +100,32 @@ export function expectedAnswerShape(question: string): "short" | "essay" {
 /** Word floor per answer shape — a ranking is not a weak essay (#221). */
 export const MIN_WORDS_BY_SHAPE = { short: 2, essay: 40 } as const;
 
+/** A word limit the question itself states ("(60 word limit)", "max 30 words", "in 50 words or less"), else null. */
+export function statedWordLimit(question: string): number | null {
+  const q = question.toLowerCase().replace(/\s+/g, " ");
+  const m =
+    q.match(/\(?\s*(\d{1,4})\s*[- ]?words?\s*(?:limit|max(?:imum)?|or (?:less|fewer))\s*\)?/) ??
+    q.match(/\b(?:max(?:imum)?|limit(?:ed)? to|up to|no more than|under|within)\s*(?:of\s*)?(\d{1,4})\s*words?\b/) ??
+    q.match(/\bin\s+(\d{1,4})\s+words\b/);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * The floor a draft must clear for THIS question. Live Insulet Workday (VM
+ * lanes 2026-11-06): "(60 word limit)" and "(30 word limit)" prompts drew
+ * 36- and 11-word answers that honoured the limit and were rejected "too
+ * short" against the 40-word essay floor; two required questions stayed
+ * empty and the page refused Next. A stated limit bounds the floor: a
+ * third of the limit, never above the shape's own floor, never below 2.
+ */
+export function minWordsForQuestion(question: string): number {
+  const shapeFloor: number = MIN_WORDS_BY_SHAPE[expectedAnswerShape(question)];
+  const limit = statedWordLimit(question);
+  if (limit === null) return shapeFloor;
+  return Math.max(2, Math.min(shapeFloor, Math.floor(limit / 3)));
+}
+
 /** Deterministic checks the model output must survive — never trusted raw. */
 export function validateDraft(
   draft: unknown,

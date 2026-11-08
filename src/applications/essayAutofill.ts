@@ -7,8 +7,8 @@ import {
 } from "../contacts/emailLlm.js";
 import { llmTraceEvent, postSandboxTrace } from "../sandbox/trace.js";
 import {
-  MIN_WORDS_BY_SHAPE,
   expectedAnswerShape,
+  minWordsForQuestion,
   tryLoadAboutMe,
   validateDraft,
 } from "./essayDraft.js";
@@ -343,7 +343,7 @@ export async function generateEssayAnswers(input: {
         // #221: the word floor follows the question's shape, so a correct
         // one-line ranking is no longer rejected as "too short".
         const check = validateDraft(row.answer, {
-          minWords: MIN_WORDS_BY_SHAPE[expectedAnswerShape(target.question)],
+          minWords: minWordsForQuestion(target.question),
         });
         if (!check.ok) {
           notes.push(

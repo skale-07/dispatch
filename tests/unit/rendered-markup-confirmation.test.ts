@@ -47,6 +47,21 @@ describe("confirmation markers read rendered markup only (#182, UNIT_CONFIRMED)"
     expect(classifyPage({ html, url: "https://careers.example.com/careers/job/446721990525" }).page_class).not.toBe("confirmation");
   });
 
+  it("a talent-community / job-alert form beside an Apply button is posting furniture, not the application (live Moody's 2026-11-06)", () => {
+    const html = `<html><body><h1>Applied AI & Analytics Summer Intern</h1><a class="button" href="/en/apply/49841">Apply now</a>
+      <form id="form-b887f914ab" class="data-form talent-form" action="/en/form/submit" data-success-message="Thank you for your submission! To complete your talent community profile check your email.">
+        <label for="fn">First Name</label><input id="fn" name="form-field-1" type="text">
+        <label for="ln">Last Name</label><input id="ln" name="form-field-2" type="text">
+        <label for="em">Email</label><input id="em" name="form-field-3" type="email">
+        <input name="Resume" type="file"><button type="submit">Submit</button>
+      </form></body></html>`;
+    const c = classifyPage({ html, url: "https://careers.example.com/en/job/newark/applied-ai/49841" });
+    expect(c.page_class).toBe("posting");
+    // The same identity fields WITHOUT the alert form around them stay an application form.
+    const bare = html.replace(/<form[^>]*>/, "<form action=\"/en/apply/49841/submit\">").replace("Apply now", "Submit application");
+    expect(classifyPage({ html: bare, url: "https://careers.example.com/en/apply/49841" }).page_class).toBe("form");
+  });
+
   it("classifies the unsubmitted Greenhouse job-boards form as a form, not a confirmation", () => {
     const c = classifyPage({
       html: JOB_BOARDS_FORM,
