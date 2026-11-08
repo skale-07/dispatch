@@ -144,11 +144,14 @@ export async function runAutoCycle(
   try {
     const cfg = getConfig();
     const stamp = report.started_at.replace(/[:.]/g, "-");
+    // Two worker lanes write cycle reports side by side; the lane in the
+    // name keeps "the newest cycle file" readable per lane (VM 2026-11-06).
+    const laneTag = cfg.workerLane ? `-${cfg.workerLane}` : "";
     const outPath = path.join(
       cfg.artifactsDir,
       "console",
       "auto-cycle",
-      `cycle-${stamp}.json`,
+      `cycle-${stamp}${laneTag}.json`,
     );
     writeJsonAtomic(outPath, report as unknown as Record<string, unknown>);
     // Render the human-readable timeline from the artifacts this cycle

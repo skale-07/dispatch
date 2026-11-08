@@ -85,6 +85,15 @@ describe("matchCanonicalField name/id fallbacks", () => {
 
   // #255 (live Exegy/Ashby night30): the visa-expiry DATE question was
   // claimed by the alias "authorized to work" and fed the yes/no status.
+  it("an anticipated / expected graduation date is the profile's graduation fact (live Insulet Workday 2026-11-06)", () => {
+    const f = (label: string, type: "text" | "date" | "checkbox" = "text") => ({ id: "f1", label, type, required: true, name: "" });
+    expect(matchCanonicalField(f("Anticipated Graduation Date"), {})).toBe("graduation_year");
+    expect(matchCanonicalField(f("When is your expected graduation date?"), {})).toBe("graduation_year");
+    expect(matchCanonicalField(f("Estimated graduation month and year", "date"), {})).toBe("graduation_year");
+    expect(matchCanonicalField(f("Year of High School Graduation"), {})).toBeNull();
+    expect(matchCanonicalField(f("Have you graduated?"), {})).toBeNull();
+  });
+
   it("a question about WHEN an authorization expires is never the status or sponsorship field (#255)", () => {
     const aliases = { work_authorization: ["Authorized to work", "Work authorization"] };
     const f = (label: string, type: "text" | "date" = "text") => ({ id: "f1", label, type, required: false, name: "" });

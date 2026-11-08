@@ -74,7 +74,8 @@ export function auditEmployerUrls(db: Db): NavAuditReport {
   const rows = db
     .prepare(
       `SELECT a.id AS application_id, a.state, a.created_at, j.company, j.role,
-              json_extract(j.raw_json, '$.employer_application_url') AS employer_url
+              json_extract(j.raw_json, '$.employer_application_url') AS employer_url,
+              json_extract(a.versions_json, '$.discovery_source') AS discovery_source
        FROM applications a JOIN jobs j ON a.job_id = j.id
        WHERE json_extract(j.raw_json, '$.employer_application_url') IS NOT NULL
        ORDER BY a.created_at ASC`,
@@ -86,11 +87,20 @@ export function auditEmployerUrls(db: Db): NavAuditReport {
     company: string;
     role: string;
     employer_url: string;
+    discovery_source: string | null;
   }>;
 
   const urlHolders = new Map<string, string>(); // normalized URL → first (oldest) app id
   for (const row of rows) {
     report.applications_checked += 1;
+    // A board-discovered row's URL came from the board registry itself — the
+    // slug IS the employer, under whatever legal name the vendor knows it by.
+    // Live ParetoHealth (VM lanes 2026-11-06): boards.greenhouse.io/
+    // paretocaptiveservicesllc was "wrong employer" every cycle, the URL was
+    // cleared, and navigation then had no target ("budget") — three rows
+    // never reached the form. Congruence is a check on URLs a navigator
+    // found; it has nothing to say about the registry's own.
+    if (row.discovery_source === "ats_board") continue;
     const cong = checkUrlCongruence(row.company ?? "", row.employer_url);
 
     if (cong.verdict === "mismatch") {

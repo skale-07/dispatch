@@ -59,6 +59,22 @@ export function matchCanonicalField(
     return "address.line2";
   }
 
+  // Live Insulet Workday (VM lanes 2026-11-06): "Anticipated graduation
+  // date" — a month/day/year widget — matched no alias phrase, fell to the
+  // custom screener bank, and took another form's option text ("Spring
+  // 2028 or beyond") that the date widget refused. The (anticipated /
+  // expected / estimated) graduation date IS the profile's graduation
+  // fact; graduation_year composes "May 2029" for date-shaped labels.
+  if (
+    /\b(?:anticipated|expected|estimated|projected|planned)\b[^?]{0,30}\bgraduat\w*\b/.test(normalized) &&
+    /\b(?:date|month|year|when)\b/.test(normalized) &&
+    !/\bhigh school\b/.test(normalized) &&
+    field.type !== "checkbox" &&
+    field.type !== "file"
+  ) {
+    return "graduation_year";
+  }
+
   const matched = matchCanonicalFieldInner(field, aliases, normalized, nameHint);
   // #85c (live stryker): "Is your current cumulative GPA 3.0 or above?"
   // — a Yes/No SELECT — matched canonical `gpa` and was fed "3.7". A

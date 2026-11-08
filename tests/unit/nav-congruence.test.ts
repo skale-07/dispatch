@@ -442,6 +442,21 @@ describe("employer-URL audit + duplicate detection (UNIT_CONFIRMED)", () => {
     return appId;
   };
 
+  it("a board-discovered row keeps its registry URL whatever the slug says (live ParetoHealth 2026-11-06)", () => {
+    const boardRow = seedApp("ParetoHealth", "https://boards.greenhouse.io/paretocaptiveservicesllc/jobs/4726117006");
+    db.prepare(`UPDATE applications SET versions_json = ? WHERE id = ?`).run(
+      JSON.stringify({ discovery_source: "ats_board", board_ref: "greenhouse:paretocaptiveservicesllc" }),
+      boardRow,
+    );
+    const navRow = seedApp("ParetoHealth", "https://boards.greenhouse.io/datadog/jobs/1");
+    const report = auditEmployerUrls(db);
+    const urlOf = (id: string): string | null =>
+      (db.prepare(`SELECT json_extract(j.raw_json, '$.employer_application_url') AS u FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.id = ?`).get(id) as { u: string | null }).u;
+    expect(urlOf(boardRow)).toBe("https://boards.greenhouse.io/paretocaptiveservicesllc/jobs/4726117006");
+    expect(urlOf(navRow)).toBeNull();
+    expect(report.mismatches_found).toBe(1);
+  });
+
   it("findApplicationsWithEmployerUrl sees other holders, not itself", () => {
     const url = "https://jobs.ashbyhq.com/cohere/36d1f52f-8270-4652-adf5-5303a0ff341b/application";
     const a = seedApp("Cohere", url);
