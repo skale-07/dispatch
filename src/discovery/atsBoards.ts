@@ -332,7 +332,7 @@ export function filterBoardJobs(
  * "internship" needs its own term — an operator lists both, rather than
  * substring matching silently flooding the queue with wrong roles.
  */
-function titleHasTerm(lowerTitle: string, lowerTerm: string): boolean {
+export function titleHasTerm(lowerTitle: string, lowerTerm: string): boolean {
   const escaped = lowerTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(lowerTitle);
 }

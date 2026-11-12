@@ -29,6 +29,7 @@ import {
 import { upsertOpenReviewItem } from "../queue/reviewItems.js";
 import { defaultJobRightStartUrl } from "../recorder/workflows.js";
 import { evaluateEligibility } from "./eligibility.js";
+import { loadRoleFocus } from "../discovery/roleFocus.js";
 import { parseJobCardsFromFeedHtml, type ParsedJobCard } from "./jobFeed.js";
 import { readJobDetailSnapshot } from "./jobDetails.js";
 import { probeApplyLauncher } from "./applyLauncher.js";
@@ -394,6 +395,9 @@ export async function runJobRightDiscovery(
           location: card.location,
           education: selectEducationPolicy(loadApplicationEducationPolicy(), { role: card.role, description }),
           maxPostingAgeHours: getConfig().postingMaxAgeHours,
+          // Operator role focus (2026-11-07): the registry's role / exclude
+          // terms gate the feed the way they already gate the board sweep.
+          roleFocus: loadRoleFocus(),
         });
 
         // The ATS allowlist, from the apply link already on the detail page

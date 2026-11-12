@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { EducationSelection } from "../candidate/applicationEducation.js";
 import { classifyLocation } from "../jobs/locationEligibility.js";
 import { judgePostingAge } from "../jobs/postingAge.js";
+import { roleFocusVerdict, type RoleFocus } from "../discovery/roleFocus.js";
 
 export type EligibilityCheck = {
   name: string;
@@ -61,6 +62,11 @@ export function evaluateEligibility(input: {
   education?: EducationSelection | null;
   /** Posting location as listed; US-only rule (operator 2026-09-07). */
   location?: string | null;
+  /**
+   * Operator role focus (2026-11-07): the registry's role / exclude terms.
+   * Absent or empty ⇒ no role gate, as before.
+   */
+  roleFocus?: RoleFocus | null;
   /** Test seam for the posting-age clock (#199). */
   now?: Date;
   /** The posting-age cap in hours; unset = the policy default (24). */
@@ -129,6 +135,14 @@ export function evaluateEligibility(input: {
       ? "Job already marked submitted"
       : "Not previously submitted",
   });
+
+  // Role focus (operator 2026-11-07: SWE / data science, not finance,
+  // consulting, robotics or systems engineering). The TITLE decides — a
+  // description mentions every discipline; the title names the job.
+  if (input.roleFocus && (input.roleFocus.roleTerms.length > 0 || input.roleFocus.excludeTerms.length > 0)) {
+    const focus = roleFocusVerdict(input.role, input.roleFocus);
+    checks.push({ name: "role_focus", result: focus.fit, evidence: focus.evidence });
+  }
 
   if (/competitive|highly selective/i.test(text)) {
     warnings.push("Competitive language present — not used as rejection.");
