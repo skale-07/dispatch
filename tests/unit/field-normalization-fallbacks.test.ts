@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchCanonicalField } from "../../src/applications/fieldNormalization.js";
+import { historyGroupOf, matchCanonicalField } from "../../src/applications/fieldNormalization.js";
 import { isDemographicsField as isDemographicsFieldTop } from "../../src/applications/essayDetector.js";
 
 describe("matchCanonicalField name/id fallbacks", () => {
@@ -655,6 +655,59 @@ describe("a school question is an education fact, never a demographic (night35)"
     expect(
       isDemographicsFieldTop({ ...schoolSelect, label: "Gender identity (University Diversity Survey)", options: ["Male", "Female", "Decline to self-identify"] }),
     ).toBe(true);
+  });
+});
+
+// Live HP Workday 2026-11-06 (VM lanes, app 81523ff3): the REQUIRED
+// "How Did You Hear About Us?" listbox (canonical how_heard, 77 options
+// naming diversity job boards) was deferred to the sensitive-profile path
+// and the page refused Next on it.
+describe("a field mapped to a public canonical is not a demographic by its options (UNIT_CONFIRMED)", () => {
+  const howHeard = {
+    id: "source--source",
+    label: "How Did You Hear About Us?",
+    type: "select" as const,
+    required: true,
+    name: "source",
+    canonical_field: "how_heard",
+    options: ["LinkedIn", "Indeed", "Disability:IN", "Veteran Job Board", "Hispanic Alliance for Career Enhancement", "Women in Technology"],
+  };
+  it("how_heard with self-ID words in its option list is not demographic", () => {
+    expect(isDemographicsFieldTop(howHeard)).toBe(false);
+  });
+  it("the same options under a boilerplate label with no canonical still read demographic", () => {
+    expect(
+      isDemographicsFieldTop({ ...howHeard, id: "q_1", name: "", label: "Please select one:", canonical_field: null }),
+    ).toBe(true);
+  });
+  it("a public canonical never silences the field's OWN label", () => {
+    expect(
+      isDemographicsFieldTop({ ...howHeard, label: "Veteran status", options: ["Yes", "No"] }),
+    ).toBe(true);
+  });
+  it("a sensitive canonical is demographic whatever the label says", () => {
+    expect(
+      isDemographicsFieldTop({ ...howHeard, label: "Have you served in the military?", canonical_field: "veteran_status", options: ["Yes", "No"] }),
+    ).toBe(true);
+  });
+});
+
+// Live Salesforce / HP Workday 2026-11-06 (VM lanes): the stock
+// returning-candidate radio (name=candidateIsPreviousWorker, inputs id=input-8)
+// read as "employment row 8" — "Worker" supplied the hint, the input counter
+// the index — and its bank answer was dropped as a rows-after-the-first skip.
+describe("historyGroupOf reads hint and ordinal from the same token (UNIT_CONFIRMED)", () => {
+  it("Workday and Greenhouse history rows still group", () => {
+    expect(historyGroupOf({ inputId: "workExperience-6--jobTitle", name: "workExperience-6--jobTitle" })).toEqual({ kind: "employment", index: 6 });
+    expect(historyGroupOf({ inputId: "education-2--school" })).toEqual({ kind: "education", index: 2 });
+    expect(historyGroupOf({ name: "job_application[employments_attributes][0][company_name]" })).toEqual({ kind: "employment", index: 0 });
+  });
+  it("a question whose name carries the hint and whose input id carries the counter is not a row", () => {
+    expect(historyGroupOf({ inputId: "input-8", name: "candidateIsPreviousWorker" })).toBeNull();
+    expect(historyGroupOf({ inputId: "input-12", name: "currentlyEmployed" })).toBeNull();
+  });
+  it("custom questions are never rows", () => {
+    expect(historyGroupOf({ inputId: "question_17808225008", name: "job_application[answers_attributes][3][text_value]" })).toBeNull();
   });
 });
 

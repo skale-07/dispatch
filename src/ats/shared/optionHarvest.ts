@@ -321,8 +321,21 @@ async function readListboxOptions(
     try {
       await listbox.waitFor({ state: "visible", timeout: 3_000 });
     } catch {
+      // Live Catalent wd1 2026-11-08 (VM lanes): 2 of 7 questionnaire
+      // listboxes "offered no readable options" while their siblings
+      // harvested — the pointer and JS clicks landed while the previous
+      // popup was still closing. Third tier, keyboard: focus the control
+      // and press ArrowDown, which OPENS a listbox and never selects.
       await page.keyboard.press("Escape").catch(() => undefined);
-      return [];
+      await page.waitForTimeout(400);
+      await loc.focus().catch(() => undefined);
+      await page.keyboard.press("ArrowDown").catch(() => undefined);
+      try {
+        await listbox.waitFor({ state: "visible", timeout: 2_000 });
+      } catch {
+        await page.keyboard.press("Escape").catch(() => undefined);
+        return [];
+      }
     }
   }
   // Virtualized menus mount rows over a few frames; poll briefly for a
@@ -361,7 +374,15 @@ export async function harvestFieldOptions(
   };
   const budgetMs = opts?.budgetMs ?? DEFAULT_BUDGET_MS;
   const maxFields = opts?.maxFields ?? MAX_FIELDS;
-  const candidates = fields.filter(isHarvestCandidate);
+  // Choice controls first, then the text inputs probed for hidden
+  // comboboxes: the field cap (live Catalent wd1 2026-11-08, "31
+  // select-like controls, capped at 30") must never cut a real listbox at
+  // the end of a long page while plain name boxes spend the budget.
+  const all = fields.filter(isHarvestCandidate);
+  const candidates = [
+    ...all.filter((f) => f.type !== "text"),
+    ...all.filter((f) => f.type === "text"),
+  ];
   if (candidates.length === 0) return result;
 
   const started = Date.now();

@@ -85,6 +85,27 @@ describe("default resume auto-attach (UNIT_CONFIRMED)", () => {
     expect(ensureResumeForApplication(db, appId)).toBe("already");
   });
 
+  it("re-attaches when the registered file is gone from disk (live Northrop Workday 2026-11-06)", () => {
+    const stale = path.join(tmpDir, "other-machine.pdf");
+    fs.copyFileSync(REAL_PDF, stale);
+    registerResumeMaterial({ db, applicationId: appId, filePath: stale, label: "swe" });
+    const before = getRegisteredResume(db, appId)!;
+    // The materials store copies the bytes under artifacts/; drop that
+    // copy as if the row had come from another machine's database.
+    fs.rmSync(before.path, { force: true });
+    expect(fs.existsSync(before.path)).toBe(false);
+    const defaultPath = path.join(tmpDir, "default.pdf");
+    fs.copyFileSync(REAL_PDF, defaultPath);
+    process.env.DEFAULT_RESUME_PATH = defaultPath;
+    resetConfigCache();
+
+    expect(ensureResumeForApplication(db, appId)).toBe("attached");
+    const after = getRegisteredResume(db, appId)!;
+    expect(fs.existsSync(after.path)).toBe(true);
+    // And once the file is there, nothing is re-registered again.
+    expect(ensureResumeForApplication(db, appId)).toBe("already");
+  });
+
   it("is a no-op when a resume is already registered (never overwrites)", () => {
     registerResumeMaterial({ db, applicationId: appId, filePath: REAL_PDF, label: "swe" });
     const before = getRegisteredResume(db, appId)!;

@@ -114,8 +114,9 @@ describe("field signals SQL — demographic labels cannot become signals (UNIT_C
 
   it("covers every alternative of the engine's isDemographicsField regex", () => {
     const src = fs.readFileSync(path.join(ROOT, "src", "applications", "essayDetector.ts"), "utf8");
-    const fnStart = src.indexOf("export function isDemographicsField");
-    const re = /return \/(.+?)\/\.test\(/.exec(src.slice(fnStart))?.[1] ?? "";
+    // The word list isDemographicsField tests (hoisted to a module const
+    // 2026-11-12 so the own-text and option-text reads share it).
+    const re = /const DEMOGRAPHIC_WORDS_RE =\s*\/(.+?)\/;/.exec(src)?.[1] ?? "";
     expect(re).not.toBe("");
     const sql = sqlSensitivePattern();
     for (const alt of re.split("|")) {

@@ -53,6 +53,17 @@ export type WizardWalkResult = {
   pages: WizardPageResult[];
   /** True when any walked page failed its verify (demotes the run level). */
   verifyFailed: boolean;
+  /**
+   * Why the form itself would not move on (Next disabled, a page that
+   * refused Next, Workday's error banner, an auth wall) — null when the
+   * walk ended at Review or ran out of pages. Live Salesforce wd12
+   * 2026-11-08: My Information refused Next on an unanswered required
+   * radio, every walked page still read verify_passed, the pipeline
+   * promoted to READY_TO_SUBMIT and the submit step found no Submit
+   * button. A refusal is the form's own verdict on the page that stopped
+   * it; that page is marked failed and the reason travels with the report.
+   */
+  refused: string | null;
   notes: string[];
 };
 
@@ -121,6 +132,14 @@ export async function walkWorkdayWizard(
   const notes: string[] = [];
   const pages: WizardPageResult[] = [];
   let verifyFailed = false;
+  let refused: string | null = null;
+  /** The form refused to leave the page last handed to the filler. */
+  const refuse = (why: string): void => {
+    refused = why;
+    verifyFailed = true;
+    const last = pages[pages.length - 1];
+    if (last) last.verify_passed = false;
+  };
   let authRecoveryUsed = false;
   /** #278: consecutive Next clicks that did not reach a different page. */
   let noProgressPages = 0;
@@ -156,7 +175,7 @@ export async function walkWorkdayWizard(
           ? `wizard: Next disabled on page ${extra} — blocked by: ${blockers.join(", ")}`
           : `wizard: Next disabled on page ${extra} — no unanswered required fields found (control-level block)`,
       );
-      verifyFailed = true;
+      refuse(`Next disabled on page ${extra}`);
       break;
     }
 
@@ -298,8 +317,9 @@ export async function walkWorkdayWizard(
         // Questions 1 of 2" and the review item said "No open field issues"
         // — the page's own banner named the blocker ("The field 7. … is
         // required and must have a value") and nothing read it. Name it.
-        notes.push(...(await refusedPageErrors(page)));
-        verifyFailed = true;
+        const errors = await refusedPageErrors(page);
+        notes.push(...errors);
+        refuse(`page refused Next${errors[0] ? ` — ${errors[0].replace(/^wizard: page refused Next — /, "")}` : ""}`);
         break;
       }
     } else {
@@ -313,8 +333,9 @@ export async function walkWorkdayWizard(
       notes.push(
         `wizard: Workday flagged errors on page ${extra} — stopping the walk (fields park for review)`,
       );
-      notes.push(...(await refusedPageErrors(page)));
-      verifyFailed = true;
+      const errors = await refusedPageErrors(page);
+      notes.push(...errors);
+      refuse(`Workday flagged errors on page ${extra}${errors[0] ? ` — ${errors[0].replace(/^wizard: page refused Next — /, "")}` : ""}`);
       break;
     }
 
@@ -327,19 +348,19 @@ export async function walkWorkdayWizard(
         const cleared = await options.onAuthWall(page).catch(() => false);
         if (!cleared) {
           notes.push("wizard: auth wall not cleared — stopping the walk");
-          verifyFailed = true;
+          refuse("auth wall mid-walk not cleared");
           break;
         }
         html = await page.content().catch(() => "");
         kind = classifyWorkdayPage(html);
         notes.push(`wizard: signed back in — page kind now ${kind}`);
         if (kind === "auth") {
-          verifyFailed = true;
+          refuse("auth wall mid-walk not cleared");
           break;
         }
       } else {
         notes.push("wizard: auth wall mid-walk — stopping the walk");
-        verifyFailed = true;
+        refuse("auth wall mid-walk");
         break;
       }
     }
@@ -409,7 +430,7 @@ export async function walkWorkdayWizard(
         .join(", ")}`,
     );
   }
-  return { pages, verifyFailed, notes };
+  return { pages, verifyFailed, refused, notes };
 }
 
 function safeHost(url: string): string | null {

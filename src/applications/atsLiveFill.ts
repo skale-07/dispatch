@@ -649,6 +649,13 @@ export type AtsLiveFillReport = {
     filled: number;
     verify_passed: boolean;
   }>;
+  /**
+   * The Workday walk's own stop reason when the FORM refused to move on
+   * (Next disabled, a page that refused Next, an error banner, an auth
+   * wall). Null / absent when the walk reached Review. The pipeline never
+   * promotes a refused walk to READY_TO_SUBMIT.
+   */
+  wizard_refused?: string | null;
   notes: string[];
   report_path?: string;
   navigation_supervisor?: SupervisorReport;
@@ -1970,13 +1977,45 @@ export async function runAtsLiveFill(input: {
             }
           }
           // #66a per wizard page: the page's own error UI, when verify fails.
-          if (!verifyResult.passed) {
+          let pageVerifyPassed = verifyResult.passed && fillResult.errors.length === 0;
+          if (!pageVerifyPassed) {
             const pageErrors = await readPageValidationErrors(page, {
               extraSelectors: [...workdaySelectorsV1.errorContainers],
             });
             report.notes.push(
               ...pageErrors.map((e) => `wizard page error: ${e}`),
             );
+            // #240 on every wizard page, not only the landing page (live
+            // Danaher wd1 2026-11-06, app 42766f1c): Voluntary Disclosures
+            // read 5/6 and the walk went on to Review — Workday accepted the
+            // page — yet the run parked AMBIGUOUS_FIELD "verification failed"
+            // twice on a value the page never required. Same fail-closed
+            // contract as the landing-page waiver: the completeness scan
+            // must name nothing, the page must paint no error, every miss
+            // must read EMPTY and every fill error must prove it wrote
+            // nothing.
+            const completeness = await scanRequiredCompleteness(page).catch(() => ({
+              scanned: false,
+              unanswered: [],
+              notes: [],
+            }));
+            const waiver = pageCompleteWaiver({
+              verifyPassed: verifyResult.passed,
+              verifyFields: verifyResult.fields,
+              fillErrors: fillResult.errors.map((e) => String(e)),
+              uploadOk: (report.uploads ?? []).every((u) => u.verified),
+              completeness,
+              pageValidationErrors: pageErrors,
+            });
+            if (waiver.waive) {
+              pageVerifyPassed = true;
+              report.notes.push(
+                `wizard page-complete waiver (#240): the page requires nothing further and shows no error; ` +
+                  `${waiver.waived.length} planned value(s) left empty — ${waiver.waived.slice(0, 6).join("; ")}`,
+              );
+            } else if (waiver.blocked_by) {
+              report.notes.push(`wizard page-complete waiver not applied: ${waiver.blocked_by}`);
+            }
           }
           // Resume upload lives on My Experience — retry there if page 1
           // had no control (or its upload failed to verify).
@@ -2015,7 +2054,7 @@ export async function runAtsLiveFill(input: {
           return {
             fillable: pagePlan.approvedPlan.fillable_count,
             filled: fillResult.filled.length,
-            verifyPassed: verifyResult.passed && fillResult.errors.length === 0,
+            verifyPassed: pageVerifyPassed,
           };
         }, {
           applicationId: input.capture?.applicationId ?? null,
@@ -2038,8 +2077,17 @@ export async function runAtsLiveFill(input: {
           },
         });
         report.wizard_pages = walk.pages;
+        report.wizard_refused = walk.refused;
         report.notes.push(...walk.notes);
         wizardVerifyFailed = walk.verifyFailed;
+        if (walk.refused && walk.pages.length === 0) {
+          // The LANDING page is the one the form would not leave (live
+          // Salesforce wd12 2026-11-08: My Information refused Next on an
+          // unanswered required radio). Its verify — waived or not — is
+          // overruled by the page's own refusal.
+          report.verify = { ...report.verify, passed: false };
+          report.notes.push(`wizard: the landing page refused Next (${walk.refused}) — its fill is not verified`);
+        }
       } else if (binding.id === "generic") {
         // Shared re-plan+fill+verify closure — the section-editor walk
         // (#145c, same-page editors) and the page walk (Paycom-class

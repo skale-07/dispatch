@@ -410,7 +410,10 @@ describe("wizard walk diagnostics (FIXTURE_CONFIRMED)", () => {
         page,
         async () => {
           fills += 1;
-          return { fillable: 14, filled: 11, verifyPassed: false };
+          // Live Salesforce wd12 2026-11-08: the filler's own verify of the
+          // stuck page PASSED (its planned values were all there) — the
+          // form still refused to move on.
+          return { fillable: 14, filled: 11, verifyPassed: true };
         },
         // A live-like settle so the advance poll actually runs and times out.
         { settleMs: 900 },
@@ -426,6 +429,39 @@ describe("wizard walk diagnostics (FIXTURE_CONFIRMED)", () => {
       // One wasted re-fill of the stuck page, not eight.
       expect(fills).toBe(1);
       expect(walk.pages.length).toBe(1);
+      // The form's refusal is the verdict on the page it would not leave:
+      // the page is marked failed and the reason travels with the walk.
+      expect(walk.refused).toMatch(/page refused Next/);
+      expect(walk.pages[0]?.verify_passed).toBe(false);
     });
   }, 60_000);
+
+  it("a walk that reaches Review reports no refusal", async () => {
+    const { walkWorkdayWizard } = await import("../../src/applications/workdayWizard.js");
+    const DONE_SPA = `<!DOCTYPE html><html><body>
+      <div id="stage">
+        <h2>My Information</h2>
+        <label>Email<input data-automation-id="email" type="email" name="email" /></label>
+        <button data-automation-id="bottom-navigation-next-button" type="button">Next</button>
+      </div>
+      <script>
+        document.addEventListener("click", function (e) {
+          var t = e.target;
+          if (!(t instanceof HTMLElement)) return;
+          if (t.getAttribute("data-automation-id") !== "bottom-navigation-next-button") return;
+          document.getElementById("stage").innerHTML =
+            "<h2>Review</h2><p>Check your application.</p>" +
+            "<button data-automation-id=\\"bottom-navigation-submit-button\\" type=\\"button\\">Submit</button>";
+        });
+      </script></body></html>`;
+    await withFixtureHtmlPage(DONE_SPA, async (page) => {
+      const walk = await walkWorkdayWizard(
+        page,
+        async () => ({ fillable: 0, filled: 0, verifyPassed: true }),
+        { settleMs: 0 },
+      );
+      expect(walk.refused).toBeNull();
+      expect(walk.verifyFailed).toBe(false);
+    });
+  }, 45_000);
 });

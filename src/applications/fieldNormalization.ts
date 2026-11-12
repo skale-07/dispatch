@@ -187,16 +187,30 @@ export function historyGroupOf(field: {
   // The form's own prefix ("job_application[...]") is not a history hint,
   // and an indexed custom QUESTION (Greenhouse
   // `job_application_answers_attributes_3_text_value`) is a screener row.
-  const source = `${field.inputId ?? ""} ${field.name ?? ""}`.replace(/job[_ ]?application/gi, "");
-  if (/(answer|question)/i.test(source)) return null;
-  const employment = EMPLOYMENT_HINT.test(source);
-  const education = EDUCATION_HINT.test(source);
-  if (!employment && !education) return null;
-  const indexes = Array.from(source.matchAll(/(\d{1,2})(?=[\]_.\-\s]|$)/g)).map((m) =>
-    Number(m[1]),
+  // Live Salesforce / HP Workday 2026-11-06 (VM lanes): the stock
+  // returning-candidate radio (name=candidateIsPreviousWorker, inputs
+  // id=input-8) read as "employment row 8" when the id and the name were
+  // concatenated — "Worker" supplied the hint, the unrelated input counter
+  // the index — so its bank answer was dropped as a rows-after-the-first
+  // skip and the page refused Next. A history row carries its kind AND its
+  // ordinal in the SAME token (Workday `workExperience-6--jobTitle`,
+  // Greenhouse `employments_attributes_0_title`); hint and index are read
+  // per source, never across them.
+  const sources = [field.inputId ?? "", field.name ?? ""].map((s) =>
+    s.replace(/job[_ ]?application/gi, ""),
   );
-  if (indexes.length === 0) return null;
-  return { kind: education && !employment ? "education" : "employment", index: indexes[indexes.length - 1]! };
+  if (sources.some((s) => /(answer|question)/i.test(s))) return null;
+  for (const source of sources) {
+    const employment = EMPLOYMENT_HINT.test(source);
+    const education = EDUCATION_HINT.test(source);
+    if (!employment && !education) continue;
+    const indexes = Array.from(source.matchAll(/(\d{1,2})(?=[\]_.\-\s]|$)/g)).map((m) =>
+      Number(m[1]),
+    );
+    if (indexes.length === 0) continue;
+    return { kind: education && !employment ? "education" : "employment", index: indexes[indexes.length - 1]! };
+  }
+  return null;
 }
 
 /**

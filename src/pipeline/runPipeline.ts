@@ -1478,10 +1478,14 @@ async function step(
               // required fields empty — the walk reported it (verify_passed
               // false on that page) and the pipeline still promoted to
               // READY_TO_SUBMIT, where the submit step found no Submit button.
-              // A wizard page that did not verify is a failed fill.
+              // A wizard page that did not verify is a failed fill — and so
+              // is a walk the form itself refused to move on from (live
+              // Salesforce wd12 2026-11-08: every page read verified, the
+              // page refused Next, the submit step found no Submit button).
               verifyPassed:
                 liveReport.verify?.passed === true &&
-                (liveReport.wizard_pages ?? []).every((p) => p.verify_passed),
+                (liveReport.wizard_pages ?? []).every((p) => p.verify_passed) &&
+                !liveReport.wizard_refused,
               detail: `${detected.ats} live fill: ${liveReport.fill?.filled.length ?? 0} filled${sessionNote}`,
               operatorBrief: liveReport.operator_brief,
             };

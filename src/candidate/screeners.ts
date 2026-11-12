@@ -305,7 +305,14 @@ export const SCREENER_REGISTRY: ScreenerDef[] = [
     description: "Whether the candidate is at least 18 years old",
     kind: "yes_no",
     policy: "auto_fill",
-    patterns: [/(at least|over) (18|eighteen)/, /18 years (of age|or older)/],
+    // Live Catalent Workday 2026-11-08 (VM lanes): "Are you over the age
+    // of 18?" — a required listbox — matched nothing ("over 18" was the
+    // only spelling) and the page refused Next on it. Direction-aware on
+    // purpose: "under the age of 18" must never take this key's Yes.
+    patterns: [
+      /(at least|over|older than|minimum age of) (the age of )?(18|eighteen)/,
+      /(18|eighteen)\+? (years )?(of age|or older|and older|or over|and over)/,
+    ],
     synonyms: { Yes: YES, No: NO },
   },
   {

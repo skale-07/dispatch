@@ -180,23 +180,32 @@ export function isDemographicsField(field: DiscoveredField & { canonical_field?:
   ) {
     return false;
   }
+  // Live HP Workday 2026-11-06 (VM lanes): "How Did You Hear About Us?" —
+  // mapped to how_heard, REQUIRED, 77 options naming diversity job boards
+  // — was deferred to the sensitive-profile path by the option read below
+  // and the page refused Next on it. A field already mapped to a PUBLIC
+  // canonical is understood: its own label, name and id may still call it
+  // demographic, its option list never does.
+  const ownText = `${field.label} ${field.name ?? ""} ${field.inputId ?? ""} ${field.id ?? ""}`;
+  if (field.canonical_field && !isSensitiveCanonical(field.canonical_field)) {
+    return DEMOGRAPHIC_WORDS_RE.test(normalizeFieldLabel(ownText));
+  }
   // The OPTIONS say what a boilerplate label hides ("Please check one of
   // the boxes below:" → "Yes, I have a disability…"; live Intel 2026-09-15).
   const optionText = (field.options ?? []).join(" ");
-  const n = normalizeFieldLabel(
-    `${field.label} ${field.name ?? ""} ${field.inputId ?? ""} ${field.id ?? ""} ${optionText}`,
-  );
-  // pronouns?\b, not bare "pronoun": Sierra's live "Name pronounciation"
-  // (sic) question contains the substring and was deferred to the
-  // demographics policy path — a phonetic-spelling screener is not an
-  // EEO field (2026-09-01, #118).
-  // "disabled": UKG live 2026-09-01 (#144) names the ADA self-ID radio
-  // group AreYouDisabled while its visible label is the boilerplate
-  // "Please choose one of the options below" — the question reached the
-  // predict tier (it produced nothing, but demographics must never take
-  // that path). camelCase names survive normalization concatenated, so
-  // substring, not \b.
-  return /gender|race|ethnicity|veteran|disabilit|disabled|hispanic|latino|transgender|eeo|equal opportunity|decline to (self-)?identify|sexual orientation|pronouns?\b/.test(
-    n,
-  );
+  const n = normalizeFieldLabel(`${ownText} ${optionText}`);
+  return DEMOGRAPHIC_WORDS_RE.test(n);
 }
+
+// pronouns?\b, not bare "pronoun": Sierra's live "Name pronounciation"
+// (sic) question contains the substring and was deferred to the
+// demographics policy path — a phonetic-spelling screener is not an
+// EEO field (2026-09-01, #118).
+// "disabled": UKG live 2026-09-01 (#144) names the ADA self-ID radio
+// group AreYouDisabled while its visible label is the boilerplate
+// "Please choose one of the options below" — the question reached the
+// predict tier (it produced nothing, but demographics must never take
+// that path). camelCase names survive normalization concatenated, so
+// substring, not \b.
+const DEMOGRAPHIC_WORDS_RE =
+  /gender|race|ethnicity|veteran|disabilit|disabled|hispanic|latino|transgender|eeo|equal opportunity|decline to (self-)?identify|sexual orientation|pronouns?\b/;

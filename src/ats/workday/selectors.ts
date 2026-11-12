@@ -62,10 +62,19 @@ export const workdaySelectorsV1 = {
      * own click_filter is the human-clickable control (the paced
      * diagnostic that signed in clicked exactly it) — it goes first.
      */
+    /**
+     * Live nvidia.wd5 2026-11-08 (VM lanes, two runs): this tenant labels
+     * the sign-in overlay aria-label="Submit", not "Sign In" — the
+     * aria-label match missed it, the hidden signInSubmitButton under it
+     * took the click (10 s interception timeout), and the JS click and
+     * Enter retries answered nothing. The overlay is matched by its role +
+     * automation id; the aria-label only keeps the OTHER form's overlay out
+     * (callers scope to the visible dialog first).
+     */
     signInSubmit:
-      "[role='button'][data-automation-id='click_filter'][aria-label*='sign in' i], button[data-automation-id='click_filter'], button[data-automation-id='signInSubmitButton']",
+      "[role='button'][data-automation-id='click_filter']:not([aria-label*='create' i]), button[data-automation-id='click_filter'], button[data-automation-id='signInSubmitButton']",
     createAccountSubmit:
-      "[role='button'][data-automation-id='click_filter'][aria-label*='create' i], button[data-automation-id='click_filter'], button[data-automation-id='createAccountSubmitButton']",
+      "[role='button'][data-automation-id='click_filter']:not([aria-label*='sign in' i]), button[data-automation-id='click_filter'], button[data-automation-id='createAccountSubmitButton']",
     /** Robot trap planted next to both forms — never a field, never filled. */
     honeypot: "input[data-automation-id='beecatcher'], input[name='website']",
     /** Link/button that flips between the two auth forms. */

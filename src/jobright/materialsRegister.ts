@@ -96,7 +96,21 @@ export function ensureResumeForApplication(
   // still wins when the posting requires that graduation year.
   const chosen = resumeForApplication(db, applicationId);
   const defaultPath = chosen?.path ?? getConfig().defaultResumePath;
-  const registered = getRegisteredResume(db, applicationId);
+  let registered = getRegisteredResume(db, applicationId);
+  if (registered && !fs.existsSync(registered.path)) {
+    // Live Northrop Workday 2026-11-06 (VM lanes, app 011da975): the row's
+    // verified material pointed at a path from another machine, the
+    // materials stage reported "verified resume material found" and every
+    // fill refused RESUME_PREFLIGHT_FAILED "File does not exist". A
+    // registration whose file is gone is no registration: re-attach from
+    // the resume this application should carry.
+    logger.warn("registered resume missing on disk — re-attaching", {
+      service: "jobright",
+      action: "ensure_resume",
+      metadata: { application_id: applicationId, missing_path: registered.path },
+    });
+    registered = null;
+  }
   if (registered && !chosen) return "already";
   if (registered && chosen) {
     const meta = db.prepare(`SELECT metadata_json FROM materials WHERE application_id = ? AND kind = 'resume' AND verified = 1`).get(applicationId) as { metadata_json: string } | undefined;
