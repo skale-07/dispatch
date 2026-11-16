@@ -23,6 +23,26 @@ import { readLiveHtml } from "../../browser/liveHtml.js";
  * slashes. A different id or a different slug is still a mismatch — a
  * redirected posting is never filled.
  */
+/**
+ * A vendor / employer maintenance page by its URL or title: Workday's
+ * static.community.workday.com/maintenance-page.html, an employer's
+ * "/maintenance-workday" route, a "Scheduled Maintenance" title.
+ */
+export function isMaintenancePage(finalUrl: string, title: string): boolean {
+  let host = "";
+  let pathname = "";
+  try {
+    const u = new URL(finalUrl);
+    host = u.hostname.toLowerCase();
+    pathname = u.pathname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (host === "static.community.workday.com") return true;
+  if (/(^|[/-])maintenance([-./]|$)/.test(pathname)) return true;
+  return /\b(?:scheduled|system|site|planned)\s+maintenance\b|\bunder maintenance\b|\bdown for maintenance\b/i.test(title);
+}
+
 export function samePostingPath(finalPath: string, expectedPath: string): boolean {
   const norm = (p: string): string => {
     let s = p;
@@ -347,6 +367,18 @@ export async function verifyPageBeforeMutationGeneric(
     renderWait,
   });
 
+  // VM lanes 2026-11-14/15 (bah.wd1, philips.wd3, ten rows): the tenant
+  // was in a Workday maintenance window and the apply link landed on the
+  // vendor's maintenance page — refused as UNTRUSTED_FINAL_HOST, which reads
+  // as a hijack and is treated as final. A maintenance page is the form
+  // saying "later", not "never": its own code, non-terminal, retried once
+  // the window is over.
+  if (isMaintenancePage(finalUrl, title)) {
+    return fail(
+      "SITE_MAINTENANCE",
+      `the employer site is in a maintenance window: ${finalUrl} — retry later`,
+    );
+  }
   if (!options.isTrustedHost(finalUrl)) {
     return fail(
       "UNTRUSTED_FINAL_HOST",

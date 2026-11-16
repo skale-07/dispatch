@@ -440,7 +440,7 @@ export type AppConfig = {
   automationEnabled: boolean;
   /** Pick this ATS first (preference, never a filter). Empty = standard order. */
   atsFocus: string | undefined;
-  workerLane: "ats" | "portal" | undefined;
+  workerLane: "ats" | "portal" | "workday" | undefined;
   /** Unset = every family. See src/ats/shared/atsAllowlist.ts. */
   atsAllowlist: ReadonlySet<AtsFamily> | undefined;
   agentCdpUrl: string;
@@ -621,11 +621,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   };
 }
 
-function parseWorkerLaneValue(raw: string): "ats" | "portal" | undefined {
+function parseWorkerLaneValue(raw: string): "ats" | "portal" | "workday" | undefined {
   const v = raw.trim().toLowerCase();
   if (v === "") return undefined;
-  if (v === "ats" || v === "portal") return v;
-  throw new Error(`WORKER_LANE must be ats or portal (got "${raw}")`);
+  if (v === "ats" || v === "portal" || v === "workday") return v;
+  throw new Error(`WORKER_LANE must be ats, portal or workday (got "${raw}")`);
 }
 
 export function getConfig(): AppConfig {

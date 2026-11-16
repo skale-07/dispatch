@@ -305,6 +305,23 @@ export async function walkWorkdayWizard(
     // rule: attempt caps on every retry loop). Two tries, because the first
     // non-advance can be a genuine slow SPA swap that the next pass rides out;
     // a second identical page is the page telling us it will not move.
+    if (advancedThisPage) {
+      // The form's own verdict, both ways (live Danaher wd1 2026-11-13, app
+      // 42766f1c): Workday validates every required control on Next, so a
+      // page it ADVANCED past is complete by its rules — the walk went on to
+      // Review while our read-back still said the required consent box was
+      // unchecked, and the run parked AMBIGUOUS_FIELD a third time. A page
+      // that refused Next is marked failed (below); a page the form accepted
+      // is marked accepted, its read-back misses kept as notes.
+      const prev = pages[pages.length - 1];
+      if (prev && !prev.verify_passed) {
+        prev.verify_passed = true;
+        notes.push(
+          `wizard: page ${prev.page} accepted by the form (Next advanced) — its read-back miss(es) stay noted, not blocking`,
+        );
+        verifyFailed = pages.some((p) => !p.verify_passed);
+      }
+    }
     if (!advancedThisPage) {
       noProgressPages += 1;
       if (noProgressPages >= MAX_NO_PROGRESS_PAGES) {

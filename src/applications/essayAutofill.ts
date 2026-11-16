@@ -46,7 +46,9 @@ export const SENSITIVE_QUESTION =
 export function isAgeEligibilityQuestion(label: string): boolean {
   const l = label.replace(/\s+/g, " ");
   return (
-    /\b(?:at least|over|minimum of|minimum age of)\s+(?:18|eighteen)\b|\b(?:18|eighteen)\s+years?\s+(?:of age|or older|old or older)|\b(?:18|eighteen)\s*\+/i.test(l) &&
+    // "over the age of 18" (live Catalent wd1 2026-11-13): the lead word may
+    // be followed by "the age of" before the number.
+    /\b(?:at least|over|older than|minimum of|minimum age of)\s+(?:the age of\s+)?(?:18|eighteen)\b|\b(?:18|eighteen)\s+years?\s+(?:of age|or older|old or older)|\b(?:18|eighteen)\s*\+/i.test(l) &&
     !/\b(?:rac(?:e|ial)|ethnic|hispanic|latino|gender|sex|pronoun|veteran|disabilit|disabled|sexual orientation|transgender|felony|convict|criminal|date of birth)\b/i.test(l)
   );
 }

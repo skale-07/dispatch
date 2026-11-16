@@ -312,6 +312,16 @@ async function readListboxOptions(
     .map((s) => `${s.trim()}:not([data-automation-id='selectedItemList'])`)
     .join(", ");
   const listbox = page.locator(withoutChips).filter({ visible: true }).first();
+  // Probe-confirmed on HP wd5 2026-11-13: right after Escape the PREVIOUS
+  // control's popup is still on screen while it closes, so the next
+  // control's click landed on it and the "first visible listbox" was the
+  // closing list (read as "no readable options"). Let it finish closing
+  // before this control's popup is awaited — bounded.
+  if (await listbox.isVisible().catch(() => false)) {
+    await page.keyboard.press("Escape").catch(() => undefined);
+    await listbox.waitFor({ state: "hidden", timeout: 2_000 }).catch(() => undefined);
+    await clickTarget.click({ timeout: OPEN_TIMEOUT_MS, force: true }).catch(() => undefined);
+  }
   try {
     await listbox.waitFor({ state: "visible", timeout: OPEN_TIMEOUT_MS });
   } catch {
@@ -333,8 +343,18 @@ async function readListboxOptions(
       try {
         await listbox.waitFor({ state: "visible", timeout: 2_000 });
       } catch {
+        // Last tier: let the previous popup's close settle, then one more
+        // pointer click (live HP wd5 2026-11-13: the row after a 193-row
+        // list never opened on the first clicks).
         await page.keyboard.press("Escape").catch(() => undefined);
-        return [];
+        await page.waitForTimeout(1_500);
+        await clickTarget.click({ timeout: OPEN_TIMEOUT_MS, force: true }).catch(() => undefined);
+        try {
+          await listbox.waitFor({ state: "visible", timeout: 2_500 });
+        } catch {
+          await page.keyboard.press("Escape").catch(() => undefined);
+          return [];
+        }
       }
     }
   }
@@ -353,6 +373,8 @@ async function readListboxOptions(
     options = next;
   }
   await page.keyboard.press("Escape").catch(() => undefined);
+  // The popup must be GONE before the next control is opened (see above).
+  await listbox.waitFor({ state: "hidden", timeout: 2_000 }).catch(() => undefined);
   return options;
 }
 

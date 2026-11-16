@@ -28,25 +28,35 @@ import { clearPickStamp } from "./rePickCooldown.js";
  *   - Each lane arms its own automation session (stage suffix) and drives
  *     its own debug Chrome profile + CDP port.
  */
-export type WorkerLane = "ats" | "portal";
-export const WORKER_LANES: readonly WorkerLane[] = ["ats", "portal"];
-/** The families the ats lane owns — the desktop build's deterministic fillers. */
-export const ATS_LANE_FAMILIES: ReadonlySet<string> = new Set<string>(DESKTOP_ATS_ALLOWLIST);
+/**
+ * Operator 2026-11-16: "have one arm focused on applying to workday jobs and
+ * have another arm that optimizes for lever/ashby/greenhouse and etc." —
+ * Workday is its own lane: its account walls and multi-page wizards cost
+ * minutes per row and were starving the one-page vendor forms of cycles.
+ */
+export type WorkerLane = "ats" | "portal" | "workday";
+export const WORKER_LANES: readonly WorkerLane[] = ["ats", "portal", "workday"];
+/** The families the ats lane owns — the desktop build's deterministic one-page fillers (Workday has its own lane). */
+export const ATS_LANE_FAMILIES: ReadonlySet<string> = new Set<string>(
+  DESKTOP_ATS_ALLOWLIST.filter((f) => f !== "workday"),
+);
+export const WORKDAY_LANE_FAMILIES: ReadonlySet<string> = new Set<string>(["workday"]);
 export const LANE_KEY = "worker_lane";
 export const CLAIM_BY_KEY = "picked_by";
 export const CLAIM_UNTIL_KEY = "picked_until";
 /** Longer than any per-app budget plus its navigation; a crashed worker's claim lapses on its own. */
 export const CLAIM_TTL_MS = 30 * 60_000;
 
-export function otherLane(lane: WorkerLane): WorkerLane {
-  return lane === "ats" ? "portal" : "ats";
-}
-
 /** The lane a known ATS family belongs to; null for no family (an unresolved row). */
 export function laneForFamily(family: string | null | undefined): WorkerLane | null {
   const f = (family ?? "").trim().toLowerCase();
   if (!f || f === "unknown") return null;
+  if (WORKDAY_LANE_FAMILIES.has(f)) return "workday";
   return ATS_LANE_FAMILIES.has(f) ? "ats" : "portal";
+}
+
+function isWorkerLane(v: unknown): v is WorkerLane {
+  return v === "ats" || v === "portal" || v === "workday";
 }
 
 function parseVersions(versionsJson: string | null | undefined): Record<string, unknown> {
@@ -63,21 +73,25 @@ function parseVersions(versionsJson: string | null | undefined): Record<string, 
 /** The explicit lane tag on a row, from its raw versions_json (null = none). */
 export function laneTagOf(versionsJson: string | null | undefined): WorkerLane | null {
   const v = parseVersions(versionsJson)[LANE_KEY];
-  return v === "ats" || v === "portal" ? v : null;
+  return isWorkerLane(v) ? v : null;
 }
 
 /**
- * Whether a worker of `lane` may be handed this row. The tag wins over the
- * family (a hand-off is deliberate); an unresolved row goes to the ats lane.
+ * Whether a worker of `lane` may be handed this row. A KNOWN family decides
+ * (the lane map is the one source of truth, so a row tagged under an older
+ * map — every Workday row carried "ats" before 2026-11-16 — still lands in
+ * the lane that owns its family); the tag decides only for a row whose
+ * family is not known yet (a hand-off of an unresolved row); an untagged
+ * unresolved row goes to the ats lane, which resolves it.
  */
 export function rowBelongsToLane(
   row: { versions_json?: string | null; family: string | null | undefined },
   lane: WorkerLane,
 ): boolean {
-  const tagged = laneTagOf(row.versions_json);
-  if (tagged) return tagged === lane;
   const byFamily = laneForFamily(row.family);
   if (byFamily) return byFamily === lane;
+  const tagged = laneTagOf(row.versions_json);
+  if (tagged) return tagged === lane;
   return lane === "ats";
 }
 
@@ -156,10 +170,10 @@ export function unpick(db: Db, applicationId: string): void {
 
 /** The arm-session stage a lane uses: the portal lane arms beside the base stage, never over it. */
 export function armStageFor(lane: WorkerLane | undefined, base: string): string {
-  return lane === "portal" ? `${base}:portal` : base;
+  return lane && lane !== "ats" ? `${base}:${lane}` : base;
 }
 
-/** The applier debug-Chrome profile suffix for this process's lane ("" outside the portal lane). */
+/** The applier debug-Chrome profile suffix for this process's lane ("" in the ats lane and outside lane mode). */
 export function laneProfileSuffix(lane: WorkerLane | undefined = getConfig().workerLane): string {
-  return lane === "portal" ? "-portal" : "";
+  return lane && lane !== "ats" ? `-${lane}` : "";
 }

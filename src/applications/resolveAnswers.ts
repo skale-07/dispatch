@@ -331,6 +331,12 @@ export function buildFillPlan(
       const heldReal =
         held !== "" && !/^(select( one)?|choose|please select|--|—|none)$/i.test(held);
       const screenerHit = opts.screenerResolutions?.get(field.id);
+      // The row's ORDINAL on the page (first row = 0), never Workday's raw
+      // row number (live Salesforce wd12 2026-11-12: education-78--… is the
+      // FIRST and only education row; "78 ≥ 1" dropped the bank's expected
+      // graduation date as a rows-after-the-first skip and the page refused
+      // Next on "To (Actual or Expected)").
+      const ordinal = rowOrdinals.get(`${historyGroup.kind}:${historyGroup.index}`) ?? 0;
       if (heldReal) {
         entries.push({
           field_id: field.id,
@@ -348,7 +354,6 @@ export function buildFillPlan(
       // File inputs and the essay/demographic routing below are untouched
       // — this is a resume fact, keyed by the control's own id or label.
       if (field.type !== "file" && !isDemographicsField(field)) {
-        const ordinal = rowOrdinals.get(`${historyGroup.kind}:${historyGroup.index}`) ?? 0;
         const structured = historyRowAnswer(field, ordinal, profile);
         if (structured.answer) {
           entries.push({
@@ -375,7 +380,7 @@ export function buildFillPlan(
           continue;
         }
       }
-      if (historyGroup.index >= 1 && !field.canonical_field && screenerHit?.status === "fill") {
+      if (ordinal >= 1 && !field.canonical_field && screenerHit?.status === "fill") {
         entries.push({
           field_id: field.id,
           label: field.label,
@@ -383,7 +388,7 @@ export function buildFillPlan(
           canonical_field: null,
           action: "skip_unmapped",
           value: null,
-          reason: `${historyGroup.kind} row ${historyGroup.index} — the profile holds one entry; not answered from the bank`,
+          reason: `${historyGroup.kind} row ${ordinal + 1} (page row ${historyGroup.index}) — the profile holds one entry; not answered from the bank`,
         });
         continue;
       }

@@ -1574,9 +1574,19 @@ async function listboxForControl(page: Page, loc: Locator): Promise<Locator> {
     (el: {
       closest: (s: string) => { getAttribute: (n: string) => string | null } | null;
       getAttribute: (n: string) => string | null;
+      ownerDocument: { getElementById: (id: string) => { getAttribute: (n: string) => string | null } | null };
     }) => {
       const wrap = el.closest("[aria-owns]");
-      return wrap?.getAttribute("aria-owns") ?? el.getAttribute("aria-controls");
+      const id = wrap?.getAttribute("aria-owns") ?? el.getAttribute("aria-controls");
+      if (!id) return null;
+      // Live Salesforce wd12 2026-11-12 (Degree beside a Skills prompt):
+      // the ownership walk landed on the always-visible CHIP list of a
+      // neighbouring multiselect ("Computer Science | Python …"), read it
+      // as the Degree options and refused every pick. Selected chips are
+      // never a popup.
+      const owned = el.ownerDocument.getElementById(id);
+      if (owned && owned.getAttribute("data-automation-id") === "selectedItemList") return null;
+      return id;
     },
   );
   if (ownedId) {
@@ -1662,7 +1672,13 @@ async function clickListedOption(
       .getByRole("option", { name: rolePick.label, exact: true })
       .filter({ visible: true });
     if ((await byRole.count().catch(() => 0)) > 0) {
-      await byRole.first().click({ timeout: 5_000, force: true });
+      // Workday prompt rows (live HP wd5 2026-11-13, Field of Study): the
+      // role=option row wraps a `promptOption` div that carries the click
+      // handler — the category drill only happens from the inner node.
+      const row = byRole.first();
+      const inner = row.locator("[data-automation-id='promptOption']").first();
+      const target = (await inner.count().catch(() => 0)) > 0 ? inner : row;
+      await target.click({ timeout: 5_000, force: true });
       return { label: rolePick.label, via: rolePick.via };
     }
     const byClass = listbox
@@ -1913,6 +1929,39 @@ export async function fillComboboxControl(
     }
   }
 
+  // Live Salesforce wd12 2026-11-12 (education Degree, app 8f337263): a
+  // popup the PREVIOUS control left open was the only visible listbox; the
+  // Degree click opened nothing new, the ownership fallback read the stray
+  // list and the pick refused "no option matches Bachelor of Science
+  // (Computer Science | Python …)". No other control's popup may be open
+  // when this one is opened: close strays first (Escape never selects).
+  const strays = await page
+    .locator(
+      LISTBOX_SELECTOR.split(",")
+        .map((s) => `${s.trim()}:not([data-automation-id='selectedItemList'])`)
+        .join(", "),
+    )
+    .filter({ visible: true })
+    .count()
+    .catch(() => 0);
+  if (strays > 0) {
+    await page.keyboard.press("Escape").catch(() => undefined);
+    // Probe-confirmed on HP wd5 2026-11-13: a Workday popup stays on
+    // screen for a moment after Escape; opening the next control under it
+    // reads the closing list. Wait for it to be gone, bounded.
+    await page
+      .locator(
+        LISTBOX_SELECTOR.split(",")
+          .map((s) => `${s.trim()}:not([data-automation-id='selectedItemList'])`)
+          .join(", "),
+      )
+      .filter({ visible: true })
+      .first()
+      .waitFor({ state: "hidden", timeout: 2_000 })
+      .catch(() => undefined);
+    notes.push(`closed ${strays} stray popup(s) left open by another control before opening`);
+  }
+
   const opened = await openCombobox(page, loc);
   notes.push(...opened.notes);
 
@@ -2065,6 +2114,15 @@ export async function fillComboboxControl(
         if (focusedForEnter) {
           await page.keyboard.press("Enter").catch(() => undefined);
           await page.waitForTimeout(700);
+          // A Workday prompt SEARCH answers Enter from the server (live HP
+          // wd5 2026-11-13: the drilled level landed ~1.4 s after the
+          // click): give the result list a bounded moment before reading.
+          for (let i = 0; i < 6; i++) {
+            const rowsNow = await collectOptions();
+            if (rowsNow.length > 0 && pickOptionLabel(rowsNow, expectedText).ok) break;
+            if (await readComboboxValue(loc)) break;
+            await page.waitForTimeout(500);
+          }
           const afterEnter = await readComboboxValue(loc);
           const enterHit =
             afterEnter &&
@@ -2262,12 +2320,43 @@ export async function fillComboboxControl(
         const catRow = await clickListedOption(listbox, cat);
         if (!catRow) continue;
         await page.waitForTimeout(800);
-        const drilled = await collectOptions();
-        const changed =
+        let drilled = await collectOptions();
+        let changed =
           drilled.length > 0 &&
           drilled.join("|") !== level1.join("|");
+        // Live HP wd5 2026-11-12 (Field of Study, app 81523ff3): the
+        // drilled level ("Partial List (First 500 Entries)") is served by
+        // the tenant and lands after the 800 ms read — the category looked
+        // flat and "Computer Science" was never looked for. Poll, bounded.
+        for (let i = 0; i < 8 && !changed; i++) {
+          await page.waitForTimeout(500);
+          drilled = await collectOptions();
+          changed = drilled.length > 0 && drilled.join("|") !== level1.join("|");
+        }
+        notes.push(
+          `drill: clicked "${catRow.label}" — ${changed ? `${drilled.length} row(s) in the level` : "list unchanged"}`,
+        );
         if (changed) {
-          const leaf = await clickListedOption(listbox, expectedText, acceptListed);
+          let leaf = await clickListedOption(listbox, expectedText, acceptListed);
+          if (!leaf && typeable) {
+            // A 500-row level is virtualized: the leaf may exist and not be
+            // rendered. Workday's prompt search applies WITHIN the open
+            // category — type the answer there and look again (bounded);
+            // residue is cleared when nothing surfaces.
+            await loc.click({ force: true, timeout: 2_000 }).catch(() => undefined);
+            await page.keyboard.type(expectedText, { delay: 25 }).catch(() => undefined);
+            for (let i = 0; i < 12 && !leaf; i++) {
+              await page.waitForTimeout(250);
+              leaf = await clickListedOption(listbox, expectedText, acceptListed);
+            }
+            if (leaf) {
+              notes.push(`typed "${expectedText}" inside "${catRow.label}"`);
+            } else {
+              await page.keyboard.press("ControlOrMeta+a").catch(() => undefined);
+              await page.keyboard.press("Delete").catch(() => undefined);
+              notes.push(`typed "${expectedText}" inside "${catRow.label}" — nothing surfaced; residue cleared`);
+            }
+          }
           if (leaf) {
             notes.push(
               `drilled into "${catRow.label}" and picked leaf "${leaf.label}"`,

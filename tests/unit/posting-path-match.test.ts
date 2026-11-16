@@ -1,9 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
+  isMaintenancePage,
   oneclickContinuationConvicted,
   returnUrlContinuationConvicted,
   samePostingPath,
 } from "../../src/ats/shared/preMutationGate.js";
+
+// VM lanes 2026-11-14/15 (bah.wd1, philips.wd3): a Workday maintenance
+// window landed ten rows on the vendor's maintenance page, refused as
+// UNTRUSTED_FINAL_HOST (final) instead of "later".
+describe("a maintenance page is a retry, never an untrusted host (UNIT_CONFIRMED)", () => {
+  it("recognises the vendor page, an employer's maintenance route and a maintenance title", () => {
+    expect(isMaintenancePage("https://static.community.workday.com/maintenance-page.html", "")).toBe(true);
+    expect(isMaintenancePage("https://www.careers.philips.com/global/en/maintenance-workday", "Careers")).toBe(true);
+    expect(isMaintenancePage("https://acme.wd5.myworkdayjobs.com/en-US/careers", "Scheduled Maintenance")).toBe(true);
+  });
+  it("a posting or apply page is not one", () => {
+    expect(isMaintenancePage("https://acme.wd5.myworkdayjobs.com/en-US/careers/job/Austin/Intern_R1/apply", "Intern")).toBe(false);
+    expect(isMaintenancePage("https://boards.greenhouse.io/acme/jobs/1", "Maintenance Engineer Intern")).toBe(false);
+    expect(isMaintenancePage("not a url", "Scheduled Maintenance")).toBe(false);
+  });
+});
 
 /**
  * Night19 #51 (2026-08-30, Philips careers): the site canonicalised the

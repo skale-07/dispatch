@@ -493,7 +493,22 @@ export function discoverFieldsFromHtml(
       (!resolved ||
         isUninformativeLabel(resolved) ||
         ownText.length > resolved.length * 2);
-    const btnLabel = useOwnText ? ownText : resolved;
+    let btnLabel = useOwnText ? ownText : resolved;
+    // Live HP wd5 2026-11-12 (app 81523ff3): Workday's stock Languages row
+    // (`language-N--…`) labels its REQUIRED proficiency listbox a bare
+    // "Overall" — no bank tier, no prediction can read a level question
+    // from that word, and the page refused Next on it. The row's own
+    // Language control names the language ("Language English Required"):
+    // the proficiency question is "<language> language proficiency".
+    if (btnId && btnLabel && /^language-\d+--/.test(btnId) && /^(overall|proficiency|level)$/i.test(cleanLabel(btnLabel))) {
+      const row = btnId.slice(0, btnId.indexOf("--"));
+      const langTag = new RegExp(`<button\\b[^>]*\\bid=["']${row}--language["'][^>]*>`, "i").exec(html)?.[0] ?? "";
+      const lang = (getAttr(langTag, "aria-label") ?? "")
+        .replace(/^language\s*/i, "")
+        .replace(/\s*required$/i, "")
+        .trim();
+      if (lang && !/^select one$/i.test(lang)) btnLabel = `${lang} language proficiency (${cleanLabel(btnLabel)})`;
+    }
     if (!btnId || !btnLabel || isUninformativeLabel(btnLabel)) continue;
     const btnName = getAttr(battrs, "name") ?? undefined;
     const current = useOwnText ? "" : ownText;

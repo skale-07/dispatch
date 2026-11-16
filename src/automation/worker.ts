@@ -1449,6 +1449,9 @@ export async function runAutomationSession(
       const targets = report.per_app.filter(
         (a) =>
           !a.submitted &&
+          // A maintenance window is nothing to triage: the row waits out the
+          // #279 cooldown and is picked again when the site is back.
+          !/SITE_MAINTENANCE/.test(a.stop_reason ?? "") &&
           (TRIAGEABLE_END_STATES.has(a.end_state ?? "") ||
             (a.stopped === "gate" && GATE_PARK_STATES.has(a.end_state ?? ""))),
       );

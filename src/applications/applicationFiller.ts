@@ -197,6 +197,23 @@ export function releaseUnplaceableProfileMappings(
       f.mapping_confidence = "none";
       continue;
     }
+    // Live Amgen wd1 2026-11-12 (app 4c0f77db): "Are you currently enrolled
+    // in a program within a scientific field of study…?" — a Yes/No listbox
+    // already holding "No" — alias-mapped to `major` by its "field of
+    // study" phrase, the plan wanted the profile's major on it and the
+    // page parked on "holds a different value than planned". A select
+    // whose current answer is a Yes/No is a yes/no question: a TEXT
+    // profile fact can never be its answer, with or without a harvested
+    // option list.
+    const current = String(f.currentValue ?? "").trim();
+    if (f.type === "select" && /^(?:yes|no)$/i.test(current)) {
+      const raw = getProfileValue(profile, f.canonical_field);
+      if (!/^(?:yes|no|true|false)$/i.test(String(raw ?? "").trim())) {
+        f.canonical_field = null;
+        f.mapping_confidence = "none";
+        continue;
+      }
+    }
     if (options.length < 2) continue;
     const raw = getProfileValue(profile, f.canonical_field);
     // An option control mapped to a profile canonical the profile does

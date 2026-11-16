@@ -37,23 +37,35 @@ import { lastPickedAtOf } from "../../src/queue/rePickCooldown.js";
 describe("worker lanes — membership and claims (UNIT_CONFIRMED)", () => {
   it("names the lane of a family; an unresolved row has none", () => {
     expect(laneForFamily("greenhouse")).toBe("ats");
-    expect(laneForFamily("Workday")).toBe("ats");
+    expect(laneForFamily("lever")).toBe("ats");
+    expect(laneForFamily("ashby")).toBe("ats");
+    // Operator 2026-11-16: Workday is its own arm.
+    expect(laneForFamily("Workday")).toBe("workday");
     expect(laneForFamily("generic")).toBe("portal");
     expect(laneForFamily("workable")).toBe("portal");
     expect(laneForFamily(null)).toBeNull();
     expect(laneForFamily("unknown")).toBeNull();
   });
 
-  it("a hand-off tag beats the family; an unresolved row belongs to the ats lane only", () => {
+  it("a known family decides; the tag decides for an unresolved row; an untagged unresolved row is the ats lane's", () => {
     expect(rowBelongsToLane({ family: "greenhouse" }, "ats")).toBe(true);
     expect(rowBelongsToLane({ family: "greenhouse" }, "portal")).toBe(false);
     expect(rowBelongsToLane({ family: "generic" }, "portal")).toBe(true);
+    expect(rowBelongsToLane({ family: "workday" }, "workday")).toBe(true);
+    expect(rowBelongsToLane({ family: "workday" }, "ats")).toBe(false);
     expect(rowBelongsToLane({ family: null }, "ats")).toBe(true);
     expect(rowBelongsToLane({ family: null }, "portal")).toBe(false);
+    expect(rowBelongsToLane({ family: null }, "workday")).toBe(false);
     const tagged = JSON.stringify({ worker_lane: "portal" });
-    expect(rowBelongsToLane({ versions_json: tagged, family: "greenhouse" }, "portal")).toBe(true);
-    expect(rowBelongsToLane({ versions_json: tagged, family: "greenhouse" }, "ats")).toBe(false);
+    // A hand-off of an UNRESOLVED row is honoured by its tag.
+    expect(rowBelongsToLane({ versions_json: tagged, family: null }, "portal")).toBe(true);
+    expect(rowBelongsToLane({ versions_json: tagged, family: null }, "ats")).toBe(false);
+    // A known family outranks a stale tag (every Workday row carried "ats" before 2026-11-16).
+    const staleAts = JSON.stringify({ worker_lane: "ats" });
+    expect(rowBelongsToLane({ versions_json: staleAts, family: "workday" }, "workday")).toBe(true);
+    expect(rowBelongsToLane({ versions_json: staleAts, family: "workday" }, "ats")).toBe(false);
     expect(laneTagOf(tagged)).toBe("portal");
+    expect(laneTagOf(JSON.stringify({ worker_lane: "workday" }))).toBe("workday");
     expect(laneTagOf("{not json")).toBeNull();
   });
 
@@ -73,7 +85,9 @@ describe("worker lanes — membership and claims (UNIT_CONFIRMED)", () => {
     expect(armStageFor(undefined, L3_SESSION_STAGE)).toBe(L3_SESSION_STAGE);
     expect(armStageFor("ats", L3_SESSION_STAGE)).toBe(L3_SESSION_STAGE);
     expect(armStageFor("portal", L3_SESSION_STAGE)).toBe(`${L3_SESSION_STAGE}:portal`);
+    expect(armStageFor("workday", L3_SESSION_STAGE)).toBe(`${L3_SESSION_STAGE}:workday`);
     expect(laneProfileSuffix("portal")).toBe("-portal");
+    expect(laneProfileSuffix("workday")).toBe("-workday");
     expect(laneProfileSuffix("ats")).toBe("");
     expect(laneProfileSuffix(undefined)).toBe("");
   });
@@ -84,7 +98,7 @@ describe("worker lanes — the picker, hand-off tags and arm sessions (UNIT_CONF
   let db: Db;
   const savedLane = process.env.WORKER_LANE;
 
-  function setLane(lane: "ats" | "portal" | undefined): void {
+  function setLane(lane: "ats" | "portal" | "workday" | undefined): void {
     if (lane === undefined) delete process.env.WORKER_LANE;
     else process.env.WORKER_LANE = lane;
     resetConfigCache();
@@ -141,6 +155,7 @@ describe("worker lanes — the picker, hand-off tags and arm sessions (UNIT_CONF
   it("each lane is handed only its own rows; the unresolved row goes to the ats lane", () => {
     const greenhouse = queued({ employerUrl: "https://boards.greenhouse.io/acme/jobs/1" });
     const portal = queued({ employerUrl: "https://careers.acme-corp.com/apply/123" });
+    const workday = queued({ employerUrl: "https://acme.wd5.myworkdayjobs.com/en-US/careers/job/Austin-TX/Software-Engineering-Intern_R12345" });
     const unresolved = queued({});
 
     setLane("ats");
@@ -150,17 +165,20 @@ describe("worker lanes — the picker, hand-off tags and arm sessions (UNIT_CONF
     setLane("portal");
     // The ats lane's claims are its own; the portal lane sees only the portal row.
     expect(drain(new Set())).toEqual([portal]);
+
+    setLane("workday");
+    expect(drain(new Set())).toEqual([workday]);
   });
 
-  it("a hand-off tag moves a row to the other lane and clears the claim", () => {
-    const greenhouse = queued({ employerUrl: "https://boards.greenhouse.io/acme/jobs/1" });
+  it("a hand-off tag moves an unresolved row to another lane and clears the claim", () => {
+    const unresolved = queued({});
     setLane("ats");
-    expect(pickNextApplication(db, new Set())).toBe(greenhouse);
-    expect(versionsOf(greenhouse)[CLAIM_BY_KEY]).toBe("ats");
-    expect(typeof versionsOf(greenhouse)[CLAIM_UNTIL_KEY]).toBe("string");
+    expect(pickNextApplication(db, new Set())).toBe(unresolved);
+    expect(versionsOf(unresolved)[CLAIM_BY_KEY]).toBe("ats");
+    expect(typeof versionsOf(unresolved)[CLAIM_UNTIL_KEY]).toBe("string");
 
-    handOffToLane(db, greenhouse, "portal");
-    const v = versionsOf(greenhouse);
+    handOffToLane(db, unresolved, "portal");
+    const v = versionsOf(unresolved);
     expect(v["worker_lane"]).toBe("portal");
     expect(CLAIM_BY_KEY in v).toBe(false);
     // The hand-off is deliberate: the #279 stamp goes too, so the other lane
@@ -168,9 +186,18 @@ describe("worker lanes — the picker, hand-off tags and arm sessions (UNIT_CONF
     expect("last_picked_at" in v).toBe(false);
 
     setLane("portal");
-    expect(pickNextApplication(db, new Set())).toBe(greenhouse);
+    expect(pickNextApplication(db, new Set())).toBe(unresolved);
     setLane("ats");
     expect(pickNextApplication(db, new Set())).toBeNull();
+  });
+
+  it("a Workday row tagged under the two-lane map still goes to the workday lane", () => {
+    const workday = queued({ employerUrl: "https://acme.wd5.myworkdayjobs.com/en-US/careers/job/Austin-TX/Software-Engineering-Intern_R12345" });
+    db.prepare(`UPDATE applications SET versions_json = ? WHERE id = ?`).run(JSON.stringify({ worker_lane: "ats" }), workday);
+    setLane("ats");
+    expect(pickNextApplication(db, new Set())).toBeNull();
+    setLane("workday");
+    expect(pickNextApplication(db, new Set())).toBe(workday);
   });
 
   it("a live claim by the other worker hides the row until it lapses", () => {

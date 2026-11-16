@@ -54,6 +54,27 @@ describe("a sensitive canonical is demographic by mapping, not by label (UNIT_CO
     expect(mapped[4]?.canonical_field).toBe("work_authorization");
   });
 
+  it("a select already answering Yes/No never keeps a text profile fact (live Amgen wd1 2026-11-12)", () => {
+    const withMajor = parsePublicProfile({
+      legal_name: { first: "Ada", last: "Lovelace" },
+      email: "ada@example.com",
+      major: "Computer Science",
+      work_authorization: "Yes",
+    });
+    const mapped = [
+      // Harvest failed (no options) but the control shows its current answer.
+      field({ id: "s1", options: [], currentValue: "No", label: "Are you currently enrolled in a program within a scientific field of study?", canonical_field: "major" }),
+      // A yes/no-valued fact may stay on a yes/no select.
+      field({ id: "s2", options: [], currentValue: "Yes", label: "Are you authorized to work in the US?", canonical_field: "work_authorization" }),
+      // A real text select keeps its fact.
+      field({ id: "s3", options: ["Select One", "Computer Science", "Economics"], currentValue: "Select One", label: "Field of study", canonical_field: "major" }),
+    ];
+    releaseUnplaceableProfileMappings(mapped, withMajor);
+    expect(mapped[0]?.canonical_field).toBeNull();
+    expect(mapped[1]?.canonical_field).toBe("work_authorization");
+    expect(mapped[2]?.canonical_field).toBe("major");
+  });
+
   it("isDemographicsField reads the canonical before the label", () => {
     expect(isDemographicsField(field({}))).toBe(true);
     expect(isDemographicsField(field({ canonical_field: null, label: "Have you served in the military?" }))).toBe(false);
