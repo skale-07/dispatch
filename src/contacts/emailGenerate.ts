@@ -10,7 +10,12 @@ import { getApplication, transitionApplication } from "../queue/stateMachine.js"
 import { upsertOpenReviewItem } from "../queue/reviewItems.js";
 import { candidateIdentity } from "../candidate/identity.js";
 import { loadPersona, type Persona } from "../candidate/personas.js";
+import { educationForApplication } from "../candidate/applicationEducation.js";
 import { getContact, type ContactRow } from "./repository.js";
+import {
+  PLACEHOLDER_IDENTITY_TEXT,
+  isPlaceholderJobIdentity,
+} from "../outreach/recipientCompanyMatch.js";
 import { hasLlmKey, LLM_KEY_HINT, type EmailLlmClient } from "./emailLlm.js";
 
 export const OUTREACH_PROMPT_VERSION = "outreach-email.v4";
@@ -99,7 +104,56 @@ export type EmailContext = {
   /** description grounds [team/product/background]; null when unknown. */
   job: { company: string; role: string; description: string | null };
   persona: Persona;
+  /**
+   * Operator 2026-11-17: an application made under the early-graduation
+   * policy (the posting required graduating by 2028, the 2028 resume went
+   * out) tells the contact the same story — "a Hopkins sophomore
+   * graduating in May 2028" — in the email, and the draft carries that
+   * resume. Null for a baseline application.
+   */
+  education?: { standing: string; graduation: string; statement: string } | null;
 };
+
+/** Whether the body names a field of study — in full or in its usual short form. */
+export function bodyNamesMajor(body: string, major: string): boolean {
+  const b = body.toLowerCase().replace(/\s+/g, " ");
+  const m = major.toLowerCase().replace(/\s+/g, " ").trim();
+  if (b.includes(m)) return true;
+  const shortForms: Record<string, RegExp[]> = {
+    "applied mathematics & statistics": [/applied math(?:ematics)?(?: (?:&|and) stat(?:istic)?s)?/, /\bams\b/],
+    "applied mathematics and statistics": [/applied math(?:ematics)?(?: (?:&|and) stat(?:istic)?s)?/, /\bams\b/],
+    "computer science": [/computer science/, /\bcs\b/],
+    economics: [/\becon(?:omics)?\b/],
+  };
+  return (shortForms[m] ?? []).some((re) => re.test(b));
+}
+
+/**
+ * The signature's majors line, from the persona's fields of study:
+ * "Applied Mathematics & Statistics, Computer Science, & Economics". It was
+ * a literal ("Applied Mathematics, Economics, & Public Health") that no
+ * longer described the operator (2026-11-21) — the persona is the one
+ * place the majors are declared, so the signature follows it.
+ */
+export function signatureMajorsLine(majors: readonly string[]): string {
+  const list = majors.map((m) => m.trim()).filter(Boolean);
+  if (list.length <= 1) return list[0] ?? "";
+  if (list.length === 2) return `${list[0]} & ${list[1]}`;
+  return `${list.slice(0, -1).join(", ")}, & ${list[list.length - 1]}`;
+}
+
+/** The fields of study as prose: "A, B, and C" (what the first paragraph says). */
+export function fieldsOfStudyProse(majors: readonly string[]): string {
+  const list = majors.map((m) => m.trim()).filter(Boolean);
+  if (list.length <= 1) return list[0] ?? "";
+  if (list.length === 2) return `${list[0]} and ${list[1]}`;
+  return `${list.slice(0, -1).join(", ")}, and ${list[list.length - 1]}`;
+}
+
+/** The sentence a 2028-application email must carry (validated verbatim, case-insensitive). */
+export function educationClaim(education: NonNullable<EmailContext["education"]>): string {
+  return `${education.standing.toLowerCase()} at Johns Hopkins graduating in ${education.graduation}`;
+}
 
 /** Pure prompt assembly — testable without any client. */
 export function buildEmailPrompt(input: {
@@ -125,11 +179,39 @@ export function buildEmailPrompt(input: {
     "## Output schema (JSON object, nothing else)",
     schemaDescription,
   ].join("\n");
-  const personaBlock = `## Applicant persona\n${JSON.stringify(input.context.persona, null, 2)}`;
+  const education = input.context.education ?? null;
+  // A 2028 application's persona carries that class year: the model must
+  // not see 2029 anywhere it could copy from. Baseline calls keep the
+  // byte-identical (cached) persona block.
+  const personaForCall = education
+    ? {
+        ...input.context.persona,
+        education: { ...input.context.persona.education, class_year: Number(education.graduation.match(/\b20\d{2}\b/)?.[0] ?? input.context.persona.education.class_year) },
+      }
+    : input.context.persona;
+  const personaBlock = `## Applicant persona\n${JSON.stringify(personaForCall, null, 2)}`;
+  const majors = input.context.persona.education.majors;
   const user = JSON.stringify(
     {
       contact: input.context.contact,
       job: input.context.job,
+      // Operator 2026-11-18: every email names all fields of study.
+      fields_of_study: majors,
+      rules: [
+        // Live 2026-11-21: "studying Applied Mathematics & Statistics;
+        // Computer Science; Economics" — the model copied the separator
+        // the rule used. Give it the exact prose and the signature line.
+        `The first paragraph must say the applicant is studying ALL of these fields, written exactly as "${fieldsOfStudyProse(majors)}".`,
+        `The signature line under the LinkedIn URL must read exactly "${signatureMajorsLine(majors)}".`,
+        ...(education
+          ? [
+              // Per-application fact in the user turn, so the cached template
+              // and persona blocks stay byte-identical across baseline calls.
+              `This application was made as a ${education.standing} graduating in ${education.graduation}. The first paragraph must introduce the applicant as "a ${educationClaim(education)}" (those words, in that order) and the email must never state any other graduation date or class year.`,
+            ]
+          : []),
+      ],
+      ...(education ? { education } : {}),
     },
     null,
     2,
@@ -282,8 +364,21 @@ export function validateGeneratedEmail(input: {
   if (!output.body_text.includes(signatureLink)) {
     violations.push(`body missing the ${signatureLink} signature link`);
   }
-  if (!output.body_text.includes("Applied Mathematics, Economics, & Public Health")) {
-    violations.push("body missing the signature majors line");
+  const majorsLine = signatureMajorsLine(context.persona.education.majors);
+  if (majorsLine && !output.body_text.includes(majorsLine)) {
+    violations.push(`body missing the signature majors line "${majorsLine}"`);
+  }
+  // Live 2026-11-21: the job's stored identity was still the enqueue
+  // placeholder and seven emails said "I just applied to Unknown company
+  // (manual enqueue)'s Unknown role (manual enqueue)". No email about a
+  // job we cannot name, and no placeholder text in any email.
+  if (isPlaceholderJobIdentity(context.job)) {
+    violations.push(
+      `job identity unresolved (company "${context.job.company}", role "${context.job.role}") — nothing true to write`,
+    );
+  }
+  if (PLACEHOLDER_IDENTITY_TEXT.test(output.body_text) || PLACEHOLDER_IDENTITY_TEXT.test(output.subject)) {
+    violations.push("placeholder job identity text left in the email");
   }
   if (!output.body_text.includes("Johns Hopkins University")) {
     violations.push("body missing Johns Hopkins University in the signature");
@@ -307,6 +402,30 @@ export function validateGeneratedEmail(input: {
     violations.push("unfilled placeholder token left in the email");
   }
   violations.push(...readabilityViolations(output.body_text, context.persona));
+  // Operator 2026-11-18: every field of study the persona names must be in
+  // the body (common short forms accepted).
+  for (const major of context.persona.education.majors) {
+    if (!bodyNamesMajor(output.body_text, major)) {
+      violations.push(`the body does not say the applicant studies ${major}`);
+    }
+  }
+  if (context.education) {
+    const claim = educationClaim(context.education);
+    if (!output.body_text.toLowerCase().includes(claim.toLowerCase())) {
+      violations.push(`2028 application: the body must introduce the applicant as "a ${claim}"`);
+    }
+    // No competing date: a graduation / class-of year other than the
+    // selection's is a contradiction the recipient would notice.
+    const yearNearGraduation =
+      /\b(?:graduat\w*|class of)\b[^.\n]{0,40}?\b(20\d{2})\b|\b(20\d{2})\b[^.\n]{0,40}?\b(?:graduat\w*|class of)\b/gi;
+    for (const m of output.body_text.matchAll(yearNearGraduation)) {
+      const year = m[1] ?? m[2];
+      if (year && !context.education.graduation.includes(year)) {
+        violations.push(`2028 application: the body names another graduation year (${year})`);
+        break;
+      }
+    }
+  }
 
   return { valid: violations.length === 0, violations };
 }
@@ -503,7 +622,18 @@ export async function generateEmailForContact(input: {
 
   const template = loadOutreachTemplate();
   const persona = loadPersona(input.personaId ?? "default");
+  // Operator 2026-11-17: an application made under the early-graduation
+  // policy carries the same story into its outreach.
+  const selection = educationForApplication(db, applicationId);
+  const education = selection
+    ? {
+        standing: selection.academic_standing,
+        graduation: `${selection.graduation_month} ${selection.graduation_year}`,
+        statement: selection.statement,
+      }
+    : null;
   const context: EmailContext = {
+    education,
     contact: {
       name: contact.name,
       title: contact.title,
@@ -573,6 +703,7 @@ export async function generateEmailForContact(input: {
         contact: context.contact,
         job: context.job,
         persona_id: persona.persona_id,
+        education: context.education ?? null,
       },
       raw_output: raw.text.slice(0, 8000),
       violations,

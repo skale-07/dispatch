@@ -27,6 +27,8 @@ import {
   loadOutreachTemplate,
   TemplateNotConfiguredError,
   projectAppearsInBody,
+  fieldsOfStudyProse,
+  signatureMajorsLine,
   validateGeneratedEmail,
   type EmailContext,
   type GeneratedEmail,
@@ -116,7 +118,8 @@ function validOutput(sourceCategory: string): GeneratedEmail {
       "Best,",
       "Shubham Kale",
       LINKEDIN_PROFILE_URL,
-      "Applied Mathematics, Economics, & Public Health",
+      // The signature's majors line follows the persona (2026-11-21).
+      signatureMajorsLine(testPersona.education.majors),
       "Johns Hopkins University",
       "Hodson Trust Scholar",
     ].join("\n"),
@@ -258,6 +261,95 @@ describe("outreach template + prompt (UNIT_CONFIRMED)", () => {
     expect(prompt.system).toMatch(/template and rules in the first context block/);
     expect(prompt.user).toContain("Jordan Rivera");
     expect(prompt.user).not.toContain("Volatility Forecasting Model");
+  });
+});
+
+// Operator 2026-11-18: every email names all of the applicant's fields of study.
+describe("fields of study in every email (UNIT_CONFIRMED)", () => {
+  it("the user turn lists them and the validator wants each one named (short forms accepted)", () => {
+    const ctx = contextFor("beyond");
+    const prompt = buildEmailPrompt({ template: loadOutreachTemplate(), context: ctx });
+    expect(prompt.user).toContain("fields_of_study");
+    expect(prompt.user).toContain("Economics");
+    // The fixture body says "Applied Math & Statistics and Economics" — short form of the first major.
+    expect(validateGeneratedEmail({ output: validOutput("beyond"), context: ctx }).valid).toBe(true);
+    const threeMajors = { ...ctx, persona: { ...ctx.persona, education: { ...ctx.persona.education, majors: [...ctx.persona.education.majors, "Computer Science"] } } };
+    const missing = validateGeneratedEmail({ output: validOutput("beyond"), context: threeMajors });
+    expect(missing.violations.join(" ")).toMatch(/studies Computer Science/);
+    const withCs = { ...validOutput("beyond"), body_text: validOutput("beyond").body_text.replace("Applied Math & Statistics and Economics", "Applied Math & Statistics, CS, and Econ") };
+    expect(validateGeneratedEmail({ output: withCs, context: threeMajors }).violations.filter((v) => v.includes("studies"))).toEqual([]);
+  });
+  it("the signature majors line and the first-paragraph prose follow the persona's majors", () => {
+    const three = ["Applied Mathematics & Statistics", "Computer Science", "Economics"];
+    expect(signatureMajorsLine(three)).toBe("Applied Mathematics & Statistics, Computer Science, & Economics");
+    expect(fieldsOfStudyProse(three)).toBe("Applied Mathematics & Statistics, Computer Science, and Economics");
+    expect(signatureMajorsLine(["Applied Mathematics & Statistics", "Economics"])).toBe("Applied Mathematics & Statistics & Economics");
+    expect(fieldsOfStudyProse(["Economics"])).toBe("Economics");
+    const ctx = contextFor("beyond");
+    const prompt = buildEmailPrompt({ template: loadOutreachTemplate(), context: ctx });
+    // The user turn is JSON, so the quoted prose sits inside an escaped string.
+    expect(prompt.user).toContain(`written exactly as \\"${fieldsOfStudyProse(ctx.persona.education.majors)}\\"`);
+    expect(prompt.user).toContain(`must read exactly \\"${signatureMajorsLine(ctx.persona.education.majors)}\\"`);
+    // The old literal line no longer satisfies the validator.
+    const stale = {
+      ...validOutput("beyond"),
+      body_text: validOutput("beyond").body_text.replace(signatureMajorsLine(ctx.persona.education.majors), "Applied Mathematics, Economics, & Public Health"),
+    };
+    expect(validateGeneratedEmail({ output: stale, context: ctx }).violations.join(" ")).toMatch(/signature majors line/);
+  });
+  it("a 2028 application's persona block carries the 2028 class year", () => {
+    const education = { standing: "Sophomore", graduation: "May 2028", statement: "s" };
+    const prompt = buildEmailPrompt({ template: loadOutreachTemplate(), context: { ...contextFor("beyond"), education } });
+    expect(prompt.context[1]).toContain('"class_year": 2028');
+    expect(prompt.context[1]).not.toContain("2029");
+  });
+});
+
+// Live 2026-11-21 (NVIDIA): the job's stored identity was still the enqueue
+// placeholder and seven validated drafts said "I just applied to Unknown
+// company (manual enqueue)'s Unknown role (manual enqueue)".
+describe("placeholder job identity never reaches an email (UNIT_CONFIRMED)", () => {
+  it("rejects a generation for a job whose company or role is the placeholder", () => {
+    const ctx = contextFor("beyond");
+    const placeholder = { ...ctx, job: { ...ctx.job, company: "Unknown company (manual enqueue)", role: "Unknown role (manual enqueue)" } };
+    const r = validateGeneratedEmail({ output: validOutput("beyond"), context: placeholder });
+    expect(r.valid).toBe(false);
+    expect(r.violations.join(" ")).toMatch(/job identity unresolved/);
+    const roleOnly = { ...ctx, job: { ...ctx.job, role: "Unknown role (manual enqueue)" } };
+    expect(validateGeneratedEmail({ output: validOutput("beyond"), context: roleOnly }).violations.join(" ")).toMatch(/job identity unresolved/);
+  });
+  it("rejects placeholder text in the body or subject even when the job reads fine", () => {
+    const ctx = contextFor("beyond");
+    const out = validOutput("beyond");
+    const leaked = { ...out, body_text: out.body_text.replace("Acme Robotics's SWE Intern role", "Unknown company (manual enqueue)'s SWE Intern role") };
+    expect(validateGeneratedEmail({ output: leaked, context: ctx }).violations.join(" ")).toMatch(/placeholder job identity text/);
+    expect(validateGeneratedEmail({ output: out, context: ctx }).valid).toBe(true);
+  });
+});
+
+// Operator 2026-11-17: an application made with the 2028 resume tells the
+// contact the same story and carries that resume.
+describe("2028-application outreach (UNIT_CONFIRMED)", () => {
+  const education = { standing: "Sophomore", graduation: "May 2028", statement: "I am a sophomore graduating early in May 2028." };
+  it("the prompt carries the per-application education rule in the user turn only", () => {
+    const prompt = buildEmailPrompt({ template: loadOutreachTemplate(), context: { ...contextFor("beyond"), education } });
+    expect(prompt.user).toContain("sophomore at Johns Hopkins graduating in May 2028");
+    expect(prompt.context.join("\n")).not.toContain("May 2028");
+    const baseline = buildEmailPrompt({ template: loadOutreachTemplate(), context: contextFor("beyond") });
+    expect(baseline.user).not.toContain("graduating in");
+  });
+  it("the validator requires the claim and refuses a competing graduation year", () => {
+    const base = validOutput("beyond");
+    const ctx = { ...contextFor("beyond"), education };
+    const missing = validateGeneratedEmail({ output: base, context: ctx });
+    expect(missing.valid).toBe(false);
+    expect(missing.violations.join(" ")).toMatch(/sophomore at Johns Hopkins graduating in May 2028/);
+    const stated = { ...base, body_text: base.body_text.replace(/^Hi [^\n]*\n\n/, (g) => `${g}I'm a sophomore at Johns Hopkins graduating in May 2028, and `) };
+    expect(validateGeneratedEmail({ output: stated, context: ctx }).violations.filter((v) => v.startsWith("2028"))).toEqual([]);
+    const contradicted = { ...stated, body_text: `${stated.body_text}\nI graduate in May 2029.` };
+    expect(validateGeneratedEmail({ output: contradicted, context: ctx }).violations.join(" ")).toMatch(/another graduation year \(2029\)/);
+    // A baseline application is untouched by the rule.
+    expect(validateGeneratedEmail({ output: base, context: contextFor("beyond") }).valid).toBe(true);
   });
 });
 

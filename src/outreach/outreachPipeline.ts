@@ -26,7 +26,7 @@ import {
 import { getApplication } from "../queue/stateMachine.js";
 import { listContacts, type ContactRow } from "../contacts/repository.js";
 import { rankOutreachContacts } from "../contacts/rank.js";
-import { recipientMatchesCompany } from "./recipientCompanyMatch.js";
+import { isPlaceholderJobIdentity, recipientMatchesCompany } from "./recipientCompanyMatch.js";
 
 /** One outreach email per person per window, across every application (#214). */
 export const OUTREACH_DEDUPE_WINDOW_DAYS = 30;
@@ -502,6 +502,22 @@ export async function runOutreachPipeline(input: {
       });
       if (twin) result.notes.push(twin);
       await enrichJob({ db: input.db, applicationId, headless });
+      // Live 2026-11-21 (NVIDIA 6affd535): the detail read missed the
+      // title/company chips, the job kept its enqueue placeholder, and
+      // seven validated drafts told insiders "I just applied to Unknown
+      // company (manual enqueue)'s Unknown role (manual enqueue)". An
+      // email is written ABOUT a job; with no job identity there is
+      // nothing true to write, so the run stops here — no triage, no
+      // model call, no draft — and says so. Fail-closed: rerun once the
+      // page reads (the reader now waits for the chips), never guess.
+      const identity = input.db
+        .prepare(`SELECT j.company, j.role FROM jobs j JOIN applications a ON a.job_id = j.id WHERE a.id = ?`)
+        .get(applicationId) as { company: string | null; role: string | null } | undefined;
+      if (!identity || isPlaceholderJobIdentity(identity)) {
+        throw new Error(
+          `job identity unresolved after the JobRight read (company "${identity?.company ?? ""}", role "${identity?.role ?? ""}") — no contacts, emails or drafts for a job we cannot name; rerun`,
+        );
+      }
       if (!input.postSubmitApplicationId) {
         result.notes.push(
           recordOutreachResume({

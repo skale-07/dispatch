@@ -5,7 +5,8 @@ import {
   isRecognizedAtsAuthHost,
   type WorkdayApplyRoute,
 } from "../verification/portalAuth.js";
-import { classifyWorkdayPage } from "../ats/workday/pageKind.js";
+import { classifyWorkdayPage, isWorkdayAlreadyApplied } from "../ats/workday/pageKind.js";
+import { postingPlainText, reselectResumeForPosting } from "../jobright/materialsRegister.js";
 
 /** Markers the Workday classifier names; the apply wizard renders one of these once it has painted. */
 const WORKDAY_PAINTED_SELECTOR = [
@@ -931,6 +932,24 @@ export async function runAtsLiveFill(input: {
       // page usually name the company; the form page often does not
       // (fillhard's embed is just "Application"). Essays ground on this.
       const postingTrail: string[] = [extractPostingContext(gate.html)];
+      // Operator 2026-11-17: the early-graduation resume rule reads the
+      // posting text; a row discovered from a board listing may have none
+      // stored. The landed page is the posting of record — re-select the
+      // resume from it BEFORE anything is uploaded.
+      if (input.capture?.applicationId && input.resumePath) {
+        try {
+          const pick = reselectResumeForPosting(
+            input.capture.db,
+            input.capture.applicationId,
+            postingPlainText(gate.html),
+            input.resumePath,
+          );
+          if (pick.note) report.notes.push(pick.note);
+          if (pick.changed && pick.path) input.resumePath = pick.path;
+        } catch (err) {
+          report.notes.push(`resume re-selection from the posting failed: ${err instanceof Error ? err.message.slice(0, 120) : String(err)}`);
+        }
+      }
       // Iframe hop: a page whose FORM lives in an iframe discovers zero
       // fields (page.content() excludes frames). Trigger on that fact,
       // not on a collapsed gate code — after page_class recovery a
@@ -1326,6 +1345,13 @@ export async function runAtsLiveFill(input: {
             }
             if (discoverFieldsFromHtml(planHtml).length === 0) {
               report.gate.ok = false;
+              if (isWorkdayAlreadyApplied(planHtml)) {
+                report.gate.failure_code = "ALREADY_APPLIED";
+                report.gate.reason = "the employer site says this job was already applied to — nothing to fill";
+                report.notes.push("parked final: Workday shows this job as already applied (View Application)");
+                await refusalShot("already-applied");
+                return persist(report);
+              }
               report.gate.failure_code = "NO_APPLICATION_FORM";
               report.gate.reason = `Workday page classified ${kind} but has no fillable fields`;
               report.notes.push(

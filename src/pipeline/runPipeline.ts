@@ -1461,6 +1461,26 @@ async function step(
                 : {}),
             });
             if (!liveReport.gate.ok) {
+              // Live Kensho / spgi.wd5 2026-11-17: the employer page says the
+              // candidate already applied (View Application, no Apply). A
+              // finished application is terminal here, not a gate park the
+              // picker returns to every cooldown.
+              if (liveReport.gate.failure_code === "ALREADY_APPLIED") {
+                transitionApplication(db, {
+                  applicationId: app.id,
+                  nextState: "FAILED_FINAL",
+                  reason: "pipeline: employer site shows this job as already applied — nothing to submit",
+                  runId,
+                  route: "DUPLICATE",
+                });
+                return {
+                  gateFailure: null,
+                  verifyPassed: false,
+                  detail: "",
+                  operatorBrief: undefined as OperatorFieldBrief | undefined,
+                  terminal: { to: "FAILED_FINAL" as const, note: "already applied on the employer site (View Application) — final" },
+                };
+              }
               return {
                 gateFailure: `${detected.ats} live fill refused: ${liveReport.gate.failure_code}`,
                 verifyPassed: false,
@@ -1564,6 +1584,12 @@ async function step(
         // employer's real ATS. Store that URL and go back through
         // APPLICATION_OPENING → ATS_DETECTION with the right adapter.
         // Bounded by the attempt cap like every other retry.
+        const terminal = (filled as { terminal?: { to: "FAILED_FINAL"; note: string } }).terminal;
+        if (terminal) {
+          await ctx.heldSubmitSession.current?.close().catch(() => undefined);
+          ctx.heldSubmitSession.current = null;
+          return { to: terminal.to, note: terminal.note, stop: "gate" };
+        }
         const handoff = (filled as { handoff?: { ats: string; url: string } }).handoff;
         if (handoff) {
           setEmployerApplicationUrl(db, app.id, handoff.url);

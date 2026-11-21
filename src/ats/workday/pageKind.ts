@@ -13,6 +13,27 @@ export type WorkdayPageKind =
   | "wizard"
   | "unknown";
 
+/**
+ * Live Kensho / spgi.wd5 (workday lane, 2026-11-17): the posting read "You
+ * applied for this job on September 9, 2026" with a View Application button
+ * and no Apply — the run parked NO_APPLICATION_FORM four times in one
+ * window. A Workday posting that says the candidate already applied is a
+ * finished application, not a form to find.
+ */
+export function isWorkdayAlreadyApplied(html: string): boolean {
+  const h = html
+    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+    .replace(/<template\b[\s\S]*?<\/template>/gi, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .slice(0, 3_000_000);
+  return (
+    /\byou (?:have )?(?:already )?applied (?:for|to) this (?:job|position|role)\b/i.test(h) ||
+    /\byou applied (?:for|to) this (?:job|position|role) on\b/i.test(h) ||
+    /\bapplication (?:was )?submitted on\b.{0,40}\bview application\b/i.test(h)
+  );
+}
+
 export function classifyWorkdayPage(html: string): WorkdayPageKind {
   // Script/template text is not the page: an SPA's own bundle mentions
   // form markup as string literals (a sign-in template kept classifying

@@ -7,7 +7,7 @@
  * company's board as unauthenticated JSON — the same documents their own
  * public career pages render from:
  *
- *   greenhouse  GET boards-api.greenhouse.io/v1/boards/{token}/jobs
+ *   greenhouse  GET boards-api.greenhouse.io/v1/boards/{token}/jobs?content=true
  *   lever       GET api.lever.co/v0/postings/{token}?mode=json
  *   ashby       GET api.ashbyhq.com/posting-api/job-board/{token}
  *   workable    GET apply.workable.com/api/v1/widget/accounts/{token}
@@ -51,7 +51,36 @@ export type BoardJob = {
   /** The candidate-facing application URL — what the pipeline navigates to. */
   apply_url: string;
   posted_at: string | null;
+  /**
+   * The posting's own text, when the listing carries it (operator
+   * 2026-11-17: the early-graduation resume rule reads the description —
+   * board rows stored none, so "graduate by Spring 2028" was never seen and
+   * the baseline resume went out). Plain text, bounded; null when the
+   * vendor's listing has no body.
+   */
+  description?: string | null;
 };
+
+/** Bounded plain text from a listing's HTML body. */
+export function listingBodyText(raw: unknown): string | null {
+  if (typeof raw !== "string" || raw.trim() === "") return null;
+  const text = raw
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<\/(?:p|div|li|h[1-6]|br|tr)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\s*\n\s*/g, "\n")
+    .trim();
+  return text.length > 0 ? text.slice(0, 60_000) : null;
+}
 
 export type BoardFetchResult = {
   ref: AtsBoardRef;
@@ -121,7 +150,9 @@ export function boardEndpoint(ref: AtsBoardRef): string {
   const token = encodeURIComponent(ref.token);
   switch (ref.ats) {
     case "greenhouse":
-      return `https://boards-api.greenhouse.io/v1/boards/${token}/jobs`;
+      // content=true: the listing carries each posting's body, which the
+      // early-graduation resume rule reads (operator 2026-11-17).
+      return `https://boards-api.greenhouse.io/v1/boards/${token}/jobs?content=true`;
     case "lever":
       return `https://api.lever.co/v0/postings/${token}?mode=json`;
     case "ashby":
@@ -168,6 +199,7 @@ export function parseBoardPayload(ref: AtsBoardRef, payload: unknown): BoardJob[
         ),
         apply_url: url,
         posted_at: text((j as { updated_at?: unknown }).updated_at),
+        description: listingBodyText((j as { content?: unknown }).content),
       });
     }
     return out;
@@ -195,6 +227,21 @@ export function parseBoardPayload(ref: AtsBoardRef, payload: unknown): BoardJob[
           typeof createdAt === "number"
             ? new Date(createdAt).toISOString()
             : null,
+        description: ((): string | null => {
+          const lj = j as { descriptionPlain?: unknown; description?: unknown; additionalPlain?: unknown; lists?: unknown };
+          const lists = Array.isArray(lj.lists)
+            ? lj.lists
+                .map((l) => {
+                  const item = l as { text?: unknown; content?: unknown };
+                  return `${text(item.text) ?? ""}\n${listingBodyText(item.content) ?? ""}`;
+                })
+                .join("\n")
+            : "";
+          const joined = [text(lj.descriptionPlain) ?? listingBodyText(lj.description) ?? "", lists, text(lj.additionalPlain) ?? ""]
+            .join("\n")
+            .trim();
+          return joined.length > 0 ? joined.slice(0, 60_000) : null;
+        })(),
       });
     }
     return out;
@@ -217,6 +264,9 @@ export function parseBoardPayload(ref: AtsBoardRef, payload: unknown): BoardJob[
         department: text((j as { department?: unknown }).department),
         apply_url: url,
         posted_at: text((j as { publishedAt?: unknown }).publishedAt),
+        description:
+          text((j as { descriptionPlain?: unknown }).descriptionPlain) ??
+          listingBodyText((j as { descriptionHtml?: unknown }).descriptionHtml),
       });
     }
     return out;
@@ -245,6 +295,7 @@ export function parseBoardPayload(ref: AtsBoardRef, payload: unknown): BoardJob[
       department: text((j as { department?: unknown }).department),
       apply_url: url,
       posted_at: text((j as { published_on?: unknown }).published_on),
+      description: listingBodyText((j as { description?: unknown }).description),
     });
   }
   return out;

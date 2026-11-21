@@ -16,6 +16,9 @@ export type JobDetailSnapshot = {
   copy_cover_letter_visible: boolean;
 };
 
+/** How long a detail page gets to paint its title/company chips (live: ~5 s cold). */
+export const IDENTITY_RENDER_WAIT_MS = 15_000;
+
 export function extractJobIdFromUrl(url: string): string | null {
   const m = url.match(jobrightSelectorsV1.urls.jobInfoUrlPattern);
   return m?.[1] ?? null;
@@ -28,6 +31,19 @@ export async function readJobDetailSnapshot(page: Page): Promise<JobDetailSnapsh
   // Bounded reads: an absent element must cost seconds, not the 30 s
   // default (a page without a company chip stalled the whole snapshot).
   const READ_TIMEOUT = { timeout: 3_000 } as const;
+  // Live 2026-11-21 (NVIDIA 6affd535, cold Chrome): the title and company
+  // chips rendered ~5 s after domcontentloaded while the description region
+  // was already there, so the snapshot carried a description and NO
+  // identity — the job kept "Unknown company (manual enqueue)" and seven
+  // drafts went out naming the placeholder. The identity chips are the
+  // page's own signal that the posting has rendered: wait for the first of
+  // them (bounded) before reading anything, instead of reading a page that
+  // is still painting.
+  await page
+    .locator(`${jobrightSelectorsV1.feed.jobTitle}, ${jobrightSelectorsV1.feed.companyName}`)
+    .first()
+    .waitFor({ state: "attached", timeout: IDENTITY_RENDER_WAIT_MS })
+    .catch(() => undefined);
   const role =
     (await page.locator(jobrightSelectorsV1.feed.jobTitle).first().textContent(READ_TIMEOUT).catch(() => null))?.trim() ??
     null;

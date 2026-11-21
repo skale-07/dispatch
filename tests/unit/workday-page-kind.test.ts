@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { classifyWorkdayPage } from "../../src/ats/workday/pageKind.js";
+import { classifyWorkdayPage, isWorkdayAlreadyApplied } from "../../src/ats/workday/pageKind.js";
+
+// Live Kensho / spgi.wd5 (workday lane 2026-11-17): "You applied for this job
+// on September 9, 2026." + View Application, no Apply — four NO_APPLICATION_FORM
+// parks in one window.
+describe("isWorkdayAlreadyApplied (UNIT_CONFIRMED)", () => {
+  it("reads the applied notice with its date and the generic already-applied phrasing", () => {
+    expect(
+      isWorkdayAlreadyApplied(
+        `<h2>Machine Learning Engineer - Summer Intern 2027</h2><p>You applied for this job on September 9, 2026.</p><button>View Application</button>`,
+      ),
+    ).toBe(true);
+    expect(isWorkdayAlreadyApplied(`<div>You have already applied to this position.</div>`)).toBe(true);
+  });
+  it("a plain posting, and a bundle string literal, are not an applied notice", () => {
+    expect(isWorkdayAlreadyApplied(`<h1>Intern</h1><a data-automation-id="adventureButton">Apply</a>`)).toBe(false);
+    expect(isWorkdayAlreadyApplied(`<script>var s = "You applied for this job on";</script><a>Apply</a>`)).toBe(false);
+  });
+});
 
 describe("classifyWorkdayPage (UNIT_CONFIRMED)", () => {
   it("Crowe posting: Apply, no password, no My Information", () => {

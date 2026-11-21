@@ -126,7 +126,8 @@ describe("aggregator → employer-board hop (#196, UNIT_CONFIRMED)", () => {
     expect(r.hit?.ats).toBe("greenhouse");
     expect(r.hit?.external_id).toBe("8175462");
     expect(r.fetches).toBe(1);
-    expect(calls).toEqual(["https://boards-api.greenhouse.io/v1/boards/coinbase/jobs"]);
+    // The listing endpoint asks for content so discovery can read the posting body (2026-11-17).
+    expect(calls).toEqual(["https://boards-api.greenhouse.io/v1/boards/coinbase/jobs?content=true"]);
     expect(r.notes.join(" ")).toMatch(/employer's own route taken over the aggregator/);
   });
 

@@ -183,6 +183,25 @@ export type AtsDiscoveryDeps = {
   fetchBoard?: typeof fetchBoardJobs;
 };
 
+/**
+ * Where an enqueued row says it came from. The board sweep's own values are
+ * the default; the GitHub-feed path reuses this whole gate chain with its
+ * own provenance so a row never claims a source it did not have.
+ */
+export type DiscoveryProvenance = {
+  /** Written to the job row's `raw_json.source`. */
+  rawSource: string;
+  /** Written to the application's `versions.discovery_source`. */
+  discoverySource: string;
+  /** Extra fields spread into the job row's `raw_json`. */
+  extraRaw?: Record<string, unknown>;
+};
+
+const BOARD_PROVENANCE: DiscoveryProvenance = {
+  rawSource: "ats_board_discovery",
+  discoverySource: "ats_board",
+};
+
 export async function runAtsBoardDiscovery(input: {
   db: Db;
   entries: BoardRegistryEntry[];
@@ -193,14 +212,27 @@ export async function runAtsBoardDiscovery(input: {
   roleTerms?: string[];
   /** #180/#209: cap on NEW applications per board per sweep. */
   maxNewPerBoard?: number;
+  /**
+   * The capability flag this run sits behind. Defaults to the board sweep's
+   * own ATS_DISCOVERY_ENABLED; a caller that reuses this chain for another
+   * source passes its own flag — still fail closed, checked here so no
+   * caller can forget the gate.
+   */
+  gate?: { flagName: string; enabled: boolean };
+  provenance?: DiscoveryProvenance;
   deps?: AtsDiscoveryDeps;
 }): Promise<AtsDiscoveryReport> {
   const cfg = getConfig();
-  if (!cfg.atsDiscoveryEnabled) {
+  const gate = input.gate ?? {
+    flagName: "ATS_DISCOVERY_ENABLED",
+    enabled: cfg.atsDiscoveryEnabled,
+  };
+  if (!gate.enabled) {
     throw new Error(
-      "ATS_DISCOVERY_ENABLED is not enabled — board-API discovery creates queue entries and is off by default (.env)",
+      `${gate.flagName} is not enabled — board-API discovery creates queue entries and is off by default (.env)`,
     );
   }
+  const provenance = input.provenance ?? BOARD_PROVENANCE;
   if (input.entries.length === 0) {
     throw new Error("ats discovery needs at least one board ref");
   }
@@ -321,7 +353,7 @@ export async function runAtsBoardDiscovery(input: {
       // `updated_at` is the closest it exposes); a missing one is unknown
       // and passes, same fail-open rule as the JobRight side.
       const age = judgePostingAge({
-        descriptionText: null,
+        descriptionText: job.description ?? null,
         jobCreatedAt: null,
         postedAt: job.posted_at,
         maxAgeHours: getConfig().postingMaxAgeHours,
@@ -426,13 +458,21 @@ export async function runAtsBoardDiscovery(input: {
         continue;
       }
       report.applications.push(
-        enqueueBoardJob(input.db, entry, job.title, job.apply_url, {
-          external_id: job.external_id,
-          internal_job_id: job.internal_job_id ?? null,
-          location: job.location,
-          department: job.department,
-          posted_at: job.posted_at,
-        }),
+        enqueueBoardJob(
+          input.db,
+          entry,
+          job.title,
+          job.apply_url,
+          {
+            external_id: job.external_id,
+            internal_job_id: job.internal_job_id ?? null,
+            location: job.location,
+            department: job.department,
+            posted_at: job.posted_at,
+            description: job.description ?? null,
+          },
+          provenance,
+        ),
       );
       const last = report.applications[report.applications.length - 1]!;
       if (last.outcome === "enqueued") {
@@ -531,7 +571,10 @@ function enqueueBoardJob(
     location: string | null;
     department: string | null;
     posted_at: string | null;
+    /** The posting body from the listing, when the vendor carries it (operator 2026-11-17). */
+    description?: string | null;
   },
+  provenance: DiscoveryProvenance,
 ): DiscoveredApplication {
   const base = {
     board: formatBoardRef(entry.ref),
@@ -609,9 +652,11 @@ function enqueueBoardJob(
     company: entry.company,
     role: title,
     location: extra.location,
+    ...(extra.description ? { descriptionText: extra.description } : {}),
     sourceAts: entry.ref.ats,
     raw: {
-      source: "ats_board_discovery",
+      ...(provenance.extraRaw ?? {}),
+      source: provenance.rawSource,
       board_ref: formatBoardRef(entry.ref),
       board_external_id: extra.external_id,
       board_internal_job_id: extra.internal_job_id ?? null,
@@ -626,7 +671,7 @@ function enqueueBoardJob(
   const dedupe = getOrCreateApplicationForJob(db, {
     jobId: job.id,
     versions: {
-      discovery_source: "ats_board",
+      discovery_source: provenance.discoverySource,
       board_ref: formatBoardRef(entry.ref),
     },
   });
@@ -636,17 +681,17 @@ function enqueueBoardJob(
     transitionApplication(db, {
       applicationId: dedupe.applicationId,
       nextState: "DUPLICATE_CHECK",
-      reason: "ats board discovery: dedupe pass",
+      reason: `${provenance.discoverySource} discovery: dedupe pass`,
     });
     transitionApplication(db, {
       applicationId: dedupe.applicationId,
       nextState: "ELIGIBILITY_CHECK",
-      reason: "ats board discovery: operator-listed board, title filter passed",
+      reason: `${provenance.discoverySource} discovery: board validated, title filter passed`,
     });
     const app = transitionApplication(db, {
       applicationId: dedupe.applicationId,
       nextState: "QUEUED",
-      reason: "ats board discovery: ready for materials/pipeline",
+      reason: `${provenance.discoverySource} discovery: ready for materials/pipeline`,
     });
     return {
       ...base,

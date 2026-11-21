@@ -120,7 +120,26 @@ export function educationForApplication(db: Db, applicationId: string): Educatio
 }
 
 export function educationProfile(profile: PublicProfile, selection: EducationSelection | null): PublicProfile {
-  return selection ? { ...profile, graduation_year: selection.graduation_year, graduation_month: selection.graduation_month } : profile;
+  if (!selection) return profile;
+  // Operator 2026-11-17 ("when you're filling out each application it should
+  // include that I'm graduating by May 2028 instead"): the structured
+  // education entry feeds the Workday / Greenhouse education ROWS ("To
+  // (Actual or Expected)"), so the current entry's end date moves with the
+  // selection too — the flat graduation facts alone left the row at the
+  // baseline year.
+  const education_history = (profile.education_history ?? []).map((raw) => {
+    if (!raw || typeof raw !== "object") return raw;
+    const entry = raw as { current?: unknown; end?: { month?: unknown; year?: unknown } | null };
+    const isCurrent = entry.current === true || entry.end == null;
+    if (!isCurrent) return raw;
+    return { ...entry, end: { month: selection.graduation_month, year: selection.graduation_year } };
+  });
+  return {
+    ...profile,
+    graduation_year: selection.graduation_year,
+    graduation_month: selection.graduation_month,
+    education_history,
+  };
 }
 
 export function educationAnswer(label: string, selection: EducationSelection): string | null {

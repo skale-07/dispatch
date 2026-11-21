@@ -77,6 +77,21 @@ describe("conditional education (UNIT_CONFIRMED)", () => {
     expect(educationBank(bank, selection)?.custom.grad?.answer).toBe("May 2028");
     expect(bank.custom.grad.answer).toBe("May 2029");
   });
+  it("moves the CURRENT structured education entry's end date with the selection (operator 2026-11-17), past entries untouched", () => {
+    const selection = selectEducationPolicy(policy, { role: "SWE Intern", description: "Must graduate by May 2028." })!;
+    const withHistory = {
+      ...profile,
+      education_history: [
+        { school: "JHU", degree: "Bachelor of Science", field_of_study: "Computer Science", start: { month: "August", year: 2025 }, end: { month: "May", year: 2029 }, current: true },
+        { school: "Old High", degree: "Diploma", start: { month: "August", year: 2021 }, end: { month: "May", year: 2025 }, current: false },
+      ],
+    };
+    const adjusted = educationProfile(withHistory, selection);
+    expect(adjusted.education_history[0]).toMatchObject({ end: { month: "May", year: 2028 } });
+    expect(adjusted.education_history[1]).toMatchObject({ end: { month: "May", year: 2025 } });
+    // The operator's own profile is never rewritten.
+    expect(withHistory.education_history[0]).toMatchObject({ end: { year: 2029 } });
+  });
 });
 
 describe("education plan and resume consistency (UNIT_CONFIRMED)", () => {

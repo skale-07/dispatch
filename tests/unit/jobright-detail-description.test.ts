@@ -31,6 +31,25 @@ describe("job detail description regions (#186, FIXTURE_CONFIRMED)", () => {
     );
   }, 30_000);
 
+  // Live 2026-11-21 (NVIDIA, cold Chrome): the title/company chips painted
+  // ~5 s after domcontentloaded, after the description region. The reader
+  // used to read the chips first (3 s each) and miss them.
+  it("waits for the title/company chips that render after the description", async () => {
+    await withFixtureHtmlPage(
+      `<div class="index_jobDetailContent__rhs3U"><p>Finance AI engineering internship, Santa Clara.</p></div>
+       <script>setTimeout(() => {
+         document.body.insertAdjacentHTML("afterbegin",
+           '<div class="index_job-title__x1">Finance AI Engineering Intern - Summer 2027</div><div class="index_company-name__x2">NVIDIA</div>');
+       }, 4000);</script>`,
+      async (page) => {
+        const snap = await readJobDetailSnapshot(page);
+        expect(snap.role).toBe("Finance AI Engineering Intern - Summer 2027");
+        expect(snap.company).toBe("NVIDIA");
+        expect(snap.description_text).toMatch(/Finance AI engineering/);
+      },
+    );
+  }, 40_000);
+
   it("returns null, not an empty string, when no region has text", async () => {
     await withFixtureHtmlPage(`<div class="index_job-title__x1">Intern</div>`, async (page) => {
       const snap = await readJobDetailSnapshot(page);

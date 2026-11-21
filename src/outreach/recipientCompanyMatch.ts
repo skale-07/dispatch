@@ -120,7 +120,7 @@ function isInitialsPlusHead(label: string, words: string[]): boolean {
 }
 
 /** A company name we never actually resolved. */
-function isPlaceholderCompany(company: string): boolean {
+export function isPlaceholderCompany(company: string): boolean {
   const lowered = company.toLowerCase();
   return (
     lowered === "unknown" ||
@@ -128,6 +128,30 @@ function isPlaceholderCompany(company: string): boolean {
     lowered.includes("unknown company")
   );
 }
+
+/** A role we never actually resolved ("Unknown role (manual enqueue)"). */
+export function isPlaceholderRole(role: string): boolean {
+  const lowered = role.toLowerCase().trim();
+  return lowered === "unknown" || lowered.startsWith("unknown ") || lowered.includes("unknown role");
+}
+
+/**
+ * Whether a job's stored identity is still the enqueue placeholder. Live
+ * 2026-11-21: seven drafts told NVIDIA insiders "I just applied to Unknown
+ * company (manual enqueue)'s Unknown role (manual enqueue)" — the detail
+ * read had missed the chips and nothing downstream refused the placeholder.
+ */
+export function isPlaceholderJobIdentity(job: { company: string | null; role: string | null }): boolean {
+  return (
+    !job.company?.trim() ||
+    !job.role?.trim() ||
+    isPlaceholderCompany(job.company) ||
+    isPlaceholderRole(job.role)
+  );
+}
+
+/** Placeholder identity text that must never reach an email. */
+export const PLACEHOLDER_IDENTITY_TEXT = /unknown company|unknown role|manual enqueue/i;
 
 export function recipientMatchesCompany(
   email: string | null | undefined,

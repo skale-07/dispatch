@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import type { Db } from "../storage/db/client.js";
 import { getConfig } from "../config/index.js";
 import { logger } from "../logging/logger.js";
@@ -57,6 +57,14 @@ export const gmailDraftSelectorsV1 = {
    * data, not prose, and so a test can prove no send ever fires.
    */
   sendButton: '[aria-label*="Send" i][role="button"], [data-tooltip*="Send" i]',
+  /**
+   * Compose's own trash-can: discards the OPEN draft. Clicked only by
+   * discardDraftOnGmailPage, after the open compose's subject has been
+   * matched to the row we came to remove.
+   */
+  discardDraft: '[aria-label*="Discard draft" i], [data-tooltip*="Discard draft" i]',
+  /** The subject cell inside a Drafts list row (Gmail's `bog` span). */
+  draftRowSubject: "span.bog",
   /** Drafts search that verification reads back. */
   draftsSearchUrl: (to: string): string =>
     `https://mail.google.com/mail/u/0/#search/${encodeURIComponent(`in:draft to:${to}`)}`,
@@ -412,14 +420,8 @@ export async function rewriteDraftBodyOnGmailPage(
     return { outcome: "ambiguous", notes };
   }
 
-  // Click the SUBJECT inside the row, not the row itself: live 2026-09-18
-  // a bare row click hit the resume's attachment chip and opened Gmail's
-  // PDF preview (url gained ?projector=1, zero editable elements on the
-  // page) instead of the draft. The subject cell always opens the draft.
   const row = rows.first();
-  const subjectCell = row.getByText(fields.subject, { exact: false }).first();
-  const target = (await subjectCell.count().catch(() => 0)) > 0 ? subjectCell : row;
-  await target.click({ timeout: 10_000 });
+  await (await visibleDraftRowTarget(row, fields.subject)).click({ timeout: 10_000 });
   const body = page.locator(s.body).first();
   const bodyVisible = await body
     .waitFor({ state: "visible", timeout: waitMs })
@@ -450,10 +452,108 @@ export async function rewriteDraftBodyOnGmailPage(
   return { outcome: "rewritten", notes };
 }
 
+/**
+ * What to click to open a draft from its Drafts-list row. The SUBJECT
+ * inside the row, not the row: live 2026-09-18 a bare row click hit the
+ * resume's attachment chip and opened Gmail's PDF preview instead of the
+ * draft. And the VISIBLE subject node: a long subject is also present in
+ * the row as a hidden span carrying the thread ids (live 2026-11-21:
+ * getByText().first() resolved to that hidden node, the click waited out
+ * its timeout, and the Amazon rewrite died on its first draft). Registry
+ * cell first, then any visible text match, then the row itself.
+ */
+async function visibleDraftRowTarget(row: Locator, subject: string): Promise<Locator> {
+  const s = gmailDraftSelectorsV1;
+  const candidates = [
+    row.locator(s.draftRowSubject).first(),
+    row.getByText(subject, { exact: false }).filter({ visible: true }).first(),
+  ];
+  for (const c of candidates) {
+    if ((await c.count().catch(() => 0)) > 0 && (await c.isVisible().catch(() => false))) return c;
+  }
+  return row;
+}
+
+export type DiscardOutcome =
+  | "discarded"
+  | "draft_not_found"
+  | "ambiguous"
+  | "body_not_found"
+  | "wrong_draft_open"
+  | "discard_control_missing";
+
+/**
+ * Remove ONE existing draft, located and identity-checked exactly as the
+ * rewrite is (the drafts row for this recipient, the open compose's own
+ * subject must match), then Compose's own Discard control. Live
+ * 2026-11-21: seven drafts carried "Unknown company (manual enqueue)" in
+ * subject and body — a rewrite cannot fix a subject, and leaving them is
+ * seven wrong emails one click from sending. Never Send; a draft whose
+ * subject does not match is left untouched.
+ */
+export async function discardDraftOnGmailPage(
+  page: Page,
+  fields: { to: string; subject: string; openWaitMs?: number },
+): Promise<{ outcome: DiscardOutcome; notes: string[] }> {
+  const notes: string[] = [];
+  const s = gmailDraftSelectorsV1;
+  const waitMs = fields.openWaitMs ?? 20_000;
+  await page
+    .goto(s.draftsSearchUrl(fields.to), { waitUntil: "domcontentloaded", timeout: 30_000 })
+    .catch(() => undefined);
+  const rows = page.getByRole(s.draftRowRole).filter({ hasText: fields.subject });
+  const appeared = await rows
+    .first()
+    .waitFor({ state: "visible", timeout: waitMs })
+    .then(() => true)
+    .catch(() => false);
+  const count = appeared ? await rows.count().catch(() => 0) : 0;
+  if (count === 0) {
+    notes.push(`no draft row matching that subject for ${fields.to} (waited ${Math.round(waitMs / 1000)}s)`);
+    return { outcome: "draft_not_found", notes };
+  }
+  if (count > 1) {
+    notes.push(`${count} draft rows match that subject — refusing to guess which is the one to discard`);
+    return { outcome: "ambiguous", notes };
+  }
+  const row = rows.first();
+  await (await visibleDraftRowTarget(row, fields.subject)).click({ timeout: 10_000 });
+  const body = page.locator(s.body).first();
+  const bodyVisible = await body
+    .waitFor({ state: "visible", timeout: waitMs })
+    .then(() => true)
+    .catch(() => false);
+  if (!bodyVisible) {
+    notes.push(`the draft did not open into a compose within ${Math.round(waitMs / 1000)}s`);
+    return { outcome: "body_not_found", notes };
+  }
+  const openSubject = await page.locator(s.subject).first().inputValue().catch(() => "");
+  if (openSubject.trim() !== fields.subject.trim()) {
+    notes.push(
+      `the open compose reads "${openSubject.slice(0, 60)}" but we came to discard "${fields.subject.slice(0, 60)}" — left untouched`,
+    );
+    await page.locator(s.saveAndClose).first().click({ timeout: 5_000 }).catch(() => undefined);
+    return { outcome: "wrong_draft_open", notes };
+  }
+  const discard = page.locator(s.discardDraft).first();
+  const hasDiscard = await discard
+    .waitFor({ state: "visible", timeout: 5_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!hasDiscard) {
+    notes.push("compose has no Discard draft control — closed without changes");
+    await page.locator(s.saveAndClose).first().click({ timeout: 5_000 }).catch(() => undefined);
+    return { outcome: "discard_control_missing", notes };
+  }
+  await discard.click({ timeout: 5_000 });
+  notes.push("draft discarded through Compose's own Discard control");
+  return { outcome: "discarded", notes };
+}
+
 /** Read-back: the draft exists iff Drafts search shows the subject. */
 export async function verifyDraftOnGmailPage(
   page: Page,
-  fields: { to: string; subject: string },
+  fields: { to: string; subject: string; waitMs?: number },
 ): Promise<boolean> {
   await page
     .goto(gmailDraftSelectorsV1.draftsSearchUrl(fields.to), {
@@ -461,9 +561,15 @@ export async function verifyDraftOnGmailPage(
       timeout: 30_000,
     })
     .catch(() => undefined);
-  await page.waitForTimeout(1_500);
+  // Live 2026-09-18 / 2026-11-21: search results render ~4 s after
+  // domcontentloaded; a fixed 1.5 s read an empty list and called drafts
+  // that were plainly there "NOT verifiable" (Amazon: 2 of 4 absent on
+  // read-back, both present seconds later). Wait for the hit, bounded.
   const hit = page.getByText(fields.subject, { exact: false }).first();
-  return (await hit.count().catch(() => 0)) > 0;
+  return hit
+    .waitFor({ state: "attached", timeout: fields.waitMs ?? 10_000 })
+    .then(() => true)
+    .catch(() => false);
 }
 
 export type GmailDraftResult = {

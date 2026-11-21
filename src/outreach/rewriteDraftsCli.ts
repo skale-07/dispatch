@@ -164,12 +164,22 @@ async function main(): Promise<void> {
           report.push(entry);
           continue;
         }
-        const res = await rewriteDraftBodyOnGmailPage(page, {
-          to: row.recipient_email,
-          // The stored draft subject is what Gmail shows; v4 does not change it.
-          subject: row.subject,
-          body: text.body_text,
-        });
+        // One draft's failure is that draft's report line, not the end of
+        // the batch (live 2026-11-21: a click timeout on the first Amazon
+        // draft killed the run with three untouched behind it).
+        let res: Awaited<ReturnType<typeof rewriteDraftBodyOnGmailPage>>;
+        try {
+          res = await rewriteDraftBodyOnGmailPage(page, {
+            to: row.recipient_email,
+            // The stored draft subject is what Gmail shows; v4 does not change it.
+            subject: row.subject,
+            body: text.body_text,
+          });
+        } catch (err) {
+          const msg = err instanceof Error ? err.message.split("\n")[0] ?? "" : String(err);
+          res = { outcome: "body_not_found", notes: [`error: ${msg.slice(0, 200)}`] };
+          await page.keyboard.press("Escape").catch(() => undefined);
+        }
         entry.outcome = res.outcome;
         entry.notes = res.notes;
         report.push(entry);

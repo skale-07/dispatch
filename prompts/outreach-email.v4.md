@@ -108,7 +108,7 @@ contact.
 
 Hi [Name],
 
-My name is Shubham Kale. I'm a sophomore at Johns Hopkins studying Applied Math & Statistics and Economics, and I just applied to [Company]'s [Role]. I saw that you're a [title, or if source_category is school, "JHU alum now working as a {title}"] at [Company], and I'd be grateful for 15 minutes in the next week or two to hear how you'd approach the process from where I'm sitting.
+My name is Shubham Kale. I'm a sophomore at Johns Hopkins studying [every field in fields_of_study, written exactly as the rules give it — e.g. "Applied Mathematics & Statistics, Computer Science, and Economics"], and I just applied to [Company]'s [Role]. I saw that you're a [title, or if source_category is school, "JHU alum now working as a {title}"] at [Company], and I'd be grateful for 15 minutes in the next week or two to hear how you'd approach the process from where I'm sitting.
 
 Three things I've built:
 
@@ -121,7 +121,7 @@ If my background looks relevant, I'd also be grateful for a referral for the [Ro
 Best,
 Shubham Kale
 https://www.linkedin.com/in/shubham-kale-8ab044288/
-Applied Mathematics, Economics, & Public Health
+[the signature majors line the rules give, e.g. "Applied Mathematics & Statistics, Computer Science, & Economics"]
 Johns Hopkins University
 Hodson Trust Scholar
 

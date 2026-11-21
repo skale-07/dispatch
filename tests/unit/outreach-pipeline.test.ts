@@ -49,6 +49,11 @@ function stubClient(): EmailLlmClient {
   return { generateJson: async () => ({ text: "{}", model: "stub" }) };
 }
 
+/** What a real enrich does: the page read gives the job its identity. */
+const enrichToAcme = async ({ db: d, applicationId }: { db: Db; applicationId: string }): Promise<void> => {
+  persistJobIdentityFromSnapshot(d, applicationId, { company: "Acme", role: "Software Intern", location: null, description_text: "Build software" });
+};
+
 // #214 (operator 2026-09-09): 7 Verkada submits × the same 4 insiders = 28
 // drafts to 4 people. One person, one email per window, across applications.
 describe("filterAlreadyContacted (UNIT_CONFIRMED)", () => {
@@ -153,6 +158,33 @@ describe("runOutreachPipeline (UNIT_CONFIRMED)", () => {
     expect(JSON.parse(getApplication(db, appId)!.versions_json)).not.toHaveProperty("automation_excluded");
     expect(db.prepare("SELECT company, role FROM jobs WHERE id = ?").get(getApplication(db, appId)!.job_id)).toEqual({ company: "Acme", role: "Software Intern" });
     expect((db.prepare("SELECT count(*) n FROM applications").get() as { n: number }).n).toBe(1);
+  });
+
+  // Live 2026-11-21 (NVIDIA 6affd535): the detail read missed the chips,
+  // the job kept "Unknown company (manual enqueue)", and seven drafts named
+  // the placeholder. With no identity after enrich the run stops before
+  // triage, the model, or Gmail, and says why.
+  it("stops before triage when the job identity is still the enqueue placeholder after enrich", async () => {
+    let triaged = 0;
+    const report = await runOutreachPipeline({
+      db,
+      refs: [JOB_ID],
+      headless: true,
+      deps: {
+        enrichJob: async () => {}, // the page read found nothing
+        triage: async () => { triaged += 1; return emptyTriage(); },
+        makeClient: () => { throw new Error("no LLM for a nameless job"); },
+        generate: async () => { throw new Error("must not generate"); },
+        createDraft: async () => { throw new Error("must not draft"); },
+      },
+    });
+    const job = report.jobs[0]!;
+    expect(job.ok).toBe(false);
+    expect(job.error).toMatch(/job identity unresolved/);
+    expect(triaged).toBe(0);
+    expect(job.generated).toBe(0);
+    expect(job.drafted).toBe(0);
+    expect(getApplication(db, job.application_id!)?.state).toBe("QUEUED");
   });
 
   it("fails loud when every ref is unparseable", async () => {
@@ -282,7 +314,7 @@ describe("runOutreachPipeline (UNIT_CONFIRMED)", () => {
       refs: [JOB_ID, "not-a-job"],
       deps: {
         ensureResume: () => "no_default",
-        enrichJob: async () => undefined,
+        enrichJob: enrichToAcme,
         triage: async ({ db: d, applicationId }) => {
           const c = upsertContact(d, {
             applicationId,
@@ -347,7 +379,7 @@ describe("runOutreachPipeline (UNIT_CONFIRMED)", () => {
   it("--resume registers the file the operator submitted; the post-submit tail never touches materials", async () => {
     const registered: Array<{ applicationId: string; filePath: string }> = [];
     const noDrafts = {
-      enrichJob: async () => undefined,
+      enrichJob: enrichToAcme,
       triage: async () => emptyTriage(),
       makeClient: stubClient,
       registerResume: (i: { applicationId: string; filePath: string }) => {
@@ -386,6 +418,7 @@ describe("runOutreachPipeline (UNIT_CONFIRMED)", () => {
       refs: [JOB_ID],
       deps: {
         enrichJob: async ({ db: d, applicationId }) => {
+          await enrichToAcme({ db: d, applicationId });
           d.prepare(
             `INSERT INTO materials (id, application_id, kind, path, sha256, size_bytes, verified, metadata_json, created_at)
              VALUES (?, ?, 'resume', 'x.pdf', ?, 1, 1, '{}', ?)`,

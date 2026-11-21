@@ -72,7 +72,7 @@ describe("parseAtsBoardRef (UNIT_CONFIRMED)", () => {
 
   it("endpoints hit only the vendors' public APIs", () => {
     expect(boardEndpoint(GH)).toBe(
-      "https://boards-api.greenhouse.io/v1/boards/appian/jobs",
+      "https://boards-api.greenhouse.io/v1/boards/appian/jobs?content=true",
     );
     expect(boardEndpoint({ ats: "lever", token: "acme" })).toBe(
       "https://api.lever.co/v0/postings/acme?mode=json",
@@ -98,11 +98,15 @@ describe("parseBoardPayload (UNIT_CONFIRMED)", () => {
           location: { name: "McLean, VA" },
           updated_at: "2026-08-01T00:00:00Z",
           departments: [{ name: "Engineering" }],
+          content: "&lt;p&gt;Join us.&lt;/p&gt;<ul><li>Graduate by Spring 2028</li></ul>",
         },
         { title: "No URL, dropped" },
       ],
     });
     expect(jobs).toHaveLength(1);
+    // Operator 2026-11-17: the listing body travels with the row so the
+    // early-graduation resume rule can read "Graduate by Spring 2028".
+    expect(jobs[0]?.description).toContain("Graduate by Spring 2028");
     // #251: the requisition the posting advertises.
     expect(jobs[0]?.internal_job_id).toBe("3544833");
     expect(jobs[0]).toMatchObject({

@@ -15,7 +15,7 @@ import { upsertContact } from "../../src/contacts/repository.js";
 import { listOpenReviewItems } from "../../src/queue/reviewItems.js";
 import type { EmailLlmClient } from "../../src/contacts/emailLlm.js";
 import type { GeneratedEmail } from "../../src/contacts/emailGenerate.js";
-import { NON_ALUM_SUBJECT_PREFIX, LINKEDIN_PROFILE_URL } from "../../src/contacts/emailGenerate.js";
+import { NON_ALUM_SUBJECT_PREFIX, LINKEDIN_PROFILE_URL, signatureMajorsLine } from "../../src/contacts/emailGenerate.js";
 import { personaSchema, type Persona } from "../../src/candidate/personas.js";
 // Import from the isolated subsystem directly — the worker only delegates.
 import { runOutreachTail } from "../../src/outreach/outreachTail.js";
@@ -81,7 +81,8 @@ function validOutput(): GeneratedEmail {
       "Best,",
       "Shubham Kale",
       LINKEDIN_PROFILE_URL,
-      "Applied Mathematics, Economics, & Public Health",
+      // The signature's majors line follows the persona (2026-11-21).
+      signatureMajorsLine(testPersona.education.majors),
       "Johns Hopkins University",
       "Hodson Trust Scholar",
     ].join("\n"),
