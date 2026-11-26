@@ -62,6 +62,7 @@ export const GENERIC_ADVANCE_PAGE_CAP = 3;
 async function settledFormHtml(page: Page, timeoutMs: number): Promise<string> {
   let html = await readLiveHtml(page);
   let count = discoverFieldsFromHtml(html).length;
+  let stable = 0;
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     await page.waitForTimeout(700);
@@ -71,8 +72,16 @@ async function settledFormHtml(page: Page, timeoutMs: number): Promise<string> {
     // its first control (live Oracle HCM, Newmark / Staples Canada, VM
     // lanes 2026-11-25: the six code boxes painted ~1 s after Next, and a
     // 0 → 0 read declared the page settled, empty, and the wall unseen).
-    // The budget still bounds a page that truly has no fields.
-    if (nextCount === count && nextCount > 0) return next;
+    // Two unchanged reads, not one (thirteenth pass: the application form's
+    // thirteen fields painted in a second wave after the first control and
+    // a 1 → 1 read planned one field of fourteen). The budget still bounds
+    // a page that truly has no fields.
+    if (nextCount === count && nextCount > 0) {
+      stable += 1;
+      if (stable >= 2) return next;
+    } else {
+      stable = 0;
+    }
     html = next;
     count = nextCount;
   }
@@ -263,6 +272,11 @@ export async function walkGenericFormPages(
   // Emailed-code walls met inside the walk; bounded so a rejected code can
   // never loop (house rule: attempt caps on every retry loop).
   let codeWalls = 0;
+  // Codes already entered on this walk: a wall that returns wants a NEWER
+  // one (live Oracle HCM, thirteenth pass: the first VERIFY was accepted,
+  // the portal asked for a second verification, the mailbox poll handed
+  // back the code already used and the portal refused it).
+  const usedCodes: string[] = [];
 
   // When the last Next/Continue was clicked: codes mailed before it are
   // stale to the mailbox poll.
@@ -305,7 +319,9 @@ export async function walkGenericFormPages(
       // A second round means the first entry did not reach the model:
       // hand the code to the widget's own paste handler this time.
       preferPaste: codeWalls > 1,
+      rejectCodes: usedCodes,
     });
+    if (recovered.code) usedCodes.push(recovered.code);
     notes.push(...recovered.notes.map((n) => `form-advance: code wall — ${n}`));
     if (!recovered.entered) {
       verifyFailed = true;
@@ -520,6 +536,18 @@ export async function walkGenericFormPages(
     // mounts.
     const expand = await expandCollapsedSections(current).catch(() => null);
     if (expand && expand.clicked > 0) notes.push(...expand.notes);
+
+    // A landed page with no VISIBLE control is still painting (live Oracle
+    // HCM, thirteenth pass: a hidden AI-summary textarea made the field
+    // count "stable" at one while the application form's thirteen fields
+    // were still mounting). Wait, bounded, for the first visible control
+    // before the settle counts anything.
+    {
+      const paintDeadline = Date.now() + settleTimeoutMs;
+      while ((await visibleControls()) === 0 && Date.now() < paintDeadline) {
+        await current.waitForTimeout(400);
+      }
+    }
 
     // #142 (live UKG OpportunityApply 2026-09-01, same class as #138):
     // transition.html is captured at the FIRST DOM change — the landed

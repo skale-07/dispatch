@@ -550,11 +550,17 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
           // leave the page (live Oracle: a second look during that moment
           // read the still-visible boxes as the wall again).
           const typed = [1,2,3,4,5,6].map((i) => document.getElementById("pin-code-" + i).value).join("");
+          // Two paint waves (live Oracle, thirteenth pass): a hidden
+          // textarea and the heading first, the real fields a moment later.
           setTimeout(() => {
             step.innerHTML =
               '<p id="seen">code:' + typed + '</p>' +
-              '<label>First<input name="first_name" required /></label>' +
-              '<button type="submit">Submit application</button>';
+              '<textarea id="summary" style="visibility:hidden"></textarea>';
+            setTimeout(() => {
+              step.innerHTML +=
+                '<label>First<input name="first_name" required /></label>' +
+                '<button type="submit">Submit application</button>';
+            }, 1200);
           }, 1500);
         }
       });
@@ -564,10 +570,12 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
   it("reads the code, types it across the boxes, presses Next and fills the real form", async () => {
     await withFixtureHtmlPage(html, async (page) => {
       let fills = 0;
+      const planned: string[] = [];
       const walk = await walkGenericFormPages(
         page,
-        async () => {
+        async ({ html: h }) => {
           fills += 1;
+          planned.push(h);
           return { fillable: 1, filled: 1, verifyPassed: true };
         },
         {
@@ -579,6 +587,8 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
       expect(walk.notes.join("\n")).toMatch(/confirming the code via confirm control "VERIFY"/);
       expect(await walk.page.locator("#seen").textContent()).toBe("code:482913");
       expect(fills).toBe(1);
+      // The plan saw the second paint wave, not just the hidden textarea.
+      expect(planned[0]).toMatch(/name="first_name"/);
       expect(walk.pages.map((p) => p.kind)).toEqual(["auth", "form"]);
       expect(walk.verifyFailed).toBe(false);
     });

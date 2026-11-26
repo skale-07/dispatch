@@ -27,23 +27,43 @@ export async function recoverEmailVerification(
      * round after a rejected entry asks for this.
      */
     preferPaste?: boolean;
+    /**
+     * Codes already entered on this page: the mailbox's freshness floor
+     * carries clock skew, so a poll right after a confirm can hand back the
+     * mail just used (live Oracle HCM 2026-11-26: the portal asked for a
+     * second verification and refused the re-entered first code). A code on
+     * this list is waited past, bounded.
+     */
+    rejectCodes?: readonly string[];
   },
-): Promise<{ entered: boolean; submitEnabled: boolean; notes: string[] }> {
+): Promise<{ entered: boolean; submitEnabled: boolean; notes: string[]; code?: string }> {
   const notes: string[] = [];
   const inputSelector = diagnosis.verification.input_selector;
   if (!diagnosis.verification.detected || !inputSelector) {
     return { entered: false, submitEnabled: false, notes: ["no verification input detected"] };
   }
 
-  const fetched = await options.fetchCode({
-    requestedAt: options.requestedAt,
-    emailHint: diagnosis.verification.email_hint,
-    // Same browser, new tab: the operator's signed-in profile without a
-    // second CDP attach (which fails while this flow holds the session).
-    browserPage: page,
-  });
+  const reject = new Set(options.rejectCodes ?? []);
+  let fetched: Awaited<ReturnType<FetchVerificationCode>> = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    fetched = await options.fetchCode({
+      requestedAt: options.requestedAt,
+      emailHint: diagnosis.verification.email_hint,
+      // Same browser, new tab: the operator's signed-in profile without a
+      // second CDP attach (which fails while this flow holds the session).
+      browserPage: page,
+    });
+    if (!fetched || !reject.has(fetched.code)) break;
+    notes.push("the mailbox returned the code already used — waiting for a newer one");
+    fetched = null;
+    await page.waitForTimeout(12_000);
+  }
   if (!fetched) {
-    notes.push("no verification code found in the mailbox within the poll cap");
+    notes.push(
+      reject.size > 0
+        ? "no verification code newer than the one already used arrived within the poll cap"
+        : "no verification code found in the mailbox within the poll cap",
+    );
     return { entered: false, submitEnabled: false, notes };
   }
   notes.push(`verification code retrieved from ${fetched.source} (${fetched.code.length} digits)`);
@@ -138,7 +158,9 @@ export async function recoverEmailVerification(
       ? "submit control enabled after code entry"
       : `submit control still disabled ${enableTimeoutMs}ms after code entry`,
   );
-  return { entered: true, submitEnabled: enabled, notes };
+  // The code itself rides on the result for the caller's bookkeeping; it
+  // never appears in the notes.
+  return { entered: true, submitEnabled: enabled, notes, code: fetched.code };
 }
 
 /**

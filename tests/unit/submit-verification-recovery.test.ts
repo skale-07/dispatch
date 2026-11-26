@@ -423,6 +423,47 @@ describe("email verification recovery (FIXTURE_CONFIRMED)", () => {
   );
 
   it(
+    "a code already used is waited past; the newer one is entered and reported (Oracle 2026-11-26, thirteenth pass)",
+    async () => {
+      const boxes = Array.from(
+        { length: 6 },
+        (_, i) => `<input id="pin-code-${i + 1}" inputmode="numeric" aria-label="Enter verification code digit ${i + 1} of six." style="width:24px" />`,
+      ).join("");
+      const html = `<html><body>
+        <p>We sent a verification code to you@example.edu.</p>
+        <div id="code-boxes">${boxes}</div>
+        <button id="verify" type="submit">VERIFY</button>
+        <script>
+          const inputs = Array.from(document.querySelectorAll('#code-boxes input'));
+          inputs.forEach((el, i) => el.addEventListener('input', () => {
+            if (el.value.length > 1) el.value = el.value.slice(-1);
+            if (el.value && i < inputs.length - 1) inputs[i + 1].focus();
+          }));
+        </script>
+      </body></html>`;
+      await withFixtureHtmlPage(html, async (page) => {
+        const d = await diagnoseDisabledSubmit(page);
+        let calls = 0;
+        const recovery = await recoverEmailVerification(page, d, {
+          // The mailbox hands back the old code once, then the new one.
+          fetchCode: async () => ({ code: (calls++ === 0 ? "111111" : "482913"), source: "test" }),
+          submitSelector: "#verify",
+          requestedAt: new Date().toISOString(),
+          enableTimeoutMs: 2_000,
+          rejectCodes: ["111111"],
+        });
+        expect(recovery.entered).toBe(true);
+        expect(recovery.code).toBe("482913");
+        expect(recovery.notes.join(" ")).toContain("already used — waiting for a newer one");
+        expect(recovery.notes.join(" ")).not.toContain("482913");
+        const values = await page.$$eval("#code-boxes input", (els) => els.map((e) => (e as { value: string }).value));
+        expect(values.join("")).toBe("482913");
+      });
+    },
+    60_000,
+  );
+
+  it(
     "preferPaste hands the code to the widget's own paste handler, and every cell is committed (Oracle 2026-11-26)",
     async () => {
       // Live Oracle HCM: six cells read back as typed, VERIFY was pressed,
