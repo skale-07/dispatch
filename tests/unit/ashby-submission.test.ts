@@ -155,6 +155,21 @@ describe("Ashby submission (M6)", () => {
       fs.rmSync(shot, { force: true });
     }, 30_000);
 
+    // Live CodeRabbit (VM lanes 2026-11-25): the green "Success" panel says
+    // "we have received your application" — spelled out — and the receipt
+    // went UNCERTAIN with the panel on screen (the operator later confirmed
+    // it from the screenshot).
+    it("confirms Ashby's spelled-out 'we have received your application' panel", () => {
+      const panel =
+        `<html><body><div class="ashby-job-posting-right-pane"><h1>Software Engineer - Intern</h1>` +
+        `<div role="status"><div>Success</div><div>Hi there, we have received your application. We'll review and will contact you if there are next steps.</div></div>` +
+        `</div></body></html>`;
+      expect(detectSubmissionUncertainty(panel, APPLICATION_URL)).toBe("confirmed");
+      expect(
+        detectSubmissionUncertainty(panel.replace("we have received", "we’ve received"), APPLICATION_URL),
+      ).toBe("confirmed");
+    });
+
     it("classifies a blank page as unknown", () => {
       expect(
         detectSubmissionUncertainty(

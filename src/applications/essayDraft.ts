@@ -94,6 +94,20 @@ export function expectedAnswerShape(question: string): "short" | "essay" {
   if (/\b(how many|what date|which date|earliest start|notice period|available to start)\b/.test(q)) {
     return "short";
   }
+  // Live Etched (VM lanes 2026-11-25): "Are you open to starting full-time
+  // immediately after your internship? (either graduated or willing to take
+  // time off from school)" drew a 19-word answer — a yes and its reason —
+  // rejected "too short" against the 40-word essay floor; the REQUIRED
+  // textarea stayed empty and the submit was withheld. A question that
+  // opens as yes/no, or asks whether the candidate is open / willing /
+  // able, wants a line, not an essay. "Describe / explain / why" above
+  // still wins for a yes/no that goes on to ask for prose.
+  if (
+    /^(?:are|do|did|does|would|will|can|could|is|have|has|were|was) you\b/.test(q) ||
+    /\b(?:open to|willing to|able to|available to|comfortable with)\b/.test(q)
+  ) {
+    return "short";
+  }
   return "essay";
 }
 

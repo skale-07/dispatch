@@ -54,9 +54,14 @@ export const ashbySelectorsV1 = {
   renderedFormMarkers:
     /<(input|textarea|select)[^>]*_systemfield_|<div[^>]*role=["']radiogroup["']|<form[^>]*>[\s\S]*?<input/i,
   loginMarkers: /sign in to apply|log in to apply/i,
-  /** In-page success panel — Ashby does not navigate on submit. */
+  /**
+   * In-page success panel — Ashby does not navigate on submit. Live
+   * CodeRabbit (VM lanes 2026-11-25): the green "Success" panel reads "Hi
+   * there, we have received your application." — spelled out, no
+   * apostrophe — and the receipt went UNCERTAIN with the banner on screen.
+   */
   confirmationMarkers:
-    /application (?:has been |was )?(?:successfully )?submitted|thank you for applying|we(?:'|’)ve received your application/i,
+    /application (?:has been |was )?(?:successfully )?submitted|thank you for applying|we(?:'ve|’ve| have) received your application/i,
   /** Unrendered SPA shell heuristics. */
   shellMarkers: /window\.__appData|__NEXT_DATA__|id=["']root["']/i,
 } as const;

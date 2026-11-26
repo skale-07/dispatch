@@ -104,6 +104,53 @@ describe("application consent checkboxes (UNIT_CONFIRMED)", () => {
     expect(entry(fields, "card")?.action).toBe("skip_unmapped");
   });
 
+  // Live Veeva / Lever (VM lanes 2026-11-25): the REQUIRED "Stay Connected"
+  // card's single box reads "I understand … marked the sender address above
+  // as safe." It planned "No answer-alias mapping" and the submit was
+  // withheld on the one box the form itself asked to be ticked.
+  it("a lone 'I understand' / safe-sender box is application consent; a choice group is not", () => {
+    const veeva = {
+      id: "stay",
+      label:
+        "Stay Connected | To ensure you receive status updates and interview invitations, please add no-reply@hire.lever.co to your safe sender list and check your spam/junk folders regularly.",
+      name: "cards[266a07d2-a05e-47ca-83c6-d207fcf5a5a5][field10]",
+      type: "checkbox" as const,
+      required: true,
+      options: [
+        "I understand that next steps will be sent via email and I have marked the sender address above as safe.",
+      ],
+    };
+    expect(isApplicationConsentField(veeva)).toBe(true);
+    const planned = entry([mapped(veeva)], "stay");
+    expect(planned?.action).toBe("fill");
+    expect(planned?.value).toBe(true);
+
+    // The box's own text alone carries the acknowledgement.
+    expect(
+      isApplicationConsentField({
+        type: "checkbox",
+        label: "On-site",
+        options: ["I understand that this position requires me to work on-site."],
+      }),
+    ).toBe(true);
+    // A choice group is a question even when one option says "I understand".
+    expect(
+      isApplicationConsentField({
+        type: "checkbox",
+        label: "How would you like to be contacted?",
+        options: ["I understand email is primary", "Phone", "Text"],
+      }),
+    ).toBe(false);
+    // Marketing wording still wins, wherever it sits.
+    expect(
+      isApplicationConsentField({
+        type: "checkbox",
+        label: "Updates",
+        options: ["I understand I will receive promotional text messages."],
+      }),
+    ).toBe(false);
+  });
+
   it("checks Acknowledge/Confirm as application consent", () => {
     const ack = entry(
       [

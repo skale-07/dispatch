@@ -24,19 +24,34 @@ export const APPLICATION_CONSENT_PREFIX = "application_consent";
 const MARKETING_RE =
   /market(ing)?|newsletter|job alerts?|sms|text message|promotional|future opportunit/;
 
+// Live Veeva / Lever (VM lanes 2026-11-25): a REQUIRED one-box card —
+// "Stay Connected … add no-reply@hire.lever.co to your safe sender list" with
+// the box itself reading "I understand that next steps will be sent via
+// email and I have marked the sender address above as safe." — planned
+// "No answer-alias mapping" and the submit was withheld on it. An "I
+// understand / I have read / safe sender" acknowledgement is application
+// consent like "I agree" (#228: always affirmative).
 const CONSENT_RE =
-  /privacy( policy)?|terms\s*((of\s+(service|use|condition))|(&|and)?\s*conditions)|i agree|i acknowledge|i certify|i confirm|acknowledge|notice at collection|personal data|true and complete|information (is|provided) (true|accurate)|data processing|gdpr/;
+  /privacy( policy)?|terms\s*((of\s+(service|use|condition))|(&|and)?\s*conditions)|i agree|i acknowledge|i certify|i confirm|i understand|i have read|acknowledge|safe sender|notice at collection|personal data|true and complete|information (is|provided) (true|accurate)|data processing|gdpr/;
 
 export function isApplicationConsentField(field: {
   type: string;
   label: string;
   name?: string | null;
   inputId?: string | null;
+  /**
+   * The box's own text when discovery keeps it apart from the question
+   * (Lever cards: question label + one "alternative" span). Only a lone
+   * option counts — a choice group whose options happen to say "I
+   * understand" is a question, not an acknowledgement.
+   */
+  options?: readonly string[] | null;
 }): boolean {
   if (field.type !== "checkbox") return false;
+  const ownText = field.options?.length === 1 ? (field.options[0] ?? "") : "";
   const n = normalizeFieldLabel(
     decodeBasicHtmlEntities(
-      `${field.label} ${field.name ?? ""} ${field.inputId ?? ""}`,
+      `${field.label} ${ownText} ${field.name ?? ""} ${field.inputId ?? ""}`,
     ),
   );
   if (n.length < 8) return false;
