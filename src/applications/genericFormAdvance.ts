@@ -461,7 +461,11 @@ export async function walkGenericFormPages(
     const text = ((await control.innerText().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
     notes.push(`form-advance: code wall — confirming the code via ${how} control "${text.slice(0, 40)}"`);
     lastAdvanceAt = new Date().toISOString();
-    const t = await performTransition(current, control, { settleTimeoutMs, sweepObstructions: true }).catch(
+    // No obstruction sweep before this click (live Oracle, eighth pass):
+    // the sweep's Escape / overlay clicks can blur and clear a split-box
+    // code widget, and VERIFY then confirms six empty cells — the wall
+    // comes straight back. The typed code is the state to protect.
+    const t = await performTransition(current, control, { settleTimeoutMs, sweepObstructions: false }).catch(
       () => null,
     );
     if (!t || !t.landed) {
@@ -497,6 +501,14 @@ export async function walkGenericFormPages(
     // then met the boxes, and the row parked one page in once more.
     const wall = await diagnoseSettledWall();
     if (wall?.verification.detected) {
+      if (codeWalls > 0) {
+        // A wall right after a confirm: say what the page says about the
+        // code before another one is fetched (invalid / expired / empty).
+        const said = await readPageValidationErrors(current).catch(() => []);
+        notes.push(
+          `form-advance: code wall again after a confirm — page says: ${said.length > 0 ? said.slice(0, 3).join("; ") : "nothing visible"}; ${wall.summary.slice(0, 160)}`,
+        );
+      }
       if ((await clearWall(wall, pageNo)) === "stop") return "stop";
       const confirmed = await confirmClearedWall(pageNo + 1);
       return confirmed === "none" ? "wall-cleared" : confirmed;
