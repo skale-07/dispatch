@@ -41,6 +41,9 @@ export type FieldMeta = {
 
 export type ExecutableFillEntry = ApprovedFillPlanEntry | FillPlanEntry;
 
+/** Entry types whose ladders try the non-combobox same-label control first. */
+const PLAIN_FIRST_TYPES = new Set(["text", "email", "tel", "phone", "url", "number", "textarea"]);
+
 export function locatorForField(
   page: Page,
   entry: Pick<FillPlanEntry, "field_id" | "label"> & {
@@ -70,6 +73,12 @@ export function locatorForField(
      * legitimately hidden behind styled spans).
      */
     visibleOnly?: boolean;
+    /**
+     * Text tiers only: the labelled control that is NOT a combobox. Empty
+     * when every same-label match is one, so callers ladder plain-first
+     * and then the unrestricted match.
+     */
+    plainOnly?: boolean;
   },
 ): Locator {
   // #271/#272: composite blocks whose sub-controls the DOM gives no id, no
@@ -128,6 +137,25 @@ export function locatorForField(
   }
   if (type !== undefined && type !== "select") {
     const notBox = ':not(input[type="checkbox"]):not(input[type="radio"])';
+    // Live Oracle HCM (VM lanes 2026-11-26): the phone row's <label for>
+    // names the COUNTRY-CODE combobox while the tel input beside it carries
+    // only aria-label="Phone Number" — document order put the picker
+    // first, the number was typed into its filter and Enter committed
+    // "4805897636" as a dial code while the real box stayed empty. A
+    // text-typed entry prefers the plain control among same-label matches;
+    // a combobox still resolves when it is the only match.
+    // (An .or() union with .first() takes DOCUMENT order whatever the chain
+    // order, so the preference is a separate rung the ladders try first.)
+    if (opts?.plainOnly) {
+      const notCombo = ':not([role="combobox"]):not([aria-haspopup="listbox"])';
+      const plain = (l: Locator): Locator =>
+        vis(l.and(page.locator(notBox)).and(page.locator(notCombo)));
+      return plain(fieldPathWrap.locator(CONTROL))
+        .or(plain(labelledControl))
+        .or(plain(innerControl))
+        .or(plain(labelForDescend(page, entry.label, CONTROL_XPATH)))
+        .first();
+    }
     return vis(fieldPathWrap.locator(CONTROL).and(page.locator(notBox)))
       .or(vis(labelledControl.and(page.locator(notBox))))
       .or(vis(innerControl.and(page.locator(notBox))))
@@ -1223,7 +1251,17 @@ export async function greenhouseFillFromPlan(
       // → type-filtered → unfiltered; still nothing ⇒ an INSTANT named
       // error. Live f_28 burned 30s waiting on a label that was never
       // going to appear; live tiaa "Phone" burned 30s on a HIDDEN decoy.
-      let loc = locatorForField(page, idArgs, type, { visibleOnly: true });
+      // Plain-first for text-typed entries (live Oracle HCM 2026-11-26: the
+      // phone row's <label for> named the country-code COMBOBOX and the tel
+      // input beside it carried only aria-label; document order fed the
+      // number to the picker as a dial code). id/name tiers are exact and
+      // unaffected; a lone combobox match still resolves on the next rung.
+      let loc = PLAIN_FIRST_TYPES.has(String(type))
+        ? locatorForField(page, idArgs, type, { visibleOnly: true, plainOnly: true })
+        : page.locator("__no_such_control__");
+      if ((await loc.count()) === 0) {
+        loc = locatorForField(page, idArgs, type, { visibleOnly: true });
+      }
       if ((await loc.count()) === 0) {
         loc = locatorForField(page, idArgs, type);
       }
@@ -1855,7 +1893,14 @@ export async function greenhouseReadFieldValue(
   // `true` off the "LinkedIn" checkbox while the URL input sat empty).
   // #61: the visible-first rung mirrors the fill ladder so verify reads
   // the same control the fill chose, never the hidden decoy.
-  let loc = locatorForField(page, entry, entry.type, { visibleOnly: true });
+  // Same plain-first rung as the fill ladder, so verify reads the control
+  // the fill chose (the tel input, not the same-label country-code picker).
+  let loc = PLAIN_FIRST_TYPES.has(String(entry.type))
+    ? locatorForField(page, entry, entry.type, { visibleOnly: true, plainOnly: true })
+    : page.locator("__no_such_control__");
+  if ((await loc.count()) === 0) {
+    loc = locatorForField(page, entry, entry.type, { visibleOnly: true });
+  }
   if ((await loc.count()) === 0) {
     loc = locatorForField(page, entry, entry.type);
   }

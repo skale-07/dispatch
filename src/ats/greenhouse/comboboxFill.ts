@@ -1179,6 +1179,95 @@ export async function detectControlKind(loc: Locator): Promise<ControlKind> {
 }
 
 /** Committed display text, or null while the placeholder is showing. */
+/**
+ * The keyboard commit of a typeahead combobox, for a row the mouse could
+ * not land on. Live Oracle HCM cx-select (VM lanes 2026-11-26, read from
+ * the vendor bundle): the list closes on the input's blur, so a mouse pick
+ * never commits; Enter is ignored while the list is CLOSED; with the list
+ * open and no highlighted row, Enter commits the option whose label equals
+ * the typed text (or the lone row); ArrowDown opens the list and
+ * highlights the first row, which Enter then commits. react-select and
+ * Downshift answer the same two rungs. The read-back is the arbiter: a
+ * display that is not the picked label is cleared and reported as a miss.
+ *
+ * Returns the committed display, or null.
+ */
+async function commitByKeyboard(
+  page: Page,
+  loc: Locator,
+  label: string,
+  notes: string[],
+): Promise<string | null> {
+  const focusAndType = async (): Promise<boolean> => {
+    await loc.click({ force: true, timeout: 2_000 }).catch(() => undefined);
+    // Let the lost click's blur timer run out before the keys go in — a
+    // deferred close that fires between ArrowDown and Enter eats the Enter.
+    await page.waitForTimeout(600);
+    const focused = await loc
+      .evaluate(
+        (el: { ownerDocument: { activeElement: unknown } }) =>
+          el.ownerDocument.activeElement === el,
+      )
+      .catch(() => false);
+    if (!focused) return false;
+    await page.keyboard.press("ControlOrMeta+a").catch(() => undefined);
+    await page.keyboard.type(label, { delay: 25 });
+    await page.waitForTimeout(400);
+    return true;
+  };
+  const readBack = async (): Promise<string | null> => {
+    for (let i = 0; i < 4; i++) {
+      await page.waitForTimeout(250);
+      const v = await readComboboxValue(loc);
+      if (v && normalize(v) !== normalize(label)) {
+        // Something else committed (a row above, a free-text chip): undo.
+        if (!labelsCompatible(label, v)) {
+          notes.push(`keyboard commit landed "${v}" — not "${label}"; cleared`);
+          await clearComboboxSelection(page, loc).catch(() => undefined);
+          return null;
+        }
+        return v;
+      }
+      if (v) return v;
+    }
+    return null;
+  };
+  const listOpen = async (): Promise<boolean> =>
+    (await page.locator(OPTION_SELECTOR).filter({ visible: true }).count().catch(() => 0)) > 0;
+
+  if (!(await focusAndType())) {
+    notes.push("keyboard commit skipped: control did not take focus");
+    return null;
+  }
+  // Rung 1: Enter on the exact typed label (list open, no highlight).
+  if (await listOpen()) {
+    await page.keyboard.press("Enter").catch(() => undefined);
+    const v = await readBack();
+    // A residue read equal to the typed text is not a commit unless the
+    // list closed on it (a widget that commits by value keeps the text).
+    if (v && !(await listOpen())) {
+      notes.push(`typed "${label}" + Enter committed "${v}"`);
+      return v;
+    }
+  }
+  // Rung 2: ArrowDown (opens and highlights the first row) then Enter.
+  await page.keyboard.press("ArrowDown").catch(() => undefined);
+  await page.waitForTimeout(350);
+  if (!(await listOpen())) {
+    notes.push(`typed "${label}" + ArrowDown opened no list`);
+    return null;
+  }
+  await page.keyboard.press("Enter").catch(() => undefined);
+  const v = await readBack();
+  if (v && !(await listOpen())) {
+    notes.push(`typed "${label}" + ArrowDown + Enter committed "${v}"`);
+    return v;
+  }
+  await page.keyboard.press("Escape").catch(() => undefined);
+  notes.push(`typed "${label}" + Enter / ArrowDown + Enter did not commit`);
+  return null;
+}
+
 export async function readComboboxValue(loc: Locator): Promise<string | null> {
   type ContainerEl = {
     querySelector: (s: string) => {
@@ -2061,6 +2150,10 @@ export async function fillComboboxControl(
     if (!typeableControl) {
       return { committed: false, selectedLabel: null, notes, pickVia: direct.via };
     }
+    const keyed = await commitByKeyboard(page, loc, direct.label, notes);
+    if (keyed) {
+      return { committed: true, selectedLabel: keyed, notes, pickVia: direct.via };
+    }
     notes.push("direct pick did not commit on a typeable control — trying the typed filter + Enter");
   }
 
@@ -2168,6 +2261,10 @@ export async function fillComboboxControl(
           notes.push(
             `filter "${typeText}" pick "${typed.label}" did not commit (display shows ${committedLabel === null ? "placeholder" : `"${committedLabel}"`}) — Enter next`,
           );
+          const keyed = await commitByKeyboard(page, loc, typed.label, notes);
+          if (keyed) {
+            return { committed: true, selectedLabel: keyed, notes, pickVia: typed.via };
+          }
           pickLostToBlur = true;
           options = [];
           break;

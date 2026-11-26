@@ -92,6 +92,39 @@ describe("label collision (FIXTURE_CONFIRMED)", () => {
     });
   }, 45_000);
 
+  // Live Oracle HCM (VM lanes 2026-11-26): the phone row's <label for>
+  // names the country-code COMBOBOX; the tel input beside it carries only
+  // aria-label="Phone Number". Document order put the picker first and the
+  // number was committed as a dial code while the real box stayed empty.
+  it("a text entry whose label names a combobox AND a plain input lands on the plain input (Oracle phone row)", async () => {
+    const ORACLE_PHONE_HTML = `<!DOCTYPE html><html><body>
+      <label for="country-codes-dropdownphoneNumber">Phone Number</label>
+      <div role="group" aria-labelledby="phoneNumberGroupLabel">
+        <input id="country-codes-dropdownphoneNumber" type="text" role="combobox" aria-haspopup="listbox" aria-autocomplete="list" value="+1" />
+        <input type="tel" class="phone-row__input" aria-label="Phone Number" aria-required="true" maxlength="30" />
+      </div></body></html>`;
+    await withFixtureHtmlPage(ORACLE_PHONE_HTML, async (page) => {
+      const e = entry({
+        field_id: "f_9",
+        label: "Phone Number",
+        type: "text",
+        value: "480-589-7636",
+        canonical_field: "phone",
+      });
+      const meta = new Map<string, FieldMeta>([["f_9", { type: "text" }]]);
+      const loc = locatorForField(page, { field_id: "f_9", label: "Phone Number" }, "text", { plainOnly: true });
+      expect(await loc.getAttribute("type")).toBe("tel");
+      // Without the rung, document order still names the picker — the
+      // ladders must ask for the plain control first.
+      const unranked = locatorForField(page, { field_id: "f_9", label: "Phone Number" }, "text");
+      expect(await unranked.getAttribute("role")).toBe("combobox");
+      const fill = await greenhouseFillFromPlan(page, [e], meta);
+      expect(fill.errors).toEqual([]);
+      expect(await page.locator("input[type=tel]").inputValue()).toBe("480-589-7636");
+      expect(await page.locator("#country-codes-dropdownphoneNumber").inputValue()).toBe("+1");
+    });
+  }, 45_000);
+
   // #139 (live UKG AuthCode/Register 2026-09-01): web-component hosts
   // MIRROR the name attribute — `<ukg-input name="firstName">` wraps the
   // native `<input name="firstName">`; the bare [name=…].first() resolved

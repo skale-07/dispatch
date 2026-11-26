@@ -276,8 +276,63 @@ const BLUR_CLOSES_MENU = `<!DOCTYPE html><html><body style="margin:0">
   </script>
 </body></html>`;
 
+/**
+ * The cx-select contract read from Oracle's bundle (2026-11-26): blur
+ * closes the list on a short timer; Enter is ignored while the list is
+ * closed; Enter with a highlighted row commits that row; ArrowDown opens
+ * the list and highlights the first row. No exact-label Enter here, so
+ * only the ArrowDown rung can commit.
+ */
+const HIGHLIGHT_REQUIRED = `<!DOCTYPE html><html><body style="margin:0">
+  <div style="height:60px"></div>
+  <input id="gpa-15" type="text" role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
+    aria-controls="gpa-15-listbox" aria-expanded="false" class="cx-select-input" style="width:280px;height:30px" />
+  <ul id="gpa-15-listbox" role="listbox" style="display:none;position:absolute;top:100px;left:0;width:280px;background:#fff;list-style:none;margin:0;padding:4px"></ul>
+  <script>
+    const input = document.getElementById('gpa-15');
+    const list = document.getElementById('gpa-15-listbox');
+    const options = ["3.5", "3.6", "3.7", "3.8", "3.9", "4.0"];
+    let rows = [];
+    let active = -1;
+    let closeTimer = null;
+    function paint() {
+      const q = input.value.trim().toLowerCase();
+      rows = options.filter((o) => !q || o.toLowerCase().includes(q));
+      list.innerHTML = rows.map((o, i) => '<li role="option" aria-selected="' + (i === active) + '">' + o + '</li>').join('');
+      list.style.display = 'block';
+      input.setAttribute('aria-expanded', 'true');
+    }
+    function close() { list.style.display = 'none'; input.setAttribute('aria-expanded', 'false'); active = -1; }
+    input.addEventListener('click', paint);
+    input.addEventListener('input', () => { active = -1; paint(); });
+    input.addEventListener('blur', () => { closeTimer = setTimeout(close, 150); });
+    input.addEventListener('focus', () => { if (closeTimer) clearTimeout(closeTimer); });
+    input.addEventListener('keydown', (e) => {
+      const open = list.style.display === 'block';
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) { active = 0; paint(); } else { active = (active + 1) % rows.length; paint(); } return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!open || active < 0) return;
+        input.value = rows[active]; close();
+      }
+    });
+  </script>
+</body></html>`;
+
 describe("a typeahead select that closes on blur commits through its keyboard path (FIXTURE_CONFIRMED)", () => {
   useIsolatedFillEnv("safe");
+
+  it("a widget that commits only a highlighted row takes ArrowDown + Enter after the lost mouse pick", async () => {
+    await withFixtureHtmlPage(HIGHLIGHT_REQUIRED, async (page) => {
+      const input = page.locator('[id="gpa-15"]');
+      const r = await fillComboboxControl(page, input, "3.7");
+      const joined = r.notes.join(" | ");
+      expect(r.committed, joined).toBe(true);
+      expect(await input.inputValue(), joined).toBe("3.7");
+      expect(joined).toMatch(/ArrowDown \+ Enter committed "3\.7"/);
+    });
+  }, 60_000);
 
   it("a mouse pick that never commits falls through to typing the label and Enter", async () => {
     await withFixtureHtmlPage(BLUR_CLOSES_MENU, async (page) => {
