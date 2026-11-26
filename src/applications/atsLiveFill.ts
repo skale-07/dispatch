@@ -2147,6 +2147,22 @@ export async function runAtsLiveFill(input: {
             ...(input.profile ? { profile: input.profile } : {}),
           }).catch(() => ({ outcomes: [], notes: [] }));
           report.notes.push(...revealed.notes);
+          // The resume lives on a WALKED page too (live Oracle HCM 2026-11-26:
+          // "Upload Resume", required, on the application form three pages
+          // in — the base-page upload saw no file input and the walk never
+          // tried). Same rule as the base page: a file input on this page
+          // and no verified upload yet ⇒ upload here, once.
+          if (
+            input.resumePath &&
+            !(report.uploads?.some((u) => u.verified) ?? false) &&
+            (await inventoryFileInputs(formPage).catch(() => [])).length > 0
+          ) {
+            const upload = await pagePlan.adapter.uploadResume(formPage, input.resumePath);
+            report.uploads = [...(report.uploads ?? []), upload];
+            report.notes.push(
+              `revealed page: resume upload ${upload.verified ? "verified" : "unverified"} — ${upload.evidence.slice(0, 160)}`,
+            );
+          }
           const pageFillMs = Date.now() - pageFillStartedAt;
           const pageVerifyStartedAt = Date.now();
           const verifyResult = await pagePlan.adapter.verify(

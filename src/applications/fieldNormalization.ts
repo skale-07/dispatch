@@ -52,6 +52,30 @@ export function matchCanonicalField(
   // canonicals).
   const optionControl =
     field.type === "select" || field.type === "checkbox" || field.type === "radio";
+  // Live Oracle HCM (VM lanes 2026-11-26): the phone row's <label> points
+  // at the COUNTRY-CODE dropdown ("country-codes-dropdownphoneNumber"), so
+  // "Phone Number" claimed the prefix picker and the real number input
+  // beside it was skipped as its twin. A control named as a country / dial
+  // code is never the phone number.
+  if (/country[-_ ]?codes?|dial[-_ ]?code|phone[-_ ]?prefix/i.test(`${idHint} ${nameHint}`)) {
+    return null;
+  }
+  // Same form: "What university are you currently studying at?" is a
+  // free-text ask for the school — a question-shaped label the single-word
+  // alias may not claim (Stripe rule below). The school question, asked as
+  // a question about where the candidate studies, is the school fact.
+  if (
+    !optionControl &&
+    field.type !== "file" &&
+    /^(?:what|which)\s+(?:university|college|school|institution)\b/.test(normalized) &&
+    /\b(?:study|studying|attend|attending|enrolled|go to)\b/.test(normalized) &&
+    !/\bhigh school\b/.test(normalized)
+  ) {
+    return "school";
+  }
+  // (The same form's bare "Full Name" box is composed "First Last" by the
+  // generic adapter's full-name matcher — see nameComposition.ts — not
+  // mapped here.)
   // #148 (live UKG run 16): "Address 2" is the second address line, not a
   // second copy of the street — bare "Address" claimed it and the street
   // was typed twice. Line-2 shapes map to address.line2 (empty ⇒ skip).

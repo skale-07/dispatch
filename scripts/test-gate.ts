@@ -47,8 +47,17 @@ function parseArgs(argv: string[]): { mode: Mode; paths: string[] } {
 }
 
 function git(args: string[]): string[] {
-  const r = spawnSync("git", args, { encoding: "utf8" });
-  if (r.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${r.stderr}`);
+  // A long-running checkout accrues tens of thousands of untracked
+  // artifact paths (VM 2026-11-26: 18.5k, 1.36 MB) — past spawnSync's 1 MB
+  // default the listing is cut off, status is null and the gate died with
+  // an empty "failed:" before running a single test. 64 MB headroom; a
+  // real failure still names its cause.
+  const r = spawnSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) {
+    throw new Error(
+      `git ${args.join(" ")} failed: ${r.stderr || r.error?.message || `status ${r.status}`}`,
+    );
+  }
   return r.stdout.split(/\r?\n/).filter((l) => l.trim() !== "");
 }
 

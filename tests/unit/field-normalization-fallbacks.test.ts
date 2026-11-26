@@ -1,6 +1,49 @@
 import { describe, expect, it } from "vitest";
 import { historyGroupOf, matchCanonicalField } from "../../src/applications/fieldNormalization.js";
 import { isDemographicsField as isDemographicsFieldTop } from "../../src/applications/essayDetector.js";
+import { annotateFullNameField } from "../../src/ats/shared/nameComposition.js";
+import { genericFullNameMatcher } from "../../src/ats/generic/v1.js";
+
+describe("Oracle HCM application form shapes (live 2026-11-26)", () => {
+  it("a country-code picker never takes the phone number; the tel input beside it does", () => {
+    expect(
+      matchCanonicalField(
+        { id: "country-codes-dropdownphoneNumber", label: "Phone Number", type: "text", required: true, name: "" },
+        { phone: ["Phone Number", "Phone"] },
+      ),
+    ).toBeNull();
+    expect(
+      matchCanonicalField(
+        { id: "f_9", label: "Phone Number", type: "text", required: true, name: "" },
+        { phone: ["Phone Number", "Phone"] },
+      ),
+    ).toBe("phone");
+  });
+
+  it("a question about where the candidate studies is the school; a high-school or year ask is not", () => {
+    const q = (label: string, type: "text" | "textarea" | "select") => ({ id: "f1", label, type, required: true, name: "" });
+    expect(matchCanonicalField(q("What university are you currently studying at?", "textarea"), { school: ["School", "University"] })).toBe("school");
+    expect(matchCanonicalField(q("Which college do you attend?", "text"), { school: ["School"] })).toBe("school");
+    expect(matchCanonicalField(q("What high school did you attend?", "text"), { school: ["School"] })).toBeNull();
+    expect(matchCanonicalField(q("What university are you currently studying at?", "select"), { school: ["School"] })).not.toBe("school");
+  });
+
+  it("a bare Full Name text box is composed by the generic adapter's matcher, never a referrer's", () => {
+    // Unmapped here (no alias), so annotateFullNameField may claim it.
+    expect(matchCanonicalField({ id: "fullName-6", label: "Full Name", type: "text", required: true, name: "" }, {})).toBeNull();
+    const annotated = annotateFullNameField(
+      [
+        { id: "fullName-6", label: "Full Name", type: "text", required: true, name: "", canonical_field: null, mapping_confidence: "low" },
+        { id: "f2", label: "Full name of your referrer", type: "text", required: false, name: "", canonical_field: null, mapping_confidence: "low" },
+        { id: "f3", label: "Full Name", type: "textarea", required: false, name: "", canonical_field: null, mapping_confidence: "low" },
+      ] as never,
+      genericFullNameMatcher,
+    );
+    expect(annotated[0]!.canonical_field).toBe("legal_name.first");
+    expect(annotated[1]!.canonical_field).toBeNull();
+    expect(annotated[2]!.canonical_field).toBeNull();
+  });
+});
 
 describe("matchCanonicalField name/id fallbacks", () => {
   it("maps Lever location-input and org without relying on alias phrase alone", () => {

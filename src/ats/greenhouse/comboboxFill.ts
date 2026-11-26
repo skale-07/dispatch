@@ -2038,17 +2038,30 @@ export async function fillComboboxControl(
         committedLabel &&
           normalize(committedLabel).includes(normalize(direct.label)),
       );
-    if (!committed) {
-      notes.push(
-        `commit not confirmed: display shows ${committedLabel === null ? "placeholder" : `"${committedLabel}"`}`,
-      );
+    if (committed) {
+      return {
+        committed,
+        selectedLabel: committedLabel ?? direct.label,
+        notes,
+        pickVia: direct.via,
+      };
     }
-    return {
-      committed,
-      selectedLabel: committed ? (committedLabel ?? direct.label) : null,
-      notes,
-      pickVia: direct.via,
-    };
+    notes.push(
+      `commit not confirmed: display shows ${committedLabel === null ? "placeholder" : `"${committedLabel}"`}`,
+    );
+    // Live Oracle HCM cx-select (VM lanes 2026-11-26, five REQUIRED
+    // dropdowns on the application form): a typeahead combobox whose menu
+    // closes when its input blurs — the mouse pick lands on a closing list
+    // and nothing commits, while its keyboard path (type the label, Enter)
+    // does. A typeable control gets that path before this is final; a
+    // listbox BUTTON has no such path and stops here as before.
+    const typeableControl = await loc
+      .evaluate((el: { tagName: string }) => el.tagName !== "BUTTON")
+      .catch(() => false);
+    if (!typeableControl) {
+      return { committed: false, selectedLabel: null, notes, pickVia: direct.via };
+    }
+    notes.push("direct pick did not commit on a typeable control — trying the typed filter + Enter");
   }
 
   // Every visible option on the page EXCEPT a multiselect's selected chips:
@@ -2076,6 +2089,7 @@ export async function fillComboboxControl(
   // and virtualized menus only expose matching rows after the filter settles.
   // Progressive filters: full string → strip punctuation → head tokens.
   let options: string[] = [];
+  let pickLostToBlur = false;
   const filterCandidates = buildFilterCandidates(expectedText);
   try {
     await loc.click({ force: true, timeout: 3_000 }).catch(() => undefined);
@@ -2124,18 +2138,39 @@ export async function fillComboboxControl(
           await page.keyboard.press("Escape").catch(() => undefined);
           await page.waitForTimeout(250);
           const committedLabel = await readComboboxValue(loc);
+          // A display that is exactly the filter we TYPED, when the picked
+          // row says more, is our own residue — not the widget's commit
+          // (live Oracle 2026-11-26: "Bachelor" read back for a lost
+          // "Bachelor's Degree" pick, and containment called it done).
+          const residue =
+            committedLabel !== null &&
+            normalize(committedLabel) === normalize(typeText) &&
+            normalize(typed.label) !== normalize(typeText);
           const committed =
-            labelsCompatible(typed.label, committedLabel) ||
-            Boolean(
-              committedLabel &&
-                normalize(committedLabel).includes(normalize(typed.label)),
-            );
-          return {
-            committed,
-            selectedLabel: committed ? (committedLabel ?? typed.label) : typed.label,
-            notes,
-            pickVia: typed.via,
-          };
+            !residue &&
+            (labelsCompatible(typed.label, committedLabel) ||
+              Boolean(
+                committedLabel &&
+                  normalize(committedLabel).includes(normalize(typed.label)),
+              ));
+          if (committed) {
+            return {
+              committed,
+              selectedLabel: committedLabel ?? typed.label,
+              notes,
+              pickVia: typed.via,
+            };
+          }
+          // Live Oracle HCM cx-select (2026-11-26): the filtered row was
+          // clicked and nothing committed — the menu closes on blur before
+          // the click lands. The typed text is still in the box; Enter
+          // (below) is the widget's own commit for it.
+          notes.push(
+            `filter "${typeText}" pick "${typed.label}" did not commit (display shows ${committedLabel === null ? "placeholder" : `"${committedLabel}"`}) — Enter next`,
+          );
+          pickLostToBlur = true;
+          options = [];
+          break;
         }
         options = await collectOptions();
         if (options.length === 0) continue;
@@ -2149,12 +2184,23 @@ export async function fillComboboxControl(
       // shown after typing. One Enter per typed filter; the read-back is
       // the arbiter, never the keypress.
       if (options.length === 0 || !pickOptionLabel(options, expectedText).ok) {
-        const focusedForEnter = await loc
-          .evaluate(
-            (el: { ownerDocument: { activeElement: unknown } }) =>
-              el.ownerDocument.activeElement === el,
-          )
-          .catch(() => false);
+        const isFocused = () =>
+          loc
+            .evaluate(
+              (el: { ownerDocument: { activeElement: unknown } }) =>
+                el.ownerDocument.activeElement === el,
+            )
+            .catch(() => false);
+        let focusedForEnter = await isFocused();
+        if (!focusedForEnter && pickLostToBlur) {
+          // The lost click took focus with it; the typed filter is still
+          // in the box. Refocus the control (its own click, which re-opens
+          // the filtered list) so Enter reaches the widget.
+          await loc.click({ force: true, timeout: 2_000 }).catch(() => undefined);
+          await page.waitForTimeout(200);
+          focusedForEnter = await isFocused();
+          pickLostToBlur = false;
+        }
         if (focusedForEnter) {
           await page.keyboard.press("Enter").catch(() => undefined);
           await page.waitForTimeout(700);

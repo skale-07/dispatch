@@ -126,11 +126,21 @@ describe("application consent checkboxes (UNIT_CONFIRMED)", () => {
     expect(planned?.value).toBe(true);
 
     // The box's own text alone carries the acknowledgement.
+    // A ROLE-requirement acknowledgement is the operator's answer (the
+    // greenhouse on-site box is bank-answerable), not application consent.
     expect(
       isApplicationConsentField({
         type: "checkbox",
         label: "On-site",
         options: ["I understand that this position requires me to work on-site."],
+      }),
+    ).toBe(false);
+    // A PROCESS acknowledgement without the literal "safe sender" still is.
+    expect(
+      isApplicationConsentField({
+        type: "checkbox",
+        label: "Communications",
+        options: ["I understand that all status updates will be sent to the email address I provided."],
       }),
     ).toBe(true);
     // A choice group is a question even when one option says "I understand".

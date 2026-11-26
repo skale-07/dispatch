@@ -34,11 +34,29 @@ import {
   resolveResumeFileInput,
   uploadResumeViaFileChooser,
 } from "../shared/uploadResolve.js";
+import type { PublicProfile } from "../../candidate/publicProfile.js";
+import { loadPublicProfile } from "../../candidate/publicProfileIO.js";
+import {
+  composeFullName,
+  makeFullNameMatcher,
+} from "../shared/nameComposition.js";
 import { genericSelectorsV1 } from "./selectors.js";
 import { genericSubmit, genericVerifySubmission } from "./submission.js";
 
 export { genericSelectorsV1 } from "./selectors.js";
 export const GENERIC_ADAPTER_VERSION = 2;
+
+/**
+ * A company-hosted form's single full-name box (live Oracle HCM 2026-11-26:
+ * the E-Signature section's REQUIRED "Full Name", id fullName-6, matched no
+ * alias and the submit was withheld). Same composition Lever and Ashby use:
+ * the entry rides legal_name.first and fills "First Last". The label must
+ * BE the field — "Full name of your referrer" is someone else's.
+ */
+export const genericFullNameMatcher = makeFullNameMatcher({
+  fieldNames: ["fullName", "full_name", "full-name", "fullname"],
+  labelPattern: /^(?:your )?full(?:[\s_-]legal)?[\s_-]?name\s*[:*]?$/i,
+});
 
 /**
  * Company-hosted application forms — the long tail.
@@ -83,8 +101,16 @@ export class GenericAdapterV1 implements ApplicationAdapter {
     );
   }
 
-  setApprovedFillPlan(plan: ApprovedFillPlan): void {
-    this.approvedPlan = plan;
+  setApprovedFillPlan(plan: ApprovedFillPlan, profile?: PublicProfile): void {
+    // The composition only rewrites an entry the matcher annotated; every
+    // other plan passes through untouched, so callers without a profile
+    // in hand read the operator's own.
+    this.approvedPlan = composeFullName(
+      plan,
+      profile ?? loadPublicProfile(),
+      genericFullNameMatcher,
+      (fieldId) => this.lastFieldMeta.get(fieldId)?.name,
+    );
   }
 
   getApprovedFillPlan(): ApprovedFillPlan | null {

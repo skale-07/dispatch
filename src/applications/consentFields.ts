@@ -28,11 +28,20 @@ const MARKETING_RE =
 // "Stay Connected … add no-reply@hire.lever.co to your safe sender list" with
 // the box itself reading "I understand that next steps will be sent via
 // email and I have marked the sender address above as safe." — planned
-// "No answer-alias mapping" and the submit was withheld on it. An "I
-// understand / I have read / safe sender" acknowledgement is application
-// consent like "I agree" (#228: always affirmative).
+// "No answer-alias mapping" and the submit was withheld on it. A "safe
+// sender" acknowledgement is application consent like "I agree" (#228:
+// always affirmative).
 const CONSENT_RE =
-  /privacy( policy)?|terms\s*((of\s+(service|use|condition))|(&|and)?\s*conditions)|i agree|i acknowledge|i certify|i confirm|i understand|i have read|acknowledge|safe sender|notice at collection|personal data|true and complete|information (is|provided) (true|accurate)|data processing|gdpr/;
+  /privacy( policy)?|terms\s*((of\s+(service|use|condition))|(&|and)?\s*conditions)|i agree|i acknowledge|i certify|i confirm|acknowledge|safe sender|notice at collection|personal data|true and complete|information (is|provided) (true|accurate)|data processing|gdpr/;
+
+// "I understand / I have read / I am aware …" is consent only when it is
+// about the APPLICATION PROCESS (how the employer will reach the candidate,
+// their data, the terms). The same opener on a ROLE requirement — "I
+// understand this position requires me to work on-site", "I am aware this
+// role requires a clearance" — is a question the operator answers from the
+// bank (greenhouse on-site acknowledgement), never ticked by default.
+const PROCESS_ACK_RE =
+  /\b(i understand|i have read|i am aware|i acknowledge)\b[^.?]{0,160}\b(e-?mail|sender|communicat|notif|status update|next steps|spam|junk|inbox|privacy|personal data|terms|policy|data)\b/;
 
 export function isApplicationConsentField(field: {
   type: string;
@@ -56,7 +65,7 @@ export function isApplicationConsentField(field: {
   );
   if (n.length < 8) return false;
   if (MARKETING_RE.test(n)) return false;
-  return CONSENT_RE.test(n);
+  return CONSENT_RE.test(n) || PROCESS_ACK_RE.test(n);
 }
 
 export function consentCanonicalFor(fieldId: string): string {

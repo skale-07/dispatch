@@ -52,6 +52,29 @@ async function tryResolveOnce(
   opts: { css: string; keywordPattern: RegExp },
   notes: string[],
 ): Promise<{ input: Locator; via: string } | null> {
+  // Label tier (live Oracle HCM 2026-11-26): the application form carries
+  // TWO file inputs — "Import your profile from resume" (a parser that
+  // rewrites the typed fields) first in the DOM, "Upload Resume" (the
+  // attachment the application carries) second, and neither id nor name
+  // says "resume". The input whose own <label> names the resume, and not
+  // an import / parse, is the one to feed.
+  const labelled = page.locator("input[type='file']");
+  const m = Math.min(await labelled.count().catch(() => 0), 12);
+  for (let i = 0; i < m; i++) {
+    const candidate = labelled.nth(i);
+    const text = await candidate
+      .evaluate((el: { id: string; getAttribute: (n: string) => string | null; ownerDocument: { querySelector: (s: string) => { textContent: string | null } | null } }) => {
+        const own = el.id ? el.ownerDocument.querySelector(`label[for="${el.id.replace(/"/g, '\\"')}"]`) : null;
+        return `${own?.textContent ?? ""} ${el.getAttribute("aria-label") ?? ""}`.replace(/\s+/g, " ").trim();
+      })
+      .catch(() => "");
+    if (!text) continue;
+    if (/\b(?:resume|résumé|cv)\b/i.test(text) && !/\b(?:import|parse|autofill|auto-fill|profile from)\b/i.test(text)) {
+      notes.push(`resolved by label ("${text.slice(0, 40)}")`);
+      return { input: candidate, via: "label" };
+    }
+  }
+
   // Primary: the ATS's own selector, with a short attached-wait for SPAs.
   const primary = page.locator(opts.css).first();
   try {

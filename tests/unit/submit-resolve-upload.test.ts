@@ -168,6 +168,31 @@ describe("shared resume-upload resolve + commit detection (FIXTURE_CONFIRMED)", 
   });
 
   it(
+    "the input whose own label names the resume wins over an import parser that comes first (Oracle 2026-11-26)",
+    async () => {
+      await withFixtureHtmlPage(
+        `<form>
+          <label for="f_1">Import your profile from resume</label><input type="file" id="f_1" name="import-profile" />
+          <label for="attachment-upload-4">Upload Resume</label><input type="file" id="attachment-upload-4" name="attachment-upload" />
+          <label for="attachment-upload-5">Upload Cover Letter</label><input type="file" id="attachment-upload-5" name="attachment-upload" />
+        </form>`,
+        async (page) => {
+          const r = await resolveResumeFileInput(page, {
+            css: ashbySelectorsV1.resume,
+            retryAfterMs: 0,
+          });
+          expect(r.found).toBe(true);
+          if (r.found) {
+            expect(r.via).toBe("label");
+            expect(await r.input.getAttribute("id")).toBe("attachment-upload-4");
+          }
+        },
+      );
+    },
+    45_000,
+  );
+
+  it(
     "keyword fallback finds a renamed resume input; lone-input fallback takes the only file input",
     async () => {
       await withFixtureHtmlPage(

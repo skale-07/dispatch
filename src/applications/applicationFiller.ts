@@ -14,7 +14,7 @@ import { GreenhouseAdapterV1 } from "../ats/greenhouse/v1.js";
 import { LeverAdapterV1, leverFullNameMatcher } from "../ats/lever/v1.js";
 import { AshbyAdapterV1, ashbyFullNameMatcher } from "../ats/ashby/v1.js";
 import { WorkableAdapterV1 } from "../ats/workable/v1.js";
-import { GenericAdapterV1 } from "../ats/generic/v1.js";
+import { GenericAdapterV1, genericFullNameMatcher } from "../ats/generic/v1.js";
 import {
   heldAnswerFromReason,
   isOptionMismatchReview,
@@ -144,6 +144,7 @@ const FILLABLE_ADAPTERS: Record<string, () => FillCapableAdapter> = {
 const FULL_NAME_MATCHERS: Record<string, FullNameFieldMatcher> = {
   lever: leverFullNameMatcher,
   ashby: ashbyFullNameMatcher,
+  generic: genericFullNameMatcher,
 };
 
 /**

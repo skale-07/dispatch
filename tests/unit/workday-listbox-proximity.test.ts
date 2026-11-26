@@ -237,6 +237,60 @@ describe("a popup another control left open is never this control's list (FIXTUR
   }, 60_000);
 });
 
+/**
+ * Live Oracle HCM cx-select (VM lanes 2026-11-26): a typeahead combobox
+ * whose menu closes when its input blurs. The mouse pick lands on a
+ * closing list and nothing commits ("picked … from open list; commit not
+ * confirmed: display shows placeholder"); typing the label and pressing
+ * Enter commits.
+ */
+const BLUR_CLOSES_MENU = `<!DOCTYPE html><html><body style="margin:0">
+  <div style="height:60px"></div>
+  <div class="cx-select-container">
+    <input id="300001104178912-15" type="text" role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
+      aria-controls="300001104178912-15-listbox" aria-expanded="false" class="cx-select-input" style="width:280px;height:30px" />
+  </div>
+  <ul id="300001104178912-15-listbox" role="listbox" style="display:none;position:absolute;top:100px;left:0;width:280px;background:#fff;list-style:none;margin:0;padding:4px"></ul>
+  <script>
+    const input = document.getElementById('300001104178912-15');
+    const list = document.getElementById('300001104178912-15-listbox');
+    const options = ["Associate's Degree", "Bachelor's Degree", "Master's Degree", "Doctorate"];
+    function paint() {
+      const q = input.value.trim().toLowerCase();
+      list.innerHTML = options.filter((o) => !q || o.toLowerCase().includes(q)).map((o) => '<li role="option">' + o + '</li>').join('');
+      list.style.display = 'block';
+      input.setAttribute('aria-expanded', 'true');
+    }
+    input.addEventListener('focus', paint);
+    input.addEventListener('click', paint);
+    input.addEventListener('input', paint);
+    // The widget closes on blur — before a mouse click on an option lands.
+    input.addEventListener('blur', () => { list.style.display = 'none'; input.setAttribute('aria-expanded', 'false'); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { list.style.display = 'none'; return; }
+      if (e.key !== 'Enter') return;
+      const q = input.value.trim().toLowerCase();
+      const hit = options.find((o) => o.toLowerCase() === q) || options.find((o) => o.toLowerCase().includes(q));
+      if (hit) { input.value = hit; list.style.display = 'none'; input.setAttribute('aria-expanded', 'false'); }
+    });
+  </script>
+</body></html>`;
+
+describe("a typeahead select that closes on blur commits through its keyboard path (FIXTURE_CONFIRMED)", () => {
+  useIsolatedFillEnv("safe");
+
+  it("a mouse pick that never commits falls through to typing the label and Enter", async () => {
+    await withFixtureHtmlPage(BLUR_CLOSES_MENU, async (page) => {
+      // Oracle's ids start with a digit: attribute form, never "#…".
+      const input = page.locator('[id="300001104178912-15"]');
+      const r = await fillComboboxControl(page, input, "Bachelor's Degree");
+      const joined = r.notes.join(" | ");
+      expect(r.committed, joined).toBe(true);
+      expect(await input.inputValue(), joined).toBe("Bachelor's Degree");
+    });
+  }, 60_000);
+});
+
 describe("Workday listbox targeting + stray popups (FIXTURE_CONFIRMED)", () => {
   useIsolatedFillEnv("safe");
 
