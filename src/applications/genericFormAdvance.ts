@@ -263,6 +263,88 @@ export async function walkGenericFormPages(
   // never loop (house rule: attempt caps on every retry loop).
   let codeWalls = 0;
 
+  // When the last Next/Continue was clicked: codes mailed before it are
+  // stale to the mailbox poll.
+  let lastAdvanceAt = new Date().toISOString();
+
+  // Oracle HCM (live Tenet, JPMC, Honeywell, Navy Federal — VM lanes
+  // 2026-11-06, and every earlier Oracle row): the e-mail step's Next
+  // lands on "enter the six-digit code we sent you" — an emailed-code
+  // wall INSIDE the walk. The submit-stage recovery knew that wall; this
+  // walk did not, so page 2 "filled" nothing, verify failed and every
+  // Oracle application stopped one page in. Read the code from the
+  // mailbox (the same providers the submit stage uses), type it (split
+  // boxes included), and let the next iteration press Next. The wall
+  // page is not a form page: it neither counts against the page cap nor
+  // reaches the planner. Bounded: a rejected code never loops.
+  const clearWall = async (
+    wall: Awaited<ReturnType<typeof diagnoseDisabledSubmit>>,
+    pageNo: number,
+  ): Promise<"cleared" | "stop"> => {
+    codeWalls += 1;
+    if (codeWalls > 2) {
+      notes.push("form-advance: emailed-code wall seen again after a code was entered — stopping");
+      verifyFailed = true;
+      return "stop";
+    }
+    const fetchCode =
+      options.fetchVerificationCode === undefined
+        ? resolveVerificationCodeProvider()
+        : options.fetchVerificationCode;
+    if (!fetchCode) {
+      notes.push("form-advance: emailed-code wall but no verification-code provider is configured — stopping");
+      verifyFailed = true;
+      return "stop";
+    }
+    const recovered = await recoverEmailVerification(current, wall, {
+      fetchCode,
+      submitSelector: genericSelectorsV1.submit,
+      requestedAt: lastAdvanceAt,
+      enableTimeoutMs: 1_000,
+    });
+    notes.push(...recovered.notes.map((n) => `form-advance: code wall — ${n}`));
+    if (!recovered.entered) {
+      verifyFailed = true;
+      notes.push("form-advance: emailed-code wall not cleared — stopping");
+      return "stop";
+    }
+    pages.push({
+      page: pageNo,
+      url: current.url(),
+      kind: "auth",
+      fillable: 0,
+      filled: 0,
+      verify_passed: true,
+    });
+    return "cleared";
+  };
+
+  // Visible, typeable controls on the live page — the hidden textarea an
+  // AI-assist dialog keeps in the DOM does not count.
+  const visibleControls = (): Promise<number> =>
+    current
+      .locator("input:not([type='hidden']), textarea, select")
+      .filter({ visible: true })
+      .count()
+      .catch(() => 0);
+
+  // Live Oracle HCM (Newmark / Staples Canada, VM lanes 2026-11-26, fourth
+  // pass): the landed page held one hidden textarea, so the field count
+  // settled at 1 before the six code boxes painted; the wall was diagnosed
+  // too early, the planner met the boxes a moment later and the page-
+  // complete scan named them as six unanswered questions. A landed page
+  // with NO visible control is still painting: keep diagnosing, bounded
+  // by the settle budget, until the wall or a visible control appears.
+  const diagnoseSettledWall = async () => {
+    let wall = await diagnoseDisabledSubmit(current).catch(() => null);
+    const deadline = Date.now() + settleTimeoutMs;
+    while (!wall?.verification.detected && (await visibleControls()) === 0 && Date.now() < deadline) {
+      await current.waitForTimeout(500);
+      wall = await diagnoseDisabledSubmit(current).catch(() => null);
+    }
+    return wall;
+  };
+
   // Plan, fill and record one landed page; "stop" ends the walk.
   const fillLanded = async (
     html: string,
@@ -278,6 +360,15 @@ export async function walkGenericFormPages(
       html,
       url: current.url(),
     });
+    if (!result.verifyPassed) {
+      // The wall may have painted while the page was being planned and
+      // filled: one more look before the failure is final.
+      const lateWall = await diagnoseDisabledSubmit(current).catch(() => null);
+      if (lateWall?.verification.detected) {
+        notes.push(`form-advance: emailed-code wall painted after page ${pageNo} was planned — clearing it`);
+        return (await clearWall(lateWall, pageNo)) === "cleared" ? "go" : "stop";
+      }
+    }
     pages.push({
       page: pageNo,
       url: current.url(),
@@ -367,7 +458,7 @@ export async function walkGenericFormPages(
 
     // The click that asks the portal to send a code: codes mailed before it
     // are stale to the mailbox poll.
-    const advanceClickedAt = new Date().toISOString();
+    lastAdvanceAt = new Date().toISOString();
     const transition = await performTransition(current, advance.control, {
       settleTimeoutMs,
       sweepObstructions: true,
@@ -405,58 +496,13 @@ export async function walkGenericFormPages(
       () => transition.html,
     );
 
-    // Oracle HCM (live Tenet, JPMC, Honeywell, Navy Federal — VM lanes
-    // 2026-11-06, and every earlier Oracle row): the e-mail step's Next
-    // lands on "enter the six-digit code we sent you" — an emailed-code
-    // wall INSIDE the walk. The submit-stage recovery knew that wall; this
-    // walk did not, so page 2 "filled" nothing, verify failed and every
-    // Oracle application stopped one page in. Read the code from the
-    // mailbox (the same providers the submit stage uses), type it (split
-    // boxes included), and let the next iteration press Next. The wall
-    // page is not a form page: it neither counts against the page cap nor
-    // reaches the planner.
-    //
     // Diagnosed AFTER the settle (live Newmark / Staples Canada, VM lanes
     // 2026-11-25): Oracle paints the six boxes seconds after Next lands,
     // so a scan at the first DOM change found no code input, the planner
     // then met the boxes, and the row parked one page in once more.
-    const wall = await diagnoseDisabledSubmit(current).catch(() => null);
+    const wall = await diagnoseSettledWall();
     if (wall?.verification.detected) {
-      codeWalls += 1;
-      if (codeWalls > 2) {
-        notes.push("form-advance: emailed-code wall seen again after a code was entered — stopping");
-        verifyFailed = true;
-        break;
-      }
-      const fetchCode =
-        options.fetchVerificationCode === undefined
-          ? resolveVerificationCodeProvider()
-          : options.fetchVerificationCode;
-      if (!fetchCode) {
-        notes.push("form-advance: emailed-code wall but no verification-code provider is configured — stopping");
-        verifyFailed = true;
-        break;
-      }
-      const recovered = await recoverEmailVerification(current, wall, {
-        fetchCode,
-        submitSelector: genericSelectorsV1.submit,
-        requestedAt: advanceClickedAt,
-        enableTimeoutMs: 1_000,
-      });
-      notes.push(...recovered.notes.map((n) => `form-advance: code wall — ${n}`));
-      if (!recovered.entered) {
-        verifyFailed = true;
-        notes.push("form-advance: emailed-code wall not cleared — stopping");
-        break;
-      }
-      pages.push({
-        page: extra + 1,
-        url: current.url(),
-        kind: "auth",
-        fillable: 0,
-        filled: 0,
-        verify_passed: true,
-      });
+      if ((await clearWall(wall, extra + 1)) === "stop") break;
       extra -= 1;
       continue;
     }
