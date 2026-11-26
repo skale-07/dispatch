@@ -65,7 +65,12 @@ async function settledFormHtml(page: Page, timeoutMs: number): Promise<string> {
     await page.waitForTimeout(700);
     const next = await readLiveHtml(page);
     const nextCount = discoverFieldsFromHtml(next).length;
-    if (nextCount === count) return next;
+    // Zero is never "stable": a landed SPA shows a spinner or copy before
+    // its first control (live Oracle HCM, Newmark / Staples Canada, VM
+    // lanes 2026-11-25: the six code boxes painted ~1 s after Next, and a
+    // 0 → 0 read declared the page settled, empty, and the wall unseen).
+    // The budget still bounds a page that truly has no fields.
+    if (nextCount === count && nextCount > 0) return next;
     html = next;
     count = nextCount;
   }
@@ -313,6 +318,17 @@ export async function walkGenericFormPages(
     const expand = await expandCollapsedSections(current).catch(() => null);
     if (expand && expand.clicked > 0) notes.push(...expand.notes);
 
+    // #142 (live UKG OpportunityApply 2026-09-01, same class as #138):
+    // transition.html is captured at the FIRST DOM change — the landed
+    // SPA renders its sections seconds later, so page 2's plan saw only
+    // the two early-mounted name fields while required Job Title/Skills
+    // questions were still mounting. A bare form marker matches the early
+    // paint too; poll until the DISCOVERED FIELD COUNT is stable across
+    // one interval (bounded by the settle budget) and plan from that.
+    const html = await settledFormHtml(current, settleTimeoutMs).catch(
+      () => transition.html,
+    );
+
     // Oracle HCM (live Tenet, JPMC, Honeywell, Navy Federal — VM lanes
     // 2026-11-06, and every earlier Oracle row): the e-mail step's Next
     // lands on "enter the six-digit code we sent you" — an emailed-code
@@ -323,6 +339,11 @@ export async function walkGenericFormPages(
     // boxes included), and let the next iteration press Next. The wall
     // page is not a form page: it neither counts against the page cap nor
     // reaches the planner.
+    //
+    // Diagnosed AFTER the settle (live Newmark / Staples Canada, VM lanes
+    // 2026-11-25): Oracle paints the six boxes seconds after Next lands,
+    // so a scan at the first DOM change found no code input, the planner
+    // then met the boxes, and the row parked one page in once more.
     const wall = await diagnoseDisabledSubmit(current).catch(() => null);
     if (wall?.verification.detected) {
       codeWalls += 1;
@@ -364,16 +385,6 @@ export async function walkGenericFormPages(
       continue;
     }
 
-    // #142 (live UKG OpportunityApply 2026-09-01, same class as #138):
-    // transition.html is captured at the FIRST DOM change — the landed
-    // SPA renders its sections seconds later, so page 2's plan saw only
-    // the two early-mounted name fields while required Job Title/Skills
-    // questions were still mounting. A bare form marker matches the early
-    // paint too; poll until the DISCOVERED FIELD COUNT is stable across
-    // one interval (bounded by the settle budget) and plan from that.
-    const html = await settledFormHtml(current, settleTimeoutMs).catch(
-      () => transition.html,
-    );
     const classification = classifyPage({
       html,
       url: current.url(),

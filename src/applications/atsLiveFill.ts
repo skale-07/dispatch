@@ -2188,10 +2188,50 @@ export async function runAtsLiveFill(input: {
           if (pagePlan.approvedPlan.skipped_count > 0) {
             report.form_snapshot_path = writeFormSnapshot(html);
           }
+          let pageVerifyPassed = verifyResult.passed && fillResult.errors.length === 0;
+          if (!pageVerifyPassed && pagePlan.approvedPlan.fillable_count === 0 && verifyResult.fields.length === 0) {
+            // Nothing was planned, nothing was written, nothing to read back:
+            // a vacuous verify is not a failed one (live Newmark / Oracle HCM,
+            // VM lanes 2026-11-25: a page of skips parked the row).
+            pageVerifyPassed = fillResult.errors.length === 0;
+            report.notes.push("revealed page: nothing fillable was planned — nothing to verify");
+          }
+          if (!pageVerifyPassed) {
+            // #240 on every walked page, as the Workday wizard already does
+            // (live Staples Canada / Oracle HCM, VM lanes 2026-11-25): a
+            // hidden AI-summary textarea planned as an essay read EMPTY on
+            // page 2 and the walk stopped on a value the page never
+            // required. Same fail-closed contract: the completeness scan
+            // must name nothing, the page must paint no error, every miss
+            // must read EMPTY and every fill error must prove it wrote nothing.
+            const pageErrors = await readPageValidationErrors(formPage).catch(() => []);
+            const completeness = await scanRequiredCompleteness(formPage).catch(() => ({
+              scanned: false,
+              unanswered: [],
+              notes: [],
+            }));
+            const waiver = pageCompleteWaiver({
+              verifyPassed: verifyResult.passed,
+              verifyFields: verifyResult.fields,
+              fillErrors: fillResult.errors.map((e) => String(e)),
+              uploadOk: (report.uploads ?? []).every((u) => u.verified),
+              completeness,
+              pageValidationErrors: pageErrors,
+            });
+            if (waiver.waive) {
+              pageVerifyPassed = true;
+              report.notes.push(
+                `revealed page-complete waiver (#240): the page requires nothing further and shows no error; ` +
+                  `${waiver.waived.length} planned value(s) left empty — ${waiver.waived.slice(0, 6).join("; ")}`,
+              );
+            } else if (waiver.blocked_by) {
+              report.notes.push(`revealed page-complete waiver not applied: ${waiver.blocked_by}`);
+            }
+          }
           return {
             fillable: pagePlan.approvedPlan.fillable_count,
             filled: fillResult.filled.length,
-            verifyPassed: verifyResult.passed && fillResult.errors.length === 0,
+            verifyPassed: pageVerifyPassed,
           };
         };
 

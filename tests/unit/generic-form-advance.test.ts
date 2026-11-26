@@ -531,12 +531,18 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
         stage += 1;
         const step = document.getElementById("step");
         if (stage === 1) {
-          step.innerHTML =
-            '<p>We sent a verification code to ada@example.com. Enter the code to continue.</p>' +
-            [1,2,3,4,5,6].map((i) => '<input id="otp-' + i + '" name="otp-' + i + '" maxlength="1" inputmode="numeric" aria-label="Enter verification code digit ' + i + ' of six." />').join("") +
-            '<button type="submit">Next</button>';
+          // Live Oracle (Newmark / Staples Canada 2026-11-25): the boxes
+          // paint seconds after Next lands, and the page copy names no code
+          // — only the cells' own labels do.
+          step.innerHTML = '<p>Check your email.</p>';
+          setTimeout(() => {
+            step.innerHTML =
+              '<p>Check your email.</p>' +
+              [1,2,3,4,5,6].map((i) => '<input id="pin-code-' + i + '" name="pin-code-' + i + '" maxlength="1" inputmode="numeric" aria-label="Enter verification code digit ' + i + ' of six." />').join("") +
+              '<button type="submit">Next</button>';
+          }, 1200);
         } else {
-          const typed = [1,2,3,4,5,6].map((i) => document.getElementById("otp-" + i).value).join("");
+          const typed = [1,2,3,4,5,6].map((i) => document.getElementById("pin-code-" + i).value).join("");
           step.innerHTML =
             '<p id="seen">code:' + typed + '</p>' +
             '<label>First<input name="first_name" required /></label>' +
