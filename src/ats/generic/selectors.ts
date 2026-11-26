@@ -18,8 +18,11 @@ export const genericSelectorsV1 = {
     // company-hosted forms use ("send application", "submit application").
     namePattern:
       /^(submit|submit application|send application|apply|apply now|send|finish|complete application)$/i,
+    // "verify" / "resend": the emailed-code page's own controls (live Oracle
+    // HCM 2026-11-26: a type=submit "VERIFY" resolved as the application's
+    // Submit) — a code is confirmed, an application is submitted.
     excludePattern:
-      /(save|draft|cancel|back|previous|next|continue|sign in|log ?in|create account|upload|browse|attach|add|remove|search|filter|share|print|withdraw)/i,
+      /(save|draft|cancel|back|previous|next|continue|sign in|log ?in|create account|upload|browse|attach|add|remove|search|filter|share|print|withdraw|verify|verification|resend)/i,
   },
   /**
    * #145: section-EDITOR forms (UKG Pro OpportunityApply, live 2026-09-01):

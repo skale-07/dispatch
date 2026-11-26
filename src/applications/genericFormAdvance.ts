@@ -436,6 +436,80 @@ export async function walkGenericFormPages(
     };
   };
 
+  // Live Oracle HCM (seventh pass, 2026-11-26): the code page confirms the
+  // typed code with its own "VERIFY" button — a type=submit the cascade
+  // resolved as the application's Submit, so the walk left the code page
+  // "for the gated submit path". The control that confirms a code is that
+  // page's way forward, nothing more: Next/Continue when the page has one,
+  // else a visible Verify/Confirm; the page it opens is landed on like any
+  // other. Returns false when nothing confirmed the code.
+  const confirmClearedWall = async (pageNo: number): Promise<"stop" | "go" | "wall-cleared" | "none"> => {
+    const adv = await resolveAdvanceControl(current, genericSelectorsV1.submitCascade);
+    let control = adv.found ? adv.control : null;
+    let how = adv.found ? "advance" : "";
+    if (!control) {
+      const confirm = current
+        .getByRole("button", { name: /^(verify|confirm)(\s+(code|e-?mail|email address))?$/i })
+        .filter({ visible: true })
+        .first();
+      if ((await confirm.count().catch(() => 0)) > 0 && !(await confirm.isDisabled().catch(() => false))) {
+        control = confirm;
+        how = "confirm";
+      }
+    }
+    if (!control) return "none";
+    const text = ((await control.innerText().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
+    notes.push(`form-advance: code wall — confirming the code via ${how} control "${text.slice(0, 40)}"`);
+    lastAdvanceAt = new Date().toISOString();
+    const t = await performTransition(current, control, { settleTimeoutMs, sweepObstructions: true }).catch(
+      () => null,
+    );
+    if (!t || !t.landed) {
+      notes.push("form-advance: code wall — the confirm click changed nothing");
+      return "none";
+    }
+    current = t.page;
+    return landOn(t.html, pageNo);
+  };
+
+  // Everything a landed page gets: section expansion, the settle, the
+  // wall check, the posting walk, the confirmation check, the fill.
+  const landOn = async (initialHtml: string, pageNo: number): Promise<"stop" | "go" | "wall-cleared"> => {
+    // #143: expand collapsed sections BEFORE the settle-and-plan — the
+    // landed page's fields include everything behind accordion headers,
+    // and the #142 stability poll below then waits for what expansion
+    // mounts.
+    const expand = await expandCollapsedSections(current).catch(() => null);
+    if (expand && expand.clicked > 0) notes.push(...expand.notes);
+
+    // #142 (live UKG OpportunityApply 2026-09-01, same class as #138):
+    // transition.html is captured at the FIRST DOM change — the landed
+    // SPA renders its sections seconds later, so page 2's plan saw only
+    // the two early-mounted name fields while required Job Title/Skills
+    // questions were still mounting. A bare form marker matches the early
+    // paint too; poll until the DISCOVERED FIELD COUNT is stable across
+    // one interval (bounded by the settle budget) and plan from that.
+    const html = await settledFormHtml(current, settleTimeoutMs).catch(() => initialHtml);
+
+    // Diagnosed AFTER the settle (live Newmark / Staples Canada, VM lanes
+    // 2026-11-25): Oracle paints the six boxes seconds after Next lands,
+    // so a scan at the first DOM change found no code input, the planner
+    // then met the boxes, and the row parked one page in once more.
+    const wall = await diagnoseSettledWall();
+    if (wall?.verification.detected) {
+      if ((await clearWall(wall, pageNo)) === "stop") return "stop";
+      const confirmed = await confirmClearedWall(pageNo + 1);
+      return confirmed === "none" ? "wall-cleared" : confirmed;
+    }
+
+    const landed = await applyIfPosting(html);
+    if (landed.pageClass === "confirmation") {
+      notes.push("form-advance: landed on a confirmation — no further pages to fill");
+      return "stop";
+    }
+    return fillLanded(landed.html, landed.pageClass, pageNo);
+  };
+
   for (let extra = 1; extra <= GENERIC_ADVANCE_PAGE_CAP; extra++) {
     // A posting under the walk's feet (Oracle after sign-in) is advanced
     // through its Apply control before anything on it is read as a submit.
@@ -538,43 +612,12 @@ export async function walkGenericFormPages(
       );
     }
 
-    // #143: expand collapsed sections BEFORE the settle-and-plan — the
-    // landed page's fields include everything behind accordion headers,
-    // and the #142 stability poll below then waits for what expansion
-    // mounts.
-    const expand = await expandCollapsedSections(current).catch(() => null);
-    if (expand && expand.clicked > 0) notes.push(...expand.notes);
-
-    // #142 (live UKG OpportunityApply 2026-09-01, same class as #138):
-    // transition.html is captured at the FIRST DOM change — the landed
-    // SPA renders its sections seconds later, so page 2's plan saw only
-    // the two early-mounted name fields while required Job Title/Skills
-    // questions were still mounting. A bare form marker matches the early
-    // paint too; poll until the DISCOVERED FIELD COUNT is stable across
-    // one interval (bounded by the settle budget) and plan from that.
-    const html = await settledFormHtml(current, settleTimeoutMs).catch(
-      () => transition.html,
-    );
-
-    // Diagnosed AFTER the settle (live Newmark / Staples Canada, VM lanes
-    // 2026-11-25): Oracle paints the six boxes seconds after Next lands,
-    // so a scan at the first DOM change found no code input, the planner
-    // then met the boxes, and the row parked one page in once more.
-    const wall = await diagnoseSettledWall();
-    if (wall?.verification.detected) {
-      if ((await clearWall(wall, extra + 1)) === "stop") break;
+    const outcome = await landOn(transition.html, extra + 1);
+    if (outcome === "stop") break;
+    if (outcome === "wall-cleared") {
       extra -= 1;
       continue;
     }
-
-    const landed = await applyIfPosting(html);
-    if (landed.pageClass === "confirmation") {
-      notes.push(
-        "form-advance: landed on a confirmation — no further pages to fill",
-      );
-      break;
-    }
-    if ((await fillLanded(landed.html, landed.pageClass, extra + 1)) === "stop") break;
   }
 
   if (pages.length > 0) {

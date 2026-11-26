@@ -538,10 +538,12 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
           // count settles at one before the boxes exist.
           step.innerHTML = '<p>Check your email.</p><textarea id="work-summary" style="visibility:hidden"></textarea>';
           setTimeout(() => {
+            // The code page confirms with its own "VERIFY" (live Oracle,
+            // seventh pass): a type=submit that is not the application's.
             step.innerHTML =
               '<p>Check your email.</p>' +
               [1,2,3,4,5,6].map((i) => '<input id="pin-code-' + i + '" name="pin-code-' + i + '" maxlength="1" inputmode="numeric" aria-label="Enter verification code digit ' + i + ' of six." />').join("") +
-              '<button type="submit">Next</button>';
+              '<button type="submit">VERIFY</button>';
           }, 2500);
         } else {
           const typed = [1,2,3,4,5,6].map((i) => document.getElementById("pin-code-" + i).value).join("");
@@ -569,6 +571,7 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
         },
       );
       expect(walk.notes.join("\n")).toMatch(/code wall — verification code retrieved from test-mailbox/);
+      expect(walk.notes.join("\n")).toMatch(/confirming the code via confirm control "VERIFY"/);
       expect(await walk.page.locator("#seen").textContent()).toBe("code:482913");
       expect(fills).toBe(1);
       expect(walk.pages.map((p) => p.kind)).toEqual(["auth", "form"]);
