@@ -546,11 +546,16 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
               '<button type="submit">VERIFY</button>';
           }, 2500);
         } else {
+          // The portal processes the code for a moment before the boxes
+          // leave the page (live Oracle: a second look during that moment
+          // read the still-visible boxes as the wall again).
           const typed = [1,2,3,4,5,6].map((i) => document.getElementById("pin-code-" + i).value).join("");
-          step.innerHTML =
-            '<p id="seen">code:' + typed + '</p>' +
-            '<label>First<input name="first_name" required /></label>' +
-            '<button type="submit">Submit application</button>';
+          setTimeout(() => {
+            step.innerHTML =
+              '<p id="seen">code:' + typed + '</p>' +
+              '<label>First<input name="first_name" required /></label>' +
+              '<button type="submit">Submit application</button>';
+          }, 1500);
         }
       });
     </script>

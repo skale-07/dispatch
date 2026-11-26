@@ -447,7 +447,10 @@ export async function walkGenericFormPages(
   // page's way forward, nothing more: Next/Continue when the page has one,
   // else a visible Verify/Confirm; the page it opens is landed on like any
   // other. Returns false when nothing confirmed the code.
-  const confirmClearedWall = async (pageNo: number): Promise<"stop" | "go" | "wall-cleared" | "none"> => {
+  const confirmClearedWall = async (
+    pageNo: number,
+    inputSelector: string | null,
+  ): Promise<"stop" | "go" | "wall-cleared" | "none"> => {
     const adv = await resolveAdvanceControl(current, genericSelectorsV1.submitCascade);
     let control = adv.found ? adv.control : null;
     let how = adv.found ? "advance" : "";
@@ -482,6 +485,29 @@ export async function walkGenericFormPages(
       return "none";
     }
     current = t.page;
+    // Live Oracle HCM (twelfth pass, 2026-11-26): the first VERIFY was
+    // accepted, but the walk looked again while Oracle was still processing
+    // it — the boxes were still on screen, "wall again", the same code was
+    // pasted and confirmed once more, and Oracle refused the second entry
+    // ("The code isn't valid"). The confirm is over when the boxes leave
+    // the page or the page refuses the code; until then, bounded, wait.
+    if (inputSelector) {
+      const boxes = current.locator(inputSelector).first();
+      const deadline = Date.now() + settleTimeoutMs;
+      while (Date.now() < deadline) {
+        if (!(await boxes.isVisible().catch(() => false))) {
+          notes.push("form-advance: code wall — the code boxes left the page after the confirm");
+          break;
+        }
+        const said = await readPageValidationErrors(current).catch(() => []);
+        const refusal = said.find((e) => /isn'?t valid|not valid|invalid|incorrect|expired|is required/i.test(e));
+        if (refusal) {
+          notes.push(`form-advance: code wall — the page refused the code: ${refusal.slice(0, 120)}`);
+          break;
+        }
+        await current.waitForTimeout(500);
+      }
+    }
     return landOn(t.html, pageNo);
   };
 
@@ -519,7 +545,7 @@ export async function walkGenericFormPages(
         );
       }
       if ((await clearWall(wall, pageNo)) === "stop") return "stop";
-      const confirmed = await confirmClearedWall(pageNo + 1);
+      const confirmed = await confirmClearedWall(pageNo + 1, wall.verification.input_selector);
       return confirmed === "none" ? "wall-cleared" : confirmed;
     }
 
