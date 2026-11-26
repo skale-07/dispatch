@@ -1569,6 +1569,13 @@ async function clickScrolledOption(
   return false;
 }
 
+/** How long a click's own popup may take to paint before "none appeared" (live Amgen wd1: > 200 ms). */
+const LISTBOX_APPEAR_MS = 1_500;
+/** A pre-existing listbox counts as the control's own only when it hangs this close to it. */
+const STALE_LISTBOX_MAX_GAP_PX = 48;
+/** Owner token that no element carries: "this click opened no listbox". */
+const NO_LISTBOX_TOKEN = "none";
+
 async function listboxForControl(page: Page, loc: Locator): Promise<Locator> {
   const ownedId = await loc.evaluate(
     (el: {
@@ -1606,7 +1613,19 @@ async function listboxForControl(page: Page, loc: Locator): Promise<Locator> {
     .locator(withoutChips.split(", ").map((s) => `${s}:not([data-dispatch-seen-listbox])`).join(", "))
     .filter({ visible: true });
   const all = page.locator(withoutChips).filter({ visible: true });
-  const unseenCount = await unseen.count().catch(() => 0);
+  // Live Amgen wd1 2026-11-25 (education Degree, app a8e40aa8): the
+  // button's popup had not painted 200 ms after the click, so "nothing
+  // unseen" fell through to EVERY visible listbox — the popup the previous
+  // multiselect left open — and the Degree pick ground against a list of
+  // skills ("Computer and Information Science | Python …"); the REQUIRED
+  // row stayed empty and the page refused Next. Wait, bounded, for the
+  // click's own popup to appear before concluding none did.
+  let unseenCount = await unseen.count().catch(() => 0);
+  const appearDeadline = Date.now() + LISTBOX_APPEAR_MS;
+  while (unseenCount === 0 && Date.now() < appearDeadline) {
+    await page.waitForTimeout(150);
+    unseenCount = await unseen.count().catch(() => 0);
+  }
   const candidates = unseenCount > 0 ? unseen : all;
   // #277 (live Leidos + PIMCO wd1 2026-09-14, `source--source` and
   // `phoneNumber--phoneType`): Workday renders popups in portals, so
@@ -1618,10 +1637,10 @@ async function listboxForControl(page: Page, loc: Locator): Promise<Locator> {
   // horizontally.
   const n = unseenCount > 0 ? unseenCount : await all.count().catch(() => 0);
   let best = 0;
-  if (n > 1) {
+  let bestScore = Number.POSITIVE_INFINITY;
+  if (n > 1 || (unseenCount === 0 && n > 0)) {
     const anchor = await loc.boundingBox().catch(() => null);
     if (anchor) {
-      let bestScore = Number.POSITIVE_INFINITY;
       for (let i = 0; i < n; i++) {
         const box = await candidates.nth(i).boundingBox().catch(() => null);
         if (!box) continue;
@@ -1634,6 +1653,16 @@ async function listboxForControl(page: Page, loc: Locator): Promise<Locator> {
           best = i;
         }
       }
+    }
+  }
+  if (unseenCount === 0) {
+    // No popup appeared for this click. A listbox that was already open
+    // belongs to another control — unless it hangs right under this one
+    // (the control's own popup, open before the stamp). Anything farther
+    // is never read as this control's list: the caller sees "no listbox",
+    // re-opens once by JS click, and resolves again.
+    if (n === 0 || !(bestScore <= STALE_LISTBOX_MAX_GAP_PX)) {
+      return page.locator(`[data-dispatch-listbox-owner="${NO_LISTBOX_TOKEN}"]`);
     }
   }
   // Pin the chosen element: later re-opens re-stamp the page, and a
@@ -1965,7 +1994,7 @@ export async function fillComboboxControl(
   const opened = await openCombobox(page, loc);
   notes.push(...opened.notes);
 
-  const listbox = await listboxForControl(page, loc);
+  let listbox = await listboxForControl(page, loc);
   try {
     await listbox.waitFor({ state: "visible", timeout: 5_000 });
   } catch {
@@ -1975,6 +2004,10 @@ export async function fillComboboxControl(
     await loc
       .evaluate((el: { click: () => void }) => el.click())
       .catch(() => undefined);
+    // The JS click's popup is a NEW listbox: resolve again rather than
+    // waiting on a locator pinned before it existed (live Amgen wd1
+    // 2026-11-25: the first resolution found no popup of this control's).
+    listbox = await listboxForControl(page, loc);
     try {
       await listbox.waitFor({ state: "visible", timeout: 3_000 });
       notes.push("opened via JS click (mouse click swallowed)");
@@ -2018,12 +2051,23 @@ export async function fillComboboxControl(
     };
   }
 
+  // Every visible option on the page EXCEPT a multiselect's selected chips:
+  // Workday renders those as promptOption rows inside the always-visible
+  // selectedItemList (live Amgen wd1 2026-11-25: "(options: Computer and
+  // Information Science | Python | Python …)" was the Skills chips, not any
+  // list, and a pre-check can "match" a chip). Anonymous arrows only: no
+  // named inner function under tsx (#245b).
   const collectOptions = async (): Promise<string[]> =>
     (
       await page
         .locator(OPTION_SELECTOR)
         .filter({ visible: true })
-        .allTextContents()
+        .evaluateAll((els) =>
+          els
+            .filter((el) => !el.closest("[data-automation-id='selectedItemList']"))
+            .map((el) => el.textContent || ""),
+        )
+        .catch(() => [] as string[])
     )
       .map((t) => t.replace(/\s+/g, " ").trim())
       .filter((t) => t.length > 0);

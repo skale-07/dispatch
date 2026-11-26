@@ -142,6 +142,101 @@ describe("Enter after typing surfaces or commits the searched option (FIXTURE_CO
   }, 60_000);
 });
 
+/**
+ * Live Amgen wd1 2026-11-25 (education Degree, app a8e40aa8): the Field of
+ * Study multiselect left its popup open (Escape does not close it), the
+ * Degree button's own popup painted late, and "no unseen listbox" fell
+ * through to the stale list — the pick ground against skills ("Computer
+ * and Information Science | Python …"), the REQUIRED Degree stayed empty
+ * and the page refused Next. The fixture is that page: a stubborn popup
+ * far above, Skills chips rendered as promptOption rows, and a Degree
+ * popup that paints 700 ms after the click.
+ */
+function stalePopupPage(opts: { degreeOpens: boolean }): string {
+  return `<!DOCTYPE html><html><body style="margin:0">
+  <ul id="fos-popup" role="listbox" style="position:absolute;top:0;left:0;width:300px;background:#eee;list-style:none;margin:0;padding:4px">
+    <li role="option" data-automation-id="promptOption">Computer and Information Science</li>
+    <li role="option" data-automation-id="promptOption">Computer Engineering</li>
+  </ul>
+  <div style="height:200px"></div>
+  <div data-automation-id="multiSelectContainer" style="width:300px">
+    <input id="skills" placeholder="Search" style="width:280px;height:30px" />
+    <ul role="listbox" data-automation-id="selectedItemList" aria-label="items selected">
+      <li role="option" data-automation-id="promptOption">Python</li>
+      <li role="option" data-automation-id="promptOption">Python (Programming Language)</li>
+    </ul>
+  </div>
+  <div style="height:240px"></div>
+  <div data-automation-id="formField-degree" style="position:relative;width:320px">
+    <button id="education-81--degree" type="button" aria-haspopup="listbox" aria-expanded="false"
+      aria-label="Degree Select One Required" style="width:300px;height:36px">Select One</button>
+  </div>
+  <ul id="degree-list" role="listbox" style="display:none;position:absolute;top:540px;left:0;width:300px;background:#fff;list-style:none;margin:0;padding:4px">
+    <li role="option" data-automation-id="promptOption">Select One</li>
+    <li role="option" data-automation-id="promptOption">Bachelor of Arts</li>
+    <li role="option" data-automation-id="promptOption">Bachelor of Science</li>
+    <li role="option" data-automation-id="promptOption">Master of Science</li>
+  </ul>
+  <script>
+    const btn = document.getElementById('education-81--degree');
+    const list = document.getElementById('degree-list');
+    btn.addEventListener('click', () => {
+      if (!${opts.degreeOpens}) return;
+      const open = list.style.display !== 'none';
+      if (open) { list.style.display = 'none'; btn.setAttribute('aria-expanded', 'false'); return; }
+      setTimeout(() => { list.style.display = 'block'; btn.setAttribute('aria-expanded', 'true'); }, 700);
+    });
+    for (const li of list.querySelectorAll('li')) {
+      li.addEventListener('click', () => {
+        btn.textContent = li.textContent;
+        list.style.display = 'none';
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+    // The stale popup ignores Escape; only the Degree list closes on it.
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') list.style.display = 'none'; });
+  </script>
+</body></html>`;
+}
+
+describe("a popup another control left open is never this control's list (FIXTURE_CONFIRMED)", () => {
+  useIsolatedFillEnv("safe");
+
+  it("waits for the click's own late popup and picks the degree from it, not from the stale list", async () => {
+    await withFixtureHtmlPage(stalePopupPage({ degreeOpens: true }), async (page) => {
+      const btn = page.locator("#education-81--degree");
+      const r = await fillComboboxControl(page, btn, "Bachelor of Science");
+      expect(r.committed).toBe(true);
+      expect(r.selectedLabel).toBe("Bachelor of Science");
+      expect(await btn.textContent()).toBe("Bachelor of Science");
+      expect(r.notes.join(" | ")).not.toMatch(/Computer and Information Science|Python/);
+      expect(r.notes.join(" | ")).not.toMatch(/popup already open/);
+    });
+  }, 60_000);
+
+  it("a click that opens nothing refuses loudly instead of reading the stale list or the chips", async () => {
+    await withFixtureHtmlPage(stalePopupPage({ degreeOpens: false }), async (page) => {
+      const btn = page.locator("#education-81--degree");
+      const r = await fillComboboxControl(page, btn, "Bachelor of Science");
+      expect(r.committed).toBe(false);
+      expect(r.notes.join(" | ")).toMatch(/listbox did not open after click/);
+      expect(r.notes.join(" | ")).not.toMatch(/Computer and Information Science|Python/);
+    });
+  }, 60_000);
+
+  it("the options named in a refusal are the list's rows, never a multiselect's selected chips", async () => {
+    await withFixtureHtmlPage(stalePopupPage({ degreeOpens: true }), async (page) => {
+      const btn = page.locator("#education-81--degree");
+      const r = await fillComboboxControl(page, btn, "Doctorate");
+      expect(r.committed).toBe(false);
+      const joined = r.notes.join(" | ");
+      expect(joined).toMatch(/no option matches "Doctorate"/);
+      expect(joined).toMatch(/Bachelor of Science/);
+      expect(joined).not.toMatch(/Python/);
+    });
+  }, 60_000);
+});
+
 describe("Workday listbox targeting + stray popups (FIXTURE_CONFIRMED)", () => {
   useIsolatedFillEnv("safe");
 
