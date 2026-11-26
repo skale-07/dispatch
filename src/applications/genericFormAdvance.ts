@@ -399,22 +399,39 @@ export async function walkGenericFormPages(
     if (classification.page_class !== "posting") {
       return { html, pageClass: classification.page_class, advanced: false };
     }
+    // Live Oracle HCM (sixth pass): the apply flow's own e-mail step — a
+    // visible e-mail box under the posting's header Apply — classifies as
+    // a posting ("none of the fields ask who you are"). A page that asks
+    // for an e-mail address is the flow's first step, not a listing: it is
+    // planned and filled, never Apply-walked.
+    const asksEmail = await current
+      .locator("input[type='email'], input[name*='email' i], input[id*='email' i]")
+      .filter({ visible: true })
+      .count()
+      .catch(() => 0);
+    if (asksEmail > 0) {
+      notes.push("form-advance: a posting-classified page with a visible e-mail box is the apply flow's own step — filling it");
+      return { html, pageClass: "form", advanced: false };
+    }
     const advance = await advancePastPosting({
       page: current,
       html,
       url: current.url(),
       settleTimeoutMs,
     }).catch(() => null);
-    if (!advance || !advance.advanced) {
-      notes.push(...(advance?.notes ?? []).map((n) => `form-advance: ${n}`));
+    if (!advance) return { html, pageClass: classification.page_class, advanced: false };
+    notes.push(...advance.notes.map((n) => `form-advance: ${n}`));
+    // An Apply hop that ended on another posting-classified page still
+    // moved the walk (live Oracle: posting → Apply → the e-mail step, read
+    // as a posting): the page under the walk's feet is the one to plan.
+    if (advance.hops === 0) {
       return { html, pageClass: classification.page_class, advanced: false };
     }
-    notes.push(...advance.notes.map((n) => `form-advance: ${n}`));
     current = advance.page;
     const settled = await settledFormHtml(current, settleTimeoutMs).catch(() => advance.html);
     return {
       html: settled,
-      pageClass: classifyPage({ html: settled, url: current.url() }).page_class,
+      pageClass: advance.advanced ? classifyPage({ html: settled, url: current.url() }).page_class : "form",
       advanced: true,
     };
   };
@@ -446,7 +463,19 @@ export async function walkGenericFormPages(
       )
         .replace(/\s+/g, " ")
         .trim();
-      if (/^apply(\s+now|\s+for\s+this\s+(job|position|role))?$/i.test(submitText)) {
+      const applyLike = /^apply(\s+now|\s+for\s+this\s+(job|position|role))?$/i.test(submitText);
+      const emailStep =
+        applyLike &&
+        (await current
+          .locator("input[type='email'], input[name*='email' i], input[id*='email' i]")
+          .filter({ visible: true })
+          .count()
+          .catch(() => 0)) > 0;
+      if (applyLike && emailStep) {
+        // The apply flow's own e-mail step keeps the posting's header Apply
+        // (live Oracle: it goes nowhere). Next is the way forward here.
+        notes.push(`form-advance: "${submitText}" on the e-mail step is the posting's header, not this page's way forward — taking Next`);
+      } else if (applyLike) {
         notes.push(
           `form-advance: "${submitText}" under the walk's feet is a posting CTA, not a submit — applying through it`,
         );
@@ -464,11 +493,12 @@ export async function walkGenericFormPages(
         const openedClass = classifyPage({ html: opened, url: current.url() }).page_class;
         if ((await fillLanded(opened, openedClass, extra + 1)) === "stop") break;
         continue;
+      } else {
+        notes.push(
+          `form-advance: visible submit after page ${extra} — leaving it for the gated submit path (${submit.notes.filter((n) => n.startsWith("resolved via")).join("; ") || "unnamed"})`,
+        );
+        break;
       }
-      notes.push(
-        `form-advance: visible submit after page ${extra} — leaving it for the gated submit path (${submit.notes.filter((n) => n.startsWith("resolved via")).join("; ") || "unnamed"})`,
-      );
-      break;
     }
 
     const advance = await resolveAdvanceControl(

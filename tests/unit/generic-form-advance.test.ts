@@ -679,6 +679,74 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
     });
   }, 60_000);
 
+  // Live Oracle HCM (sixth pass, 2026-11-26): posting → Apply → the apply
+  // flow's own e-mail step, which classifies as a posting (a header "Apply"
+  // that goes nowhere, no identity field). The walk Apply-walked it twice,
+  // gave up "still on a posting", and planned the OLD posting's html against
+  // the live e-mail page.
+  it("an e-mail step that classifies as a posting is filled, then advanced, never Apply-walked", async () => {
+    const html = `<!DOCTYPE html><html><body>
+      <form id="f">
+        <div id="step">
+          <label>Email Address<input name="email" type="email" /></label>
+          <button type="submit">Next</button>
+        </div>
+      </form>
+      <script>
+        let stage = 0;
+        const step = document.getElementById("step");
+        document.getElementById("f").addEventListener("submit", (e) => {
+          e.preventDefault();
+          stage += 1;
+          if (stage === 1) {
+            step.innerHTML =
+              '<h1>Summer 2027 Technology Internship</h1>' +
+              '<h2>Job Description</h2><p>We are looking for interns to join our platform engineering group for the summer. You will build tools, ship features and learn from senior engineers across the firm.</p>' +
+              '<h2>Qualifications</h2><p>Enrolled in a degree program, graduating 2028 or later, with coursework in computer science or a related field.</p>' +
+              '<button type="button" id="apply">Apply Now</button>';
+            document.getElementById("apply").addEventListener("click", () => {
+              step.innerHTML =
+                '<button type="button" id="header-apply">Apply</button>' +
+                '<h2>Job application form</h2><p>Get started right away by simply using your email.</p>' +
+                '<label>Email Address<input id="email2" name="primary-email" type="email" /></label>' +
+                '<label>honeypot<input name="honey-pot" /></label>' +
+                '<button type="submit">Next</button>';
+            });
+          } else {
+            step.innerHTML =
+              '<p id="seen">form</p>' +
+              '<label>First<input name="first_name" required /></label>' +
+              '<button type="submit">Submit application</button>';
+          }
+        });
+      </script>
+    </body></html>`;
+    await withFixtureHtmlPage(html, async (page) => {
+      const seen: string[] = [];
+      const walk = await walkGenericFormPages(
+        page,
+        async ({ page: p }) => {
+          // The live page, not the html: the fixture's own script source
+          // carries every marker string.
+          if ((await p.locator("#email2").count()) > 0) {
+            seen.push("email-step");
+            await p.locator("#email2").fill("ada@example.com");
+          } else if ((await p.locator("#seen").count()) > 0) {
+            seen.push("form");
+          } else {
+            seen.push("other");
+          }
+          return { fillable: 1, filled: 1, verifyPassed: true };
+        },
+        { settleMs: 5_000 },
+      );
+      expect(walk.notes.join("\n")).not.toMatch(/still on a posting/);
+      expect(walk.notes.join("\n")).toMatch(/on the e-mail step is the posting's header/);
+      expect(seen).toEqual(["email-step", "form"]);
+      expect(walk.verifyFailed).toBe(false);
+    });
+  }, 90_000);
+
   it("stops by name when no code provider is configured", async () => {
     await withFixtureHtmlPage(html, async (page) => {
       const walk = await walkGenericFormPages(page, async () => ({ fillable: 1, filled: 1, verifyPassed: true }), {
