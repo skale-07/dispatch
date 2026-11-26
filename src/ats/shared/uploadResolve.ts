@@ -249,6 +249,54 @@ export type UploadCommitCheck = {
 };
 
 /**
+ * Second rung for a RESOLVED file input whose programmatic set did not
+ * commit (live Oracle HCM 2026-11-26: the input dropped the file and the
+ * uploader stayed WAITING). A person reaches the same input by clicking
+ * its own label, which opens the native chooser; the file delivered that
+ * way enters the page through the browser's chooser path rather than a
+ * scripted assignment. Scoped to THIS input's label, never a page-wide
+ * scan; the commit read-back is the same one setInputFiles answers to.
+ */
+export async function uploadViaOwnLabelChooser(
+  page: Page,
+  input: Locator,
+  filePath: string,
+  expected: { filename: string; sizeBytes: number },
+): Promise<FileChooserUploadResult> {
+  const id = (await input.getAttribute("id").catch(() => null)) ?? "";
+  const esc = id.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  const ownLabel = id
+    ? page.locator(`label[for="${esc}"]`).first()
+    : input.locator("xpath=ancestor::label[1]").first();
+  if ((await ownLabel.count().catch(() => 0)) === 0) {
+    return { attempted: false, verified: false, evidence: "own-label chooser: input has no label" };
+  }
+  const chooserPromise = page.waitForEvent("filechooser", { timeout: 3_000 });
+  const clicked = await ownLabel
+    .click({ timeout: 2_000 })
+    .then(() => true)
+    .catch(() => false);
+  let chooser;
+  try {
+    chooser = await chooserPromise;
+  } catch {
+    await page.keyboard.press("Escape").catch(() => undefined);
+    return {
+      attempted: true,
+      verified: false,
+      evidence: `own-label chooser: ${clicked ? "label click opened no chooser" : "label click failed"}`,
+    };
+  }
+  await chooser.setFiles(filePath);
+  const commit = await detectUploadCommit(page, input, expected);
+  return {
+    attempted: true,
+    verified: commit.verified,
+    evidence: `own-label chooser accepted ${expected.filename}; ${commit.evidence}`,
+  };
+}
+
+/**
  * Did the upload commit? Any ONE of the signals is enough — mirroring the
  * Greenhouse job-boards behavior where success UNMOUNTS the input and
  * renders a filename chip. The input staying attached with an empty file
@@ -283,13 +331,31 @@ export async function detectUploadCommit(
   // detachment probe — it resolves immediately for a removed element where
   // an evaluate would wait for it to reappear.
   await page.waitForTimeout(350);
-  const stillAttached = (await input.count().catch(() => 0)) > 0;
+  let stillAttached = (await input.count().catch(() => 0)) > 0;
 
   const stem = expected.filename.replace(/\.[^.]+$/, "");
-  const bodyText = await page.locator("body").innerText().catch(() => "");
-  const chipVisible =
-    bodyText.includes(expected.filename) ||
-    (stem.length >= 12 && bodyText.includes(stem.slice(0, 24)));
+  const readChip = async (): Promise<boolean> => {
+    const bodyText = await page.locator("body").innerText().catch(() => "");
+    return (
+      bodyText.includes(expected.filename) ||
+      (stem.length >= 12 && bodyText.includes(stem.slice(0, 24)))
+    );
+  };
+  let chipVisible = await readChip();
+
+  // An uploader that posts the file as soon as it is chosen shows its
+  // filename only when the round trip is done (live Oracle HCM 2026-11-26,
+  // read from the vendor bundle: UPLOADING → a 3 s SAVED banner → FILLED
+  // with the filename button; the input's own files list is not the
+  // commit). When the input did not keep the file and nothing shows yet,
+  // poll the chip / detachment for a bounded while before calling it a miss.
+  if (!inputFilesMatch && !chipVisible && stillAttached) {
+    for (let i = 0; i < 16 && !chipVisible && stillAttached; i++) {
+      await page.waitForTimeout(500);
+      chipVisible = await readChip();
+      stillAttached = (await input.count().catch(() => 0)) > 0;
+    }
+  }
 
   const verified =
     inputFilesMatch || chipVisible || (!stillAttached && files.length === 0);

@@ -33,6 +33,7 @@ import {
   detectUploadCommit,
   resolveResumeFileInput,
   uploadResumeViaFileChooser,
+  uploadViaOwnLabelChooser,
 } from "../shared/uploadResolve.js";
 import type { PublicProfile } from "../../candidate/publicProfile.js";
 import { loadPublicProfile } from "../../candidate/publicProfileIO.js";
@@ -229,13 +230,31 @@ export class GenericAdapterV1 implements ApplicationAdapter {
       filename,
       sizeBytes: stat.size,
     });
+    if (commit.verified) {
+      return {
+        field: "resume",
+        path: abs,
+        filename,
+        size_bytes: stat.size,
+        verified: true,
+        evidence: [...resolution.notes, commit.evidence].join("; "),
+      };
+    }
+    // Live Oracle HCM (2026-11-26): the resolved input dropped the file and
+    // its uploader never left WAITING. Deliver it the way a click does —
+    // through the input's own label and the native chooser — before
+    // calling the upload a miss.
+    const viaLabel = await uploadViaOwnLabelChooser(page, resolution.input, abs, {
+      filename,
+      sizeBytes: stat.size,
+    });
     return {
       field: "resume",
       path: abs,
       filename,
       size_bytes: stat.size,
-      verified: commit.verified,
-      evidence: [...resolution.notes, commit.evidence].join("; "),
+      verified: viaLabel.verified,
+      evidence: [...resolution.notes, `setInputFiles: ${commit.evidence}`, viaLabel.evidence].join("; "),
     };
   }
 

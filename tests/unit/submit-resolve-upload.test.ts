@@ -11,6 +11,7 @@ import {
   detectUploadCommit,
   resolveResumeFileInput,
   uploadResumeViaFileChooser,
+  uploadViaOwnLabelChooser,
 } from "../../src/ats/shared/uploadResolve.js";
 import { ashbySelectorsV1 } from "../../src/ats/ashby/selectors.js";
 import { genericSelectorsV1 } from "../../src/ats/generic/selectors.js";
@@ -217,6 +218,67 @@ describe("shared resume-upload resolve + commit detection (FIXTURE_CONFIRMED)", 
           if (r.found) expect(r.via).toBe("lone-input");
         },
       );
+    },
+    30_000,
+  );
+
+  it(
+    "an uploader that posts on change and shows the filename seconds later verifies once it settles (Oracle 2026-11-26)",
+    async () => {
+      const html = `
+        <form>
+          <label for="up">Upload Resume</label><input id="up" type="file" />
+          <div id="status">WAITING</div>
+        </form>
+        <script>
+          document.getElementById("up").addEventListener("change", (e) => {
+            const name = e.target.files[0].name;
+            // The uploader takes the file and resets the input (Oracle's
+            // widget shape): the input's own files list is not the commit.
+            e.target.value = "";
+            document.getElementById("status").textContent = "Uploading";
+            setTimeout(() => { document.getElementById("status").textContent = name; }, 1800);
+          });
+        </script>`;
+      await withFixtureHtmlPage(html, async (page) => {
+        const input = page.locator("#up");
+        await input.setInputFiles(SAMPLE_RESUME);
+        expect(
+          await input.evaluate((el: { files?: ArrayLike<unknown> | null }) => el.files?.length ?? 0),
+        ).toBe(0);
+        const commit = await detectUploadCommit(page, input, {
+          filename: "sample-resume.pdf",
+          sizeBytes: RESUME_SIZE,
+        });
+        expect(commit.verified).toBe(true);
+      });
+    },
+    30_000,
+  );
+
+  it(
+    "the own-label chooser rung delivers the file through the input's label and reads the commit back",
+    async () => {
+      const html = `
+        <form>
+          <label for="up">Upload Resume</label><input id="up" type="file" style="position:absolute;left:-9999px" />
+          <div id="chip"></div>
+        </form>
+        <script>
+          document.getElementById("up").addEventListener("change", (e) => {
+            document.getElementById("chip").textContent = e.target.files[0].name;
+          });
+        </script>`;
+      await withFixtureHtmlPage(html, async (page) => {
+        const r = await uploadViaOwnLabelChooser(page, page.locator("#up"), SAMPLE_RESUME, {
+          filename: "sample-resume.pdf",
+          sizeBytes: RESUME_SIZE,
+        });
+        expect(r.attempted).toBe(true);
+        expect(r.verified).toBe(true);
+        expect(r.evidence).toMatch(/own-label chooser accepted/);
+        expect(await page.locator("#chip").innerText()).toBe("sample-resume.pdf");
+      });
     },
     30_000,
   );
