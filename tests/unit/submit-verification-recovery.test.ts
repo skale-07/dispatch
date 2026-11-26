@@ -382,6 +382,56 @@ describe("email verification recovery (FIXTURE_CONFIRMED)", () => {
   );
 
   it(
+    "preferPaste hands the code to the widget's own paste handler, and every cell is committed (Oracle 2026-11-26)",
+    async () => {
+      // Live Oracle HCM: six cells read back as typed, VERIFY was pressed,
+      // and the page said "The Verification Code field is required" — the
+      // model listens to its paste handler and to change, not to the
+      // keystrokes the cells showed.
+      const boxes = Array.from(
+        { length: 6 },
+        (_, i) => `<input maxlength="1" id="pin-code-${i + 1}" inputmode="numeric" aria-label="Enter verification code digit ${i + 1} of six." />`,
+      ).join("");
+      const html = `<html><body>
+        <p>Check your email.</p>
+        <div id="code-boxes">${boxes}</div>
+        <p id="model"></p>
+        <button id="verify" type="submit">VERIFY</button>
+        <script>
+          const inputs = Array.from(document.querySelectorAll('#code-boxes input'));
+          const model = document.getElementById('model');
+          inputs[0].addEventListener('paste', (e) => {
+            const text = (e.clipboardData && e.clipboardData.getData('text/plain')) || '';
+            text.split('').slice(0, 6).forEach((ch, i) => { inputs[i].value = ch; });
+            model.textContent = 'paste:' + text;
+            e.preventDefault();
+          });
+          inputs.forEach((el) => el.addEventListener('change', () => {
+            model.textContent = 'change:' + inputs.map((c) => c.value).join('');
+          }));
+        </script>
+      </body></html>`;
+      await withFixtureHtmlPage(html, async (page) => {
+        const d = await diagnoseDisabledSubmit(page);
+        expect(d.verification.detected).toBe(true);
+        const recovery = await recoverEmailVerification(page, d, {
+          fetchCode: async () => ({ code: "482913", source: "test" }),
+          submitSelector: "#verify",
+          requestedAt: new Date().toISOString(),
+          enableTimeoutMs: 2_000,
+          preferPaste: true,
+        });
+        expect(recovery.entered).toBe(true);
+        expect(recovery.notes.join(" ")).toContain("pasted across split boxes");
+        expect(recovery.notes.join(" ")).toContain("split-box widget markup:");
+        // The widget's change listeners saw every cell after the commit.
+        expect(await page.locator("#model").textContent()).toBe("change:482913");
+      });
+    },
+    45_000,
+  );
+
+  it(
     "readCodeFromMailboxPage scans an Outlook-shaped inbox and skips decoys",
     async () => {
       const inbox = `<html><body>

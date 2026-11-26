@@ -19,6 +19,14 @@ export async function recoverEmailVerification(
     submitSelector: string;
     requestedAt: string;
     enableTimeoutMs?: number;
+    /**
+     * Hand the whole code to the widget's own paste handler before typing
+     * it keystroke by keystroke (live Oracle HCM 2026-11-26: six cells read
+     * back as typed, and the page still said "The Verification Code field
+     * is required" — the keystrokes never reached the model). A second
+     * round after a rejected entry asks for this.
+     */
+    preferPaste?: boolean;
   },
 ): Promise<{ entered: boolean; submitEnabled: boolean; notes: string[] }> {
   const notes: string[] = [];
@@ -50,10 +58,13 @@ export async function recoverEmailVerification(
     // Split-box widget (live 2026-08-29, Greenhouse security code: 8
     // one-char inputs). fill() on one box strands the other 7; focusing
     // the first box and TYPING lets the widget auto-advance per keystroke.
-    const typed = await typeIntoSplitBoxes(page, inputSelector, fetched.code, notes);
+    const typed = await typeIntoSplitBoxes(page, inputSelector, fetched.code, notes, {
+      preferPaste: options.preferPaste === true,
+    });
     if (!typed) {
       return { entered: false, submitEnabled: false, notes };
     }
+    await commitSplitBoxes(page, inputSelector, notes);
   } else {
     await input.fill(fetched.code);
     // Some forms validate on blur/keyup — nudge both.
@@ -133,6 +144,7 @@ async function typeIntoSplitBoxes(
   inputSelector: string,
   code: string,
   notes: string[],
+  opts: { preferPaste?: boolean } = {},
 ): Promise<boolean> {
   const first = page.locator(inputSelector).first();
   const cellsSelector = await splitBoxCellsSelectorOf(first, inputSelector);
@@ -144,6 +156,36 @@ async function typeIntoSplitBoxes(
     return values.join("");
   };
   const typedOk = async (): Promise<boolean> => (await readBack()).replace(/\s+/g, "") === code;
+
+  // Rung 0 (on request): the widget's own paste handler. A split-box OTP
+  // widget distributes a pasted code across its cells and updates its
+  // model the way its author tested — keystrokes may not (live Oracle HCM
+  // 2026-11-26). A synthetic paste carrying the code on the focused first
+  // cell; anything short of a full read-back falls through to typing.
+  if (opts.preferPaste) {
+    try {
+      await first.evaluate((el, value) => {
+        type Focusable = { focus: () => void; dispatchEvent: (e: unknown) => boolean };
+        const input = el as unknown as Focusable;
+        const g = globalThis as unknown as {
+          DataTransfer: new () => { setData: (t: string, v: string) => void };
+          ClipboardEvent: new (type: string, init: { bubbles: boolean; cancelable: boolean; clipboardData: unknown }) => unknown;
+        };
+        input.focus();
+        const dt = new g.DataTransfer();
+        dt.setData("text/plain", value);
+        input.dispatchEvent(new g.ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: dt }));
+      }, code);
+      await page.waitForTimeout(150);
+      if (await typedOk()) {
+        notes.push("verification code pasted across split boxes (widget paste handler)");
+        return true;
+      }
+      notes.push("paste did not fill the split boxes — typing instead");
+    } catch {
+      notes.push("paste attempt threw — typing instead");
+    }
+  }
 
   // Rung 1: the actionable click, as before.
   try {
@@ -200,6 +242,47 @@ async function typeIntoSplitBoxes(
   }
   notes.push("verification code could not be entered into the split-box widget");
   return false;
+}
+
+/**
+ * Commit what was typed: a model bound on `change` (Knockout's default)
+ * learns a cell's value only when the cell blurs, and a widget that
+ * assembles its code on `keyup` wants one per cell. Live Oracle HCM
+ * 2026-11-26: six cells read back as typed, VERIFY was pressed, and the
+ * page said "The Verification Code field is required". Every cell gets
+ * keyup + change + blur; the widget's markup head goes to the notes so a
+ * repeat names the binding instead of the symptom.
+ */
+async function commitSplitBoxes(page: Page, inputSelector: string, notes: string[]): Promise<void> {
+  const first = page.locator(inputSelector).first();
+  const cellsSelector = await splitBoxCellsSelectorOf(first, inputSelector);
+  const cells = page.locator(cellsSelector);
+  const n = await cells.count().catch(() => 0);
+  for (let i = 0; i < n; i++) {
+    await cells
+      .nth(i)
+      .evaluate((el) => {
+        type InputLike = { focus: () => void; blur: () => void; dispatchEvent: (e: unknown) => boolean };
+        const input = el as unknown as InputLike;
+        const g = globalThis as unknown as {
+          Event: new (type: string, init: { bubbles: boolean }) => unknown;
+          KeyboardEvent: new (type: string, init: { bubbles: boolean }) => unknown;
+        };
+        input.focus();
+        input.dispatchEvent(new g.KeyboardEvent("keyup", { bubbles: true }));
+        input.dispatchEvent(new g.Event("input", { bubbles: true }));
+        input.dispatchEvent(new g.Event("change", { bubbles: true }));
+        input.blur();
+      })
+      .catch(() => undefined);
+  }
+  const markup = await first
+    .evaluate((el) => {
+      const node = el as unknown as { parentElement: { outerHTML: string } | null; outerHTML: string };
+      return (node.parentElement?.outerHTML ?? node.outerHTML).replace(/\s+/g, " ").slice(0, 700);
+    })
+    .catch(() => "");
+  if (markup) notes.push(`split-box widget markup: ${markup}`);
 }
 
 /** Synchronous twin of the selector builder below, for callers that already hold the id / name. */

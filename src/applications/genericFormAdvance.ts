@@ -301,6 +301,9 @@ export async function walkGenericFormPages(
       submitSelector: genericSelectorsV1.submit,
       requestedAt: lastAdvanceAt,
       enableTimeoutMs: 1_000,
+      // A second round means the first entry did not reach the model:
+      // hand the code to the widget's own paste handler this time.
+      preferPaste: codeWalls > 1,
     });
     notes.push(...recovered.notes.map((n) => `form-advance: code wall — ${n}`));
     if (!recovered.entered) {
