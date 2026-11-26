@@ -574,6 +574,59 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
     });
   }, 60_000);
 
+  // Live Oracle HCM (Newmark / Staples Canada, VM lanes 2026-11-26): once
+  // the e-mail step signs the candidate in, Next lands back on the JOB
+  // POSTING with "Apply Now"; the cascade read that CTA as the form's
+  // Submit and the walk stopped one page short of the real form.
+  it("a posting under the walk's feet is applied through, not read as a submit", async () => {
+    const postingHtml = `<!DOCTYPE html><html><body>
+      <form id="f">
+        <div id="step">
+          <label>Email Address<input name="email" type="email" /></label>
+          <button type="submit">Next</button>
+        </div>
+      </form>
+      <script>
+        let stage = 0;
+        const step = document.getElementById("step");
+        document.getElementById("f").addEventListener("submit", (e) => {
+          e.preventDefault();
+          stage += 1;
+          if (stage === 1) {
+            step.innerHTML =
+              '<h1>Summer 2027 Technology Internship</h1>' +
+              '<h2>Job Description</h2><p>We are looking for interns to join our platform engineering group for the summer. You will build tools, ship features and learn from senior engineers across the firm.</p>' +
+              '<h2>Responsibilities</h2><p>Write code, review code, take part in design discussions and present your work at the end of the program.</p>' +
+              '<h2>Qualifications</h2><p>Enrolled in a degree program, graduating 2028 or later, with coursework in computer science or a related field.</p>' +
+              '<button type="button" id="apply">Apply Now</button>';
+            document.getElementById("apply").addEventListener("click", () => {
+              step.innerHTML =
+                '<p id="seen">form</p>' +
+                '<label>First<input name="first_name" required /></label>' +
+                '<button type="submit">Submit application</button>';
+            });
+          }
+        });
+      </script>
+    </body></html>`;
+    await withFixtureHtmlPage(postingHtml, async (page) => {
+      const seen: string[] = [];
+      const walk = await walkGenericFormPages(
+        page,
+        async ({ html }) => {
+          seen.push(/id="seen"/.test(html) ? "form" : "other");
+          return { fillable: 1, filled: 1, verifyPassed: true };
+        },
+        { settleMs: 5_000 },
+      );
+      expect(walk.notes.join("\n")).toMatch(/form-advance: .*Apply/);
+      expect(seen).toEqual(["form"]);
+      expect(walk.pages.map((p) => p.kind)).toEqual(["form"]);
+      expect(walk.verifyFailed).toBe(false);
+      expect(walk.notes.join("\n")).toMatch(/visible submit after page/);
+    });
+  }, 60_000);
+
   it("stops by name when no code provider is configured", async () => {
     await withFixtureHtmlPage(html, async (page) => {
       const walk = await walkGenericFormPages(page, async () => ({ fillable: 1, filled: 1, verifyPassed: true }), {

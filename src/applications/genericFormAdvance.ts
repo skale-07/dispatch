@@ -10,6 +10,7 @@ import {
   resolveSubmitControl,
 } from "../ats/shared/submitControl.js";
 import { classifyPage } from "../ats/shared/pageClassify.js";
+import { advancePastPosting } from "../ats/shared/postingAdvance.js";
 import { diagnoseDisabledSubmit } from "../ats/shared/submitDiagnostics.js";
 import { recoverEmailVerification } from "../verification/recoverSubmitVerification.js";
 import { resolveVerificationCodeProvider, type FetchVerificationCode } from "../verification/codeProviders.js";
@@ -262,7 +263,82 @@ export async function walkGenericFormPages(
   // never loop (house rule: attempt caps on every retry loop).
   let codeWalls = 0;
 
+  // Plan, fill and record one landed page; "stop" ends the walk.
+  const fillLanded = async (
+    html: string,
+    pageClass: string,
+    pageNo: number,
+  ): Promise<"stop" | "go"> => {
+    if (discoverFieldsFromHtml(html).length === 0) {
+      notes.push(`form-advance: page ${pageNo} has no fillable fields — stopping`);
+      return "stop";
+    }
+    const result = await fillCurrentPage({
+      page: current,
+      html,
+      url: current.url(),
+    });
+    pages.push({
+      page: pageNo,
+      url: current.url(),
+      kind: pageClass,
+      fillable: result.fillable,
+      filled: result.filled,
+      verify_passed: result.verifyPassed,
+    });
+    if (!result.verifyPassed) {
+      verifyFailed = true;
+      notes.push(`form-advance: verify failed on page ${pageNo} — not advancing further`);
+      return "stop";
+    }
+    return "go";
+  };
+
+  // Live Oracle HCM (Newmark / Staples Canada, VM lanes 2026-11-26): once
+  // the e-mail step signs the candidate in, Next lands BACK on the job
+  // posting — "Apply Now" as a signed-in candidate opens the real form.
+  // The submit cascade names "apply now", so the walk read the posting's
+  // CTA as the form's Submit and left it for the gated submit path, which
+  // would have clicked Apply on a posting. A landed posting is a posting:
+  // the same Apply walk the landing page gets, then the form it opens.
+  const applyIfPosting = async (
+    html: string,
+  ): Promise<{ html: string; pageClass: string; advanced: boolean }> => {
+    const classification = classifyPage({ html, url: current.url() });
+    if (classification.page_class !== "posting") {
+      return { html, pageClass: classification.page_class, advanced: false };
+    }
+    const advance = await advancePastPosting({
+      page: current,
+      html,
+      url: current.url(),
+      settleTimeoutMs,
+    }).catch(() => null);
+    if (!advance || !advance.advanced) {
+      notes.push(...(advance?.notes ?? []).map((n) => `form-advance: ${n}`));
+      return { html, pageClass: classification.page_class, advanced: false };
+    }
+    notes.push(...advance.notes.map((n) => `form-advance: ${n}`));
+    current = advance.page;
+    const settled = await settledFormHtml(current, settleTimeoutMs).catch(() => advance.html);
+    return {
+      html: settled,
+      pageClass: classifyPage({ html: settled, url: current.url() }).page_class,
+      advanced: true,
+    };
+  };
+
   for (let extra = 1; extra <= GENERIC_ADVANCE_PAGE_CAP; extra++) {
+    // A posting under the walk's feet (Oracle after sign-in) is advanced
+    // through its Apply control before anything on it is read as a submit.
+    const here = await applyIfPosting(await readLiveHtml(current).catch(() => "")).catch(
+      () => null,
+    );
+    if (here?.advanced) {
+      if ((await fillLanded(here.html, here.pageClass, extra + 1)) === "stop") break;
+      continue;
+    }
+
     const submit = await resolveSubmitControl(
       current,
       genericSelectorsV1.submitCascade,
@@ -385,43 +461,14 @@ export async function walkGenericFormPages(
       continue;
     }
 
-    const classification = classifyPage({
-      html,
-      url: current.url(),
-    });
-    if (classification.page_class === "confirmation") {
+    const landed = await applyIfPosting(html);
+    if (landed.pageClass === "confirmation") {
       notes.push(
         "form-advance: landed on a confirmation — no further pages to fill",
       );
       break;
     }
-    if (discoverFieldsFromHtml(html).length === 0) {
-      notes.push(
-        `form-advance: page ${extra + 1} has no fillable fields — stopping`,
-      );
-      break;
-    }
-
-    const result = await fillCurrentPage({
-      page: current,
-      html,
-      url: current.url(),
-    });
-    pages.push({
-      page: extra + 1,
-      url: current.url(),
-      kind: classification.page_class,
-      fillable: result.fillable,
-      filled: result.filled,
-      verify_passed: result.verifyPassed,
-    });
-    if (!result.verifyPassed) {
-      verifyFailed = true;
-      notes.push(
-        `form-advance: verify failed on page ${extra + 1} — not advancing further`,
-      );
-      break;
-    }
+    if ((await fillLanded(landed.html, landed.pageClass, extra + 1)) === "stop") break;
   }
 
   if (pages.length > 0) {

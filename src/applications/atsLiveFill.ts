@@ -2228,6 +2228,13 @@ export async function runAtsLiveFill(input: {
               report.notes.push(`revealed page-complete waiver not applied: ${waiver.blocked_by}`);
             }
           }
+          // The report carries the page's VERDICT, not its raw read-back:
+          // a waived page is a verified page (live Newmark / Staples Canada,
+          // VM lanes 2026-11-26: every walked page waived, the walk reached
+          // the form's own Submit, and the raw last-page verify still parked
+          // the row "verification failed").
+          report.verify = { ...verifyResult, passed: pageVerifyPassed };
+          if (pageVerifyPassed && report.fill) report.fill = { ...report.fill, errors: [] };
           return {
             fillable: pagePlan.approvedPlan.fillable_count,
             filled: fillResult.filled.length,
