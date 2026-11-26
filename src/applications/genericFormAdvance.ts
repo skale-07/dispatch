@@ -6,6 +6,7 @@ import { readLiveHtml } from "../browser/liveHtml.js";
 import { removeIncompleteHistoryRows } from "../ats/shared/incompleteRows.js";
 import { genericSelectorsV1 } from "../ats/generic/selectors.js";
 import {
+  findNamedControl,
   resolveAdvanceControl,
   resolveSubmitControl,
 } from "../ats/shared/submitControl.js";
@@ -451,13 +452,18 @@ export async function walkGenericFormPages(
     let control = adv.found ? adv.control : null;
     let how = adv.found ? "advance" : "";
     if (!control) {
-      const confirm = current
-        .getByRole("button", { name: /^(verify|confirm)(\s+(code|e-?mail|email address))?$/i })
-        .filter({ visible: true })
-        .first();
+      const confirmRe = /^(verify|confirm)(\s+(code|e-?mail|email address))?$/i;
+      const confirm = current.getByRole("button", { name: confirmRe }).filter({ visible: true }).first();
       if ((await confirm.count().catch(() => 0)) > 0 && !(await confirm.isDisabled().catch(() => false))) {
         control = confirm;
         how = "confirm";
+      } else {
+        // Outside the accessibility tree (aria-hidden ancestor): by CSS + name.
+        const byCss = await findNamedControl(current, confirmRe);
+        if (byCss) {
+          control = byCss.control;
+          how = "confirm (css)";
+        }
       }
     }
     if (!control) return "none";

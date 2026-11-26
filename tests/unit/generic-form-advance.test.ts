@@ -790,6 +790,44 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
     });
   }, 60_000);
 
+  // Live Oracle HCM (eleventh pass, 2026-11-26): the e-mail step's Next was
+  // in the CSS inventory and in neither role tier — an aria-hidden ancestor
+  // (dialog scaffolding kept in the DOM) hides it from the accessibility
+  // tree while the user still sees and clicks it.
+  it("a Next under an aria-hidden ancestor still advances the walk (css + name tier)", async () => {
+    const html = `<!DOCTYPE html><html><body>
+      <form id="f">
+        <div id="step">
+          <label>Email Address<input name="email" type="email" /></label>
+          <div aria-hidden="true"><button type="submit">Next</button></div>
+        </div>
+      </form>
+      <script>
+        document.getElementById("f").addEventListener("submit", (e) => {
+          e.preventDefault();
+          document.getElementById("step").innerHTML =
+            '<p id="seen">form</p>' +
+            '<label>First<input name="first_name" required /></label>' +
+            '<button type="submit">Submit application</button>';
+        });
+      </script>
+    </body></html>`;
+    await withFixtureHtmlPage(html, async (page) => {
+      let fills = 0;
+      const walk = await walkGenericFormPages(
+        page,
+        async () => {
+          fills += 1;
+          return { fillable: 1, filled: 1, verifyPassed: true };
+        },
+        { settleMs: 5_000 },
+      );
+      expect(walk.notes.join("\n")).toMatch(/resolved advance \(css \+ name, outside the accessibility tree\): "Next"/);
+      expect(fills).toBe(1);
+      expect(await walk.page.locator("#seen").count()).toBe(1);
+    });
+  }, 60_000);
+
   it("stops by name when no code provider is configured", async () => {
     await withFixtureHtmlPage(html, async (page) => {
       const walk = await walkGenericFormPages(page, async () => ({ fillable: 1, filled: 1, verifyPassed: true }), {

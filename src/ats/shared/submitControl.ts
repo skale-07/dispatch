@@ -154,6 +154,28 @@ export async function resolveSubmitControl(
 }
 
 /**
+ * A visible, enabled control whose accessible text matches `name`, found by
+ * CSS rather than role — for a control the accessibility tree hides (an
+ * aria-hidden ancestor) while the page still shows it. Bounded.
+ */
+export async function findNamedControl(
+  page: Page,
+  name: RegExp,
+): Promise<{ control: Locator; text: string } | null> {
+  const candidates = page.locator("button, input[type='submit'], input[type='button'], [role='button']");
+  const n = Math.min(await candidates.count().catch(() => 0), 40);
+  for (let i = 0; i < n; i++) {
+    const candidate = candidates.nth(i);
+    const text = await accessibleText(candidate);
+    if (!text || !name.test(text)) continue;
+    if (!(await candidate.isVisible().catch(() => false))) continue;
+    if (await candidate.isDisabled().catch(() => false)) continue;
+    return { control: candidate, text };
+  }
+  return null;
+}
+
+/**
  * Wizard/lead-capture advance: Next, Continue, "Continue to application".
  * Deliberately NOT a submit name — `resolveSubmitControl` excludes these
  * so `--submit` cannot click a page-advance and call it a submission.
@@ -229,6 +251,17 @@ export async function resolveAdvanceControl(
       notes.push(`resolved advance (page-wide, outside the first form): "${text.slice(0, 40)}"`);
       return { found: true, control: candidate, via: "advance-name", notes };
     }
+  }
+  // Live Oracle HCM (VM lanes 2026-11-26, eleventh pass): the e-mail
+  // step's Next was in the CSS inventory ("visible CTAs: Cancel, Next")
+  // and in neither role tier — a control under an aria-hidden ancestor (the
+  // dialog scaffolding Oracle keeps in the DOM) is invisible to the
+  // accessibility tree while the user can still see and click it. The
+  // inventory's own CSS, filtered by the strict name, is the last tier.
+  const byCss = await findNamedControl(page, ADVANCE_NAME_RE);
+  if (byCss) {
+    notes.push(`resolved advance (css + name, outside the accessibility tree): "${byCss.text.slice(0, 40)}"`);
+    return { found: true, control: byCss.control, via: "advance-name", notes };
   }
   // #141 account-setup continuation tier — see ACCOUNT_SETUP_NAME_RE above.
   const bodyText = await page
