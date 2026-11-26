@@ -208,6 +208,28 @@ export async function resolveAdvanceControl(
     notes.push(`resolved advance: "${text.slice(0, 40)}"`);
     return { found: true, control: candidate, via: "advance-name", notes };
   }
+  // Live Oracle HCM (VM lanes 2026-11-26): the apply flow's e-mail step is
+  // rendered after the posting's own search <form>, so "the first form"
+  // scoped the search box and the step's Next ("visible CTAs: Cancel,
+  // Next") was never a candidate. The name is strict (Next / Continue …),
+  // so a page-wide second look is safe: a control literally named Next
+  // outside the first form is still this page's way forward.
+  if (formPresent) {
+    const wide = page.getByRole("button", { name: ADVANCE_NAME_RE });
+    const w = Math.min(await wide.count().catch(() => 0), CANDIDATE_CAP);
+    for (let i = 0; i < w; i++) {
+      const candidate = wide.nth(i);
+      const text = await accessibleText(candidate);
+      await candidate.scrollIntoViewIfNeeded().catch(() => undefined);
+      if (!(await candidate.isVisible().catch(() => false))) continue;
+      if (await candidate.isDisabled().catch(() => false)) {
+        notes.push(`advance candidate "${text.slice(0, 40)}" is disabled (page-wide)`);
+        continue;
+      }
+      notes.push(`resolved advance (page-wide, outside the first form): "${text.slice(0, 40)}"`);
+      return { found: true, control: candidate, via: "advance-name", notes };
+    }
+  }
   // #141 account-setup continuation tier — see ACCOUNT_SETUP_NAME_RE above.
   const bodyText = await page
     .locator("body")

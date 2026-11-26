@@ -750,6 +750,46 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
     });
   }, 90_000);
 
+  // Live Oracle HCM (ninth pass, 2026-11-26): the e-mail step rendered
+  // after the posting's own search <form>; "the first form" scoped the
+  // search box and the step's Next was never a candidate ("visible CTAs:
+  // Cancel, Next" … "no Next/Continue after page 3 — stopping").
+  it("a Next outside the page's first form still advances the walk", async () => {
+    const html = `<!DOCTYPE html><html><body>
+      <form id="search" onsubmit="return false"><label>Search jobs<input name="keyword" /></label></form>
+      <form id="f">
+        <div id="step">
+          <label>Email Address<input name="email" type="email" /></label>
+          <button type="submit">Next</button>
+        </div>
+      </form>
+      <script>
+        document.getElementById("f").addEventListener("submit", (e) => {
+          e.preventDefault();
+          document.getElementById("step").innerHTML =
+            '<p id="seen">form</p>' +
+            '<label>First<input name="first_name" required /></label>' +
+            '<button type="submit">Submit application</button>';
+        });
+      </script>
+    </body></html>`;
+    await withFixtureHtmlPage(html, async (page) => {
+      let fills = 0;
+      const walk = await walkGenericFormPages(
+        page,
+        async () => {
+          fills += 1;
+          return { fillable: 1, filled: 1, verifyPassed: true };
+        },
+        { settleMs: 5_000 },
+      );
+      expect(walk.notes.join("\n")).toMatch(/resolved advance \(page-wide, outside the first form\): "Next"/);
+      expect(fills).toBe(1);
+      expect(await walk.page.locator("#seen").count()).toBe(1);
+      expect(walk.verifyFailed).toBe(false);
+    });
+  }, 60_000);
+
   it("stops by name when no code provider is configured", async () => {
     await withFixtureHtmlPage(html, async (page) => {
       const walk = await walkGenericFormPages(page, async () => ({ fillable: 1, filled: 1, verifyPassed: true }), {
