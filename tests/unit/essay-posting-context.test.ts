@@ -8,6 +8,7 @@ import {
   generateEssayAnswers,
   mergePostingContext,
   MAX_POSTING_CONTEXT_CHARS,
+  SENSITIVE_QUESTION,
 } from "../../src/applications/essayAutofill.js";
 import { fillHardOuterPage } from "../../src/sandbox/hardPages.js";
 import type {
@@ -225,14 +226,39 @@ describe("essay generation receives posting context (UNIT_CONFIRMED)", () => {
         { fieldId: "crim", question: "Have you ever been convicted of a felony? Please explain." },
         { fieldId: "vis", question: "Will you now or in the future require visa sponsorship? Please explain." },
         { fieldId: "pay", question: "What is your desired pay for this role?" },
+        { fieldId: "age", question: "What is your age?" },
+        // Live Veeva / Lever (VM lanes 2026-11-25): a story prompt that
+        // happens to say "at what age" is not a question about the
+        // candidate's age — the bare word fenced it and the box went empty.
+        {
+          fieldId: "young",
+          question:
+            "Question 2: Tell us about some of the jobs or projects you had as a younger person. What was the job/project, at what age, and what is something you learned? (2-3 short paragraphs)",
+        },
       ],
       client: capture,
     });
-    expect(r.notes.filter((n) => /never model-answered/.test(n))).toHaveLength(2);
+    expect(r.notes.filter((n) => /never model-answered/.test(n))).toHaveLength(3);
     const sent = seen.join("\n");
     expect(sent).not.toMatch(/racial\/ethnic background/);
     expect(sent).not.toMatch(/convicted of a felony/);
+    expect(sent).not.toMatch(/What is your age/);
     expect(sent).toMatch(/visa sponsorship/);
     expect(sent).toMatch(/desired pay/);
+    expect(sent).toMatch(/jobs or projects you had as a younger person/);
+  });
+
+  it("the age fence names the candidate's age, not the word", () => {
+    for (const q of ["Age", "Age:", "Age *", "What is your age?", "How old are you?", "Please select your age range", "Date of Birth", "Birthdate"]) {
+      expect(SENSITIVE_QUESTION.test(q), q).toBe(true);
+    }
+    for (const q of [
+      "At what age did you start programming?",
+      "Describe a project from the digital age you admire.",
+      "Tell us about a job you had as a younger person, and at what age.",
+      "Are you over the age of 18?",
+    ]) {
+      expect(SENSITIVE_QUESTION.test(q), q).toBe(false);
+    }
   });
 });

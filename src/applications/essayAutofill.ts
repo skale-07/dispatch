@@ -31,9 +31,16 @@ import {
  * llm predictor to decide") are model-answered now — from about-me's
  * operator-confirmed application facts, choosing from the page's own
  * options (validated verbatim). They left this fence.
+ *
+ * Age is fenced as a question ABOUT the candidate's age — "your age", "how
+ * old are you", an age range, a bare "Age" label, a birth date. Live Veeva /
+ * Lever (VM lanes 2026-11-25): "Tell us about some of the jobs or projects
+ * you had as a younger person … at what age …" is a story prompt, and the
+ * bare word "age" fenced it out — the model never saw it and the essay box
+ * went to the employer empty.
  */
 export const SENSITIVE_QUESTION =
-  /\b(rac(e|ial)|ethnic(ity)?|hispanic|latino|gender|sex|pronouns?|veteran|disabilit(y|ies)|disabled|sexual orientation|transgender|felony|convict(ed|ion)|criminal|date of birth|\bage\b)\b/i;
+  /\b(rac(e|ial)|ethnic(ity)?|hispanic|latino|gender|sex|pronouns?|veteran|disabilit(y|ies)|disabled|sexual orientation|transgender|felony|convict(ed|ion)|criminal|date of birth|birth ?date|your age|how old are you|age (range|group|bracket))\b|^\s*age\s*[:*]?\s*$/i;
 
 /**
  * "Are you 18 years of age or older?" / "at least 18" is a legal work-
