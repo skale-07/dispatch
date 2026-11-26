@@ -612,6 +612,18 @@ describe("screener prediction + promote (UNIT_CONFIRMED)", () => {
         type: "radio",
       }),
     ).toBe(true);
+    // Live Oracle HCM (Staples Canada, VM lanes 2026-11-25): the emailed
+    // code's six boxes were captured as questions and answered "N/A".
+    for (const label of [
+      "Enter verification code digit 1 of six.",
+      "Verification code",
+      "Security code",
+      "Enter the code we sent you",
+      "One-time passcode",
+    ]) {
+      expect(isCaptureWorthyQuestion({ label, type: "text" }), label).toBe(false);
+    }
+    expect(isCaptureWorthyQuestion({ label: "What is your zip code?", type: "text" })).toBe(true);
     expect(
       recordUnmappedScreenerQuestions({
         db,

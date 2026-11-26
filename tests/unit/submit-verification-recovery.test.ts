@@ -190,6 +190,32 @@ describe("disabled-submit diagnostics (FIXTURE_CONFIRMED)", () => {
   );
 
   it(
+    "Oracle HCM: the wall wording lives only on the boxes' own labels (Staples Canada 2026-11-25)",
+    async () => {
+      // Page copy names no code; each `pin-code-N` cell carries the prompt
+      // as its aria-label. innerText never sees an aria-label.
+      const oracle = `<html><body><form>
+        <h2>Check your email</h2>
+        <p>Didn't get it? Resend.</p>
+        ${[1, 2, 3, 4, 5, 6]
+          .map(
+            (i) =>
+              `<input id="pin-code-${i}" maxlength="1" inputmode="numeric" aria-label="Enter verification code digit ${i} of six.">`,
+          )
+          .join("")}
+        <button type="submit">Next</button>
+      </form></body></html>`;
+      await withFixtureHtmlPage(oracle, async (page) => {
+        const d = await diagnoseDisabledSubmit(page);
+        expect(d.verification.detected).toBe(true);
+        expect(d.verification.input_selector).toBe("#pin-code-1");
+        expect(d.summary).toMatch(/email verification code required/);
+      });
+    },
+    45_000,
+  );
+
+  it(
     "detects the bare split-box wall (TransMarket 2026-08-30: 8 maxlength=1 cells, no attributes)",
     async () => {
       const wall = `<html><body><form>

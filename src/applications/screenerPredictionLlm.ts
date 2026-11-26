@@ -55,6 +55,7 @@ import { tryLoadAboutMe } from "./essayDraft.js";
 import { isApplicationConsentField } from "./consentFields.js";
 import { isDemographicsField } from "./essayDetector.js";
 import { isAgeEligibilityQuestion, SENSITIVE_QUESTION } from "./essayAutofill.js";
+import { isVerificationCodeLabel } from "../ats/shared/submitDiagnostics.js";
 import { findOtherOption } from "../ats/shared/optionHarvest.js";
 import { llmTraceEvent, postSandboxTrace } from "../sandbox/trace.js";
 import {
@@ -259,6 +260,12 @@ export function isCaptureWorthyQuestion(q: {
   // promotion re-poisoned the bank a run after the entry was deleted.
   if (isPageWidgetLabel(label)) return false;
   if (/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(label)) return false;
+  // Live Oracle HCM (Staples Canada, VM lanes 2026-11-25): the emailed-code
+  // wall's six boxes ("Enter verification code digit 1 of six.") reached
+  // the bank as questions and "N/A" was typed into each. A one-time code
+  // is read from the mailbox by the code-wall recovery — never a stored,
+  // predicted or model answer.
+  if (isVerificationCodeLabel(label)) return false;
   // #259 (live Exegy night30): once a visa-expiry DATE question was
   // unmapped (#255), this tier answered it "N/A - I am a U.S. citizen…".
   // Authorization / compensation / criminal / demographic questions are

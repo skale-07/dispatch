@@ -56,6 +56,22 @@ const NOT_A_CODE = /zip|postal|post ?code|area ?code|country|dial|currency|promo
 const VERIFICATION_TEXT =
   /(verification code|enter (?:the|your) code|sent (?:a|the|you a) (?:verification )?code|code (?:was |has been )?sent|security code|one[- ]time (?:code|passcode)|check your (?:email|inbox) for)/i;
 
+/**
+ * A control that asks for the emailed one-time code, by its own label.
+ * Live Oracle HCM (Staples Canada, VM lanes 2026-11-25): the wall's six
+ * boxes are labelled "Enter verification code digit 1 of six." — the
+ * planner treated them as screener questions and typed a bank answer
+ * ("N/A") into each. Such a control is answered by the code-wall recovery
+ * from the mailbox, never by any stored or predicted answer.
+ */
+export const VERIFICATION_CODE_LABEL =
+  /verification code|security code|one[- ]time (?:code|passcode)|\b(?:enter|type) (?:the |your )?code\b|code digit \d/i;
+
+export function isVerificationCodeLabel(label: string): boolean {
+  const l = label.replace(/\s+/g, " ").trim();
+  return VERIFICATION_CODE_LABEL.test(l) && !NOT_A_CODE.test(l);
+}
+
 const EMAIL_HINT =
   /(?:sent|emailed|mailed)[^.\n]{0,60}?to\s+([\w.+-]+@[\w-]+\.[\w.-]+)|([\w.+-]+@[\w-]+\.[\w.-]+)[^.\n]{0,40}?(?:for (?:a|the) (?:verification )?code)/i;
 
@@ -269,7 +285,14 @@ async function scanFrame(page: Pick<Page, "evaluate">): Promise<DiagnosticScan> 
 function buildDiagnosis(
   scan: Awaited<ReturnType<typeof scanFrame>>,
 ): DisabledSubmitDiagnosis {
-  const textMatch = scan.bodyText.match(VERIFICATION_TEXT);
+  // The wording may live only on the boxes themselves (live Oracle HCM,
+  // Staples Canada / Newmark, VM lanes 2026-11-25: six `pin-code-N` cells
+  // whose aria-labels read "Enter verification code digit N of six." under
+  // page copy that names no code). innerText never carries an aria-label,
+  // so the inputs' own context is the second place the prompt is read.
+  const contextText = scan.codeInputs.map((c) => c.context).join(" \n ");
+  const textMatch =
+    scan.bodyText.match(VERIFICATION_TEXT) ?? contextText.match(VERIFICATION_TEXT);
   // Strong matches win; weak ones ("…code…" anywhere) are accepted only
   // after discarding fields that say "code" for other reasons, so a
   // "Zip code" input can never become the target we type a mailbox code
