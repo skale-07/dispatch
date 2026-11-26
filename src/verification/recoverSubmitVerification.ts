@@ -54,7 +54,18 @@ export async function recoverEmailVerification(
     return { entered: false, submitEnabled: false, notes };
   }
   const maxLen = await input.getAttribute("maxlength").catch(() => null);
-  if (maxLen === "1") {
+  // Live Oracle HCM (VM lanes 2026-11-26, tenth pass): six `pin-code-N`
+  // cells with NO maxlength attribute — the single-input path filled the
+  // whole code into cell 1, Tab, and the page said "The Verification Code
+  // field is required". A run of same-prefix sibling inputs is a split-box
+  // widget whether or not each cell declares its one-character limit.
+  const siblingCells = await splitBoxCellsSelectorOf(input, inputSelector);
+  const siblingCount = await page.locator(siblingCells).count().catch(() => 0);
+  const isSplitBox = maxLen === "1" || (siblingCount >= 4 && siblingCount <= 12);
+  if (isSplitBox && maxLen !== "1") {
+    notes.push(`split-box widget: ${siblingCount} same-prefix cells without maxlength`);
+  }
+  if (isSplitBox) {
     // Split-box widget (live 2026-08-29, Greenhouse security code: 8
     // one-char inputs). fill() on one box strands the other 7; focusing
     // the first box and TYPING lets the widget auto-advance per keystroke.
@@ -88,7 +99,7 @@ export async function recoverEmailVerification(
   // rejection: fetch a code mailed AFTER this entry and type it once more,
   // then stop. Bounded: one re-fetch.
   const cellsEmptied = async (): Promise<boolean> => {
-    if (maxLen !== "1") return false;
+    if (!isSplitBox) return false;
     const cells = page.locator(splitBoxCellsSelector(await input.getAttribute("id").catch(() => null), await input.getAttribute("name").catch(() => null), inputSelector));
     const values = await cells.evaluateAll((els) => els.map((el) => (el as unknown as { value?: string }).value ?? "")).catch(() => [] as string[]);
     return values.length > 0 && values.every((v) => v === "");
@@ -285,22 +296,23 @@ async function commitSplitBoxes(page: Page, inputSelector: string, notes: string
   if (markup) notes.push(`split-box widget markup: ${markup}`);
 }
 
-/** Synchronous twin of the selector builder below, for callers that already hold the id / name. */
+/**
+ * Synchronous twin of the selector builder below, for callers that already
+ * hold the id / name. Same-prefix siblings are the widget; the one-char
+ * limit is not required of each cell (live Oracle HCM 2026-11-26: six
+ * `pin-code-N` cells declare none).
+ */
 function splitBoxCellsSelector(id: string | null, name: string | null, fallback: string): string {
   const idPrefix = (id ?? "").match(/^(.*?)\d+$/)?.[1];
-  if (idPrefix && /[A-Za-z]/.test(idPrefix)) return `input[id^="${idPrefix}"][maxlength="1"]`;
+  if (idPrefix && /[A-Za-z]/.test(idPrefix)) return `input[id^="${idPrefix}"]:not([type='hidden'])`;
   const namePrefix = (name ?? "").match(/^(.*?)\d*$/)?.[1];
-  if (namePrefix && /[A-Za-z]/.test(namePrefix)) return `input[name^="${namePrefix}"][maxlength="1"]`;
+  if (namePrefix && /[A-Za-z]/.test(namePrefix)) return `input[name^="${namePrefix}"]:not([type='hidden'])`;
   return fallback === 'input[maxlength="1"]' ? fallback : 'input[maxlength="1"]';
 }
 
 /** All cells of the widget the first cell belongs to: same id/name prefix, else every one-char input. */
 async function splitBoxCellsSelectorOf(first: Page["locator"] extends (...args: never[]) => infer L ? L : never, fallback: string): Promise<string> {
   const id = (await first.getAttribute("id").catch(() => null)) ?? "";
-  const idPrefix = id.match(/^(.*?)\d+$/)?.[1];
-  if (idPrefix && /[A-Za-z]/.test(idPrefix)) return `input[id^="${idPrefix}"][maxlength="1"]`;
   const name = (await first.getAttribute("name").catch(() => null)) ?? "";
-  const namePrefix = name.match(/^(.*?)\d*$/)?.[1];
-  if (namePrefix && /[A-Za-z]/.test(namePrefix)) return `input[name^="${namePrefix}"][maxlength="1"]`;
-  return fallback === 'input[maxlength="1"]' ? fallback : 'input[maxlength="1"]';
+  return splitBoxCellsSelector(id || null, name || null, fallback);
 }
