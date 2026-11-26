@@ -435,8 +435,38 @@ export async function walkGenericFormPages(
       genericSelectorsV1.submitCascade,
     );
     if (submit.found) {
+      // Live Oracle HCM (Newmark / Staples Canada, VM lanes 2026-11-26,
+      // fifth pass): the cleared code wall auto-advances to the signed-in
+      // posting, whose page copy classifies it as a form — and the submit
+      // cascade names "apply now". An Apply control is a posting's CTA, not
+      // an application's Submit: it opens the form; it never sends one.
+      const submitText = (
+        ((await submit.control.innerText().catch(() => "")) ?? "") ||
+        ((await submit.control.getAttribute("aria-label").catch(() => "")) ?? "")
+      )
+        .replace(/\s+/g, " ")
+        .trim();
+      if (/^apply(\s+now|\s+for\s+this\s+(job|position|role))?$/i.test(submitText)) {
+        notes.push(
+          `form-advance: "${submitText}" under the walk's feet is a posting CTA, not a submit — applying through it`,
+        );
+        lastAdvanceAt = new Date().toISOString();
+        const applied = await performTransition(current, submit.control, {
+          settleTimeoutMs,
+          sweepObstructions: true,
+        }).catch(() => null);
+        if (!applied || !applied.landed) {
+          notes.push("form-advance: the Apply control did not change the page — stopping");
+          break;
+        }
+        current = applied.page;
+        const opened = await settledFormHtml(current, settleTimeoutMs).catch(() => applied.html);
+        const openedClass = classifyPage({ html: opened, url: current.url() }).page_class;
+        if ((await fillLanded(opened, openedClass, extra + 1)) === "stop") break;
+        continue;
+      }
       notes.push(
-        `form-advance: visible submit after page ${extra} — leaving it for the gated submit path`,
+        `form-advance: visible submit after page ${extra} — leaving it for the gated submit path (${submit.notes.filter((n) => n.startsWith("resolved via")).join("; ") || "unnamed"})`,
       );
       break;
     }

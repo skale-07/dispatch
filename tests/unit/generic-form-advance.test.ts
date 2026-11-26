@@ -629,6 +629,56 @@ describe("an emailed-code wall inside the walk (FIXTURE_CONFIRMED)", () => {
     });
   }, 60_000);
 
+  // Live Oracle HCM (Newmark / Staples Canada, VM lanes 2026-11-26, fifth
+  // pass): the cleared code wall auto-advances to the signed-in posting,
+  // whose page copy classifies as a form; "Apply Now" matched the submit
+  // cascade and the walk left it "for the gated submit path".
+  it("an Apply control resolved as the submit is applied through, never left as a submit", async () => {
+    const html = `<!DOCTYPE html><html><body>
+      <form id="f">
+        <div id="step">
+          <label>Email Address<input name="email" type="email" /></label>
+          <button type="submit">Next</button>
+        </div>
+      </form>
+      <script>
+        let stage = 0;
+        const step = document.getElementById("step");
+        document.getElementById("f").addEventListener("submit", (e) => {
+          e.preventDefault();
+          stage += 1;
+          if (stage === 1) {
+            step.innerHTML =
+              '<label>Phone<input name="phone" /></label>' +
+              '<textarea id="summary" style="visibility:hidden"></textarea>' +
+              '<button type="button" id="apply">Apply Now</button>';
+            document.getElementById("apply").addEventListener("click", () => {
+              step.innerHTML =
+                '<p id="seen">form</p>' +
+                '<label>First<input name="first_name" required /></label>' +
+                '<button type="submit">Submit application</button>';
+            });
+          }
+        });
+      </script>
+    </body></html>`;
+    await withFixtureHtmlPage(html, async (page) => {
+      const seen: string[] = [];
+      const walk = await walkGenericFormPages(
+        page,
+        async ({ html: h }) => {
+          seen.push(/id="seen"/.test(h) ? "form" : "other");
+          return { fillable: 1, filled: 1, verifyPassed: true };
+        },
+        { settleMs: 5_000 },
+      );
+      expect(walk.notes.join("\n")).toMatch(/is a posting CTA, not a submit/);
+      expect(seen).toContain("form");
+      expect(walk.verifyFailed).toBe(false);
+      expect(walk.notes.join("\n")).toMatch(/visible submit after page .* "Submit application"/);
+    });
+  }, 60_000);
+
   it("stops by name when no code provider is configured", async () => {
     await withFixtureHtmlPage(html, async (page) => {
       const walk = await walkGenericFormPages(page, async () => ({ fillable: 1, filled: 1, verifyPassed: true }), {
