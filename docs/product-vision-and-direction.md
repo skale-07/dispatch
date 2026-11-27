@@ -1,22 +1,23 @@
-# Product vision & technical direction — Dispatch + tSearch
+# Product vision & technical direction — jobright-application-agent + tSearch
 
-Mirror of `docs/product-vision-and-direction.md` in `skale-07/tSearch` — keep both
-files identical when editing. This is a **living document**, refreshed by a
-scheduled review. It is not a proof log or a phase-status doc (those already
-exist per-repo — see the "Deeper detail" links below) — it exists so both
-projects' vision, architecture, and direction stay legible from one place, and
-so risks that only show up when you look at *both* repos together (shared
-lineage, shared operator, shared data-handling posture) don't get missed.
+Mirror of `docs/product-vision-and-direction.md` in `skale-07/tSearch` — keep
+both files identical when editing. This is a **living document**,
+refreshed by a scheduled review. It is not a proof log or a phase-status doc
+(those already exist per-repo — see the "Deeper detail" links below) — it
+exists so both projects' vision, architecture, and direction stay legible
+from one place, and so risks that only show up when you look at *both* repos
+together (shared lineage, shared operator, shared data-handling posture)
+don't get missed.
 
 | Field | Value |
 | --- | --- |
-| Last reviewed | 2026-08-07 |
+| Last reviewed | 2026-11-27 |
 | Reviewed by | Scheduled agent review (automated) |
-| Repos covered | `skale-07/dispatch` (private; formerly `jobright-application-agent`), `skale-07/tSearch` (**public**) |
+| Repos covered | `skale-07/jobright-application-agent` (private; renamed on GitHub to `skale-07/dispatch`, old name redirects for git — noticed 2026-11-11; by 2026-11-21 the GitHub *search* API accepts only the new name), `skale-07/tSearch` (**public**) |
 
 ---
 
-## 1. Dispatch (engine: the application agent)
+## 1. jobright-application-agent
 
 ### 1.1 Vision
 
@@ -30,19 +31,70 @@ gating + an honest validation ladder beats an LLM-driven agent for a task
 where a wrong click (an accidental real submission, a leaked credential, an
 invented EEO answer) is expensive and hard to undo.
 
+> **Update 2026-11-03.** The scope above is the original vision. Since August the
+> repo has grown a hosted/multi-tenant layer ("Dispatch": Supabase auth + DB,
+> `frontend/`, tenant engine, Browserbase remote-browser spike, AWS control plane)
+> and then, on 2026-09-23, an operator decision moved the engine into a **desktop
+> app running on the user's own machine/Chrome** (AWS keeps only the LLM-metering
+> proxy, static dashboard, update bucket; Azure and remote browsers dropped —
+> `docs/roadmap/launch-checklist-2026-09-14.md`). Workday native autofill, screener
+> banks, and opt-in essay/demographic fill (own encrypted profile only) now exist
+> behind flags; see the repo `CLAUDE.md` (~35 fail-closed flags). The bullets in
+> §1.2 that say "Greenhouse only" and "essays/demographics architecturally
+> incapable of auto-fill" are **superseded** — essays fill when
+> `ESSAY_AUTOFILL_ENABLED`/`SCREENER_PREDICT_LLM_ENABLED` is on, demographics only
+> from the candidate's own encrypted sensitive profile.
+
 ### 1.2 Core technical details
 
-- **Stack:** TypeScript / Node 20 / Playwright / better-sqlite3 / Zod / OpenAI (one narrow call site only).
+- **Stack:** TypeScript / Node 20 / Playwright / better-sqlite3 / Zod / OpenAI (one narrow call site only — August; now also LLM screener/essay/triage call sites, each flag-gated). Frontend: Vite + shadcn.
 - **Source of truth:** SQLite (`data/app.sqlite`) — queue state, transitions, leases, idempotency, review items. `state.json` is a read-only export, never a write target.
 - **State machine:** `DISCOVERED → ELIGIBILITY_CHECK → QUEUED → inspect → fill → READY_TO_SUBMIT → SUBMITTING → SUBMITTED/SUBMISSION_VERIFICATION_FAILED → contacts/outreach → COMPLETED`, with `FAILED_RETRYABLE`/`FAILED_FINAL` terminals. Every transition is a DB event; uncertain submissions require a human `review:resolve` (three exits only — submitted / requeue / abandon — never automated).
-- **Safety architecture:** every mutation capability sits behind a named fail-closed env flag (`FORM_FILL_ENABLED`, `SUBMIT_ENABLED`, `DRY_RUN`, etc. — full list in `CLAUDE.md`). `chromium.launch` is confined to three session-infra files. `check:forbidden` CI-fails the build if Outlook send APIs appear anywhere. Demographic fields are never inferred. Essays fill from about-me.md when the LLM path is on; otherwise they park.
+- **Safety architecture:** every mutation capability sits behind a named fail-closed env flag (`FORM_FILL_ENABLED`, `SUBMIT_ENABLED`, `DRY_RUN`, etc. — full list in that repo's `CLAUDE.md`). `chromium.launch` is confined to three session-infra files. `check:forbidden` CI-fails the build if Outlook send APIs appear anywhere. Free-text/essay and demographic fields are architecturally incapable of being auto-filled — they route to `review_items`.
 - **Validation ladder:** `UNIT_CONFIRMED → FIXTURE_CONFIRMED → LIVE_READ_ONLY_CONFIRMED → LIVE_MUTATION_CONFIRMED`, with `UNVERIFIED` as the honest default. A capability's self-reported success (including the fill-healer's) carries no level until independently verified. This ladder is the project's main defense against "fixture green" being mistaken for "live green."
 - **ATS coverage today:** Greenhouse only (inspect + fill, live-path shipped, submit gated off). Workday/iCIMS/Oracle are detected and skipped. Lever/Ashby deferred. An "inert" Phase 6a agent-authoring sidecar exists to help *write* new adapters offline; it never drives a live page.
 - **Lineage:** the session/storage layer was deliberately hardened from tSearch (see §3) — atomic JSON patterns and the lazy-session-open concept were ported and re-verified; tSearch's product logic (scoring, GitHub graph, olympiad data) was explicitly **not** ported.
 
 ### 1.3 Technical direction
 
-Current phase: **5.6 — live validation of already-built Phase 0–13 machinery.**
+Current state (2026-11-03): the project is well past "Phase 5.6" in practice — the
+apply loop has run live (Workday applications, 125-cycle loops observed, ~600
+loop cycles by 2026-09-23) and the latest merged work (PR #70, 2026-10-26) is the
+**JobRight site map** (`docs/jobright-sitemap/`, `SITEMAP_CRAWL_ENABLED`, drift
+check), human pacing + bot-block cooldown, picker fairness, and email
+verification. Direction: desktop-app distribution, tenant-zero soak, launch
+checklist. The Phase-5.6 text below is retained for history but
+`docs/current-state-and-phase56.md` and `docs/known-limitations.md` have **not**
+been updated to match (still say "zero live evidence" / C′ failing).
+
+> **Update 2026-11-27.** Development resumed — the `jobright-sitemap` branch
+> carries **40 unmerged commits (author dates 2026-11-06 → 2026-11-26,
+> +6,106/−316 over 112 files)**, first observed by this review on 2026-11-27;
+> `master` is still at PR #70 (2026-10-26). The work, in the operator's own
+> commit style and heavily unit-tested (~2,600 test lines added):
+> - **Three worker lanes** (`WORKER_LANE=ats|portal|workday`): parallel loop
+>   processes share the SQLite queue with exclusive 30-min `picked_by`/
+>   `picked_until` claims, per-lane Chrome profiles/CDP ports and sessions,
+>   and page-decided hand-offs between lanes. `UNIT_CONFIRMED`; the
+>   multi-process loop itself is `UNVERIFIED` per the operator guide.
+> - **Portal account creation** (`src/verification/createAccountProfile.ts`):
+>   create-account forms (seen live on SAP SuccessFactors) are completed from
+>   the public profile — empty controls only, nothing inferred; a consent box
+>   naming terms/privacy is checked, marketing boxes never. Behind
+>   `NAVIGATION_ENABLED`.
+> - **Emailed-code verification walls**: split-box code widgets detected and
+>   filled from Gmail (per-cell typing, paste fallback, used-code wait-past),
+>   plus submit-verification recovery (`recoverSubmitVerification.ts` +198).
+> - **Oracle HCM form mapping begins** (typeahead commit via Enter, resume
+>   upload, phone/school/name controls) — §1.2's "Oracle detected and
+>   skipped" is superseded on this branch.
+> - Hardening across the fill path: screener age fence (names the age, not
+>   the word), self-ID option polarity, sensitive-mapping survival across
+>   release, sign-in wall classification, Workday listbox proximity.
+> Only one new env var (`WORKER_LANE` — a lane selector, not a mutation
+> flag); the fail-closed flag list is unchanged.
+
+Original (August) framing — Phase **5.6 — live validation of already-built Phase 0–13 machinery.**
 Nothing in 5.6 adds new capability surface; it exists to move already-shipped
 code from `FIXTURE_CONFIRMED` to `LIVE_*_CONFIRMED` under an operator's hand.
 
@@ -66,11 +118,9 @@ code from `FIXTURE_CONFIRMED` to `LIVE_*_CONFIRMED` under an operator's hand.
   read-back verification gates. Not a replacement for the deterministic
   Greenhouse path, which stays the default.
 
-Deeper detail (unchanged by this doc, still canonical):
-[`architecture.md`](./architecture.md) ·
-[`current-state-and-phase56.md`](./current-state-and-phase56.md) ·
-[`known-limitations.md`](./known-limitations.md) ·
-[`validation-levels.md`](./validation-levels.md)
+Deeper detail (in `skale-07/jobright-application-agent`, not this repo):
+`docs/architecture.md` · `docs/current-state-and-phase56.md` ·
+`docs/known-limitations.md` · `docs/validation-levels.md`
 
 ---
 
@@ -96,14 +146,16 @@ confidently ranking someone down for something it simply couldn't see.
 - **Pipeline:** `resolve identity (LinkedIn + website) → expand graph hop-1 (GitHub collaborators/followers, Substack) → optional hop-2 (UI-driven only) → score (final_score heuristic) → persist (candidates.json, profiles/, data/people/) → assess (LLM judges, priority_score) → digest email`.
 - **Discovery/Assessment/Presentation separation is load-bearing:** assessment reads only the frozen `output/candidates.json` — it never re-runs LinkedIn discovery or corrects a wrong identity match. `final_score` (discovery) and `priority_score` (assessment) are deliberately never collapsed into one number.
 - **Judge system:** rubric-YAML-driven (`rubrics/`), technical + writing judges running in parallel where both apply, then a cross-artifact/synthesis pass. Judges are instructed to coerce (demote/backfill) rather than hard-fail on missing evidence IDs.
-- **No safety-flag layer.** Unlike jobright, tSearch has no `CLAUDE.md`/house-rules file, no fail-closed env-flag convention, and no forbidden-API check. The closest equivalents are undocumented code-level conventions (`ASSESSMENT_MOCK_LLM`, `--skip-digest`, `digest:send --dry-run`). Given this pipeline does live scraping of a third-party site and sends real email via Resend, this is a structural gap relative to its sibling repo, not just a style difference.
+- **Safety posture (updated 2026-11-03).** tSearch now has a `CLAUDE.md` (hard boundaries: no PII in git, frozen-input assessment, `--dry-run` default for digests, paced LinkedIn, mock-LLM default), a `LinkedInAuthError` fail-loud on session expiry, and `profiles/`/`backup/` are gitignored. Still no mechanical forbidden-API / pre-commit PII check equivalent to jobright's `check:forbidden` + `check:secrets`.
+- **Added since August:** award registry + seed-source refresh, obscurity multiplier / age-relative impressiveness, youth wildcards, experience-distinctiveness judge, LLM tiered recruiter labels, digest sending from the UI (configurable from/to), reviewer feedback loop reordering digests, Supabase migrations, `tsearch-oracle` MCP + generated system brief.
 
 ### 2.3 Technical direction
 
-- Digest delivery is currently a one-shot brief (Phase 1–2 of the documented
-  4-phase roadmap in `email-digest-implementation-context.md`). Phases 3–4 —
-  feedback capture (relevant / not relevant / explore-network) and
-  ranking refinement from that feedback — are **designed but not built**.
+- Digest feedback capture/ranking refinement (Phases 3–4 in
+  `email-digest-implementation-context.md`) were "designed but not built" in
+  August; per the system brief they now exist (reviewer feedback reorders
+  digests, never rewrites `priority_score`). **Not re-verified this run.** Last
+  tSearch commit is 2026-08-24 — the repo has been idle ~10 weeks.
 - Per `all-agents-wiring-verification.md` (the most recent audit pass), the
   blog/writing/cross-artifact/Cory judge wiring that an earlier self-report
   had claimed as complete is now genuinely wired end-to-end and passes an
@@ -119,33 +171,35 @@ confidently ranking someone down for something it simply couldn't see.
   Substack-only (no GitHub) candidates should be filtered out of the digest
   at all.
 
-Deeper detail (in `skale-07/tSearch`, not this repo): `docs/implementation-prompt.md` ·
-`docs/all-agents-wiring-verification.md` · `docs/email-digest-implementation-context.md`
+Deeper detail: [`docs/implementation-prompt.md`](./implementation-prompt.md) ·
+[`docs/all-agents-wiring-verification.md`](./all-agents-wiring-verification.md) ·
+[`docs/email-digest-implementation-context.md`](./email-digest-implementation-context.md)
 
 ---
 
 ## 3. How the two projects relate
 
-Dispatch is a **hardened descendant** of tSearch's session/
-scraping infrastructure, not an unrelated project. `docs/tsearch-reuse-map.md`
-(this repo) records the original reuse plan: tSearch's `saveSession.ts` /
-`linkedinBrowser.ts` concepts (manual storageState login, lazy session
-open/validate) and atomic-JSON-store pattern were the seed for jobright's
-`ServiceSession` and `src/storage/` layers, explicitly rebuilt with more
-hardening (coverage statuses, mid-run auth checks, traces/screenshots, no
-committed profile artifacts — a design choice that, per §4 below, tSearch
-itself does not currently follow). tSearch's product logic — olympiad
-scoring, GitHub graph expansion, the seed-tree UI — was deliberately **not**
-ported; the two products solve different problems (apply vs. discover) and
-share only the "safely drive a browser session against a third-party site"
-substrate.
+jobright-application-agent is a **hardened descendant** of tSearch's session/
+scraping infrastructure, not an unrelated project. That repo's
+`docs/tsearch-reuse-map.md` records the original reuse plan: tSearch's
+`saveSession.ts` / `linkedinBrowser.ts` concepts (manual storageState login,
+lazy session open/validate) and atomic-JSON-store pattern were the seed for
+jobright's `ServiceSession` and `src/storage/` layers, explicitly rebuilt
+with more hardening (coverage statuses, mid-run auth checks,
+traces/screenshots, no committed profile artifacts — a design choice that,
+per §4 below, tSearch itself does not currently follow). tSearch's product
+logic — olympiad scoring, GitHub graph expansion, the seed-tree UI — was
+deliberately **not** ported; the two products solve different problems
+(apply vs. discover) and share only the "safely drive a browser session
+against a third-party site" substrate.
 
-One document is now stale on this point: `docs/tsearch-reuse-map.md` still
-describes porting `linkedinExtract.ts` into a `packages/linkedin-enrichment`
-module "in Phase 10," but `current-state-and-phase56.md` records that
-LinkedIn enrichment was **dropped by decision** for the MVP (JobRight contact
-context only). Low-severity, but worth a one-line update to the reuse map so
-a future reader doesn't plan around a decision that was already reversed.
+One document is now stale on this point: jobright's `docs/tsearch-reuse-map.md`
+still describes porting `linkedinExtract.ts` into a `packages/linkedin-enrichment`
+module "in Phase 10," but jobright's `current-state-and-phase56.md` records
+that LinkedIn enrichment was **dropped by decision** for the MVP (JobRight
+contact context only). Low-severity, but worth a one-line update to the
+reuse map so a future reader doesn't plan around a decision that was already
+reversed.
 
 ---
 
@@ -155,20 +209,24 @@ Severity reflects blast radius and reversibility, not effort to fix.
 
 | Severity | Repo | Risk | Why it matters |
 | --- | --- | --- | --- |
-| **Critical** | tSearch | `profiles/` (39 files) and `backup/` (131 files, ~2.1MB) contain scraped **real people's** LinkedIn data — full name, LinkedIn URL, profile photo URL, education, headline, country — and are **tracked in git and pushed to `origin/main`**, which is a **public** GitHub repo. `.gitignore` has no `profiles`/`backup` entry. Verified directly: 202 files, e.g. `profiles/madanva/profile.json` contains a real name + LinkedIn URL + photo URL + education history. | Third-party PII collected via scraping (no consent from the individuals) is publicly exposed on GitHub, indexable and clonable by anyone. This is a live exposure right now, not a hypothetical — it should be treated with real urgency: gitignore + `git filter-repo`/BFG history purge (removal alone doesn't clear git history), audit whether other tracked paths (`data/people/`, `cache/`) have the same problem, and decide whether the repo should go private until it's clean. |
-| **High** | jobright | Live JobRight feed discovery returns 0 cards against a real session while the fixture path works — every application in the DB today is fixture-derived, so the product has **never completed a live closed loop**. | This blocks the entire product, not one feature; it's the current top engineering priority per the repo's own docs (workstream C′). |
-| **High** | tSearch | `assessment-rubric-architecture-audit.md` flags the ownership-share metric's denominator as the candidate's own commit count, which structurally biases toward false `primary_creator` attribution on any repo where the candidate is already a heavy committer. | This is a scoring-correctness bug in the exact mechanism recruiters are meant to trust; it's silent (no error, just a wrong number feeding `priority_score`). |
-| **Medium** | tSearch | No fail-closed safety-flag layer (no `CLAUDE.md`/house-rules, no forbidden-API check) despite live third-party scraping and real outbound email via Resend. jobright's own `docs/tsearch-reuse-map.md` explicitly names "no committed profile artifacts" as one of the hardening improvements made *over* tSearch — a gap tSearch has evidently not closed on itself. | As the assessment/digest surface grows (feedback loops, more automation), the absence of an explicit gating convention increases the chance a future change accidentally auto-sends or auto-escalates something that should have needed a human. |
-| **Medium** | tSearch | `tsearch-playwright-system-audit.md` (HIGH-severity items): no mid-run re-authentication detection on the LinkedIn session (a silently expired session can produce garbage extractions with no error), zero LinkedIn tests, no retry/trace/screenshot capture on scrape failures, and country is captured but never used to reject homonym mismatches. | Directly threatens data quality (wrong-person matches silently entering the candidate graph) and makes live failures hard to diagnose after the fact — same class of problem jobright already solved for its own live paths via traces/screenshots/read-back verification. |
-| **Medium** | jobright | CAPTCHA false-positive fix and live Greenhouse fill are both code-complete and `FIXTURE_CONFIRMED` but not yet retested against a live board (workstream G). | Not urgent, but "fixed" language shouldn't be read as "proven" until the live retest closes the checkbox — consistent with the project's own validation-ladder discipline. |
-| **Low** | tSearch | Digest-loop design (feedback capture → ranking refinement) is speced but unbuilt; open product questions (global vs. per-seed top-N, Substack-only filtering) are unresolved in the docs. | Not a defect, just unfinished direction — worth tracking so it doesn't silently drop off the roadmap. |
-| **Low** | jobright | `docs/tsearch-reuse-map.md` still describes a Phase 10 LinkedIn-enrichment port that was later dropped by decision (§3). | Doc drift; a future reader could plan work against a stale decision. |
+| **High** (was Critical) | tSearch | **Partially remediated.** `profiles/` and `backup/` were untracked and gitignored (commit `f5ad384`) and are absent at `main` tip, but **history was not purged**: 349 `profiles/`/`backup/` objects remain reachable via `git rev-list --all`, and the repo is public. | Scraped real-person LinkedIn data (names, URLs, photos, education) is still clonable from history. Needs `git filter-repo`/BFG + force-push (and cache-clear/GitHub support request for orphaned commits), or take the repo private. Operator decision required; not done by this routine. |
+| **High** | jobright | Docs drift on the core claim: `known-limitations.md` / `current-state-and-phase56.md` still say live discovery returns 0 cards and "no live evidence for anything", while roadmap docs show weeks of live loop runs. Either C′ was resolved without the ladder being updated, or the docs are right and the loop runs on something else. | The repo's central discipline is the validation ladder; stale levels in both directions (under- and over-claiming) undermine it. Reconcile with a `sandbox-retest` pass and update levels. |
+| **High** | jobright | READY_TO_SUBMIT livelock (2026-09-23): cold Workday rows re-fill for ~630s against a 300s deadline, are cooldown-exempt, and outrank everything, starving the queue. Picker-side fix landed, **live read-back pending** per the doc. | Burns browser time and essay LLM spend with zero submits; recurs every few hours. Confirm the fix live and add a regression guard. |
+| **Medium** | jobright | Scope/architecture pivot (hosted engine → desktop app, 2026-09-23) leaves hosted-era code and docs (tenant engine, Browserbase, Azure) partly superseded; tenant-zero soak and Browserbase spike remain `UNVERIFIED`. | Dead-weight surface behind flags, and a launch checklist that mixes superseded and current steps. Mark/retire superseded milestones. |
+| **Medium** | jobright | **New 2026-11-27:** portal account creation auto-checks consent boxes that name terms/privacy (`createAccountProfile.ts`). Scoped (empty controls only, marketing never, behind `NAVIGATION_ENABLED`), but it automates a legal consent act and creates durable accounts holding candidate PII on third-party portals. | Accepting ToS is the one click that binds the candidate contractually; a mis-matched checkbox label (regex `CONSENT_RE` includes the broad words "agree/acknowledge") could tick something that isn't a pure ToS box. Worth a read-back log of exactly which box was checked, per application. |
+| **Medium** | jobright | **New 2026-11-27:** 40 commits of engine-core work sit unmerged on `jobright-sitemap` while `master` is a month stale, and the house rule "author ≠ verifier: nontrivial diffs get a review pass before merge" has no recorded review for the batch. Worker-lane claims (`picked_by`/`picked_until`) have no fencing: a lane that stalls past its 30-min claim can race the reclaiming lane's writes (see §5 amendment). | A big-batch merge of 6k lines into the engine core is exactly where the validation ladder historically slipped (fixture green ≠ live green); the multi-lane loop is `UNVERIFIED` and doubles/triples concurrent live-browser surface against employer sites and JobRight pacing limits. |
+| **Medium** | jobright | Vision doc "never auto-fill essays/demographics" is no longer true (opt-in, flag-gated). Safety rests on flags + `validateDraft` + own-encrypted-profile rule rather than architectural impossibility. | Acceptable by operator directive, but it is a weaker guarantee than August's framing; ensure tests keep flags off and the sensitive-profile path stays tenant-isolated. |
+| **Medium** | tSearch | Ownership-share denominator bias (`assessment-rubric-architecture-audit.md`) — no evidence of a fix since August (no assessment commits after 2026-08-24; the system brief says ownership share is now omitted when no unfiltered sample exists, which mitigates but is not verified). | Silent scoring-correctness risk in `priority_score`. |
+| **Medium** | tSearch | LinkedIn audit items: zero LinkedIn tests, no trace/screenshot on scrape failure, country not used to reject homonyms. Mid-run auth detection now exists (`LinkedInAuthError`). | Wrong-person matches and hard-to-diagnose live failures. |
+| **Low** | jobright | CAPTCHA false-positive fix and live Greenhouse fill still not marked live-confirmed in docs. | Ladder discipline. |
+| **Low** | tSearch | Open product questions (global vs per-seed top-N, Substack-only filtering) and Phase-D GitHub helpers remain unresolved; repo idle since 2026-08-24. | Drift risk; confirm whether tSearch is paused or active. |
+| **Low** | both | `docs/tsearch-reuse-map.md` in jobright still describes a dropped LinkedIn-enrichment port. Mirror-sync of *this* doc is fragile: the jobright copy silently sat at the 2026-08-07 revision while every refresh since 2026-11-03 landed only in tSearch (caught and re-synced 2026-11-13). The review routine must diff both copies each run. | Doc drift; a stale mirror misinforms whichever repo a reader starts from. |
 
 ---
 
 ## 5. Amendments worth considering (external scan)
 
-**Dispatch**
+**jobright-application-agent**
 
 - **`storageState({ indexedDB: true })`** (Playwright ≥1.51) — directly targets
   the live-discovery blocker in §1.3/§4: Google OAuth session state for
@@ -181,15 +239,44 @@ Severity reflects blast radius and reversibility, not effort to fix.
   form"), replaying deterministically once resolved instead of calling an
   LLM on every run. Closer architectural fit for the planned Phase 6
   constrained-fallback than a full autonomous agent. https://github.com/browserbase/stagehand
+  *Caution noted 2026-11-13:* Stagehand v3 has an open issue that
+  storage-state persistence is broken (`userDataDir` ignored, `storageState()`
+  missing — browserbase/stagehand#1250); if the pattern is ever trialed, verify
+  session persistence first.
+- **Playwright 1.65 — official release notes reviewed 2026-11-17, correcting
+  the 2026-11-13 third-party claim:** Node 20 is not dropped outright; Playwright
+  "no longer tests on Node.js 20" and lists Node 22/24/26 as system requirements.
+  There is no "Breaking changes" section; a "Notable Changes ⚠️" list includes
+  behavior changes (class-field initializers reading constructor parameter
+  properties now fail, proxy credentials no longer sent to websites, cookie
+  matching now follows RFC 6265). v1.65.1 patch shipped 2026-11-13. The
+  practical guidance stands: jobright is Node 20 (now untested upstream), so
+  pin Playwright below 1.65 until a Node 22+ bump is planned, and review the
+  notable-changes list at that time; the 2026-11-11 caution about 1.64's
+  behavior-changing updates still applies to both repos.
+- **Lease fencing tokens for worker lanes** (pattern, not a dependency —
+  noted 2026-11-27, directly applicable to the new `picked_by`/`picked_until`
+  claims): give each claim a random token and require every later queue write
+  to match it (`WHERE id = ? AND picked_token = ?`), treating zero affected
+  rows as a lost lease; optionally heartbeat-renew long fills instead of
+  sizing one 30-min timeout for both one-page Greenhouse forms and 600s
+  Workday walks. Closes the race where a stalled lane finishes after its
+  claim expired and overwrites the reclaiming lane's state — at-least-once
+  pickup is fine only if the row writes are fenced. (General guidance:
+  https://webdock.io/en/docs/how-guides/programming-guides/handling-worker-crashes-with-heartbeat-based-leases)
 - **browser-use** — the concrete, widely-adopted library already named in
-  this repo's own `browser-use-evaluation.md` as the Phase 6 candidate;
+  that repo's own `browser-use-evaluation.md` as the Phase 6 candidate;
   external validation that it's a reasonable choice *scoped strictly to
   fill-assist*, with its output still required to pass through the existing
   approved-plan + `SUBMIT_ENABLED` + read-back-verify gates.
 
 **tSearch**
 
-- **Autorubric** (arXiv, 2025) — formalizes rubric-based LLM-judge design
+- **Autorubric** (arXiv; now also an installable Python library, PyPI
+  `autorubric` v1.0.0, 100+ providers via LiteLLM, few-shot calibration with
+  verdict-balanced sampling and multi-judge ensembles — noted 2026-11-11, which
+  turns this from "paper to read" into "dependency to trial" for the
+  `requires_calibration` judges) — formalizes rubric-based LLM-judge design
   using psychometric/education-testing principles (decomposing criteria to
   avoid halo effects, per-criterion reliability measurement). Directly
   applicable to hardening the existing rubric YAML system and to actually
@@ -199,6 +286,16 @@ Severity reflects blast radius and reversibility, not effort to fix.
   rubric-conditioned evaluation; GLIDER adds span-level explainability
   (which part of a repo or post triggered a score), which would let the
   recruiter digest show *why* a candidate scored well, not just the number.
+- **Microsoft LLM-RUBRIC** (ACL 2024, code at github.com/microsoft/llm-rubric —
+  noted 2026-11-13) — a learned calibration network that maps an LLM judge's
+  per-criterion ratings onto a human judge's score distribution. Unlike
+  Autorubric/SAJA (prompting/ensemble-side), it is a trained post-hoc
+  corrector; a concrete, code-available option for the `requires_calibration`
+  priority-v2 and Cory judges once any human-labeled calibration set exists.
+  Practitioner sizing reference for building that set (MLflow judge-calibration
+  guide, noted 2026-11-15): 50–200 human-labeled examples per rubric, hold-out
+  set kept separate from the tuning set, re-calibrate whenever the judge model,
+  prompt, or task changes. https://mlflow.org/articles/llm-judge-calibration/
 - **GitHub-graph-first identity resolution** (pattern: `theArjun/github-social-graph`,
   GitHub GraphQL API over followers/stargazers/forks + NetworkX for
   community detection) — a ToS-compliant complement that could shift weight
@@ -218,3 +315,169 @@ Severity reflects blast radius and reversibility, not effort to fix.
   issues, zero open PRs at time of review). Verified the critical PII/public-repo
   finding directly (`git ls-files`, file content, repo visibility) rather
   than relying solely on subagent report.
+- **2026-11-03** — Refresh. Open issues/PRs: zero in both repos. jobright:
+  62 commits since August (hosted "Dispatch" layer → desktop-app pivot,
+  site map, Workday native autofill, livelock fix); tSearch: 20+ commits, all
+  by 2026-08-24, then idle. PII risk downgraded Critical → High (untracked,
+  history not purged — verified `git rev-list --all`, 349 objects). §5
+  external scan was **not re-run** this refresh (amendments carried over from
+  August); rescan next run, particularly Playwright `indexedDB` storageState
+  relevance now that C′ status is unclear. §1 text was amended with a dated
+  update block rather than rewritten.
+- **2026-11-05** — No-change check. Zero open issues/PRs in both repos; no new
+  commits on tSearch `main` (last 2026-08-24) or jobright `master` (last
+  2026-10-26) since the 2026-11-03 refresh. Risk table unchanged (PII history
+  purge still pending — High). External scan refreshed: added RULERS (frozen,
+  evidence-anchored rubric judge; arXiv 2601.08654) as a calibration approach for
+  tSearch's `requires_calibration` judges, and re-confirmed Playwright
+  `storageState({ indexedDB: true })` (v1.51+) as a fallback if jobright live
+  auth regresses.
+- **2026-11-07** — No-change check. Zero open issues/PRs in both repos; tSearch
+  `main` still a52881b (2026-08-24), jobright `master` still 51008787 (2026-10-26).
+  Risk table and amendments unchanged from 2026-11-05 (PII history purge still
+  pending — High).
+- **2026-11-09** — No-change check. Zero open issues/PRs in both repos; tSearch
+  `main` still a52881b (2026-08-24), jobright `master` still 51008787 (2026-10-26).
+  Risk table and amendments unchanged (PII history purge still pending — High;
+  `profiles/`/`backup/` remain absent at `main` tip). No new risks surfaced.
+- **2026-11-11** — No-change check. Zero open issues/PRs in both repos; tSearch
+  `main` still a52881b (2026-08-24), jobright `master` still 51008787 (2026-10-26).
+  PII finding re-verified directly: 349 `profiles/`/`backup/` objects still
+  reachable in public history, 0 tracked at tip — High, purge still pending.
+  Risk table otherwise unchanged. External scan (light): Autorubric has shipped
+  as a PyPI library (v1.0.0) — §5 note updated; SAJA (ACL 2026 industry) adds a
+  lightweight calibration head over judge outputs (reported 9B+SAJA ρ=0.70 vs
+  raw GPT-4.1 ρ=0.60), a candidate approach for the `requires_calibration`
+  judges; Playwright 1.64 (Oct 2026) is reported to include behavior-changing
+  (non-additive) updates — check release notes before any Playwright bump in
+  either repo. One new fact surfaced at push time: the jobright repo has been
+  renamed on GitHub to `skale-07/dispatch` (old name still redirects) —
+  consistent with the hosted-"Dispatch" naming in §1.1; local remotes, docs,
+  and CI references should migrate to the new name at some point, but the
+  redirect means nothing is broken today.
+- **2026-11-13** — No-change check on repo state: zero open issues/PRs in both
+  repos; tSearch `main` still a52881b (2026-08-24), jobright `master` still
+  51008787 (2026-10-26). PII finding re-verified directly: 349 `profiles/`/
+  `backup/` objects still reachable in public history, 0 tracked at tip —
+  High, purge still pending. **New finding: mirror drift.** The jobright copy
+  of this doc was stale at the 2026-08-07 revision (plus the 2026-11-11
+  rename note, which retitled that copy to "Dispatch") — refreshes since
+  2026-11-03 had landed only in tSearch. Re-synced this run from the tSearch
+  copy (canonical content; the retitle is superseded); both copies are now
+  identical except the mirror-pointer line, and the Low doc-drift risk row
+  was extended. External scan (light): Playwright 1.65 (2026-11-05)
+  reportedly drops Node 20 and ships ~10 breaking changes — pin before any
+  bump in either repo (jobright is Node 20); Stagehand v3 storage-state
+  persistence reported broken (stagehand#1250); added Microsoft LLM-RUBRIC
+  (learned judge-calibration network) to §5 for tSearch.
+- **2026-11-15** — No-change check. Zero open issues/PRs in both repos; tSearch
+  `main` still a52881b (2026-08-24), jobright `master` still 51008787
+  (2026-10-26). PII finding re-verified directly: 349 `profiles/`/`backup/`
+  objects still reachable in public history, 0 tracked at tip — High, purge
+  still pending. Mirror copies verified identical except the pointer line (the
+  2026-11-13 re-sync held). External scan (light): Playwright 1.65's Node-20
+  drop and ~10 breaking changes remain confirmed only by third-party coverage
+  (official release-notes pages still not reviewed in full) — the pin-below-1.65
+  caution for jobright stands unchanged; judge-calibration scan surfaced nothing
+  new beyond §5 (Autorubric/LLM-RUBRIC still the concrete options) — added the
+  MLflow practitioner sizing guidance (50–200 labeled examples per rubric) to
+  the LLM-RUBRIC note as a reference for any future calibration set. No new
+  risks; risk table unchanged.
+- **2026-11-17** — No-change check. Zero open issues/PRs in both repos; tSearch
+  `main` still a52881b (2026-08-24), jobright `master` still 51008787
+  (2026-10-26). PII finding re-verified directly: 349 `profiles/`/`backup/`
+  objects still reachable in public history, 0 tracked at tip — High, purge
+  still pending. Mirror copies verified identical except the pointer line.
+  External scan: the open Playwright-1.65 question was resolved against the
+  official GitHub releases page — Node 20 is "no longer tested" (not dropped),
+  the breaking-changes list is officially "Notable Changes" (class-field
+  initializers, proxy credentials, RFC 6265 cookies), and v1.65.1 shipped
+  2026-11-13; §5 bullet rewritten accordingly, pin-below-1.65 guidance for
+  jobright unchanged (untested ≠ supported). Judge-calibration scan surfaced
+  nothing new beyond §5 (Autorubric / LLM-RUBRIC / MLflow sizing remain the
+  concrete options). No new risks; risk table unchanged.
+- **2026-11-19** — No-change check. Zero open issues/PRs in both repos; tSearch
+  `main` still a52881b (2026-08-24), jobright `master` still 51008787
+  (2026-10-26). PII finding re-verified directly: 349 `profiles/`/`backup/`
+  objects still reachable in public history, 0 tracked at tip — High, purge
+  still pending (operator decision; this is the 7th consecutive run flagging
+  it). Mirror copies verified identical except the pointer line. External
+  scan (light): no Playwright release newer than 1.65.1; third-party coverage
+  still lags the official notes reviewed 2026-11-17 (e.g. claims of "10–11
+  breaking changes" and "no 1.65.1 patch"), reinforcing the standing rule to
+  trust only the official releases page before any bump — pin-below-1.65
+  guidance for jobright (Node 20) unchanged. Judge-calibration scan surfaced
+  nothing beyond §5 (Autorubric / LLM-RUBRIC / MLflow sizing remain the
+  concrete options). No new risks; risk table and amendments unchanged.
+- **2026-11-21** — No-change check. Zero open issues/PRs in both repos; tSearch
+  `main` still a52881b (2026-08-24), jobright `master` still 51008787
+  (2026-10-26). PII finding re-verified directly: 349 `profiles/`/`backup/`
+  objects still reachable in public history, 0 tracked at tip — High, purge
+  still pending (operator decision; 8th consecutive run flagging it). Mirror
+  copies verified identical except the pointer line. New (minor): the GitHub
+  search API now rejects `repo:skale-07/jobright-application-agent` with a
+  validation error and answers only under `repo:skale-07/dispatch` — the
+  2026-11-11 rename has propagated beyond the git redirect, so any tooling
+  that *searches* by the old name breaks silently even though clones/fetches
+  still redirect; migrate stored references (remotes, CI, scripts) when
+  convenient. External scan (light): Playwright 1.65.1 (2026-11-13) is still
+  the newest release per the official releases feed — pin-below-1.65 guidance
+  for jobright (Node 20) unchanged; judge-calibration scan surfaced nothing
+  beyond §5 (Autorubric / LLM-RUBRIC / MLflow sizing remain the concrete
+  options). No new risks; risk table and amendments unchanged.
+- **2026-11-23** — No-change check. Zero open issues/PRs in both repos; tSearch
+  `main` still a52881b (2026-08-24), jobright `master` still 51008787
+  (2026-10-26). PII finding re-verified directly: 349 `profiles/`/`backup/`
+  objects still reachable in public history, 0 tracked at tip — High, purge
+  still pending (operator decision; 9th consecutive run flagging it). Mirror
+  copies (freshest 2026-11-21 refresh branches) verified identical except the
+  pointer line; the copies on `main`/`master` remain at their older merged
+  revisions, as expected while refreshes stay on unmerged review branches.
+  External scan (light): npm registry checked directly — `playwright@1.65.1`
+  is still the newest release; third-party coverage continues to repeat the
+  already-corrected claims ("11 breaking changes", "no 1.65.1 patch"), so the
+  official-sources-only rule and the pin-below-1.65 guidance for jobright
+  (Node 20) stand unchanged. Judge-calibration scan surfaced nothing beyond
+  §5 (Autorubric / LLM-RUBRIC / MLflow sizing remain the concrete options).
+  No new risks; risk table and amendments unchanged.
+- **2026-11-25** — No-change check. Zero open issues/PRs in both repos; tSearch
+  `main` still a52881b (2026-08-24), jobright `master` still 51008787
+  (2026-10-26). PII finding re-verified directly: 349 `profiles/`/`backup/`
+  objects still reachable in public history, 0 tracked at tip — High, purge
+  still pending (operator decision; 10th consecutive run flagging it). Mirror
+  copies (freshest 2026-11-23 refresh branches) verified identical except the
+  pointer line. External scan (light): npm registry checked directly —
+  `playwright@1.65.1` is still the newest stable, but `1.66.0-alpha` builds
+  are now publishing daily (latest 2026-11-25), so a 1.66 stable is likely
+  imminent — when it lands, review its official notes before any bump; the
+  pin-below-1.65 guidance for jobright (Node 20) stands unchanged.
+  Judge-calibration scan surfaced nothing beyond §5 (Autorubric / LLM-RUBRIC /
+  MLflow sizing remain the concrete options); noted the Attest framework's
+  judge-calibration guide (CLI scoring of a judge against human labels via
+  Cohen's κ / agreement / ROC-AUC, with rubric versioning so calibration data
+  isn't reused across prompt changes) as a lightweight tooling complement to
+  the MLflow sizing reference. No new risks; risk table and amendments
+  unchanged.
+- **2026-11-27** — **Change detected: jobright development resumed.** The
+  `jobright-sitemap` branch holds 40 unmerged commits (author dates
+  2026-11-06 → 2026-11-26; +6,106/−316 over 112 files; branch tip pushed by
+  2026-11-26): three worker lanes over the shared SQLite queue, portal
+  account creation (SuccessFactors live case), emailed-code verification
+  walls filled from Gmail, submit-verification recovery, the start of an
+  Oracle HCM form mapping, and broad fill-path hardening with ~2,600 new
+  unit-test lines. §1.3 gained a dated update block; two new Medium risk
+  rows (automated terms/privacy consent on account creation; unreviewed
+  6k-line batch + unfenced worker-lane claims); §5 gained the lease-fencing
+  amendment. **Routine note:** earlier author dates in the batch overlap
+  runs that reported "no repo changes" — those checks watched `master`/`main`
+  tips only, so either the push was recent or side-branch work was missed;
+  this run adds an all-branch sweep and future runs must keep it.
+  Standing items: zero open issues/PRs in both repos; tSearch `main` still
+  a52881b (2026-08-24); jobright `master` still 51008787 (2026-10-26). PII
+  finding re-verified directly: 349 `profiles/`/`backup/` objects still
+  reachable in public tSearch history, 0 tracked at tip — High, purge still
+  pending (operator decision; 11th consecutive run flagging it). Only new
+  env var in the jobright batch is `WORKER_LANE` (lane selector, not a
+  mutation flag); fail-closed flag list unchanged. External scan: npm checked
+  directly — `playwright@1.65.1` still newest stable (1.66 not out);
+  judge-calibration scan surfaced nothing beyond §5.
