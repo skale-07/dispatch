@@ -40,7 +40,9 @@ export type IconName =
   | "refresh"
   | "upload"
   | "link"
-  | "plus";
+  | "plus"
+  // the public page's one file to take home
+  | "download";
 
 /** [d, filled] — filled glyphs read as solid marks, stroked ones as line art. */
 const PATHS: Record<IconName, [string, boolean]> = {
@@ -69,6 +71,7 @@ const PATHS: Record<IconName, [string, boolean]> = {
   upload: ["M8 11V3.5M4.5 7 8 3.5 11.5 7M3 12.5h10", false],
   link: ["M6.5 9.5 9.5 6.5M7 4.5l1.5-1.5a2.5 2.5 0 0 1 3.5 3.5L10.5 8M5.5 8 4 9.5a2.5 2.5 0 0 0 3.5 3.5L9 11.5", false],
   plus: ["M8 3v10M3 8h10", false],
+  download: ["M8 2.5V10M4.5 6.5 8 10l3.5-3.5M3 12.5h10", false],
 };
 
 export function Icon(props: {

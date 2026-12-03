@@ -300,6 +300,27 @@ control when there is room, under it when the control is wide and short
 (the permissions card). While a new step's page is arriving the card is
 not shown at all, rather than shown in the wrong place.
 
+## Publishing a tester build
+
+The public page (`frontend/src/public/WaitlistApp.tsx`) hands out one
+Windows installer, named in `frontend/src/public/desktopRelease.ts` and
+nowhere else; `tests/unit/public-desktop-release.test.ts` pins that file
+to `package.json`'s version, electron-builder's `artifactName` and its
+`publish.url`. A release is: build in the dedicated worktree (above), copy
+`Dispatch-Setup-<version>.exe`, its `.blockmap` and `latest.yml` into a
+clean directory, then
+
+```
+AWS_PROFILE=dispatch DISPATCH_DOMAIN=dispatch-co.com deploy/aws/deploy.sh updates-push <that-dir> stable
+```
+
+(installers first, manifest last, so the feed never names a file that is
+not there yet). Then bump `desktopRelease.ts`, rebuild the waitlist and
+`deploy.sh site-push frontend/dist --prune`. An installed app on the
+previous version sees the new manifest within a minute and installs it on
+its next close. First published: 0.1.0 on 2026-10-02 (Windows and macOS),
+0.1.1 on 2026-12-03 (Windows, commit 97898905f).
+
 ## Release gate
 
 `tests/unit/desktop-packaged-runner.test.ts` compiles the engine the way

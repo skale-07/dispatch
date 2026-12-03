@@ -188,10 +188,15 @@ describe("what a build is", () => {
     // what the page says and links to, its own comments aside
     const shown = page.replace(/\{\/\*[\s\S]*?\*\/\}|\/\*\*[\s\S]*?\*\//g, "");
     expect(shown).not.toMatch(/\/signup|\/redeem|\/dashboard|\/onboarding|\/settings|sign[- ]in|sign[- ]up|log[- ]in|account|password/i);
-    // every link on it stays on it
+    // every written link on it stays on it ...
     const hrefs = [...page.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(hrefs.length).toBeGreaterThan(0);
     for (const href of hrefs) expect(href).toMatch(/^(\/|#[a-z]+)$/);
+    // ... and the one link that leaves is the installer, taken from the release file, not typed here
+    const computed = [...page.matchAll(/href=\{([^}]+)\}/g)].map((m) => m[1]);
+    expect(computed).toEqual(["build.url"]);
+    expect(page).toContain("const build = DESKTOP_RELEASE.windows;");
+    expect(page).toContain('from "./desktopRelease";');
   });
 
   it("the form is usable without sight or a mouse, and the trap is hidden from both", () => {

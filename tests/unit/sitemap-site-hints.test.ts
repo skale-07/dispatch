@@ -23,9 +23,11 @@ describe("phase C site hints (UNIT_CONFIRMED)", () => {
   });
 
   it("withholds hints when the map is missing, the route unmapped, the capture stale, or the annotation predates the digest", () => {
-    expect(buildJobRightSiteHints({ sitemap: null, annotations, startUrl: JOB }).hints).toBeNull();
-    expect(buildJobRightSiteHints({ sitemap, annotations, startUrl: "https://boards.greenhouse.io/acme/jobs/1" }).hints).toBeNull();
-    expect(buildJobRightSiteHints({ sitemap, annotations, startUrl: "https://jobright.ai/orion" }).note).toMatch(/no reviewed annotation/);
+    // Every case names its clock: the fixture's capture is dated, and a case
+    // left on the real clock turned stale 45 days after it was written.
+    expect(buildJobRightSiteHints({ sitemap: null, annotations, startUrl: JOB, now: NOW }).hints).toBeNull();
+    expect(buildJobRightSiteHints({ sitemap, annotations, startUrl: "https://boards.greenhouse.io/acme/jobs/1", now: NOW }).hints).toBeNull();
+    expect(buildJobRightSiteHints({ sitemap, annotations, startUrl: "https://jobright.ai/orion", now: NOW }).note).toMatch(/no reviewed annotation/);
     const stale = buildJobRightSiteHints({ sitemap, annotations, startUrl: JOB, now: new Date("2027-01-01T00:00:00.000Z") });
     expect(stale.hints).toBeNull();
     expect(stale.note).toMatch(/stale/);

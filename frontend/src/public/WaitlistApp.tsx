@@ -15,12 +15,15 @@ import { useTheme } from "../hooks/useTheme";
 import { SUPABASE_ANON_KEY, SUPABASE_CONFIGURED, SUPABASE_URL } from "../lib/appConfig";
 import { usePageTitle } from "./usePageTitle";
 import { joinWaitlist, WAITLIST_EMAIL_MAX, WAITLIST_UNAVAILABLE } from "./waitlist";
+import { DESKTOP_NEEDS, DESKTOP_RELEASE } from "./desktopRelease";
 import { FACTS, SHARE_OF_SEMESTER, SOURCES, WEEKS_OF_WORK, type Fact } from "./waitlistFacts";
 
 /**
  * What the public reaches before the product is open: the problem in
- * numbers, the two things Dispatch does about it, and one thing to do —
- * leave an email address.
+ * numbers, the two things Dispatch does about it, and two things to do —
+ * on Windows, download the early build (desktopRelease.ts names the one
+ * file, served from the app's own update feed); anywhere else, leave an
+ * email address.
  *
  * There is no sign-in here, no account, no route to one, and no session
  * in the browser. Every path shows this page, so an old link to /signup
@@ -57,6 +60,9 @@ export function WaitlistApp(): JSX.Element {
           <a href="#how" className="inline-flex min-h-11 items-center">
             How it works
           </a>
+          <a href="#download" className="inline-flex min-h-11 items-center">
+            Download
+          </a>
           <a href="#join" className="inline-flex min-h-11 items-center">
             Join the waitlist
           </a>
@@ -68,7 +74,7 @@ export function WaitlistApp(): JSX.Element {
           <Atmosphere grid className="rounded-lg border border-border">
             <Reveal as="section" className="flex flex-col gap-6 px-5 py-10 sm:px-10 sm:py-16">
               <RevealItem>
-                <Eyebrow>for students · opening soon</Eyebrow>
+                <Eyebrow>for students · early testing on Windows</Eyebrow>
               </RevealItem>
               <RevealItem>
                 <Display as="h1">
@@ -85,7 +91,7 @@ export function WaitlistApp(): JSX.Element {
                 </span>
               </RevealItem>
               <RevealItem>
-                <WaitlistForm id="join" />
+                <DownloadRow id="download" withWaitlistNote />
               </RevealItem>
             </Reveal>
           </Atmosphere>
@@ -208,15 +214,27 @@ export function WaitlistApp(): JSX.Element {
           <section>
             <Card className="gap-4 py-8">
               <CardContent className="flex flex-col gap-5 px-6 sm:px-8">
-                <Eyebrow>not open yet</Eyebrow>
+                <Eyebrow>early testing</Eyebrow>
                 <Display as="h2" size="section">
                   Spend the {FACTS.hours.value} hours <Heavy>on something else.</Heavy>
                 </Display>
                 <p className="m-0 max-w-2xl text-base leading-relaxed text-text-dim">
-                  Dispatch is being tested on real applications before anyone else is let in. Leave your address and
-                  you will hear from us when there is a place for you.
+                  Dispatch is being tested on real applications with a small group before anyone else is let in. On
+                  Windows you can join that group now. You need:
                 </p>
-                <WaitlistForm />
+                <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                  {DESKTOP_NEEDS.map((need) => (
+                    <li key={need} className="flex gap-3 text-sm leading-relaxed text-text">
+                      <Icon name="check" size={14} className="mt-1 shrink-0 text-accent-brand" />
+                      <span>{need}</span>
+                    </li>
+                  ))}
+                </ul>
+                <DownloadRow />
+                <p className="m-0 max-w-2xl border-t border-border pt-5 text-base leading-relaxed text-text-dim">
+                  Not on Windows? Leave your address and you will hear from us when there is a build for you.
+                </p>
+                <WaitlistForm id="join" />
               </CardContent>
             </Card>
           </section>
@@ -253,6 +271,45 @@ export function WaitlistApp(): JSX.Element {
 
 /** Small whole numbers read better as words in a sentence. */
 const NUMBER_WORDS: Record<number, string> = { 2: "two", 3: "three", 4: "four" };
+
+/**
+ * The one thing a Windows tester does here: take the build home. The link
+ * is the installer on the app's own update feed, named in desktopRelease.ts
+ * and nowhere else. It says what it is — an early build Windows will warn
+ * about, because it is not yet signed — before anyone clicks.
+ */
+function DownloadRow({ id, withWaitlistNote = false }: { id?: string; withWaitlistNote?: boolean }): JSX.Element {
+  const build = DESKTOP_RELEASE.windows;
+  return (
+    <div id={id} className="flex max-w-xl scroll-mt-20 flex-col gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Button asChild size="lg" className="bg-accent-brand text-primary-foreground hover:bg-accent-brand/90">
+          <a href={build.url}>
+            <Icon name="download" size={14} />
+            Download for Windows
+          </a>
+        </Button>
+        <span className="font-mono text-xs text-text-dim">
+          v{DESKTOP_RELEASE.version} · {build.sizeMb} MB · {build.label}
+        </span>
+      </div>
+      <p className="m-0 text-xs leading-relaxed text-text-dim">
+        An early build, not yet signed, so Windows will warn before it installs. Everything it does runs on your own
+        computer, in your own browser, and you can watch it work.
+        {withWaitlistNote ? (
+          <>
+            {" "}
+            Not on Windows?{" "}
+            <a href="#join" className="text-text underline-offset-2 hover:underline">
+              Leave your address
+            </a>{" "}
+            and you will hear from us when there is a build for you.
+          </>
+        ) : null}
+      </p>
+    </div>
+  );
+}
 
 /** One figure, large, with what it is. The accent tile is the page's headline number. */
 function FactTile({ fact, accent = false, note }: { fact: Fact; accent?: boolean; note?: string }): JSX.Element {
