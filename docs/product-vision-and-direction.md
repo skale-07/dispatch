@@ -11,7 +11,7 @@ don't get missed.
 
 | Field | Value |
 | --- | --- |
-| Last reviewed | 2026-12-17 |
+| Last reviewed | 2026-12-19 |
 | Reviewed by | Scheduled agent review (automated) |
 | Repos covered | `skale-07/jobright-application-agent` (**PUBLIC — discovered 2026-12-15**; every earlier review recorded it private, see the new Critical row in §4; renamed on GitHub to `skale-07/dispatch`, old name redirects for git — noticed 2026-11-11; by 2026-11-21 the GitHub *search* API accepts only the new name; by 2026-12-01 REST calls under the old name also fail through proxied sessions — attach/reference `skale-07/dispatch` for API access, git clone/fetch via the old name still redirects), `skale-07/tSearch` (**public**) |
 
@@ -341,6 +341,16 @@ Severity reflects blast radius and reversibility, not effort to fix.
   the file between the two steps defeats even a signed pipeline, so
   verification and apply must bind to the same bytes/file descriptor.
   https://blog.doyensec.com/2026/02/16/electron-safe-updater.html
+  Two 2026 CVEs in this exact stack (noted 2026-12-19) confirm the updater
+  is an actively attacked surface: CVE-2026-54673 — electron-updater keeps
+  credential headers across redirects, fixed in 9.7.0; the branch pins
+  6.8.9, though exposure requires a token-authenticated feed, which the
+  generic `updates.dispatch-co.com` feed is not — and CVE-2026-54672 —
+  AppImage launch-wrapper code execution in app-builder-lib, fixed in
+  electron-builder 26.15.0; the branch's 26.15.3 is past it and the tester
+  build is Windows NSIS, so not exposed. Neither changes a severity today,
+  but both argue for tracking the updater dependency line actively once
+  outside testers depend on it.
 - **History-hygiene tooling for the PII exposures** (noted 2026-12-15, applies
   to both repos' Critical/High PII rows): `gitleaks` or `trufflehog` for a
   full-history secret audit (this run's scan was tip + shallow window only);
@@ -836,3 +846,32 @@ Severity reflects blast radius and reversibility, not effort to fix.
   `eval-ai-library` added to the tSearch judge-audit options (calibration
   from 10–30 expert-labeled cases; lighter on-ramp than the MLflow
   50–200 sizing). No new risks; risk table unchanged.
+- **2026-12-19** — No-change check on repo state; **the Critical finding
+  stands unremediated: `skale-07/dispatch` is still public** (API-verified
+  `visibility: public` this run — 3rd consecutive run; no pushes since the
+  2026-12-17 routine's own refresh, so the operator has not yet acted on the
+  private-now → untrack → purge playbook and the PII at `master` tip remains
+  world-readable). Zero open issues/PRs in both repos (dispatch re-attached
+  for API access per the 2026-12-01 rename note). tSearch `main` still
+  a52881b (2026-08-24), jobright `master` still 51008787 (2026-10-26),
+  `jobright-sitemap` tip unchanged (5f6e262, 2026-12-03 — 41 unmerged
+  commits, still no recorded review; the 2026-12-05 High escalation and both
+  2026-11-27 rows stand, and the unsigned `Dispatch-Setup-0.1.1.exe` remains
+  publicly downloadable and buildable-from-source). All-branch sweep: no
+  branch moved in either repo since 2026-12-17. tSearch PII re-verified
+  directly: 347 unique `profiles/`/`backup/` paths (363 raw rev-list lines)
+  reachable in public history, 0 tracked at tip — High, purge still pending
+  (operator decision; 22nd consecutive run flagging it). Mirror copies
+  verified identical except the pointer lines. External scan (light):
+  `playwright@1.66.1` published 2026-12-17 (patch; 1.67.0-alpha dailies
+  continue through 2026-12-19) — pin-below-1.65 guidance for jobright
+  unchanged. §5's code-signing bullet gained a note on two 2026
+  electron-updater/builder CVEs (54673: credential headers kept across
+  redirects, fixed in electron-updater 9.7.0 vs. the branch's 6.8.9, but
+  exposure needs a token-authenticated feed the dispatch-co feed isn't;
+  54672: AppImage wrapper RCE, fixed before the pinned 26.15.3 and
+  Linux-only) — neither changes a severity, both reinforce signing the
+  build and treating the update feed as part of the trusted computing
+  base. Judge-calibration scan surfaced nothing beyond §5 (Autorubric /
+  LLM-RUBRIC / MLflow sizing / Attest / juryrig / eval-ai-library remain
+  the concrete options). No new risks; risk table unchanged.
