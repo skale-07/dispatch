@@ -11,7 +11,7 @@ don't get missed.
 
 | Field | Value |
 | --- | --- |
-| Last reviewed | 2026-12-19 |
+| Last reviewed | 2026-12-21 |
 | Reviewed by | Scheduled agent review (automated) |
 | Repos covered | `skale-07/jobright-application-agent` (**PUBLIC — discovered 2026-12-15**; every earlier review recorded it private, see the new Critical row in §4; renamed on GitHub to `skale-07/dispatch`, old name redirects for git — noticed 2026-11-11; by 2026-11-21 the GitHub *search* API accepts only the new name; by 2026-12-01 REST calls under the old name also fail through proxied sessions — attach/reference `skale-07/dispatch` for API access, git clone/fetch via the old name still redirects), `skale-07/tSearch` (**public**) |
 
@@ -875,3 +875,28 @@ Severity reflects blast radius and reversibility, not effort to fix.
   base. Judge-calibration scan surfaced nothing beyond §5 (Autorubric /
   LLM-RUBRIC / MLflow sizing / Attest / juryrig / eval-ai-library remain
   the concrete options). No new risks; risk table unchanged.
+- **2026-12-21** — No-change check on repo state; **the Critical finding
+  stands unremediated: `skale-07/dispatch` is still public** (API-verified
+  `visibility: public` this run — 4th consecutive run; last push in either
+  repo is the 2026-12-19 routine's own refresh, so the operator has not yet
+  acted on the private-now → untrack → purge playbook and the PII at
+  `master` tip remains world-readable). Zero open issues/PRs in both repos
+  (dispatch re-attached for API access per the 2026-12-01 rename note).
+  tSearch `main` still a52881b (2026-08-24), jobright `master` still
+  51008787 (2026-10-26), `jobright-sitemap` tip unchanged (5f6e262,
+  2026-12-03 — 41 unmerged commits, still no recorded review; the
+  2026-12-05 High escalation and both 2026-11-27 rows stand, and the
+  unsigned `Dispatch-Setup-0.1.1.exe` remains publicly downloadable and
+  buildable-from-source). All-branch sweep: no branch moved in either repo
+  since 2026-12-19. tSearch PII re-verified directly: 345 unique
+  `profiles/`/`backup/` paths (349 raw rev-list lines) reachable in public
+  history, 0 tracked at tip — High, purge still pending (operator decision;
+  23rd consecutive run flagging it). Mirror copies verified identical
+  except the pointer lines. External scan (light): `playwright@1.66.1`
+  (2026-12-17) still newest stable (1.67.0-alpha dailies continue through
+  2026-12-21) — pin-below-1.65 guidance for jobright unchanged;
+  electron-updater scan surfaced nothing newer than the CVEs already noted
+  2026-12-19; judge-calibration scan surfaced nothing adoptable beyond §5
+  (one new arXiv entry, CalibratedRubric — task-adaptive rubric banks,
+  2607.29252 — noted here for a future deeper read, not yet a §5
+  amendment). No new risks; risk table and amendments unchanged.
