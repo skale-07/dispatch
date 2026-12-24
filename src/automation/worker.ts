@@ -1132,25 +1132,40 @@ export async function runAutomationSession(
           noteError("anomaly_no_stop");
           report.notes.push(`anomaly: ${appId} stopped with no reason`);
         }
+        // Cold READY_TO_SUBMIT livelock guard (docs/roadmap/ready-to-submit-livelock-2026-09-23.md):
+        // a round that started AND ended in READY_TO_SUBMIT without a submit made
+        // no progress, whether the budget cut it off or a submit gate refused it
+        // in ten seconds (live 2026-12-20..24: one refused row took ~1000 cycles a
+        // night because the guard only looked at deadline stops). First time:
+        // stamp it, so it loses the cooldown exemption. Second consecutive time:
+        // ask the worker to skip it - cooperative, review-visible, reversible with
+        // unskip - instead of taking every cycle. A maintenance window is not
+        // "no progress": the row waits out the #279 cooldown and is picked again.
+        const readyNoProgressRound =
+          appReport.start_state === "READY_TO_SUBMIT" &&
+          appReport.end_state === "READY_TO_SUBMIT" &&
+          !appResult.submitted &&
+          !operatorSkip(appId) &&
+          !/SITE_MAINTENANCE/.test(appReport.stop_reason ?? "") &&
+          (appReport.stopped === "gate" || (appReport.stopped === "skipped" && deadlineHit()));
+        if (readyNoProgressRound) {
+          if (readyNoProgressStamp(db, appId) !== null) {
+            requestSkip(
+              db,
+              appId,
+              `cold READY_TO_SUBMIT round made no progress twice (${appReport.stopped === "gate" ? `gate: ${(appReport.stop_reason ?? "").slice(0, 160)}` : "app budget exceeded (#62)"}) - livelock guard; unskip to retry`,
+            );
+            report.notes.push(`livelock guard ${appId}: second READY_TO_SUBMIT round with no progress - skipped (reversible)`);
+          } else {
+            stampReadyNoProgress(db, appId);
+            report.notes.push(`livelock guard ${appId}: READY_TO_SUBMIT round with no progress - exemption withdrawn, next pick waits the cooldown`);
+          }
+        }
         if (appReport.stopped === "skipped" && deadlineHit() && !operatorSkip(appId)) {
           appResult.stop_reason = `deadline: ${Math.round((Date.now() - appStartedAt) / 1000)}s elapsed of ${Math.round((deadlineMs ?? 0) / 1000)}s budget — stopped at step boundary in ${appReport.end_state}`;
           report.notes.push(
             `deadline ${appId}: ${Math.round((Date.now() - appStartedAt) / 1000)}s > ${Math.round((deadlineMs ?? 0) / 1000)}s budget — stopped in ${appReport.end_state} (diagnose, do not grind)`,
           );
-          // Cold READY_TO_SUBMIT livelock guard (docs/roadmap/ready-to-submit-livelock-2026-09-23.md):
-          // a round that started AND ended in READY_TO_SUBMIT without a submit made
-          // no progress. First time: stamp it, so it loses the cooldown exemption.
-          // Second consecutive time: ask the worker to skip it - cooperative,
-          // review-visible, reversible with unskip - instead of taking every cycle.
-          if (appReport.start_state === "READY_TO_SUBMIT" && appReport.end_state === "READY_TO_SUBMIT" && !appResult.submitted) {
-            if (readyNoProgressStamp(db, appId) !== null) {
-              requestSkip(db, appId, "cold READY_TO_SUBMIT re-fill exceeded the app budget twice (#62) - livelock guard; unskip to retry with a larger deadline");
-              report.notes.push(`livelock guard ${appId}: second READY_TO_SUBMIT round with no progress - skipped (reversible)`);
-            } else {
-              stampReadyNoProgress(db, appId);
-              report.notes.push(`livelock guard ${appId}: READY_TO_SUBMIT round with no progress - exemption withdrawn, next pick waits the cooldown`);
-            }
-          }
         } else if (appReport.stopped === "skipped") {
           // Acted on — clear the pending marker so it does not re-fire, but
           // KEEP the exclusion: the operator said not this one, and only

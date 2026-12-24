@@ -428,6 +428,39 @@ function isPlaceholderCompany(company: string): boolean {
 }
 
 /**
+ * The ATS board slug the row was discovered from (`versions_json.board_ref`,
+ * e.g. "lever:esrtreit" → "esrtreit"), lower-cased, or null when the row did
+ * not come from the boards registry.
+ */
+export function boardRefSlugOf(versionsJson: string | null | undefined): string | null {
+  if (!versionsJson) return null;
+  try {
+    const v = JSON.parse(versionsJson) as { board_ref?: unknown };
+    if (typeof v.board_ref !== "string") return null;
+    const slug = v.board_ref.split(":").slice(1).join(":").trim().toLowerCase();
+    return slug || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A board-discovered application's URL legitimately belongs to the board it
+ * was read from, even when the registry's display name shares no token with
+ * the slug ("Empire State Realty Trust" on lever:esrtreit): the board registry
+ * is the identity there, not the name-vs-slug heuristic. Only a verdict whose
+ * slug IS that board slug is waved through; any other mismatch still refuses.
+ */
+export function congruenceAllowedByBoardRef(
+  versionsJson: string | null | undefined,
+  verdict: CongruenceVerdict,
+): boolean {
+  if (verdict.verdict !== "mismatch" || !verdict.slug) return false;
+  const board = boardRefSlugOf(versionsJson);
+  return board !== null && board === verdict.slug.toLowerCase();
+}
+
+/**
  * Does this URL plausibly belong to this company? "unknown" means the URL
  * carries no decodable org identity (unsupported host) — the caller must
  * treat that as "human decides", never as a pass.

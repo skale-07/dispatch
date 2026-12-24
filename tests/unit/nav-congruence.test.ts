@@ -16,7 +16,9 @@ import {
   getEmployerApplicationUrl,
 } from "../../src/applications/employerUrl.js";
 import {
+  boardRefSlugOf,
   checkUrlCongruence,
+  congruenceAllowedByBoardRef,
   companyIdentity,
   extractOrgSlug,
   extractOrgCandidates,
@@ -678,5 +680,36 @@ describe('"&" spelled out in a tenant slug', () => {
       "barbacanethorntonand",
       "barbacanethornton",
     ]);
+  });
+});
+
+describe("board-discovered rows are identified by their board slug", () => {
+  const esrt = checkUrlCongruence("Empire State Realty Trust", "https://jobs.lever.co/esrtreit/1234-abcd");
+
+  it("the name-vs-slug heuristic alone refuses Empire State Realty Trust on lever:esrtreit", () => {
+    expect(esrt.verdict).toBe("mismatch");
+    expect(esrt.slug).toBe("esrtreit");
+  });
+
+  it("the board_ref recorded at discovery waves exactly that slug through", () => {
+    expect(boardRefSlugOf(JSON.stringify({ discovery_source: "ats_board", board_ref: "lever:esrtreit" }))).toBe("esrtreit");
+    expect(congruenceAllowedByBoardRef(JSON.stringify({ board_ref: "lever:esrtreit" }), esrt)).toBe(true);
+    expect(congruenceAllowedByBoardRef(JSON.stringify({ board_ref: "Lever:ESRTREIT" }), esrt)).toBe(true);
+  });
+
+  it("any other board, a JobRight row, or junk JSON still refuses", () => {
+    expect(congruenceAllowedByBoardRef(JSON.stringify({ board_ref: "lever:matchgroup" }), esrt)).toBe(false);
+    expect(congruenceAllowedByBoardRef(JSON.stringify({ adapter: "jobright" }), esrt)).toBe(false);
+    expect(congruenceAllowedByBoardRef(null, esrt)).toBe(false);
+    expect(congruenceAllowedByBoardRef("{not json", esrt)).toBe(false);
+    expect(boardRefSlugOf(JSON.stringify({ board_ref: "lever:" }))).toBeNull();
+    // A verdict that is not a mismatch has nothing to wave through.
+    const ok = checkUrlCongruence("Datadog", "https://boards.greenhouse.io/datadog/jobs/1");
+    expect(ok.verdict).not.toBe("mismatch");
+    expect(congruenceAllowedByBoardRef(JSON.stringify({ board_ref: "greenhouse:datadog" }), ok)).toBe(false);
+    // Tinder on lever:matchgroup is the same shape as Empire State Realty Trust: a real board row the heuristic alone would refuse.
+    const tinder = checkUrlCongruence("Tinder", "https://jobs.lever.co/matchgroup/1");
+    expect(tinder.verdict).toBe("mismatch");
+    expect(congruenceAllowedByBoardRef(JSON.stringify({ board_ref: "lever:matchgroup" }), tinder)).toBe(true);
   });
 });

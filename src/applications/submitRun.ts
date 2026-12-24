@@ -54,6 +54,7 @@ import type { FieldMeta } from "../ats/greenhouse/fill.js";
 import { SubmissionUncertainError } from "../ats/shared/submissionUncertain.js";
 import {
   checkUrlCongruence,
+  congruenceAllowedByBoardRef,
   getJobIdentity,
 } from "../navigation/congruence.js";
 import {
@@ -257,7 +258,11 @@ export async function runAtsSubmission(input: {
   const jobIdentity = getJobIdentity(db, applicationId);
   if (jobIdentity?.company) {
     const cong = checkUrlCongruence(jobIdentity.company, detected.normalizedUrl);
-    if (cong.verdict === "mismatch") {
+    // A row discovered from the boards registry is identified by its board
+    // slug, which the display name need not resemble (lever:esrtreit is
+    // Empire State Realty Trust). Live 2026-12-20..24: that refusal re-ran
+    // ~1000 times a night on one such row.
+    if (cong.verdict === "mismatch" && !congruenceAllowedByBoardRef(app.versions_json, cong)) {
       report.reason = `Refusing submit: stored employer URL belongs to "${cong.slug}", not ${jobIdentity.company} — re-run navigation for this application`;
       return report;
     }
